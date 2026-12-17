@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "min": 1, "max": 3, "farKinds": 1, "pileKinds": 1, "extra": 2 },
+    "2": { "min": 2, "max": 5, "farKinds": 1, "pileKinds": 2, "extra": 2 },
+    "3": { "min": 1, "max": 3, "farKinds": 2, "pileKinds": 2, "extra": 2 }
+  }
+}

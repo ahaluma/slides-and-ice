@@ -1,0 +1,82 @@
+{
+  "id": "piko-lost",
+  "regions": [
+    "meadow",
+    "forest"
+  ],
+  "start": {
+    "actor": "piko"
+  },
+  "goal": {
+    "actor": "parents"
+  },
+  "difficulty": {
+    "village": 0,
+    "stretch": 1,
+    "easy": -1
+  },
+  "maxByAge": {
+    "4": 2,
+    "5": 3,
+    "6": 4
+  },
+  "choiceFrom": 2,
+  "plans": {
+    "1": [
+      [
+        "choice"
+      ]
+    ],
+    "2": [
+      [
+        "village",
+        "choice"
+      ],
+      [
+        "choice",
+        "village"
+      ],
+      [
+        "choice",
+        "choice"
+      ]
+    ],
+    "3": [
+      [
+        "village",
+        "choice",
+        "village"
+      ],
+      [
+        "village",
+        "choice",
+        "choice"
+      ],
+      [
+        "choice",
+        "village",
+        "choice"
+      ]
+    ],
+    "4": [
+      [
+        "village",
+        "choice",
+        "village",
+        "choice"
+      ],
+      [
+        "choice",
+        "village",
+        "choice",
+        "village"
+      ],
+      [
+        "choice",
+        "choice",
+        "village",
+        "choice"
+      ]
+    ]
+  }
+}

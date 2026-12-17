@@ -1,0 +1,391 @@
+import { describe, it, expect } from 'vitest';
+import { Round, PHASES } from '../src/core/round.js';
+import { generateMission } from '../src/core/generator.js';
+import { createLearner, dayNumber } from '../src/core/learner.js';
+import { HELP } from '../src/core/help.js';
+import { content } from '../src/content.js';
+
+const { template, regions, catalog, skills } = content;
+const DAY = dayNumber(new Date(2026, 0, 10));
+const learnerAt = (missions) => {
+  const l = createLearner(skills);
+  l.missionsCompleted = missions;
+  l.skills.count.level = 2;
+  return l;
+};
+const mission = (missions, seed, want = () => true) => {
+  for (let s = seed; s < seed + 500; s++) {
+    const m = generateMission({ template, regions, learner: learnerAt(missions), catalog, skills, seed: s, age: 4, day: DAY });
+    if (want(m)) return m;
+  }
+  throw new Error('no such mission');
+};
+/** One village between start and goal. */
+const small = () => mission(0, 1);
+/** One choice whose short route is a bridge. */
+const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge'));
+/** Plays the obstacle the round is at: solve it and take the slide. */
+const solveHere = (round) => {
+  expect(round.phase).toBe('obstacle');
+  const result = round.solve();
+  expect(round.rewarded()).toBe(true);
+  return result;
+};
+const go = (round, target) => {
+  const route = round.walkTo(target);
+  expect(route, `walk to ${target}`).not.toBeNull();
+  round.arrive();
+  return route;
+};
+
+describe('a round has one state', () => {
+  it('starts fresh: at the start, in the intro, nothing solved', () => {
+    const m = small();
+    const round = new Round(m);
+    expect(round).toMatchObject({ phase: 'intro', at: m.start, route: null, active: null, results: [] });
+    expect(round.solved.size).toBe(0);
+    expect(PHASES).toContain(round.phase);
+    // A second round on the same mission shares nothing with the first.
+    round.begin();
+    go(round, m.goal);
+    solveHere(round);
+    expect(new Round(m).solved.size).toBe(0);
+    expect(new Round(m).phase).toBe('intro');
+  });
+
+  it('plays the smallest round from the greeting to the end', () => {
+    const m = small();
+    const village = m.nodes.find((n) => n.type === 'village');
+    const round = new Round(m);
+    const seen = [round.phase];
+    const step = (fn) => {
+      const out = fn();
+      seen.push(round.phase);
+      return out;
+    };
+    step(() => round.begin());
+    const route = step(() => round.walkTo(m.goal));
+    expect(route.path).toEqual([m.start, village.id]); // it stops in front of the closed door
+    expect(['door', 'flash', 'funnels', 'sorter', 'scale', 'lockers', 'change', 'gate', 'knock', 'plugs', 'train', 'lift', 'eggs', 'jars']).toContain(route.then.obstacle.kind);
+    step(() => round.arrive());
+    expect(round.at).toBe(village.id);
+    expect(round.active.task).toBe(m.tasks[village.obstacles[0].taskId]);
+    step(() => round.solve());
+    step(() => round.rewarded());
+    expect(step(() => round.runHome())).toEqual([village.id, m.goal]);
+    step(() => round.arriveHome());
+    expect(seen).toEqual(['intro', 'map', 'walking', 'obstacle', 'reward', 'map', 'home', 'end']);
+    expect(round.at).toBe(m.goal);
+  });
+
+  it('a step that does not fit the phase changes nothing', () => {
+    const m = small();
+    const round = new Round(m);
+    const frozen = () => JSON.stringify({ phase: round.phase, at: round.at, solved: [...round.solved], results: round.results });
+    const nothingHappens = (calls) => {
+      const before = frozen();
+      for (const call of calls) expect(call()).toBeFalsy();
+      expect(frozen()).toBe(before);
+    };
+    const all = {
+      begin: () => round.begin(),
+      walkTo: () => round.walkTo(m.goal),
+      arrive: () => round.arrive(),
+      mistake: () => round.mistake(),
+      helped: () => round.helped(HELP.HINT),
+      solve: () => round.solve(),
+      leave: () => round.leave(),
+      rewarded: () => round.rewarded(),
+      runHome: () => round.runHome(),
+      arriveHome: () => round.arriveHome(),
+    };
+    const except = (...names) => Object.entries(all).filter(([k]) => !names.includes(k)).map(([, fn]) => fn);
+
+    nothingHappens(except('begin')); // intro: no tapping yet
+    round.begin();
+    nothingHappens(except('walkTo')); // map: the way home is not free yet
+    round.walkTo(m.goal);
+    nothingHappens(except('arrive')); // walking: a second tap does not start a second walk
+    round.arrive();
+    nothingHappens(except('mistake', 'helped', 'solve', 'leave'));
+    round.solve();
+    nothingHappens(except('rewarded')); // sliding: a second "solved" does not count twice
+    round.rewarded();
+    round.runHome();
+    nothingHappens(except('arriveHome'));
+    round.arriveHome();
+    nothingHappens(Object.values(all)); // the end is the end
+    expect(round.results).toHaveLength(1);
+  });
+});
+
+describe('walking', () => {
+  it('tapping a village with a closed door leads to the door', () => {
+    const m = small();
+    const village = m.nodes.find((n) => n.type === 'village');
+    const round = new Round(m);
+    round.begin();
+    const route = round.walkTo(village.id);
+    expect(route.path.at(-1)).toBe(village.id);
+    expect(route.then).toMatchObject({ obstacle: village.obstacles[0], to: village.id });
+  });
+
+  it('tapping the own place does nothing; walking back is always possible', () => {
+    const m = small();
+    const village = m.nodes.find((n) => n.type === 'village');
+    const round = new Round(m);
+    round.begin();
+    expect(round.walkTo(m.start)).toBeNull();
+    expect(round.phase).toBe('map');
+    go(round, village.id);
+    // Only looked and left again: nothing was tried, so nothing is recorded.
+    expect(round.leave()).toBeNull();
+    expect(round.results).toEqual([]);
+    expect(go(round, m.start)).toEqual({ path: [village.id, m.start], then: null });
+    expect(round).toMatchObject({ phase: 'map', at: m.start });
+  });
+
+  it('a bridge opens from the near bank and the child lands on the far bank', () => {
+    const m = withBridge();
+    const bridge = m.edges.find((e) => e.type === 'bridge');
+    const round = new Round(m);
+    round.begin();
+    const route = go(round, bridge.to);
+    expect(route.path.at(-1)).toBe(bridge.from);
+    expect(route.then).toMatchObject({ obstacle: bridge.obstacle, edge: bridge.id, to: bridge.to });
+    expect(round.active.edge).toBe(bridge.id);
+    solveHere(round);
+    expect(round.at).toBe(bridge.to);
+  });
+
+  it('a bridge opens from the far bank too: tapped from there, it leads back over', () => {
+    const m = withBridge();
+    const bridge = m.edges.find((e) => e.type === 'bridge');
+    const round = new Round(m);
+    round.begin();
+    // Round over the detour to the far bank; the bridge stays closed.
+    for (const id of m.choices[0].detour.nodes) {
+      if (round.walkTo(id)) round.arrive();
+      if (round.phase === 'obstacle') solveHere(round);
+    }
+    expect(round.at).toBe(bridge.to);
+    expect(round.solved.has(bridge.obstacle.taskId)).toBe(false);
+    const route = round.walkToBridge(bridge.id);
+    expect(route).toEqual({ path: [bridge.to], then: { obstacle: bridge.obstacle, edge: bridge.id, to: bridge.from } });
+    round.arrive();
+    solveHere(round);
+    expect(round.at).toBe(bridge.from);
+    // Open now: a tap on it simply crosses.
+    expect(round.walkToBridge(bridge.id)).toEqual({ path: [bridge.from, bridge.to], then: null });
+  });
+
+  it('a tapped bridge is reached from the nearer bank', () => {
+    const m = withBridge();
+    const bridge = m.edges.find((e) => e.type === 'bridge');
+    const round = new Round(m);
+    round.begin();
+    const route = round.walkToBridge(bridge.id);
+    expect(route.path.at(-1)).toBe(bridge.from);
+    expect(route.then.to).toBe(bridge.to);
+    expect(round.walkToBridge('nothing')).toBeNull();
+  });
+
+  it('what is open stays open, in both directions', () => {
+    const m = small();
+    const village = m.nodes.find((n) => n.type === 'village');
+    const round = new Round(m);
+    round.begin();
+    go(round, m.goal);
+    solveHere(round);
+    go(round, m.start);
+    expect(round.at).toBe(m.start);
+    const again = round.walkTo(m.goal);
+    expect(again).toEqual({ path: [m.start, village.id, m.goal], then: null });
+  });
+});
+
+describe('the way home', () => {
+  it('is free only when nothing is left between the child and the goal', () => {
+    const m = small();
+    const round = new Round(m);
+    round.begin();
+    expect(round.wayHome()).toBeNull();
+    expect(round.runHome()).toBeNull();
+    go(round, m.goal);
+    expect(round.wayHome()).toBeNull(); // in front of the closed door
+    solveHere(round);
+    expect(round.wayHome()).not.toBeNull();
+  });
+
+  it('knows when the solved obstacle was the last one: its slide lands at the ice-cream cart', () => {
+    const m = small();
+    const round = new Round(m);
+    round.begin();
+    expect(round.isLast()).toBe(false);
+    go(round, m.goal);
+    expect(round.isLast()).toBe(false); // not solved yet
+    round.solve();
+    expect(round.isLast()).toBe(true);
+    round.rewarded();
+    expect(round.isLast()).toBe(false); // only while the slide plays
+  });
+
+  it('only the last obstacle on the way leads to the ice-cream cart', () => {
+    for (let seed = 0; seed < 60; seed++) {
+      const m = generateMission({ template, regions, learner: learnerAt(seed % 12), catalog, skills, seed, age: 4 + (seed % 3), day: DAY });
+      const round = new Round(m);
+      round.begin();
+      let lasts = 0;
+      let solved = 0;
+      for (let steps = 0; !round.runHome(); steps++) {
+        expect(steps).toBeLessThan(40);
+        round.walkTo(m.goal);
+        round.arrive();
+        if (round.phase !== 'obstacle') continue;
+        round.solve();
+        solved += 1;
+        if (round.isLast()) lasts += 1;
+        round.rewarded();
+      }
+      expect(lasts, `seed ${seed}`).toBe(1);
+      expect(solved).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('every generated round can be played to the end, over the short ways and over the detours', () => {
+    for (let seed = 0; seed < 120; seed++) {
+      for (const detours of [false, true]) {
+        const m = generateMission({ template, regions, learner: learnerAt(seed % 12), catalog, skills, seed, age: 4 + (seed % 3), day: DAY });
+        const round = new Round(m);
+        round.begin();
+        for (let steps = 0; !round.runHome(); steps++) {
+          expect(steps, `seed ${seed}: the round goes on`).toBeLessThan(40);
+          round.walkTo(m.goal);
+          round.arrive();
+          if (round.phase !== 'obstacle') continue;
+          const choice = detours && m.choices.find((c) => c.short.taskId === round.active.task.id);
+          if (!choice) {
+            solveHere(round);
+            continue;
+          }
+          // Not this one: after a wrong answer leave it and go round, solving what stands on the detour.
+          round.mistake();
+          round.leave();
+          for (const id of choice.detour.nodes) {
+            if (round.walkTo(id)) round.arrive();
+            if (round.phase === 'obstacle') solveHere(round);
+          }
+          expect(round.at).toBe(choice.join);
+        }
+        expect(round.arriveHome()).toBe(true);
+        expect(round.phase, `seed ${seed}`).toBe('end');
+        expect(round.results.filter((r) => r.solved)).toHaveLength(m.minTasks + (detours ? m.choices.length : 0));
+        expect(round.results.filter((r) => !r.solved)).toHaveLength(detours ? m.choices.length : 0);
+      }
+    }
+  });
+});
+
+describe('what the learner model gets', () => {
+  it('one result per task, with the mistakes and the highest help', () => {
+    const m = small();
+    const task = Object.values(m.tasks)[0];
+    const round = new Round(m);
+    round.begin();
+    go(round, m.goal);
+    round.mistake();
+    round.helped(HELP.TRY);
+    round.helped(HELP.HINT);
+    round.mistake();
+    expect(round.solve()).toEqual({ skill: task.skill, taskType: task.type, difficulty: task.difficulty, role: task.role, eased: task.eased, review: false, solved: true, mistakes: 2, maxHelp: HELP.TRY, seconds: 0, obstacle: task.obstacle, guess: task.guess ?? 0 });
+    expect(round.results).toHaveLength(1);
+  });
+
+  it('leaving an obstacle counts as taking another way, and it can be tried again', () => {
+    const m = small();
+    const round = new Round(m);
+    round.begin();
+    go(round, m.goal);
+    round.mistake();
+    expect(round.leave()).toMatchObject({ solved: false, mistakes: 1, maxHelp: HELP.AVOID });
+    expect(round).toMatchObject({ phase: 'map', active: null });
+    go(round, m.goal);
+    expect(round.active).toMatchObject({ mistakes: 0, maxHelp: HELP.NONE });
+    solveHere(round);
+    expect(round.results.map((r) => r.solved)).toEqual([false, true]);
+  });
+});
+
+describe('each task is passed on right away', () => {
+  it('onResult gets each result as soon as the task is finished', () => {
+    const m = small();
+    const got = [];
+    const round = new Round(m, { onResult: (r) => got.push(r) });
+    round.begin();
+    go(round, m.goal);
+    round.mistake();
+    const left = round.leave();
+    expect(got).toEqual([left]);
+    go(round, m.goal);
+    const solved = round.solve();
+    expect(got).toEqual([left, solved]);
+  });
+
+  it('the first task tried at a choice tells the way the child chose, and only that one', () => {
+    const m = withBridge();
+    const choice = m.choices[0];
+    // The short way first: tried, left, then the detour.
+    const round = new Round(m);
+    round.begin();
+    const bridge = m.edges.find((e) => e.obstacle?.taskId === choice.short.taskId);
+    round.walkToBridge(bridge.id);
+    round.arrive();
+    round.mistake();
+    expect(round.leave().route).toBe('short');
+    for (const id of choice.detour.nodes) {
+      if (round.walkTo(id)) round.arrive();
+      if (round.phase === 'obstacle') expect(solveHere(round).route).toBeUndefined();
+    }
+    // The detour first.
+    const other = new Round(m);
+    other.begin();
+    for (const id of choice.detour.nodes) {
+      if (other.walkTo(id)) other.arrive();
+      if (other.phase === 'obstacle') break;
+    }
+    expect(choice.detour.taskIds).toContain(other.active.task.id);
+    expect(solveHere(other).route).toBe('detour');
+  });
+});
+
+describe('another way', () => {
+  it('a round with one village has no way around it', () => {
+    const round = new Round(small());
+    round.begin();
+    expect(round.canAvoid()).toBe(false); // not at an obstacle
+    go(round, round.mission.goal);
+    expect(round.phase).toBe('obstacle');
+    expect(round.canAvoid()).toBe(false);
+  });
+
+  it('at a choice, each of the two ways can be left for the other', () => {
+    const m = withBridge();
+    const round = new Round(m);
+    round.begin();
+    let seen = 0;
+    for (let i = 0; i < 20 && round.phase !== 'end'; i++) {
+      if (round.phase === 'map') {
+        if (round.runHome()) break;
+        const next = round.graph.findPath(round.at, m.goal, { solved: round.solved })[1];
+        go(round, next);
+      }
+      if (round.phase === 'obstacle') {
+        const choice = m.choices.find((c) => c.short.taskId === round.active.task.id || c.detour.taskIds.includes(round.active.task.id));
+        expect(round.canAvoid()).toBe(Boolean(choice));
+        if (choice) seen += 1;
+        solveHere(round);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>slides&amp;ice</title>
+    <meta name="description" content="Ein Mathe-Spiel ohne Text für Kinder von 4 bis 6 Jahren." />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="slides&amp;ice" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#93d86f" />
+  </head>
+  <body class="mode-page">
+    <div id="landing" class="page"></div>
+    <div id="parents" class="page" hidden></div>
+    <div id="game" hidden></div>
+
+    <!-- Game on a phone held upright: turn to landscape. No text, the child can't read yet. -->
+    <div id="rotate" class="rotate" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <path d="M22 96 A44 44 0 0 1 22 30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.8" />
+        <path d="M14 36 L22 26 L31 35" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+        <g class="phone">
+          <rect x="40" y="22" width="40" height="76" rx="8" fill="#37474f" />
+          <rect x="45" y="30" width="30" height="58" rx="3" fill="#b3e5fc" />
+          <circle cx="60" cy="93" r="2.5" fill="#90a4ae" />
+          <circle cx="56" cy="62" r="7" fill="#fff" />
+          <circle cx="64" cy="60" r="7" fill="#fff" />
+          <circle cx="66" cy="56" r="4" fill="#4e4a47" />
+        </g>
+      </svg>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

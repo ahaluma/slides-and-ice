@@ -1,0 +1,297 @@
+{
+  "sort": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.sort",
+    "needs": {}
+  },
+  "subitize": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.subitize",
+    "needs": {
+      "sort": 2
+    }
+  },
+  "one-to-one": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.one-to-one",
+    "needs": {
+      "sort": 2
+    }
+  },
+  "shapes": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.shapes",
+    "needs": {
+      "sort": 2
+    }
+  },
+  "pattern": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.pattern",
+    "needs": {
+      "sort": 2
+    }
+  },
+  "order-size": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.order-size",
+    "needs": {
+      "sort": 2
+    }
+  },
+  "count": {
+    "maxLevel": 5,
+    "nameKey": "parent.skill.count",
+    "needs": {
+      "one-to-one": 2
+    }
+  },
+  "position": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.position",
+    "needs": {
+      "shapes": 2
+    }
+  },
+  "length": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.length",
+    "needs": {
+      "order-size": 2
+    }
+  },
+  "numerals": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.numerals",
+    "needs": {
+      "count": 2
+    }
+  },
+  "numeral-set": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.numeral-set",
+    "needs": {
+      "count": 2
+    }
+  },
+  "compare-sets": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.compare-sets",
+    "needs": {
+      "count": 2
+    }
+  },
+  "complete": {
+    "maxLevel": 4,
+    "nameKey": "parent.skill.complete",
+    "needs": {
+      "count": 2
+    }
+  },
+  "number-sequence": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.number-sequence",
+    "needs": {
+      "count": 2
+    }
+  },
+  "match-sets": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.match-sets",
+    "needs": {
+      "count": 2,
+      "subitize": 2
+    }
+  },
+  "chance": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.chance",
+    "needs": {
+      "compare-sets": 3,
+      "match-sets": 2
+    }
+  },
+  "five-friends": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.five-friends",
+    "needs": {
+      "complete": 2
+    }
+  },
+  "ordinal": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.ordinal",
+    "needs": {
+      "number-sequence": 2
+    }
+  },
+  "count-back": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.count-back",
+    "needs": {
+      "number-sequence": 3
+    }
+  },
+  "conserve": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.conserve",
+    "needs": {
+      "compare-sets": 2
+    }
+  },
+  "share": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.share",
+    "needs": {
+      "count": 2,
+      "compare-sets": 2
+    }
+  },
+  "one-more": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.one-more",
+    "needs": {
+      "count": 2
+    }
+  },
+  "double": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.double",
+    "needs": {
+      "one-more": 2
+    }
+  },
+  "symmetry": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.symmetry",
+    "needs": {
+      "position": 2
+    }
+  },
+  "take-away": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.take-away",
+    "needs": {
+      "count": 2
+    }
+  },
+  "five-frame": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.five-frame",
+    "needs": {
+      "five-friends": 2,
+      "match-sets": 3
+    }
+  },
+  "split": {
+    "maxLevel": 4,
+    "nameKey": "parent.skill.split",
+    "needs": {
+      "five-friends": 2,
+      "complete": 2
+    }
+  },
+  "ten-friends": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.ten-friends",
+    "needs": {
+      "split": 2
+    }
+  },
+  "pattern-error": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.pattern-error",
+    "needs": {
+      "pattern": 3
+    }
+  },
+  "transform": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.transform",
+    "needs": {},
+    "tool": true
+  },
+  "weight": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.weight",
+    "practice": true,
+    "needs": {
+      "order-size": 2
+    }
+  },
+  "capacity": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.capacity",
+    "practice": true,
+    "needs": {
+      "length": 2
+    }
+  },
+  "solids": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.solids",
+    "practice": true,
+    "needs": {
+      "shapes": 2
+    }
+  },
+  "money": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.money",
+    "practice": true,
+    "needs": {
+      "numerals": 2,
+      "count": 3
+    }
+  },
+  "clock": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.clock",
+    "practice": true,
+    "needs": {
+      "numerals": 3
+    }
+  },
+  "difference": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.difference",
+    "practice": true,
+    "needs": {
+      "compare-sets": 2,
+      "one-to-one": 2
+    }
+  },
+  "estimate": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.estimate",
+    "practice": true,
+    "needs": {
+      "subitize": 2,
+      "five-frame": 2
+    }
+  },
+  "pattern-copy": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.pattern-copy",
+    "practice": true,
+    "needs": {
+      "pattern": 2
+    }
+  },
+  "pattern-transfer": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.pattern-transfer",
+    "practice": true,
+    "needs": {
+      "pattern-copy": 2
+    }
+  },
+  "first-then": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.first-then",
+    "practice": true,
+    "needs": {
+      "ordinal": 2
+    }
+  }
+}

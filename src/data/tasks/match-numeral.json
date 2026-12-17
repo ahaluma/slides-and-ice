@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "min": 1, "max": 5, "layout": "dice", "tube": "glass", "spare": 2 },
+    "2": { "min": 2, "max": 6, "layout": "dice", "tube": "glass", "spare": 2 },
+    "3": { "min": 4, "max": 10, "layout": "fives", "tube": "covered", "spare": 3 }
+  }
+}

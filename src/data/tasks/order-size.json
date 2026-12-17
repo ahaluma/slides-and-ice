@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "steps": [3, 5], "first": 1, "missing": 2, "extra": 0, "dots": true },
+    "2": { "steps": [5, 7], "first": 1, "missing": 3, "extra": 1, "dots": true },
+    "3": { "steps": [6, 9], "first": 2, "missing": 3, "extra": 1, "dots": false }
+  }
+}

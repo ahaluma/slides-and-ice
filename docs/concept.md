@@ -1,0 +1,271 @@
+# slides&ice: Game Concept
+
+This document says **why** the game is built the way it is: the goal, the story, the design
+principles and the world model. It describes the game as it is built now.
+
+- How the game looks, sounds and reacts, and the rules every place follows: [ux-guide.md](ux-guide.md).
+- How the game measures what a child can do and picks the next task: [learner-model.md](learner-model.md).
+- Every automat and bridge, its skill, levels and code: [obstacles.md](obstacles.md).
+- The stages the question gate plays: [stages.md](stages.md).
+- Which skills exist and which come later: [skills.md](skills.md).
+- Where the code lives and how to add to it: [architecture.md](architecture.md).
+
+If a document disagrees with the code, one of them is out of date: fix it in the same pull request.
+
+## 1. Goal and audience
+
+slides&ice is a browser game that helps children aged 4 to 6 build a deeper understanding of
+mathematics without needing to read.
+
+- **Platform:** runs in the browser, installable as an app, fully playable offline.
+- **Technology:** Phaser, drawn in code; the pages around the game are plain HTML.
+- **Input:** tap and drag, the same with a finger or a mouse.
+
+## 2. Story
+
+The child and a friend want an ice cream. Nobody is lost and nobody needs help: the two are
+friends, and the ice-cream shop at the end of the way is so inviting that no other reason is
+needed to go there. Every round is short and has a new map.
+
+**The child's own character:** the child plays a small figure that wears their profile picture
+(the chosen animal or a photo) as its head. The child taps a place, the figure walks there, and
+the friend follows, on the map and in the close-ups. A guest plays the fox.
+
+**The friend:** in the profile the parents choose the friend's animal (one of the profile
+animals, a dino too) and give it a name, for example a dino called Grunosaurus. The friend walks
+with the child, helps where help is needed ([ux-guide.md](ux-guide.md), help levels) and eats ice cream with the child at the
+end. A guest's friend is a sheep without a name. In the code the friend is still called `piko`
+(the game was called Piko the Lamb before), and below "Piko" means the friend.
+
+**Start of a round:** no words and no instruction. The map opens at the ice-cream shop (in a big
+round the camera then travels back to the child), and a very short firework goes up over the
+shop. The shop is the biggest and brightest thing on the map: pink walls, a striped awning, a
+giant ice cream on its sign, bunting, the polar bear in its window, two kingfishers on its roof,
+and now and then it sparkles. Only a parent practising one obstacle gets a hand that shows the
+way. A round that is stopped early is not kept, but every task finished in it is saved at once.
+
+**On the way:** every village holds an **automat** in front of its door, and every bridge is
+broken. The child solves the automat or mends the bridge; the way opens, both climb a **slide**
+and slide down, and are back on the map.
+
+**At the ice-cream shop:** once nothing stands between the child and the shop, the last stretch
+is walked by itself, the friend running ahead. Both walk in. Nobody says a word: the polar bear
+holds out two or three cards. Each card shows an amount from 1 to 10, as a digit or as dots in
+rows of up to five; how many cards, which amounts (never two the same) and which look are random
+(`src/core/icechoice.js`). The child taps a card and the bear scoops that many scoops, onto a cone
+for the child and one for the friend. Every card gives ice cream, so nobody goes away empty; the
+bigger number gives the taller ice cream, so the child learns by itself which number is bigger.
+The choice is not recorded in the learner model. Then both sit on the bench beside the shop and
+eat with relish for about two seconds. No thank-you. A big "next" arrow starts a new round. When
+the day's play time is used up, the friend says it is very sleepy, a good-night picture fades in
+(a starry sky, the friend asleep), and a tap goes back to the start page.
+
+**Piko knows where, not the math.** The friend helps only when help is needed (after a pause or
+a mistake, [ux-guide.md](ux-guide.md), help levels). It knows where the slot, the gap and the pieces are, and its hand always
+shows that right. At the math itself it is a child too: when it has a go ("Let me try!"), it is
+right only about half the time, so its try is a proposal the child checks, never the answer.
+**The emergency solution is not Piko's:** only when no other way is left does the right solution
+come, so the game goes on; it does not count in Piko's 50 %.
+
+## 3. Design principles
+
+### Why math is always solved for a purpose
+
+1. **Young children cannot read the task, so the situation must explain it.** A child of 4 to 6
+   understands only a few spoken words. A situation they know from life (a door that wants
+   something, a bridge with a hole, a seesaw hanging crooked, chicks waiting for food) says
+   *what* to do without words.
+2. **A purpose makes the math meaningful.** Children learn numbers by using them for something:
+   sharing grains fairly among chicks, building a stair, filling an egg carton. Counting five balls
+   *so the door opens* is the same skill as counting five dots, but the child knows why the
+   number matters and when it is right.
+3. **The situation is the feedback.** Because the need is visible, the child sees by themselves
+   whether it is met: the balls line up against the display and one has no partner, the plank
+   falls back, the seesaw hangs crooked. Nobody has to say "right" or "wrong" (rules 4 and 5 in [ux-guide.md](ux-guide.md)).
+4. **Motivation comes from the story, not from points.** The child wants to get to the ice-cream
+   shop. There are no stars or scores (rule 5); the open way, the slide and the ice cream are the
+   reward.
+5. **A real choice of route needs real obstacles.** The child can only weigh a short, harder way
+   against a longer, easier one (section 5) if each task is an obstacle on the way, not a quiz
+   beside it.
+6. **One clear need per scene keeps it understandable.** Every close-up shows exactly one
+   obstacle, and the task meets exactly that one (rules 1 and 28).
+
+### A node is a black box; an obstacle is the task
+
+**A node is a black box, like a little village.** Inside a village there can be things to play
+with or look at (a slide) and **0 to n obstacles**, which are the math tasks.
+The village's way out is its **door**; the door is no task of its own and opens once every
+obstacle inside is solved. On the map a village shows only its hedge, its house and its door with
+a lamp (red while closed, green when open); what is inside appears only in the close-up. Today
+every village holds exactly one automat; several obstacles per village are possible later. An
+**edge** that is a bridge is exactly one obstacle: the broken deck.
+
+**An obstacle is the task.** Every obstacle follows one pattern (rule 29 in [ux-guide.md](ux-guide.md)):
+
+1. **It visibly blocks the way.** A closed door behind an automat, a river without a deck, a
+   stair with missing steps.
+2. **It shows by itself what it needs.** A display with a digit and its balls, gaps in a deck, a
+   plan on a crate, a crooked seesaw, holes shaped like stones, a sign over a funnel.
+3. **The material lies right beside it, and the child puts it straight in.** Balls in a basket,
+   pieces on a shelf or a board hanging over the bridge. No carrying, no walking inside a close-up.
+4. **It reacts with its body, never with "wrong".** Balls fall back, a plank wobbles and drops,
+   the seesaw tips, a board tips into the water, a locker opens empty. The child sees the
+   mistake by themselves, and the learner model counts it.
+5. **Solved, it clears the way.** The door opens or the bridge holds, and both walk on.
+
+**When the obstacle looks.** Every obstacle names one of three ways (`checks` in
+`src/data/obstacles.json`):
+
+- **button:** the child decides when it is done and presses the button (automatic door, two
+  funnels, change automat, knocking automat, the question gate). This is needed where an amount is
+  asked: nothing stops the child at the right number, so the child counts and decides.
+- **piece:** every piece is checked the moment it goes in (bridges with gaps, sorter, scale,
+  lockers, flash window, plugs, train, lift, eggs).
+- **live:** the obstacle shows its state all the time (the seesaw tilts with every piece).
+
+
+### Other principles
+
+- **As little language as possible** ([ux-guide.md](ux-guide.md), language).
+- **The child can go home at any time** (the Home button), and progress is kept. Resetting
+  progress is only possible in the parent area.
+
+
+## 4. Two views: map and close-up
+
+1. **Map view:** the whole round at a glance: the child and the friend, the ways, the villages,
+   the bridges, the rivers and the goal (the ice-cream shop). The child taps the next place and walks there. A
+   village shows only its door, closed or open; a bridge shows whether it is broken or whole. A
+   broken bridge opens its close-up from either bank, and a tap on the bridge itself works too
+   (rule 25).
+2. **Close-up:** when the child reaches a place with an obstacle, a detailed scene opens with a
+   landscape (sky, hills, flowers), the obstacle with its material, and the child's figure and
+   Piko on the near side. Each obstacle has its own close-up; what they share (the stage, the
+   figures, the slide, the help ladder, the way back) is one base
+   (`src/scenes/CloseUp.js`). Every automat and bridge is described in [obstacles.md](obstacles.md).
+3. **Back to the map:** once solved, with or without help, nobody praises: the obstacle opens
+   with a sound and a small movement, and Piko hops. Both walk through the door or over the
+   bridge to the slide, climb it, slide down, and the map comes back with the way open. After a
+   bridge they already stand on the far bank (rule 24).
+
+If the child needs the detour (help level 4), Piko says "Let's go another way!" and the map
+comes back with the start of the other way shown.
+
+### Slides: the fun way out
+
+Behind every automat's door and on the far bank of every bridge stands a slide. A slide is no
+task and asks nothing: it is the reward of the open way. There are eight kinds
+(`src/data/playthings.json`, drawn in `src/playthings/slide/shapes.js` and `src/view/slideart.js`):
+spiral, wave, tunnel, double, steep, humps, curve and treehouse. Each place keeps its slide, and
+places differ, so the child meets new slides on the way.
+
+### Machines: a tool at an obstacle
+
+Some obstacles can take on a **machine** (`machine` in `obstacles.json`): the colour and form
+machine at the stone bridge, the minus-1 machine at the lift and the stairs bridge, and the plus-1
+machine at the plank bridge with numbers. The obstacle then lacks one or two of its pieces;
+instead raw pieces lie there that the machine turns into the missing ones. A machine is never a
+task of its own: it comes only at a level of the obstacle the child has already learned without
+it, as the short, harder way, and counts for the obstacle's skill and for `transform`. Feeding it
+is never a mistake, and a changed piece that does not fit goes back as it was, so nothing is ever
+lost ([obstacles.md](obstacles.md), section 4).
+
+
+### The question gate
+
+There are no practice places beside the way: the game is a game, not practice for school. Help
+after a mistake stays where the child is: at the obstacle (Piko's hint and try, the detour) and in
+the next rounds (smaller numbers). Skills that no automat can show by itself are asked at the
+**question gate** on the way home: one short question on a stage ([stages.md](stages.md)) or a
+practice sheet, before a village's door ([obstacles.md](obstacles.md), 2.14).
+
+## 5. World model
+
+### World and regions
+
+The world is the child's playground. It has **regions** (today meadow and forest); a region gives the look
+and its fruit (apples on the meadow, berries in the forest), which the seesaw uses.
+
+### Mission
+
+A mission is one round (`src/data/missions/piko-lost.json`): a region, a generated path network,
+a start (the child and the friend) and a goal (the ice-cream shop), and its state.
+
+The network is generated for every round from the learner model (`src/core/generator.js`). It is
+a chain of segments:
+
+- **village:** a node with a door and one automat inside, at the child's level.
+- **choice:** a crossing where the way splits. The **short route** has fewer places and one task
+  that stretches the child: a little harder than their level, or a skill they have not met yet
+  (an automat or a bridge right on the way); failing it is allowed. The **detour** goes out to
+  one side, has at least two places more and one task more: two easier tasks, preferably skills
+  the child already knows. Both meet again at a junction.
+
+**Size of a round = the least number of tasks on the way home.** It is measured in play
+(`src/core/stamina.js`): every child starts with 1. One round says little (one hard task, a parent
+who calls the child away), so the size looks at the last three rounds at this size. A round is
+*tired* when its second half had more trouble than the first, or took more than twice as long
+per task, or the child left it early after playing a task of it. Time is measured against the
+child's own usual time on that kind of obstacle (a ball bridge takes several times as long as a
+locker wall); a kind the child has played less than twice before is left out. The size shrinks by one when two
+of the last three rounds were tired, and grows by one after a round without trouble when none of
+them was tired. The first tasks on a new kind of obstacle are neither trouble nor time: they
+teach how it is played. The age only sets the upper limit (`maxByAge`: at 4 two tasks, at 5 three, at 6 four). The
+first two rounds are one village; then the template's `plans` say, by size, which segments a
+round has. Every round is checked (the short route has fewer places and fewer tasks, its task is
+not easier than the detour's, places keep their distance, ways do not cross, rivers only cross their
+own bridge); a round that fails is generated again.
+
+### Nodes and edges
+
+- **Nodes:** start (a signpost), goal (the ice-cream shop), village, crossing, junction.
+- **Edges:** a path (free) or a bridge (one obstacle). Edges work in both directions and stay
+  open once solved. "Short" means fewer places and fewer tasks, not a path that looks shorter.
+
+### Task
+
+A task belongs to an obstacle. It has a task type, a skill, a difficulty (the level) and its
+params; the task type is only the math (`src/tasks/`), the obstacle is the situation
+(`src/obstacles/`). New skills come as new task types; a task type names the obstacles it can be
+played on.
+
+### Learner model
+
+The learner model belongs to the child, not to the world: a level per skill, one skill tree,
+reviews, smaller numbers after trouble, traps and the size of a round. All of it is in
+[learner-model.md](learner-model.md). **The age plays no part in which skill or level comes**; it
+only sets how big a round may get.
+
+### Child profiles, play time and pages
+
+Parents create one profile per child: name, age (4 to 6), gender, picture (an animal or a photo),
+the friend (an animal and its name), language, and play minutes per day. The age only sets how big a round may get. Play time is
+checked only at the end of a round; "Play once more" on the parent page allows one more round
+today. All data stays on the device (localStorage); there is no account and no server. Because
+of that the game asks the browser to keep the data, the parent page warns when saving failed,
+and parents can save a copy of all profiles and progress as a file and load it back, also on
+another device.
+
+- **Landing page:** the children's pictures as big start buttons; the tap also unlocks sound.
+- **Parent page:** profiles, learning report, "play yourself" (a guest round), a station with one skill (the question as the gate asks it), one obstacle on its
+  own at any level, install as an app, technical notes.
+- **Game:** landscape, fullscreen where the device allows it.
+
+
+## 6. Extensibility
+
+- **Missions are templates:** today the way to the ice-cream shop; others can be added as data.
+- **Task types are building blocks:** a new kind of math is a new task type on an obstacle; a new
+  situation is a new obstacle ([architecture.md](architecture.md), checklists).
+- **Languages are files:** German, English and Nepali so far.
+- **Data, not code:** missions, regions, skills, obstacles, levels and lines are JSON.
+
+### Planned: split a complex task into a sub-network (not built yet)
+
+Later, a complex task on the short route can be broken into smaller sub-tasks, and the detour
+around it becomes an equal **sub-network** made of those sub-tasks instead of unrelated easy
+tasks. Example: the short route asks for "make 7 from 4 and 3" in one step; the sub-network asks
+for count 4, count 3, then put them together. It costs more tasks (rule 15 still holds), each a
+smaller step, and counts for the sub-skills and, at a lower weight, for the complex skill. While
+the other route is open, Piko does not give the answer away on either route.

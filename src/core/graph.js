@@ -1,0 +1,106 @@
+/**
+ * The path network of a mission.
+ *
+ * Nodes: { id, type: 'start'|'goal'|'village'|'crossing'|'junction', x, y, obstacles? }
+ * Edges: { id, from, to, type: 'path'|'bridge', length, requires: [taskId], obstacle? }
+ * Obstacle: { id, kind, taskId, reward, slide }
+ *
+ * An edge is open when every task in `requires` is solved. A bridge requires the task of its
+ * own obstacle, a path behind a village requires the tasks of the village's obstacles. Edges
+ * work in both directions and stay open once solved.
+ */
+export class Graph {
+  constructor({ nodes, edges }) {
+    this.nodes = new Map(nodes.map((n) => [n.id, n]));
+    this.edges = edges;
+  }
+
+  node(id) {
+    return this.nodes.get(id);
+  }
+
+  edgesOf(id) {
+    return this.edges.filter((e) => e.from === id || e.to === id);
+  }
+
+  other(edge, id) {
+    return edge.from === id ? edge.to : edge.from;
+  }
+
+  edgeBetween(a, b) {
+    return this.edges.find((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
+  }
+
+  /** Length of a route given as node ids. */
+  pathLength(path) {
+    return path.slice(1).reduce((sum, id, i) => sum + this.edgeBetween(path[i], id).length, 0);
+  }
+
+  isOpen(edge, solved) {
+    return (edge.requires ?? []).every((t) => solved.has(t));
+  }
+
+  /**
+   * Shortest route from `from` to `to`.
+   * Locked edges are allowed but cost a lot, so an open route is preferred.
+   * `avoidTask` makes every edge that requires that task impassable.
+   * Returns a list of node ids, or null.
+   */
+  findPath(from, to, { solved = new Set(), avoidTask = null, lockedCost = 1000 } = {}) {
+    const dist = new Map([[from, 0]]);
+    const prev = new Map();
+    const queue = new Set([from]);
+    while (queue.size) {
+      let cur = null;
+      for (const id of queue) if (cur === null || dist.get(id) < dist.get(cur)) cur = id;
+      queue.delete(cur);
+      if (cur === to) break;
+      for (const e of this.edgesOf(cur)) {
+        if (avoidTask && (e.requires ?? []).includes(avoidTask)) continue;
+        const nxt = this.other(e, cur);
+        const cost = dist.get(cur) + e.length + (this.isOpen(e, solved) ? 0 : lockedCost);
+        if (!dist.has(nxt) || cost < dist.get(nxt)) {
+          dist.set(nxt, cost);
+          prev.set(nxt, cur);
+          queue.add(nxt);
+        }
+      }
+    }
+    if (!dist.has(to)) return null;
+    const path = [to];
+    while (path[0] !== from) path.unshift(prev.get(path[0]));
+    return path;
+  }
+
+  /**
+   * The way home is free: a path from `from` to `to` on which every way is open and no place
+   * still has an unsolved task. Returns that path, or null.
+   */
+  freePath(from, to, solved) {
+    const path = this.findPath(from, to, { solved });
+    if (!path) return null;
+    const { walk } = this.walkable(path, solved);
+    if (walk.length !== path.length) return null;
+    const blocked = path.some((id) => this.openObstacle(id, solved));
+    return blocked ? null : path;
+  }
+
+  /** The first obstacle of a node that is not solved yet, or null. */
+  openObstacle(id, solved) {
+    return this.node(id)?.obstacles?.find((o) => !solved.has(o.taskId)) ?? null;
+  }
+
+  /**
+   * Splits a route at the first locked edge.
+   * Returns { walk: node ids that can be walked, blockedBy: edge or null }.
+   */
+  walkable(path, solved) {
+    const walk = [path[0]];
+    for (let i = 1; i < path.length; i++) {
+      const e = this.edgeBetween(path[i - 1], path[i]);
+      if (!this.isOpen(e, solved)) return { walk, blockedBy: e };
+      walk.push(path[i]);
+    }
+    return { walk, blockedBy: null };
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "levels": {
+    "1": { "total": [3, 5], "planks": 3, "marks": "both", "sign": false, "digits": false },
+    "2": { "total": [4, 6], "planks": 4, "marks": "left", "sign": true, "digits": false },
+    "3": { "total": [5, 8], "planks": 4, "marks": "none", "sign": true, "digits": true },
+    "4": { "total": [10, 10], "planks": 4, "marks": "none", "sign": true, "digits": true }
+  }
+}

@@ -1,0 +1,397 @@
+import { describe, it, expect } from 'vitest';
+import { generateMission, validateMission, minTasks, easedFor } from '../src/core/generator.js';
+import { maxSize } from '../src/core/stamina.js';
+import { createLearner } from '../src/core/learner.js';
+import { Graph } from '../src/core/graph.js';
+import { createCatalog } from '../src/core/catalog.js';
+import { dayNumber, recordTask } from '../src/core/learner.js';
+import { content } from '../src/content.js';
+import { matchAmount } from '../src/tasks/amounts/logic.js';
+import { patternRow } from '../src/tasks/pattern-row/logic.js';
+import obstacles from '../src/data/obstacles.json';
+import playthings from '../src/data/playthings.json';
+import template from '../src/data/missions/piko-lost.json';
+import skills from '../src/data/skills.json';
+import meadow from '../src/data/regions/meadow.json';
+import forest from '../src/data/regions/forest.json';
+
+const regions = { meadow, forest };
+// Two skills only, so the rules can be checked exactly: counting at the door, patterns on the planks.
+const catalog = createCatalog({ obstacles, playthings, taskTypes: [matchAmount, patternRow] });
+const DAY = dayNumber(new Date(2026, 0, 10));
+const gen = (learner, seed = 1, age, day = DAY) => generateMission({ template, regions, learner, catalog, skills, seed, age, day });
+
+// The round size is measured in play (stamina.js); here it is set as a child of that experience would have it.
+const learnerAt = (missions, levels = {}, size = missions >= 10 ? 3 : missions >= 4 ? 2 : 1) => {
+  const l = createLearner(skills);
+  l.missionsCompleted = missions;
+  l.stamina.size = size;
+  for (const [k, v] of Object.entries(levels)) l.skills[k].level = v;
+  return l;
+};
+const many = (fn, n = 200) => {
+  for (let seed = 0; seed < n; seed++) fn(seed);
+};
+
+describe('mission generator', () => {
+  it('starts the youngest with one village', () => {
+    many((seed) => {
+      const m = gen(learnerAt(0), seed);
+      expect(Object.keys(m.tasks)).toHaveLength(1);
+      expect(m.choices).toHaveLength(0);
+    }, 30);
+  });
+
+  it('has the size measured in play, at most what the age allows', () => {
+    for (const size of [1, 2, 3, 4])
+      for (const age of [4, 5, 6, undefined])
+        many((seed) => {
+          const m = gen(learnerAt(5, {}, size), seed, age);
+          expect(m.size, `size ${size}, age ${age}`).toBe(Math.min(size, maxSize(template, age)));
+        }, 10);
+    expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([2, 3, 4]);
+    // The first rounds are one village, whatever the size.
+    many((seed) => expect(gen(learnerAt(1, {}, 3), seed, 6).choices).toHaveLength(0), 10);
+    expect(gen(learnerAt(2)).choices).toHaveLength(1);
+  });
+
+  it('makes an eased task easier for every task type', () => {
+    expect(easedFor(matchAmount, 3, true)).toEqual({ difficulty: 3, eased: true }); // makes its own smaller numbers
+    expect(easedFor(patternRow, 3, true)).toEqual({ difficulty: 2, eased: true }); // played at the level below
+    expect(easedFor(patternRow, 1, true)).toEqual({ difficulty: 1, eased: true });
+    expect(easedFor(patternRow, 3, false)).toEqual({ difficulty: 3, eased: false });
+  });
+
+  it('every child starts with one village, whatever its age', () => {
+    for (const age of [4, 5, 6]) many((seed) => expect(Object.keys(gen(createLearner(skills), seed, age).tasks)).toHaveLength(1), 10);
+  });
+
+  it('every generated round is valid: fewer places on the short route, nothing overlaps', () => {
+    for (const missions of [0, 2, 4, 7, 10, 20])
+      many((seed) => {
+        const m = gen(learnerAt(missions, { count: (seed % 3) + 1, pattern: ((seed + 1) % 3) + 1 }), seed);
+        expect(validateMission(m), `missions ${missions}, seed ${seed}`).toEqual([]);
+      });
+  });
+
+  it('the short route has fewer places, the detour at least two more, and an easier task', () => {
+    many((seed) => {
+      const m = gen(learnerAt(7, { count: 3, pattern: 3 }), seed);
+      for (const ch of m.choices) {
+        expect(ch.detour.nodes.length - ch.short.nodes.length).toBeGreaterThanOrEqual(2);
+        for (const t of ch.detour.taskIds) expect(m.tasks[t].difficulty).toBeLessThan(m.tasks[ch.short.taskId].difficulty);
+      }
+    });
+  });
+
+  it('the short route is a stretch: a little harder than the child, or a new skill', () => {
+    many((seed) => {
+      const l = learnerAt(7, { count: 2, pattern: 1 });
+      l.skills.count.attempts = 3; // count is known, pattern still new
+      const m = gen(l, seed);
+      for (const ch of m.choices) {
+        const t = m.tasks[ch.short.taskId];
+        expect(t.role).toBe('stretch');
+        if (t.skill === 'count') expect(t.difficulty).toBe(3);
+        else expect(l.skills[t.skill].attempts).toBe(0);
+        for (const id of ch.detour.taskIds) {
+          expect(m.tasks[id].role).toBe('easy');
+          expect(m.tasks[id].difficulty).toBeLessThanOrEqual(l.skills[m.tasks[id].skill].level);
+        }
+      }
+      for (const t of Object.values(m.tasks).filter((x) => x.role === 'village')) expect(t.difficulty).toBe(l.skills[t.skill].level);
+    }, 100);
+  });
+
+  it('every round is valid when one skill is at its top level and another is new', () => {
+    for (const age of [4, 6])
+      many((seed) => {
+        const l = learnerAt(10, { count: 5 });
+        l.skills.count.attempts = 5;
+        const m = gen(l, seed, age);
+        expect(m.size).toBe(Math.min(3, maxSize(template, age)));
+        expect(validateMission(m)).toEqual([]);
+      }, 50);
+  });
+
+  it('the round size is the least number of tasks to the goal, and the detour costs more tasks', () => {
+    for (const missions of [0, 2, 4, 7, 10])
+      for (const age of [4, 5, 6])
+        many((seed) => {
+          const m = gen(learnerAt(missions), seed, age);
+          expect(m.minTasks).toBe(minTasks(m));
+          expect(m.minTasks).toBe(m.size);
+          expect(m.minTasks).toBe(missions < template.choiceFrom ? 1 : Math.min(learnerAt(missions).stamina.size, maxSize(template, age)));
+          for (const ch of m.choices) {
+            expect(ch.detour.taskIds.length).toBe(2);
+            // From the crossing to the join: the short route costs 1 task, the detour 2.
+            expect(minTasks(m, ch.crossing, ch.join)).toBe(1);
+          }
+          // Every detour costs one task more than its short route: the way over all detours
+          // needs minTasks + choices tasks; in all there are minTasks + 2 per choice.
+          expect(Object.keys(m.tasks)).toHaveLength(m.minTasks + 2 * m.choices.length);
+        }, 20);
+  });
+
+  it('the graph agrees: avoiding the short task leads over the detour with more places', () => {
+    many((seed) => {
+      const m = gen(learnerAt(4), seed);
+      const g = new Graph(m);
+      const all = new Set(Object.keys(m.tasks));
+      for (const ch of m.choices) {
+        const viaShort = g.findPath(ch.crossing, ch.join, { solved: all });
+        const viaDetour = g.findPath(ch.crossing, ch.join, { solved: all, avoidTask: ch.short.taskId });
+        expect(viaShort).toEqual(ch.short.nodes);
+        expect(viaDetour).toEqual(ch.detour.nodes);
+        expect(viaShort.length).toBeLessThan(viaDetour.length);
+      }
+    }, 100);
+  });
+
+  it('validateMission catches a broken rule', () => {
+    const m = gen(learnerAt(2), 3);
+    const ch = m.choices[0];
+    ch.detour.nodes = ch.short.nodes.slice(); // pretend the detour is as short
+    expect(validateMission(m).some((p) => p.includes('fewer places'))).toBe(true);
+    const m2 = gen(learnerAt(2), 3);
+    m2.choices[0].detour.taskIds = m2.choices[0].detour.taskIds.slice(0, 1); // detour as cheap as the short route
+    expect(validateMission(m2).some((p) => p.includes('more tasks'))).toBe(true);
+  });
+
+  it('is deterministic per seed and serialisable', () => {
+    const l = learnerAt(7);
+    expect(gen(l, 42)).toEqual(gen(l, 42));
+    expect(JSON.parse(JSON.stringify(gen(l, 42)))).toEqual(gen(l, 42));
+  });
+
+  it('the goal is unreachable until tasks are solved, then reachable', () => {
+    many((seed) => {
+      const m = gen(learnerAt(seed % 12), seed);
+      const g = new Graph(m);
+      const path = g.findPath(m.start, m.goal);
+      expect(g.walkable(path, new Set()).blockedBy).not.toBeNull();
+      const all = new Set(Object.keys(m.tasks));
+      expect(g.walkable(g.findPath(m.start, m.goal, { solved: all }), all).blockedBy).toBeNull();
+    }, 60);
+  });
+});
+
+describe('the size of a round', () => {
+  const node = (id) => ({ id });
+  const edge = (from, to, requires) => ({ id: `${from}-${to}`, from, to, requires });
+  it('counts a task once, however many ways it locks', () => {
+    const m = { start: 's', goal: 'g', nodes: ['s', 'a', 'b', 'g'].map(node), edges: [edge('s', 'a', ['x', 'y']), edge('a', 'g', ['x']), edge('s', 'b', ['z']), edge('b', 'g', ['w', 'v'])] };
+    expect(minTasks(m)).toBe(2);
+  });
+  it('keeps the dearer way to a place when its tasks open the rest', () => {
+    // To m: over p costs {p}, over q costs {q, r}. From m to the goal needs q and r.
+    // Over p: {p, q, r} = 3. Over q: {q, r} = 2.
+    const m = { start: 's', goal: 'g', nodes: ['s', 'p', 'q', 'm', 'g'].map(node), edges: [edge('s', 'p', ['p']), edge('p', 'm', []), edge('s', 'q', ['q', 'r']), edge('q', 'm', []), edge('m', 'g', ['q', 'r'])] };
+    expect(minTasks(m)).toBe(2);
+  });
+  it('a goal that cannot be reached costs Infinity', () => {
+    expect(minTasks({ start: 's', goal: 'g', nodes: [node('s'), node('g')], edges: [] })).toBe(Infinity);
+  });
+});
+
+describe('nodes, obstacles and playthings', () => {
+  it('a village holds its obstacle, a bridge is one; each has a task it can carry and a slide behind it', () => {
+    const kinds = { node: new Set(), bridge: new Set() };
+    many((seed) => {
+      const m = gen(learnerAt(10, { count: 2, pattern: 2 }), seed);
+      const found = [];
+      for (const n of m.nodes) {
+        if (n.type === 'village') expect(n.obstacles.length).toBeGreaterThanOrEqual(1);
+        else expect(n.obstacles).toBeUndefined();
+        for (const o of n.obstacles ?? []) found.push(['node', o, n.id]);
+      }
+      for (const e of m.edges) {
+        expect(Boolean(e.obstacle)).toBe(e.type === 'bridge');
+        if (e.obstacle) found.push(['bridge', e.obstacle, e.id]);
+      }
+      expect(found.map(([, o]) => o.taskId).sort()).toEqual(Object.keys(m.tasks).sort());
+      for (const [at, o, where] of found) {
+        const t = m.tasks[o.taskId];
+        expect(obstacles[o.kind].at).toBe(at);
+        expect(t.obstacle).toBe(o.kind);
+        expect(t.at).toBe(where);
+        expect(catalog.taskType(t.type).obstacles).toContain(o.kind);
+        expect(o.reward).toBe('slide');
+        expect(playthings.slide.kinds).toContain(o.slide);
+        kinds[at].add(`${o.kind}:${t.type}`);
+      }
+    });
+    // Amounts belong in the villages, rows on the bridges.
+    expect([...kinds.node]).toEqual(['door:match-amount']);
+    expect([...kinds.bridge]).toEqual(['planks:pattern-row']);
+  });
+
+  it('the last obstacle of every village is an automat with a door', () => {
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: learnerAt(seed % 12, { count: 2 }), catalog: content.catalog, skills, seed, age: 6, day: DAY });
+      for (const n of m.nodes.filter((x) => x.type === 'village')) expect(['door', 'flash', 'funnels', 'sorter', 'scale', 'lockers', 'change', 'gate', 'knock', 'plugs', 'train', 'lift', 'eggs', 'jars']).toContain(n.obstacles.at(-1).kind);
+      expect(validateMission(m)).toEqual([]);
+    });
+  });
+
+  it('there are 7 to 10 kinds of slide and the rounds use them all', () => {
+    expect(playthings.slide.kinds.length).toBeGreaterThanOrEqual(7);
+    expect(playthings.slide.kinds.length).toBeLessThanOrEqual(10);
+    const used = new Set();
+    many((seed) => {
+      const m = gen(learnerAt(10), seed);
+      for (const n of m.nodes) for (const o of n.obstacles ?? []) used.add(o.slide);
+      for (const e of m.edges) if (e.obstacle) used.add(e.obstacle.slide);
+    });
+    expect([...used].sort()).toEqual([...playthings.slide.kinds].sort());
+  });
+});
+
+describe('learned things come back, and struggling makes the numbers smaller', () => {
+  const learned = () => {
+    const l = learnerAt(7, { count: 2 });
+    l.skills.count.attempts = 6;
+    l.skills.count.review = { level: 1, step: 0, due: DAY };
+    return l;
+  };
+
+  it('a level that is due again is asked on the easy detour', () => {
+    let rounds = 0;
+    many((seed) => {
+      const m = gen(learned(), seed);
+      const reviews = Object.values(m.tasks).filter((t) => t.review);
+      expect(reviews.length).toBeLessThanOrEqual(1); // once per round
+      for (const t of reviews) {
+        expect(t.skill).toBe('count');
+        expect(t.difficulty).toBe(1);
+      }
+      if (m.choices.length) {
+        rounds += 1;
+        expect(reviews.map((t) => t.role)).toEqual(['easy']);
+      }
+    }, 100);
+    expect(rounds).toBeGreaterThan(50);
+  });
+
+  it('nothing comes back before it is due', () => {
+    many((seed) => {
+      const m = gen(learned(), seed, undefined, DAY - 1);
+      expect(Object.values(m.tasks).some((t) => t.review)).toBe(false);
+    }, 50);
+  });
+
+  it('a small round without a detour brings it back at a village, every second round', () => {
+    const l = learned();
+    l.missionsCompleted = 0;
+    many((seed) => {
+      expect(gen(l, seed).choices).toEqual([]);
+      expect(Object.values(gen(l, seed).tasks).filter((t) => t.review)).toHaveLength(1);
+    }, 50);
+    // The round before brought one back: this round skips it.
+    recordTask(l, skills, { skill: 'count', difficulty: 1, solved: true, review: true }, new Date(2026, 0, 10));
+    l.skills.count.review = { level: 1, step: 0, due: DAY };
+    l.missionsCompleted = 1;
+    many((seed) => {
+      expect(gen(l, seed).choices).toEqual([]);
+      expect(Object.values(gen(l, seed).tasks).some((t) => t.review)).toBe(false);
+    }, 50);
+  });
+
+  it('after two failed tasks the task at the child\'s level is eased; a stretch never is', () => {
+    const l = learnerAt(4, { count: 2 });
+    for (let i = 0; i < 2; i++) recordTask(l, skills, { skill: 'count', difficulty: 2, solved: false, maxHelp: 4 }, new Date(2026, 0, 9));
+    many((seed) => {
+      for (const t of Object.values(gen(l, seed).tasks).filter((x) => x.skill === 'count')) {
+        expect(t.eased, `${t.role} at ${t.difficulty}`).toBe(t.difficulty === 2);
+        if (t.eased) expect(t.params.target).toBeLessThanOrEqual(3); // level 2 asks 2 to 5, eased 2 to 3
+      }
+    }, 100);
+  });
+});
+
+describe('task logic', () => {
+  it('pattern bridge offers every needed token and gaps match the pattern', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const m = gen(learnerAt(7, { pattern: (seed % 3) + 1 }), seed);
+      for (const t of Object.values(m.tasks).filter((x) => x.type === 'pattern-row'))
+        for (const gap of t.params.gaps) expect(t.params.choices).toContain(t.params.sequence[gap]);
+    }
+  });
+});
+
+describe('the magic machine on the stone bridge', () => {
+  const machineTasks = (learner, age, n = 300) => {
+    const found = [];
+    for (let seed = 0; seed < n; seed++) {
+      const m = generateMission({ template, regions, learner, catalog: content.catalog, skills, seed, age, day: DAY });
+      expect(validateMission(m)).toEqual([]);
+      found.push(...Object.values(m.tasks).filter((t) => t.machine));
+    }
+    return found;
+  };
+  const withShapes = (level, review = null) => {
+    const l = learnerAt(12, { count: 2 });
+    l.skills.shapes.level = level;
+    l.skills.shapes.attempts = 8;
+    l.skills.shapes.review = review;
+    return l;
+  };
+
+  it('never comes before the child has learned the stone bridge without it', () => {
+    expect(machineTasks(withShapes(1), 6)).toEqual([]);
+  });
+
+  it('comes at a level of the stone bridge the child has learned, as the short, harder way', () => {
+    const found = machineTasks(withShapes(2, { level: 1, step: 0, due: DAY + 2 }), 5);
+    expect(found.length).toBeGreaterThan(0);
+    for (const t of found) {
+      expect(t).toMatchObject({ obstacle: 'stones', skill: 'shapes', difficulty: 1, role: 'stretch', machine: { kind: 'magic', level: 1 } });
+      expect(t.params.machine.rules.map((r) => r.feature)).toEqual(['color']);
+    }
+  });
+
+  it('two machines one behind the other at level 3 of the machine, whatever the age', () => {
+    const l = withShapes(3, { level: 2, step: 0, due: DAY + 2 });
+    l.skills.transform.level = 3;
+    for (const age of [4, 6]) {
+      const found = machineTasks(l, age);
+      expect(found.length).toBeGreaterThan(0);
+      expect(found.every((t) => t.machine.level === 3 && t.params.machine.rules.length === 2)).toBe(true);
+    }
+  });
+
+  it('after the machine failed twice today, the bridge comes without it for the rest of the day', () => {
+    const l = withShapes(2, { level: 1, step: 0, due: DAY + 2 });
+    l.history.push(...[1, 2].map(() => ({ skill: 'transform', solved: false, maxHelp: 4, day: DAY })));
+    expect(machineTasks(l, 5)).toEqual([]);
+    for (const r of l.history) r.day = DAY - 1;
+    expect(machineTasks(l, 5).length).toBeGreaterThan(0);
+  });
+});
+
+describe('the minus-1 machine at the stairs and the lift', () => {
+  const minusTasks = (learner, age, n = 300) => {
+    const found = [];
+    for (let seed = 0; seed < n; seed++) {
+      const m = generateMission({ template, regions, learner, catalog: content.catalog, skills, seed, age, day: DAY });
+      expect(validateMission(m)).toEqual([]);
+      found.push(...Object.values(m.tasks).filter((t) => t.machine?.kind === 'minus'));
+    }
+    return found;
+  };
+  const withStairs = () => {
+    const l = learnerAt(12, { count: 2 });
+    Object.assign(l.skills['order-size'], { level: 2, attempts: 8, review: { level: 1, step: 0, due: DAY + 2 } });
+    l.skills.transform.level = 3;
+    return l;
+  };
+
+  it('comes at a level of the stairs the child has learned, always as one machine, whatever the age', () => {
+    const found = minusTasks(withStairs(), 4);
+    expect(found.length).toBeGreaterThan(0);
+    for (const t of found) {
+      expect(t).toMatchObject({ obstacle: 'stairs', skill: 'order-size', difficulty: 1, role: 'stretch', machine: { kind: 'minus', level: 1 } });
+      expect(t.params.machine.rules).toEqual([{ feature: 'len', add: -1, min: 1 }]);
+    }
+  });
+});

@@ -1,0 +1,67 @@
+import { describe, it, expect } from 'vitest';
+import { exportData, importData, isBackup, keepData, PREFIX, BACKUP_KIND } from '../src/core/storage.js';
+
+/** A stand-in for localStorage that holds at most `room` characters of values. */
+function fakeStore(entries = {}, room = Infinity) {
+  const map = new Map(Object.entries(entries));
+  const used = () => [...map.values()].reduce((n, v) => n + v.length, 0);
+  return {
+    get length() {
+      return map.size;
+    },
+    key: (i) => [...map.keys()][i] ?? null,
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem(k, v) {
+      if (used() - (map.get(k)?.length ?? 0) + String(v).length > room) throw new Error('QuotaExceededError');
+      map.set(k, String(v));
+    },
+    removeItem: (k) => map.delete(k),
+    map,
+  };
+}
+
+describe('a copy of the progress as a file', () => {
+  it('holds every key of the game and nothing else', () => {
+    const store = fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]', [`${PREFIX}learner.a`]: '{"version":4}', other: 'x' });
+    const copy = exportData(store, new Date('2026-12-15T10:00:00Z'));
+    expect(copy).toEqual({ kind: BACKUP_KIND, version: 1, at: '2026-12-15T10:00:00.000Z', data: { profiles: [{ id: 'a' }], 'learner.a': { version: 4 } } });
+    expect(isBackup(JSON.parse(JSON.stringify(copy)))).toBe(true);
+  });
+
+  it('leaves out a value that cannot be read, and still saves the rest', () => {
+    const copy = exportData(fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]', [`${PREFIX}learner.a`]: '{"version":' }));
+    expect(copy.data).toEqual({ profiles: [{ id: 'a' }] });
+  });
+
+  it('brings back exactly the copy', () => {
+    const copy = exportData(fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]' }));
+    const store = fakeStore({ [`${PREFIX}profiles`]: '[]', [`${PREFIX}learner.b`]: '{}', other: 'x' });
+    expect(importData(copy, store)).toBe(true);
+    expect(Object.fromEntries(store.map)).toEqual({ [`${PREFIX}profiles`]: '[{"id":"a"}]', other: 'x' });
+  });
+
+  it('a file that is not a copy changes nothing', () => {
+    const store = fakeStore({ [`${PREFIX}profiles`]: '[]' });
+    for (const bad of [null, {}, { kind: 'other', data: {} }, { kind: BACKUP_KIND, data: [] }]) expect(importData(bad, store)).toBe(false);
+    expect(Object.fromEntries(store.map)).toEqual({ [`${PREFIX}profiles`]: '[]' });
+  });
+
+  it('when there is no room, what was there stays', () => {
+    const copy = exportData(fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]', [`${PREFIX}learner.a`]: JSON.stringify({ history: 'x'.repeat(50) }) }));
+    const store = fakeStore({ [`${PREFIX}profiles`]: '[]', [`${PREFIX}learner.b`]: '{}' }, 40);
+    expect(importData(copy, store)).toBe(false);
+    expect(Object.fromEntries(store.map)).toEqual({ [`${PREFIX}profiles`]: '[]', [`${PREFIX}learner.b`]: '{}' });
+  });
+});
+
+describe('asking the browser to keep the data', () => {
+  it('asks only when it does not keep it already, and copes without the API', async () => {
+    let asked = 0;
+    expect(await keepData({ persisted: async () => true, persist: async () => (asked++, true) })).toBe(true);
+    expect(asked).toBe(0);
+    expect(await keepData({ persisted: async () => false, persist: async () => (asked++, false) })).toBe(false);
+    expect(asked).toBe(1);
+    expect(await keepData(undefined)).toBe(false);
+    expect(await keepData({ persist: async () => { throw new Error('no'); } })).toBe(false);
+  });
+});

@@ -1,0 +1,8 @@
+{
+  "colors": "basic",
+  "levels": {
+    "1": { "rows": 1, "cols": 3, "kinds": "colors", "count": 2, "extra": 0 },
+    "2": { "rows": 1, "cols": 4, "kinds": "colorsOrShapes", "count": 3, "extra": 1 },
+    "3": { "rows": 2, "cols": 3, "kinds": "both", "count": 4, "extra": 1 }
+  }
+}

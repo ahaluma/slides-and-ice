@@ -1,0 +1,5 @@
+/* A stage of the stations in a practice pavilion (station/stage.js): it fills the layer, the way back on top. */
+@font-face { font-family: Fredoka; src: url('../stages/fonts/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+.u-stage { position: absolute; inset: 0; overflow: hidden; background: #a6dbfa; }
+.u-stage > .u-stage-root { position: absolute; inset: 0; }
+.u-stage > .u-home { position: absolute; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }

@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "wagons": 3, "max": 3, "display": "train", "from": "left" },
+    "2": { "wagons": 5, "max": 5, "display": "digit", "from": "left" },
+    "3": { "wagons": 5, "max": 5, "display": "digit", "from": "right" }
+  }
+}

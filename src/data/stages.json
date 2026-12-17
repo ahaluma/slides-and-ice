@@ -1,0 +1,171 @@
+{
+  "_": "Which skills a station (the question gate, the parents' probe) plays on a stage (src/stages/) instead of sheets, and what each level asks there. levels[i] is the game's level i + 1: the steps of the stage (asked in turn). At the cookie tray also how many cookies, and for making the same how many lie on the red plate; at the other stages `at`, the stage's own level (0 to 2) for those steps. src/core/stages.js reads it; docs/stages.md explains it.",
+  "count": { "stage": "cookies", "levels": [
+    { "steps": ["count"], "cookies": [2, 3] },
+    { "steps": ["count"], "cookies": [2, 5] },
+    { "steps": ["count"], "cookies": [4, 6] },
+    { "steps": ["count"], "cookies": [6, 10] },
+    { "steps": ["count"], "cookies": [6, 10] }
+  ] },
+  "compare-sets": { "stage": "cookies", "levels": [
+    { "steps": ["same", "compare"], "cookies": [3, 5] },
+    { "steps": ["same", "compare"], "cookies": [3, 6] },
+    { "steps": ["same", "compare"], "cookies": [4, 8] }
+  ] },
+  "one-to-one": { "stage": "cookies", "levels": [
+    { "steps": ["match"], "red": [2, 3] },
+    { "steps": ["match"], "red": [3, 5] },
+    { "steps": ["match"], "red": [4, 5] }
+  ] },
+  "take-away": { "stage": "cookies", "levels": [
+    { "steps": ["take", "left"], "cookies": [3, 5] },
+    { "steps": ["take", "left"], "cookies": [4, 7] },
+    { "steps": ["take", "left"], "cookies": [5, 10] }
+  ] },
+  "one-more": { "stage": "cookies", "levels": [
+    { "steps": ["add", "take"], "cookies": [2, 4] },
+    { "steps": ["add", "take"], "cookies": [3, 6] },
+    { "steps": ["add", "take"], "cookies": [4, 9] }
+  ] },
+  "share": { "stage": "cookies", "levels": [
+    { "steps": ["share"], "cookies": [3, 6] },
+    { "steps": ["share"], "cookies": [4, 8] },
+    { "steps": ["share"], "cookies": [6, 10] }
+  ] },
+  "complete": { "stage": "cookies", "levels": [
+    { "steps": ["fill5"], "cookies": [5, 5] },
+    { "steps": ["fill5"], "cookies": [5, 5] },
+    { "steps": ["fill5"], "cookies": [5, 5] },
+    { "steps": ["fill10"], "cookies": [10, 10] }
+  ] },
+  "five-friends": { "stage": "cookies", "levels": [
+    { "steps": ["fill5", "hidden5"], "cookies": [5, 5] },
+    { "steps": ["fill5", "hidden5"], "cookies": [5, 5] },
+    { "steps": ["fill5", "hidden5"], "cookies": [5, 5] }
+  ] },
+  "ten-friends": { "stage": "cookies", "levels": [
+    { "steps": ["fill10", "hidden10"], "cookies": [10, 10] },
+    { "steps": ["fill10", "hidden10"], "cookies": [10, 10] },
+    { "steps": ["fill10", "hidden10"], "cookies": [10, 10] }
+  ] },
+  "subitize": { "stage": "buttons", "levels": [
+    { "steps": ["glance"], "at": 0 },
+    { "steps": ["glance"], "at": 1 },
+    { "steps": ["glance"], "at": 2 }
+  ] },
+  "conserve": { "stage": "buttons", "levels": [
+    { "steps": ["keep"], "at": 0 },
+    { "steps": ["keep"], "at": 1 },
+    { "steps": ["keep"], "at": 2 }
+  ] },
+  "five-frame": { "stage": "buttons", "levels": [
+    { "steps": ["fives"], "at": 0 },
+    { "steps": ["fives"], "at": 1 },
+    { "steps": ["fives"], "at": 2 }
+  ] },
+  "number-sequence": { "stage": "bus", "levels": [
+    { "steps": ["path"], "at": 0 },
+    { "steps": ["path"], "at": 1 },
+    { "steps": ["path"], "at": 1 }
+  ] },
+  "count-back": { "stage": "bus", "levels": [
+    { "steps": ["path"], "at": 2 },
+    { "steps": ["path"], "at": 2 },
+    { "steps": ["path"], "at": 2 }
+  ] },
+  "numerals": { "stage": "machine", "levels": [
+    { "steps": ["numeral"], "at": 0 },
+    { "steps": ["numeral"], "at": 1 },
+    { "steps": ["numeral"], "at": 2 }
+  ] },
+  "ordinal": { "stage": "toyroom", "levels": [
+    { "steps": ["ordinal"], "at": 0 },
+    { "steps": ["ordinal"], "at": 1 },
+    { "steps": ["ordinal"], "at": 2 }
+  ] },
+  "position": { "stage": "toyroom", "levels": [
+    { "steps": ["where", "side"], "at": 0 },
+    { "steps": ["where", "front", "side"], "at": 1 },
+    { "steps": ["where", "front", "side"], "at": 2 }
+  ] },
+  "pattern": { "stage": "beads", "levels": [
+    { "steps": ["next"], "at": 0 },
+    { "steps": ["next", "gap"], "at": 1 },
+    { "steps": ["gap", "long", "core"], "at": 2 }
+  ] },
+  "shapes": { "stage": "workbench", "levels": [
+    { "steps": ["fit"], "at": 0 },
+    { "steps": ["fit", "compose"], "at": 1 },
+    { "steps": ["fit", "compose"], "at": 2 }
+  ] },
+  "order-size": { "stage": "workbench", "levels": [
+    { "steps": ["order"], "at": 0 },
+    { "steps": ["order"], "at": 1 },
+    { "steps": ["order"], "at": 2 }
+  ] },
+  "length": { "stage": "workbench", "levels": [
+    { "steps": ["reach", "measure"], "at": 0 },
+    { "steps": ["reach", "measure"], "at": 1 },
+    { "steps": ["reach", "measure"], "at": 2 }
+  ] },
+  "symmetry": { "stage": "blocks", "levels": [
+    { "steps": ["mirror"], "at": 0 },
+    { "steps": ["mirror"], "at": 1 },
+    { "steps": ["mirror"], "at": 2 }
+  ] },
+  "chance": { "stage": "blocks", "levels": [
+    { "steps": ["chance"], "at": 0 },
+    { "steps": ["chance"], "at": 1 },
+    { "steps": ["chance"], "at": 2 }
+  ] },
+  "weight": { "stage": "workbench", "levels": [
+    { "steps": ["weigh"], "at": 0 },
+    { "steps": ["weigh"], "at": 1 },
+    { "steps": ["weigh"], "at": 2 }
+  ] },
+  "capacity": { "stage": "workbench", "levels": [
+    { "steps": ["pour"], "at": 0 },
+    { "steps": ["pour"], "at": 1 },
+    { "steps": ["pour"], "at": 2 }
+  ] },
+  "solids": { "stage": "blocks", "levels": [
+    { "steps": ["solids"], "at": 0 },
+    { "steps": ["solids"], "at": 1 },
+    { "steps": ["solids"], "at": 2 }
+  ] },
+  "money": { "stage": "machine", "levels": [
+    { "steps": ["money"], "at": 0 },
+    { "steps": ["money"], "at": 1 },
+    { "steps": ["money"], "at": 2 }
+  ] },
+  "clock": { "stage": "bus", "levels": [
+    { "steps": ["clock"], "at": 0 },
+    { "steps": ["clock"], "at": 1 },
+    { "steps": ["clock"], "at": 2 }
+  ] },
+  "difference": { "stage": "buttons", "levels": [
+    { "steps": ["diff"], "at": 0 },
+    { "steps": ["diff"], "at": 1 },
+    { "steps": ["diff"], "at": 2 }
+  ] },
+  "estimate": { "stage": "buttons", "levels": [
+    { "steps": ["guess"], "at": 0 },
+    { "steps": ["guess"], "at": 1 },
+    { "steps": ["guess"], "at": 2 }
+  ] },
+  "pattern-copy": { "stage": "beads", "levels": [
+    { "steps": ["copy"], "at": 0 },
+    { "steps": ["copy"], "at": 1 },
+    { "steps": ["copy"], "at": 2 }
+  ] },
+  "pattern-transfer": { "stage": "beads", "levels": [
+    { "steps": ["transfer"], "at": 0 },
+    { "steps": ["transfer"], "at": 1 },
+    { "steps": ["transfer"], "at": 2 }
+  ] },
+  "first-then": { "stage": "toyroom", "levels": [
+    { "steps": ["order"], "at": 0 },
+    { "steps": ["order"], "at": 1 },
+    { "steps": ["order"], "at": 2 }
+  ] }
+}

@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "topMin": 5, "topMax": 5, "missing": 1, "below": false, "dots": true, "choices": 2 },
+    "2": { "topMin": 6, "topMax": 8, "missing": 1, "below": true, "dots": false, "choices": 3 },
+    "3": { "topMin": 10, "topMax": 10, "missing": 2, "below": false, "dots": false, "choices": 3 }
+  }
+}

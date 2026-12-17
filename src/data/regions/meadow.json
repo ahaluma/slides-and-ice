@@ -1,0 +1,37 @@
+{
+  "id": "meadow",
+  "ground": [
+    9420133,
+    9881451
+  ],
+  "path": 15259322,
+  "water": 6538981,
+  "decorations": [
+    {
+      "kind": "flower",
+      "colors": [
+        16765495,
+        16738922,
+        16777215,
+        13369599
+      ]
+    },
+    {
+      "kind": "bush",
+      "colors": [
+        5418306,
+        6738012
+      ]
+    }
+  ],
+  "source": {
+    "id": "apple-tree",
+    "kind": "tree",
+    "crown": 4431943,
+    "item": {
+      "color": 15022389,
+      "shape": "apple",
+      "id": "apple"
+    }
+  }
+}

@@ -1,0 +1,223 @@
+/*
+ * Landing page and parent area, in the look of the game map: a sunny meadow, round shapes,
+ * strong colours, sand and wood, soft shadows on the ground. Portrait first, one column.
+ */
+:root {
+  --grass-top: #b4e283;
+  --grass: #93d86f;
+  --grass-low: #6fc25a;
+  --meadow: #93d86f;
+  --leaf-dark: #2f7a3e;
+  --ink: #2f3a33;
+  --muted: #6d7a6b;
+  --primary: #43b05c;
+  --primary-dark: #2f8a45;
+  --sand: #f6dfa8;
+  --sand-dark: #d9b874;
+  --sand-light: #fff6d8;
+  --cream: #fff8ec;
+  --wood: #c98a4c;
+  --wood-dark: #8a5a2f;
+  --door: #f7764e;
+  --door-dark: #c94a2c;
+  --shadow: rgba(29, 90, 42, 0.2);
+  --radius: 24px;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--grass); }
+body.mode-page { overflow-y: auto; -webkit-overflow-scrolling: touch; background: linear-gradient(180deg, var(--grass-top) 0%, var(--grass) 50%, var(--grass-low) 100%) fixed; }
+html:has(body.mode-game), body.mode-game { overscroll-behavior: none; }
+body.mode-game { overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body.mode-game .page, body.mode-game .meadow { display: none !important; }
+
+#game { position: fixed; inset: 0; }
+#game[hidden] { display: none; }
+
+/* The meadow behind the pages: soft patches, trees and bushes at the edges, flowers. */
+.meadow { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.meadow .patch { position: absolute; border-radius: 50%; filter: blur(18px); }
+.meadow .patch.a { left: -10%; top: 6%; width: 70%; height: 22%; background: #d2f0a0; opacity: 0.55; }
+.meadow .patch.b { right: -14%; top: 48%; width: 70%; height: 24%; background: #c6ec98; opacity: 0.5; }
+.meadow .patch.c { left: -6%; bottom: -4%; width: 80%; height: 20%; background: #5fb552; opacity: 0.35; }
+.meadow .piece { position: absolute; transform: translate(-50%, -100%); }
+.meadow .piece svg { display: block; width: 100%; height: auto; }
+.meadow .flower { transform: translate(-50%, -50%); }
+/* On the parent area the meadow stays at the edges, behind the cards. */
+body:has(#parents:not([hidden])) .meadow .piece:not(.flower) { opacity: 0.85; }
+
+.page { position: relative; z-index: 1; min-height: 100%; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.page[hidden] { display: none; }
+.column { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+h1, h2 { margin: 0; }
+h2 { font-size: 1.15rem; margin-bottom: 10px; }
+p { margin: 0 0 8px; line-height: 1.45; }
+.muted { color: var(--muted); }
+.error { color: var(--door-dark); min-height: 1em; }
+.ok { color: var(--primary-dark); min-height: 1em; }
+.warn { color: #b35a00; }
+.good { color: var(--primary-dark); font-weight: 700; }
+
+/* ---------- Landing ---------- */
+#landing .column { align-items: center; text-align: center; min-height: calc(100vh - 40px); min-height: calc(100dvh - 40px); gap: 14px; }
+.hero { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 4px; margin-top: 8px; }
+.sign { position: relative; padding-bottom: 46px; }
+.sign::before, .sign::after { content: ''; position: absolute; bottom: 0; width: 12px; height: 70px; border-radius: 6px; background: #a8703f; z-index: -1; }
+.sign::before { left: 26%; }
+.sign::after { right: 26%; }
+.sign h1 { position: relative; font-size: 2.9rem; line-height: 1; font-weight: 800; letter-spacing: 1px; color: var(--wood-dark); background: var(--cream); border: 7px solid #b9783f; border-radius: 20px; padding: 10px 26px 12px; box-shadow: 0 6px 0 #8a5a2f, 0 14px 0 -4px var(--shadow); }
+.piko { width: 128px; margin-bottom: 6px; }
+/* A phone held upright is narrower than the sign and the ice cream side by side: both shrink, so
+   nothing is cut off at the left and the page does not scroll sideways. */
+@media (max-width: 480px) {
+  .hero { max-width: 100%; }
+  .sign h1 { font-size: clamp(1.7rem, 8.4vw, 2.9rem); padding: 8px 16px 10px; border-width: 6px; }
+  .piko { width: clamp(76px, 22vw, 128px); }
+}
+.piko svg { display: block; width: 100%; height: auto; overflow: visible; }
+.piko .hop { animation: hop 2.4s ease-in-out infinite; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-14px); } }
+.tagline { position: relative; font-size: 1.05rem; font-weight: 600; background: var(--cream); border-radius: var(--radius); padding: 12px 18px; margin: 4px 0 0; max-width: 340px; box-shadow: 0 4px 0 var(--shadow); }
+.tagline::before { content: ''; position: absolute; top: -12px; right: 22%; border: 12px solid transparent; border-top: 0; border-bottom-color: var(--cream); }
+.choose { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: auto 0; padding: 8px 0; }
+.who { color: #fff; font-size: 1.5rem; font-weight: 800; text-shadow: 0 2px 0 var(--leaf-dark), 0 0 12px rgba(29, 90, 42, 0.35); }
+.players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
+.player { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.player .stand { position: absolute; top: 104px; width: 150px; left: 50%; transform: translateX(-50%); }
+.player .stand svg { display: block; width: 100%; height: auto; }
+.player .avatar { position: relative; width: 128px; height: 128px; border: 6px solid #fff; box-shadow: 0 6px 0 rgba(29, 90, 42, 0.25); animation: bob 2.6s ease-in-out infinite; }
+.player:nth-child(2n) .avatar { animation-delay: -1.3s; }
+.player:active .avatar { transform: scale(0.94); }
+.player .name { position: relative; margin-top: 16px; font-size: 1.2rem; font-weight: 800; color: var(--ink); background: var(--cream); border-radius: 999px; padding: 4px 16px; box-shadow: 0 3px 0 var(--shadow); }
+.player.sleeping .avatar { filter: grayscale(0.6) brightness(0.85); animation: none; }
+.player .moon { position: absolute; top: -6px; right: -6px; width: 48px; height: 48px; z-index: 1; }
+.player .moon svg { width: 100%; height: 100%; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .player .avatar, .piko .hop { animation: none; } }
+.empty { background: var(--cream); border-radius: var(--radius); padding: 14px 18px; box-shadow: 0 4px 0 var(--shadow); max-width: 340px; }
+.hint { font-size: 0.9rem; background: var(--cream); border-radius: 14px; padding: 8px 12px; }
+.foot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.foot .row { flex-wrap: wrap; justify-content: center; align-items: center; }
+.foot .row .btn { flex: none; }
+
+.avatar { display: block; border-radius: 50%; overflow: hidden; background: #bfeaff; flex: none; }
+.avatar svg, .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.avatar.small { width: 64px; height: 64px; border: 4px solid #fff; box-shadow: 0 3px 0 var(--shadow); }
+
+/* ---------- Buttons: round, with a "foot" like the pieces of the game ---------- */
+.btn { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 12px 22px; min-height: 48px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; -webkit-tap-highlight-color: transparent; }
+a.btn { text-decoration: none; }
+.btn.primary { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-dark); }
+.btn.secondary { background: var(--sand); color: #6b4a1f; box-shadow: 0 4px 0 var(--sand-dark); }
+.btn.danger { background: #ffe4dc; color: var(--door-dark); box-shadow: 0 4px 0 #f2b7a6; }
+.btn.link { background: var(--cream); color: var(--ink); box-shadow: 0 4px 0 var(--shadow); font-weight: 600; }
+.btn .icon { width: 18px; height: 18px; color: var(--wood); display: inline-flex; }
+.btn .icon svg { width: 100%; height: 100%; }
+.btn.back { width: 52px; height: 52px; min-height: 0; padding: 0; flex: none; background: #fff; color: var(--door); box-shadow: 0 4px 0 var(--shadow); }
+.btn.back svg { width: 26px; height: 26px; }
+.btn.wide { width: 100%; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+
+/* ---------- Parent area ---------- */
+body.mode-page #parents { min-height: 100vh; }
+.bar { max-width: 560px; margin: 0 auto 14px; display: flex; align-items: center; gap: 12px; }
+.bar h1 { font-size: 1.4rem; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 2px 0 var(--leaf-dark); }
+#parents .column { max-width: 560px; }
+.card { background: var(--cream); border-radius: var(--radius); padding: 18px; box-shadow: 0 5px 0 var(--shadow); }
+/* Headings that stand on the meadow get a cream pill: white letters on light green were hard to read. */
+#parents section:not(.card) > h2 { display: inline-block; color: var(--wood-dark); background: var(--cream); border-radius: 999px; padding: 4px 14px; box-shadow: 0 3px 0 var(--shadow); }
+#parents .card h2 { color: var(--wood-dark); }
+section > .card + .card { margin-top: 12px; }
+.profile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.profile .grow { flex: 1; min-width: 140px; }
+.profile strong { font-size: 1.15rem; }
+.profile .actions { display: flex; gap: 10px; width: 100%; }
+.profile .actions .btn { flex: 1; }
+.notes { margin: 0; padding-left: 20px; line-height: 1.45; }
+.notes li + li { margin-top: 8px; }
+.notes li::marker { color: var(--wood); }
+.gate-question { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.gate-input { display: block; font-size: 1.8rem; font-weight: 700; text-align: center; padding: 10px; border-radius: 16px; border: 3px solid var(--sand-dark); background: #fff; min-width: 6ch; }
+/* Our own number pad: the phone's keyboard would cover the whole page. */
+.pad { display: grid; grid-template-columns: repeat(6, minmax(40px, 56px)); gap: 8px; width: 100%; justify-content: center; }
+.pad-key { font: inherit; font-size: 1.5rem; font-weight: 700; height: 56px; padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--wood-dark); box-shadow: 0 4px 0 var(--shadow); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pad-key:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.pad-ok { background: var(--primary); color: #fff; }
+.gate { display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
+
+.form { display: flex; flex-direction: column; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; }
+.label { font-weight: 700; color: var(--wood-dark); }
+.field input[type=text], .field select { font: inherit; font-size: 16px; padding: 10px 14px; border-radius: 14px; border: 3px solid var(--sand); background: #fff; min-height: 48px; color: var(--ink); }
+.field input[type=text]:focus, .field select:focus { outline: none; border-color: var(--primary); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip input { position: absolute; opacity: 0; }
+.chip span { display: inline-block; padding: 10px 16px; border-radius: 999px; background: #fff; border: 3px solid var(--sand); cursor: pointer; font-weight: 600; }
+.chip input:checked + span { background: var(--primary); color: #fff; border-color: var(--primary); }
+.chip input:focus-visible + span { outline: 3px solid #5bbcf0; }
+.avatar-pick { display: flex; flex-wrap: wrap; gap: 10px; }
+.pick { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; padding: 0; border: 4px solid #fff; background: #bfeaff; cursor: pointer; font-size: 1.6rem; box-shadow: 0 3px 0 var(--shadow); }
+.pick svg, .pick img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.pick.on { border-color: var(--primary); box-shadow: 0 0 0 3px #a9e3b3; }
+.pick.photo { background: var(--sand-light); }
+.row { display: flex; gap: 10px; }
+.row .btn { flex: 1; }
+.row.between { justify-content: space-between; align-items: baseline; }
+.danger { display: flex; flex-direction: column; gap: 12px; }
+
+.report-head { display: flex; gap: 14px; align-items: center; }
+.skill + .skill { margin-top: 14px; }
+.meter { height: 14px; border-radius: 7px; background: var(--sand); overflow: hidden; margin-top: 5px; }
+.meter span { display: block; height: 100%; background: var(--primary); border-radius: 7px; }
+.progress { margin-top: 6px; }
+.progress .chart svg { display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 14px; font-size: 0.9rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend small { flex-basis: 100%; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; text-align: center; }
+.day { display: flex; flex-direction: column; gap: 2px; }
+.bar-wrap { height: 90px; display: flex; align-items: flex-end; justify-content: center; background: var(--sand-light); border-radius: 10px; }
+.bar-wrap span { width: 60%; background: var(--primary); border-radius: 8px 8px 0 0; min-height: 2px; }
+.bar-wrap span.over { background: #ffb52e; }
+.history { list-style: none; margin: 0; padding: 0; }
+.history li { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 2px dotted var(--sand); }
+.history li:last-child { border-bottom: 0; }
+
+/* Orientation pictures (no text for the child) */
+.rotate { display: none; position: fixed; inset: 0; z-index: 20; background: var(--meadow); align-items: center; justify-content: center; }
+.rotate svg { width: 46vmin; height: 46vmin; }
+#rotate .phone { transform-origin: 60px 60px; animation: turn 2.4s ease-in-out infinite; }
+@keyframes turn { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; } }
+/* The game wants landscape on phones and tablets. */
+@media (orientation: portrait) and (max-width: 1024px) { body.mode-game #rotate { display: flex; } }
+/* The installed app turns itself to landscape: no picture there, ever. */
+body.app #rotate { display: none !important; }
+/*
+ * The pages are made for portrait, but a phone that is still sideways after a game gets a
+ * compact layout instead of a "turn the phone" picture: the child lands on the start page.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  #landing .column { max-width: 900px; min-height: calc(100dvh - 40px); display: grid; grid-template-columns: 1fr 1.3fr; grid-template-rows: auto auto 1fr; align-items: center; column-gap: 28px; row-gap: 8px; }
+  #landing .hero { grid-row: 1; grid-column: 1; margin-top: 0; }
+  #landing .sign { padding-bottom: 34px; }
+  #landing .sign::before, #landing .sign::after { height: 50px; }
+  #landing .sign h1 { font-size: 2.1rem; padding: 8px 18px 10px; border-width: 6px; }
+  #landing .piko { width: 96px; }
+  #landing .tagline { grid-row: 2; grid-column: 1; font-size: 0.92rem; padding: 10px 14px; }
+  #landing .choose { grid-row: 1 / span 2; grid-column: 2; margin: 0; }
+  #landing .foot { grid-row: 3; grid-column: 1 / span 2; align-self: end; }
+  .player .avatar { width: 104px; height: 104px; }
+  .player .stand { top: 82px; width: 126px; }
+  .player .name { margin-top: 12px; }
+  .meadow .piece.tree, .meadow .piece.pine { width: 64px !important; }
+}
+
+/* Language switch on the pages: a small cream pill. */
+.lang-switch { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; background: var(--cream); border-radius: 999px; padding: 6px 8px 6px 14px; box-shadow: 0 4px 0 var(--shadow); min-height: 48px; }
+.lang-switch select { font: inherit; font-weight: 600; padding: 0.35rem 0.6rem; border-radius: 999px; border: 2px solid var(--sand); background: #fff; color: var(--ink); }
+#parents .lang-switch { align-self: center; }

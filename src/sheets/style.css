@@ -1,0 +1,234 @@
+/* The practice app: calm pages, big pictures, few things on screen. */
+/* The practice station (src/station/): a layer over the game, the map waits underneath. */
+.u-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: auto;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The pavilion stands on the map's meadow: the same sky and grass as the close-ups, kept pale so
+     the sheet stays calm. */
+  background: linear-gradient(180deg, #d6eef9 0%, #eaf6fb 58%, #d9f0c4 58%, #c3e7a2 100%) fixed;
+  color: #12343b;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: manipulation;
+  --u: 1.3;
+}
+.u-overlay * { box-sizing: border-box; }
+.u-overlay button { font: inherit; cursor: pointer; }
+@media (max-width: 700px), (max-height: 500px) { .u-overlay { --u: 0.8; } }
+
+.u-page {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  gap: 16px;
+}
+
+.u-home, .u-listen, .u-play {
+  border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0;
+}
+.u-home, .u-listen { background: #fff; border: 4px solid #2d5b6b; box-shadow: 0 4px 0 rgba(18, 52, 59, 0.25); }
+/* The way back and the speaker look like the round signs of the close-ups: white, a dark rim, a blue picture. */
+.u-home { width: 60px; height: 60px; }
+.u-listen { width: 64px; height: 64px; }
+.u-listen svg path[fill="#fff"] { fill: #3f8fe6; }
+.u-listen svg path[fill="none"] { stroke: #3f8fe6; }
+.u-play { width: 104px; height: 104px; flex: none; background: #4caf50; box-shadow: 0 5px 0 #2e7d32; }
+.u-play:disabled { opacity: 0.4; }
+.u-home svg { width: 80%; } .u-listen svg { width: 70%; } .u-play svg { width: 70%; }
+
+/* task */
+.u-task { justify-content: space-between; }
+.u-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.u-dots { list-style: none; display: flex; gap: 8px; margin: 0; padding: 0; }
+.u-dots li { width: 18px; height: 18px; border-radius: 50%; background: #e0e0e0; }
+.u-dots li.is-now { background: #fff; outline: 3px solid #4caf50; }
+.u-dots li.is-done { background: #e8f5e9; width: 26px; height: 26px; margin: -4px 0; }
+.u-dots li svg { width: 100%; height: 100%; display: block; }
+.u-dots li.is-new svg { animation: u-grow 0.8s ease-out; transform-origin: 50% 100%; }
+.u-scene { flex: 1; width: min(100%, 36rem); display: grid; place-items: center; position: relative; }
+.u-scene svg { width: 100%; max-height: 38vh; }
+.u-scene.is-pulse .u-focus { animation: u-pulse 0.7s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
+.u-scene.is-pointing::after {
+  content: '👆'; position: absolute; left: 50%; bottom: 4%; font-size: 3rem; transform: translateX(-50%);
+  animation: u-bob 0.9s ease-in-out infinite;
+}
+.u-cards { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; width: min(100%, 44rem); }
+/* Five or six cards: two rows of three. */
+.u-cards[data-n="5"], .u-cards[data-n="6"] { max-width: 26rem; }
+.u-cards[data-n="5"] .u-card, .u-cards[data-n="6"] .u-card { flex: 0 0 calc(33.3% - 12px); max-width: 7.5rem; }
+.u-card {
+  flex: 1 1 0; max-width: 12rem; min-width: 5.5rem; min-height: 5.5rem; padding: 8px;
+  border: 4px solid #cfd8dc; border-radius: 20px; background: #fff;
+  box-shadow: 0 4px 0 #b0bec5; transition: transform 0.15s, opacity 0.3s, filter 0.3s;
+}
+.u-card svg { width: 100%; display: block; }
+.u-scene svg.u-fixed, .u-card svg.u-fixed { max-height: none; margin: 0 auto; }
+.u-card { display: flex; align-items: flex-end; justify-content: center; }
+.u-card:disabled { cursor: default; }
+.u-card.is-wrong { animation: u-wobble 0.4s; filter: grayscale(1); opacity: 0.45; }
+.u-card.is-right { border-color: #43a047; background: #e8f5e9; transform: scale(1.06); }
+.u-card.is-solution { animation: u-blink 0.8s ease-in-out infinite; border-color: #43a047; position: relative; }
+/* The last help: a hand above the right card taps on it, again and again. */
+.u-hand {
+  position: absolute; left: 50%; top: -2.6rem; font-size: 2.8rem; line-height: 1; pointer-events: none;
+  animation: u-tap 1.1s ease-in-out infinite;
+}
+/* The hint "count": one thing after the other lights up and then stays pale (counted), until all are counted. */
+.u-count > .is-tick { animation: u-tick 0.6s ease-in-out both; transform-box: fill-box; transform-origin: center; }
+/* Things that move with the picture (the spring's balls): they only glow. */
+.u-count.is-still > .is-tick { animation-name: u-tick-still; }
+/* Big things (doors, signs): they light up less wildly. */
+.u-count.is-big > .is-tick { animation-name: u-tick-big; }
+/* Empty places to count: hidden, lit up one after the other by the help, then hidden again. */
+.u-count.is-gaps > * { opacity: 0; }
+.u-count.is-gaps > .is-tick { animation-name: u-gap; }
+.u-slot.is-tick { animation: u-gap-slot 0.6s ease-in-out both; }
+.u-sign.is-pulse { animation: u-pulse 0.6s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
+.u-listen.is-pulse { animation: u-wiggle 0.5s ease-in-out 3; }
+
+/* flash window */
+.u-flap { transition: opacity 0.15s; }
+.u-scene.is-open .u-flap { opacity: 0; }
+
+/* a scene that plays: a lid closes, balls fall out */
+.u-lid { opacity: 0; transition: opacity 0.3s; }
+.u-lid.is-shut, .u-scene.is-closed .u-lid { opacity: 1; }
+.u-fall { transition: transform 0.8s cubic-bezier(0.5, 0, 0.9, 0.6); transform-box: view-box; }
+.u-scene.is-fallen .u-fall { transform: translate(var(--dx), var(--dy)); }
+.u-move { transition: transform 0.9s ease-in-out; transform-box: view-box; }
+.u-scene.is-moved .u-move { transform: translate(var(--dx), var(--dy)); }
+
+/* cards that stand in a row with the picture's own parts (the train behind its engine) */
+.u-cards.u-in-row, .u-cards.u-in-row[data-n] { flex-wrap: nowrap; gap: 6px; align-items: flex-end; max-width: 44rem; }
+.u-cards.u-in-row .u-card, .u-cards.u-in-row[data-n] .u-card { flex: 1 1 0; min-width: 0; max-width: 9rem; padding: 4px; }
+.u-side { flex: 1 1 0; max-width: 9rem; }
+/* wide cards, one under the other (bowls in a row) */
+.u-cards.u-wide { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 10px; }
+.u-cards.u-wide .u-card { flex: 0 0 auto; min-height: 0; width: min(100%, 24rem); max-width: none; padding: 6px 10px; }
+.u-side svg { width: 100%; display: block; }
+
+/* end */
+.u-end { justify-content: center; }
+.u-meadow {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: flex-end; width: min(100%, 40rem);
+  padding: 24px 16px 0; border-bottom: 18px solid #81c784; border-radius: 0 0 24px 24px;
+}
+.u-meadow span { width: 4.5rem; height: 4.5rem; animation: u-grow 0.7s ease-out backwards; transform-origin: 50% 100%; }
+.u-meadow span.is-bud { width: 3.2rem; height: 3.2rem; }
+.u-meadow span:nth-child(2) { animation-delay: 0.15s; } .u-meadow span:nth-child(3) { animation-delay: 0.3s; }
+.u-meadow span:nth-child(4) { animation-delay: 0.45s; } .u-meadow span:nth-child(5) { animation-delay: 0.6s; }
+.u-meadow span:nth-child(6) { animation-delay: 0.75s; } .u-meadow span:nth-child(7) { animation-delay: 0.9s; }
+.u-meadow span:nth-child(n+8) { animation-delay: 1.05s; }
+.u-meadow svg { width: 100%; height: 100%; display: block; }
+
+/* Sign of a right answer: the answer moves into the picture, the picture glows. */
+.u-fly { position: fixed; z-index: 10; pointer-events: none; transition: transform 0.7s ease-in, opacity 0.7s ease-in; }
+.u-fly svg { width: 100%; height: 100%; display: block; }
+.u-scene.is-glow { animation: u-glow 1.1s ease-out; border-radius: 24px; }
+.u-scene .u-away { transition: transform 0.9s ease-in, opacity 0.9s ease-in; }
+.u-scene.is-solved .u-away { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+
+/* Thumbs up and down: two big cards. */
+.u-cards.u-thumbs .u-card { flex: 0 0 auto; width: min(40%, 9rem); }
+
+/* Laying things: the plates (targets) above, the tray (supply) below; places in rows of five. */
+.u-scene:empty { display: none; }
+.u-cards.u-place { flex: 1; justify-content: center; flex-direction: column; align-items: center; gap: 18px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.u-targets { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 13rem)); gap: 10px; justify-content: center; width: 100%; }
+@media (max-width: 520px) { .u-targets { grid-template-columns: repeat(min(var(--cols, 1), 3), minmax(0, 13rem)); } }
+.u-target {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer;
+}
+.u-target > svg { width: min(4rem, 60%); display: block; }
+.u-plate, .u-tray {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 100%; padding: 8px; box-sizing: border-box;
+  border-radius: 12px;
+}
+.u-plate { background: #ffffff; border: 4px solid #455a64; }
+.u-plate.is-wing { background: #ffe0b2; border-color: #e65100; border-radius: 40% 12px 12px 40%; }
+.u-target:nth-child(2) .u-plate.is-wing { border-radius: 12px 40% 40% 12px; }
+/* The wings fill from the body outwards, the left one from right to left: as many look mirrored. */
+.u-target:first-child .u-plate.is-wing { direction: rtl; }
+.u-plate.is-cake { background: #fce4ec; border-color: #ad1457; }
+.u-plate.is-box { background: #d7ccc8; border-color: #4e342e; }
+.u-plate.is-box .u-slot { border-color: #6d4c41; }
+.u-tray { background: #8d6e63; border: 4px solid #4e342e; width: min(100%, 16rem); cursor: pointer; }
+.u-slot { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.u-plate .u-slot { border: 2px dashed #90a4ae; }
+.u-tray .u-slot { background: #a1887f; border: 2px solid #6d4c41; }
+.u-slot.is-full { border-style: solid; border-color: transparent; background: transparent; cursor: grab; }
+.u-slot svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.u-slot.is-picked { background: #fff59d; box-shadow: 0 0 0 4px #f9a825; }
+.u-cards.u-place.is-picking .u-target .u-plate { border-color: #f9a825; }
+.u-drag { position: fixed; left: -24px; top: -24px; width: 48px; height: 48px; z-index: 20; pointer-events: none; }
+.u-drag svg { width: 100%; height: 100%; }
+.u-cards.u-place.is-right .u-plate { border-color: #43a047; background: #e8f5e9; }
+.u-cards.u-place.is-right .u-plate .u-slot.is-full { animation: u-pulse 0.7s ease-in-out 1; }
+.u-cards.u-place.is-shake .u-targets { animation: u-wobble 0.4s; }
+.u-pile-row { display: flex; gap: 16px; align-items: center; justify-content: center; width: 100%; }
+.u-tray.is-pulse { animation: u-pulse 0.5s; }
+.u-ready { flex: 0 0 auto; width: 5.5rem; min-height: 0; }
+
+@keyframes u-pulse { 50% { transform: scale(1.12); } }
+@keyframes u-wobble { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes u-blink { 50% { box-shadow: 0 0 0 8px #a5d6a7; } }
+@keyframes u-grow { from { transform: scale(0.1); opacity: 0; } 70% { transform: scale(1.15); } }
+@keyframes u-glow { 0% { box-shadow: 0 0 0 0 #fff59d00; background: transparent; } 30% { box-shadow: 0 0 0 14px #fff59d; background: #fffde7; } 100% { box-shadow: 0 0 0 0 #fff59d00; background: transparent; } }
+@keyframes u-tap { 0%, 100% { transform: translate(-50%, -40%); } 45%, 60% { transform: translate(-50%, 10%) scale(0.92); } }
+@keyframes u-tick { 0% { transform: scale(1); } 35% { transform: scale(1.5); filter: drop-shadow(0 0 6px #fdd835) brightness(1.15); } 70%, 100% { transform: scale(1); opacity: 0.35; } }
+@keyframes u-gap { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0.9; transform: scale(1); } }
+@keyframes u-gap-slot { 0% { background: transparent; } 40%, 100% { background: #fff59d; box-shadow: 0 0 0 3px #f9a825; } }
+@keyframes u-tick-big { 0% { transform: scale(1); } 35% { transform: scale(1.12); filter: drop-shadow(0 0 6px #fdd835) brightness(1.1); } 70%, 100% { transform: scale(1); opacity: 0.45; } }
+@keyframes u-tick-still { 35% { filter: drop-shadow(0 0 6px #fdd835) brightness(1.3); } 70%, 100% { opacity: 0.4; } }
+@keyframes u-wiggle { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(14deg) scale(1.1); } }
+@keyframes u-bob { 50% { transform: translate(-50%, -10px); } }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .u-scene svg { max-height: 30vh; }
+  .u-card { max-width: 9rem; }
+}
+
+/* the pattern itself as cards: narrow cards close together, in one row */
+.u-cards.u-chain .u-card, .u-cards.u-chain[data-n] .u-card { max-width: 4.2rem; min-width: 0; min-height: 0; padding: 3px; border-width: 3px; border-radius: 12px; }
+.u-cards.u-chain { gap: 4px; }
+
+/* parent page and its gate: plain text for grown-ups, in portrait and landscape */
+.u-parents, .u-gate { align-items: stretch; max-width: 40rem; margin: 0 auto; }
+.u-bar { display: flex; align-items: center; gap: 12px; }
+.u-bar h1 { margin: 0; font-size: 1.4rem; }
+.u-panel { background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 2px 0 #cfd8dc; }
+.u-panel h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.u-panel h3 { margin: 10px 0 4px; font-size: 1rem; }
+.u-panel p { margin: 4px 0; line-height: 1.4; }
+.u-blocks { list-style: none; margin: 6px 0 0; padding: 0; }
+.u-blocks li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 5px 0; border-bottom: 1px solid #eceff1; }
+.u-blocks li.is-done > span:nth-child(2) { color: #2e7d32; font-weight: 600; }
+.u-blocks li.is-locked { color: #90a4ae; }
+.u-try { display: flex; gap: 6px; }
+.u-try a { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #e3f2fd; color: #1565c0; font-weight: 700; text-decoration: none; }
+.u-traps { margin: 4px 0; padding-left: 1.2rem; line-height: 1.4; }
+.u-warn { color: #b26a00; min-height: 1.2em; }
+.u-gate { text-align: center; }
+.u-gate-q { font-size: 1.4rem; margin: 8px 0 0; }
+.u-gate-in { display: block; font-size: 2rem; font-weight: 700; min-height: 2.4rem; }
+.u-pad { display: grid; grid-template-columns: repeat(3, 4.2rem); gap: 10px; justify-content: center; }
+.u-pad button { height: 3.4rem; border: 0; border-radius: 14px; background: #fff; font-size: 1.4rem; font-weight: 700; box-shadow: 0 3px 0 #b0bec5; }
+.u-pad .is-ok { background: #4caf50; color: #fff; box-shadow: 0 3px 0 #2e7d32; }
+@media (orientation: landscape) and (max-height: 500px) { .u-pad { grid-template-columns: repeat(6, 3.6rem); } .u-pad button { height: 2.8rem; } }
+
+/* A predicted change plays after the answer: the cups go to the teddies, a cookie comes or goes. */
+.u-scene .u-cup, .u-scene .u-come { transition: transform 0.8s ease-in-out, opacity 0.8s; }
+.u-scene.is-solved .u-cup { transform: translate(var(--dx), var(--dy)); }
+.u-scene .u-come { opacity: 0; }
+.u-scene.is-solved .u-come { opacity: 1; }
+
+/* Parent page: the views of a block, known ones green. */
+.u-views { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; }
+.u-view { font-size: 0.8rem; padding: 1px 8px; border-radius: 10px; background: #eceff1; color: #546e7a; }
+.u-view.is-known { background: #c8e6c9; color: #1b5e20; font-weight: 700; }

@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "min": 1, "max": 3, "window": "row", "cups": "dice", "near": false, "showMs": 2500 },
+    "2": { "min": 1, "max": 4, "window": "scattered", "cups": "dice", "near": true, "showMs": 2000 },
+    "3": { "min": 2, "max": 5, "window": "scattered", "cups": "fingers", "near": true, "showMs": 1500 }
+  }
+}

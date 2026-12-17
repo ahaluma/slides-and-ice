@@ -1,0 +1,12 @@
+{
+  "minContrast": { "normal": 40, "colorBlind": 30 },
+  "colors": {
+    "red": "#c62828",
+    "blue": "#1f3a9e",
+    "yellow": "#ffeb3b",
+    "turquoise": "#26c6da"
+  },
+  "sets": {
+    "basic": ["red", "blue", "yellow", "turquoise"]
+  }
+}

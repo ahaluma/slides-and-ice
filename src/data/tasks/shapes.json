@@ -1,0 +1,9 @@
+{
+  "colors": "basic",
+  "sizes": { "big": 30, "small": 22 },
+  "levels": {
+    "1": { "shapes": ["circle", "square", "triangle"], "holes": 3, "sizes": ["big"], "extra": 0, "rotate": false },
+    "2": { "shapes": ["circle", "square", "triangle", "rectangle"], "holes": 4, "sizes": ["big", "small"], "extra": 1, "rotate": false },
+    "3": { "shapes": ["circle", "square", "triangle", "rectangle"], "holes": 4, "sizes": ["big", "small"], "extra": 1, "rotate": true }
+  }
+}

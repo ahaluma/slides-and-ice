@@ -1,0 +1,8 @@
+{
+  "colors": "basic",
+  "levels": {
+    "1": { "units": ["AB"], "repeats": 3 },
+    "2": { "units": ["AAB", "ABB"], "repeats": 3 },
+    "3": { "units": ["ABC", "AABB"], "repeats": 2 }
+  }
+}

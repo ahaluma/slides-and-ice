@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "min": 6, "max": 7, "rods": 2, "ones": 4, "dots": true },
+    "2": { "min": 6, "max": 10, "rods": 2, "ones": 4, "dots": false },
+    "3": { "min": 3, "max": 10, "rods": 2, "ones": 4, "dots": false }
+  }
+}

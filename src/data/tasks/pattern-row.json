@@ -1,0 +1,14 @@
+{
+  "colors": "basic",
+  "tokens": [
+    { "color": "red", "shape": "circle" },
+    { "color": "blue", "shape": "square" },
+    { "color": "yellow", "shape": "triangle" },
+    { "color": "turquoise", "shape": "diamond" }
+  ],
+  "levels": {
+    "1": { "units": ["AB"], "length": 6, "missing": 1, "choices": 2 },
+    "2": { "units": ["AB", "AAB", "ABB"], "length": 7, "missing": 2, "choices": 3 },
+    "3": { "units": ["ABC", "AABB"], "length": 8, "missing": 2, "choices": 3 }
+  }
+}

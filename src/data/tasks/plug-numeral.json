@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "min": 1, "max": 4, "left": "apples", "extra": 0, "near": false },
+    "2": { "min": 1, "max": 6, "left": "scattered", "extra": 0, "near": true },
+    "3": { "min": 3, "max": 10, "left": "fives", "extra": 1, "near": true }
+  }
+}

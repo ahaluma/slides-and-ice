@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "mode": "split", "min": 5, "max": 5, "spare": 3 },
+    "2": { "mode": "split", "min": 5, "max": 5, "spare": 3, "board": true },
+    "3": { "mode": "split", "min": 5, "max": 5, "spare": 3, "board": true, "digitOnly": true }
+  }
+}

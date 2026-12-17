@@ -1,0 +1,12 @@
+{
+  "levels": {
+    "1": { "rules": ["color"], "raw": 2 },
+    "2": { "rules": ["shape"], "raw": 1 },
+    "3": { "rules": ["color", "shape"], "raw": 1 }
+  },
+  "kinds": {
+    "magic": { "levels": 3 },
+    "minus": { "levels": 1, "rule": { "add": -1, "min": 1 } },
+    "plus": { "levels": 1, "rule": { "add": 1, "max": 9 } }
+  }
+}

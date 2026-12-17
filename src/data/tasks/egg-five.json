@@ -1,0 +1,8 @@
+{
+  "whole": 5,
+  "levels": {
+    "1": { "missing": [1, 4], "look": "open", "digit": false, "near": false },
+    "2": { "missing": [1, 4], "look": "flash", "digit": false, "near": true, "showMs": 2500 },
+    "3": { "missing": [1, 4], "look": "none", "digit": true, "near": true }
+  }
+}

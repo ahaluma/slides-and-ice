@@ -1,0 +1,10 @@
+{
+  "colors": "basic",
+  "shapes": ["circle", "square", "triangle"],
+  "sizes": ["small", "medium", "big"],
+  "levels": {
+    "1": { "feature": "color", "per": 2, "spare": 1 },
+    "2": { "feature": "shape", "per": 2, "spare": 1 },
+    "3": { "feature": "size", "per": 2, "spare": 1 }
+  }
+}

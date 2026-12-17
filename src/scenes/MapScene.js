@@ -1,0 +1,535 @@
+import Phaser from 'phaser';
+import { app } from '../app.js';
+import { director } from '../game.js';
+import { Round } from '../core/round.js';
+import { createRng } from '../core/random.js';
+import { speak } from '../core/i18n.js';
+import { sfx } from '../core/sfx.js';
+import { placeOf, wayPoints, routePoints, lengthOf, pointAt, riverOf, frameOf, viewOf, clearance } from '../core/maplayout.js';
+import * as paint from '../view/paint.js';
+import { shirtColor } from '../view/face.js';
+import { makeTextures, FINE } from '../view/svg.js';
+import { doorTextures } from '../view/doorart.js';
+import { slideTextures } from '../view/slideart.js';
+import { iceTextures, ICE, ICE_SIZE } from '../view/iceart.js';
+import { CLOSE_UPS } from './closeups.js';
+
+const WALK = 300; // pixels per second on the map
+const RUN = 430;
+const PAST = 120; // how far past a place both stand after the slide
+const FOLLOW = 78; // how far Piko stays behind (or runs ahead on the way home)
+const MARGIN_X = 500; // how far the scenery reaches beyond the network
+const MARGIN_Y = 300;
+// Things that stand are drawn back to front by their y, which can be far below zero.
+const GROUND = -1e6;
+const TAP = 96; // tap radius of a place, in world pixels
+const SHOP_SCALE = 0.6; // the shop on the map: the biggest thing there
+
+
+
+/**
+ * The map: the whole round at a glance. It shows the ways, the villages with their doors (lamp
+ * red: closed, green: open), the bridges (broken or whole) and the ice-cream shop at the end of
+ * the way, and nothing of the tasks. The child taps where to go; the figure walks there and the
+ * friend follows (in the code the friend is still called `piko`).
+ *
+ * The scene draws and animates; what is allowed and what comes next is asked from the round
+ * (core/round.js), and everything that plays in a row goes through the director.
+ */
+export class MapScene extends Phaser.Scene {
+  constructor() {
+    super('Map');
+  }
+
+  /** `seed` picks the round (the play tests ask for one with a certain bridge); without it every round is new. */
+  init(data) {
+    this.seed = data?.seed;
+  }
+
+  create() {
+    app.startRound();
+    this.mission = app.newMission(this.seed);
+    this.round = new Round(this.mission, { onResult: (result) => app.recordResult(result), taskType: (id) => app.catalog.taskType(id) });
+    this.byId = Object.fromEntries(this.mission.nodes.map((n) => [n.id, n]));
+    this.markers = {}; // task id -> the thing on the map that shows open or closed
+    this.signs = []; // glow and hand of the greeting
+    this.drawWorld();
+    this.placeFigures();
+    this.fitCamera();
+    this.scale.on('resize', this.fitCamera, this);
+    this.closing = false;
+    this.events.once('shutdown', () => {
+      this.closing = true; // steps that are cut off now must not touch the scene any more
+      this.scale.off('resize', this.fitCamera, this);
+      director.clear();
+    });
+    this.input.on('pointerdown', (pointer) => this.tap(pointer.worldX, pointer.worldY));
+    this.greet();
+  }
+
+  // ---------- drawing ----------
+
+  drawWorld() {
+    const m = this.mission;
+    const frame = frameOf(m);
+    // The meadow reaches far beyond the frame, so every screen shape is filled.
+    const ground = this.add.graphics().setDepth(GROUND);
+    ground.fillGradientStyle(0xb4e283, 0xb4e283, 0x6fc25a, 0x6fc25a, 1);
+    ground.fillRect(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000);
+    const rng = createRng(m.seed + 1);
+    // Everything flat on the ground is drawn once and then kept as one picture.
+    const flat = this.add.graphics().setDepth(GROUND + 1);
+    for (let i = 0; i < 9; i++) {
+      flat.fillStyle(i % 2 ? 0xc6ec98 : 0x5fb552, i % 2 ? 0.4 : 0.22);
+      flat.fillEllipse(rng.range(frame.x, frame.x + frame.width), rng.range(frame.y, frame.y + frame.height), rng.range(420, 700), rng.range(180, 300), 40);
+    }
+    const bridges = m.edges.filter((e) => e.type === 'bridge');
+    for (const e of bridges) {
+      const r = riverOf(m, e);
+      // The pond lies at the end that points away from the detour (the detour goes round the other).
+      paint.river(flat, r.from, r.to, r.width);
+    }
+    this.ways = m.edges.map((e) => wayPoints(m, e));
+    m.edges.forEach((e, i) => {
+      const points = this.ways[i];
+      if (e.type !== 'bridge') return paint.road(flat, points);
+      // On a bridge the sand stops at the banks.
+      const r = riverOf(m, e);
+      const gap = r.width / 2 + 34;
+      paint.road(flat, points.filter((p) => Math.hypot(p.x - r.x, p.y - r.y) > gap && Math.hypot(p.x - points[0].x, p.y - points[0].y) < Math.hypot(r.x - points[0].x, r.y - points[0].y)));
+      paint.road(flat, points.filter((p) => Math.hypot(p.x - r.x, p.y - r.y) > gap && Math.hypot(p.x - points[0].x, p.y - points[0].y) > Math.hypot(r.x - points[0].x, r.y - points[0].y)));
+    });
+    for (const n of m.nodes) if (['start', 'crossing', 'junction'].includes(n.type)) paint.plaza(flat, n.x * 170, n.y * 170);
+
+    this.scatter(frame, rng, flat);
+    paint.bake(this, flat, { x: frame.x - MARGIN_X, y: frame.y - MARGIN_Y, width: frame.width + 2 * MARGIN_X, height: frame.height + 2 * MARGIN_Y }, 'map-ground');
+
+    for (const e of bridges) {
+      const r = riverOf(m, e);
+      const marker = paint.bridge(this, r.x, r.y, { length: r.width + 96 }).setRotation(r.angle).setDepth(r.y - 40);
+      this.markers[e.obstacle.taskId] = { open: (v) => marker.setWhole(v) };
+      const far = placeOf(this.byId[e.to]);
+      this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 52, e.id.length));
+    }
+    let look = 0;
+    for (const n of m.nodes) {
+      const p = placeOf(n);
+      if (n.type === 'village') {
+        const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
+        for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v) };
+      } else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
+      else if (n.type === 'goal') this.drawShop(p);
+    }
+  }
+
+  /**
+   * The ice-cream shop, the goal of the round: big, bright, the bear in its window, and it
+   * sparkles now and then, so the child wants to go there without being told.
+   */
+  drawShop(p) {
+    const at = { x: p.x + 70, y: p.y - 10 };
+    this.shopAt = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE * 0.6 };
+    this.shop = this.stand(this.add.image(at.x, at.y, ICE.map).setOrigin(0.5, 1).setScale(SHOP_SCALE));
+    const top = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE };
+    this.time.addEvent({
+      delay: 900,
+      loop: true,
+      callback: () => {
+        const s = this.add.star(top.x + Phaser.Math.Between(-110, 110), top.y + Phaser.Math.Between(-20, 140), 4, 4, 13, 0xffffff).setDepth(at.y + 1).setScale(0);
+        this.tweens.add({ targets: s, scale: 1, angle: 45, duration: 380, yoyo: true, ease: 'Sine.easeInOut', onComplete: () => s.destroy() });
+      },
+    });
+  }
+
+  /** A short firework over the shop: three bursts in the ice-cream colours, about a second and a half. */
+  fireworks() {
+    return {
+      name: 'fireworks over the shop',
+      limit: 6000,
+      run: () =>
+        new Promise((resolve) => {
+          const { x, y } = this.shopAt;
+          const colours = [0xf0566a, 0xffcf33, 0x4aa8f0, 0xff9ad5, 0xffffff];
+          const bursts = [{ dx: -80, dy: -150 }, { dx: 70, dy: -190 }, { dx: 0, dy: -120 }];
+          bursts.forEach((b, i) =>
+            this.time.delayedCall(i * 300, () => {
+              const c = colours[i % colours.length];
+              const to = { x: x + b.dx, y: y + b.dy };
+              const rocket = this.add.circle(x + b.dx * 0.3, y + 40, 5, 0xfff6c2).setDepth(9500);
+              sfx.whee();
+              this.tweens.add({
+                targets: rocket,
+                x: to.x,
+                y: to.y,
+                duration: 420,
+                ease: 'Quad.easeOut',
+                onComplete: () => {
+                  rocket.destroy();
+                  sfx.spark();
+                  for (let k = 0; k < 14; k++) {
+                    const a = (k / 14) * Math.PI * 2;
+                    const dot = this.add.circle(to.x, to.y, 8, k % 3 ? c : colours[(i + 2) % colours.length]).setDepth(9500);
+                    this.tweens.add({ targets: dot, x: to.x + Math.cos(a) * 110, y: to.y + Math.sin(a) * 110 + 20, alpha: 0, scale: 0.4, duration: 750, ease: 'Quad.easeOut', onComplete: () => dot.destroy() });
+                  }
+                },
+              });
+            }),
+          );
+          this.time.delayedCall(300 * bursts.length + 1100, resolve);
+        }),
+    };
+  }
+
+  /** Things that stand on the meadow are drawn back to front. */
+  stand(thing, extra = 0) {
+    return thing.setDepth(thing.y + extra);
+  }
+
+  /** Trees, bushes and flowers, where they are in nobody's way. */
+  scatter(frame, rng, flat) {
+    const m = this.mission;
+    const free = (p, room) => clearance(m, p, this.ways) > room && m.nodes.every((n) => Math.hypot(n.x * 170 - p.x, n.y * 170 - 40 - p.y) > room + 110);
+    const spot = () => ({ x: rng.range(frame.x - MARGIN_X + 20, frame.x + frame.width + MARGIN_X - 20), y: rng.range(frame.y - MARGIN_Y + 20, frame.y + frame.height + MARGIN_Y - 20) });
+    const count = Math.round((frame.width * frame.height) / 52000);
+    for (let i = 0; i < count; i++) {
+      const p = spot();
+      if (!free(p, 120)) continue;
+      const kind = rng.pick(['tree', 'tree', 'pine', 'bush']);
+      this.stand(paint[kind](this, p.x, p.y, rng.range(0.6, 0.95)));
+    }
+    for (let i = 0; i < count * 3; i++) {
+      const p = spot();
+      if (free(p, 50)) paint.flower(flat, p.x, p.y, rng.pick(paint.C.flowers));
+    }
+  }
+
+  placeFigures() {
+    const start = placeOf(this.byId[this.mission.start]);
+    this.trail = [{ x: start.x - FOLLOW, y: start.y + 6 }, start];
+    this.child = paint.child(this, start.x, start.y, { shirt: shirtColor(app.guest ? null : app.profile?.avatar) });
+    this.piko = paint.friend(this, start.x - FOLLOW, start.y + 6, { scale: 0.4, animal: app.friend().animal });
+    this.child.setDepth(start.y + 30);
+    this.piko.setDepth(start.y + 31);
+  }
+
+  /** A small round fits the screen as a whole; in a big round the camera follows the child. */
+  fitCamera() {
+    const { zoom, bounds, follows } = viewOf(frameOf(this.mission), this.scale.width, this.scale.height);
+    const cam = this.cameras.main;
+    cam.setZoom(zoom);
+    cam.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
+    this.follows = follows;
+    if (follows) cam.startFollow(this.child, false, 0.08, 0.08);
+    else {
+      cam.stopFollow();
+      cam.centerOn(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    }
+  }
+
+  // ---------- the greeting ----------
+
+  greet() {
+    // Nothing is said and nothing is shown: the shop greets with a short firework, and the child
+    // wants to go there. Only a parent practising one obstacle gets the hand that shows the way.
+    const practice = !!this.mission.practice;
+    const steps = this.follows ? [this.showHomeFirst()] : [this.wait(400), this.fireworks()];
+    steps.push(() => {
+      if (practice) this.pointAtNext();
+      this.round.begin();
+    });
+    director.play(steps);
+  }
+
+  /** The hand shows the next place on the way (only when a parent practises one obstacle). */
+  pointAtNext() {
+    const path = this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved });
+    const p = placeOf(this.byId[path[1]]);
+    const h = paint.hand(this, p.x, p.y - 70).setDepth(9000);
+    h.isHand = true;
+    this.signs.push(h);
+  }
+
+  /** The hand shows the next place on a way that does not need the task the child left. */
+  pointAround(taskId) {
+    const path = this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved, avoidTask: taskId });
+    if (!path?.[1]) return;
+    const p = placeOf(this.byId[path[1]]);
+    const h = paint.hand(this, p.x, p.y - 70).setDepth(9000);
+    h.isHand = true;
+    this.signs.push(h);
+  }
+
+  clearSigns() {
+    for (const s of this.signs.splice(0)) {
+      this.tweens.killTweensOf(s);
+      s.destroy();
+    }
+  }
+
+  /**
+   * In a big round the shop is not on the screen at the start. So the round opens at the shop,
+   * with its firework, and the camera travels the way back to the child.
+   */
+  showHomeFirst() {
+    return {
+      name: 'show home first',
+      limit: 12000,
+      run: (signal) =>
+        new Promise((resolve) => {
+          const cam = this.cameras.main;
+          const goal = placeOf(this.byId[this.mission.goal]);
+          // Whatever happens on the way, the camera ends with the child.
+          const follow = () => {
+            if (this.follows && !this.closing) cam.startFollow(this.child, false, 0.08, 0.08);
+            resolve();
+          };
+          signal.addEventListener('abort', follow);
+          cam.stopFollow();
+          cam.centerOn(goal.x, goal.y - 60);
+          // The firework plays while the camera waits at the shop.
+          this.fireworks().run();
+          this.time.delayedCall(1900, () => {
+            cam.pan(this.child.x, this.child.y, 2200, 'Sine.easeInOut', true, (c, progress) => progress === 1 && follow());
+          });
+        }),
+    };
+  }
+
+  // ---------- tapping and walking ----------
+
+  /** What the child tapped: a place, or a bridge. */
+  tap(x, y) {
+    if (this.round.phase !== 'map') return;
+    let best = null;
+    for (const n of this.mission.nodes) {
+      const p = placeOf(n);
+      const d = Math.hypot(p.x - x, p.y - 30 - y);
+      if (d < TAP * 1.25 && (!best || d < best.d)) best = { d, route: () => this.round.walkTo(n.id) };
+    }
+    for (const e of this.mission.edges.filter((b) => b.type === 'bridge')) {
+      const r = riverOf(this.mission, e);
+      const d = Math.hypot(r.x - x, r.y - y);
+      if (d < TAP && (!best || d < best.d)) best = { d, route: () => this.round.walkToBridge(e.id) };
+    }
+    const route = best?.route();
+    if (!route) return;
+    sfx.tap();
+    this.clearSigns();
+    director.play([this.walk(this.fromHere(routePoints(this.mission, route.path), route.path), WALK), () => this.arrived()]);
+  }
+
+  arrived() {
+    if (this.round.arrive() === 'obstacle') this.atObstacle();
+    else this.goHomeIfFree();
+  }
+
+  /** The child stands in front of a closed obstacle: its close-up opens. */
+  atObstacle() {
+    const { obstacle, task } = this.round.active;
+    this.openCloseUp(CLOSE_UPS[obstacle.kind], obstacle, task);
+  }
+
+  /** The map sleeps while the close-up of the obstacle plays, and wakes with the way open. */
+  openCloseUp(closeUp, obstacle, task) {
+    const { edge, to } = this.round.active;
+    const pictures = { ...doorTextures(), ...slideTextures(obstacle.slide ?? 'wave'), ...closeUp.pictures(task) };
+    director.play([
+      { name: 'close-up pictures', limit: 15000, run: () => makeTextures(this.textures, pictures, FINE) },
+      () => {
+        this.scene.launch(closeUp.scene, {
+          task,
+          obstacle,
+          round: this.round,
+          onDone: () => {
+            this.scene.wake();
+            this.markers[task.id].open(true);
+            const from = this.round.at;
+            this.round.rewarded();
+            this.standPast(edge ? this.pastBridge(edge, from, to) : this.pastPlace());
+            this.goHomeIfFree();
+          },
+          // The child left the obstacle closed to take another way: Piko's hand shows where it starts.
+          onLeave: () => {
+            this.scene.wake();
+            this.pointAround(task.id);
+          },
+        });
+        this.scene.bringToTop('Hud');
+        this.scene.sleep();
+      },
+    ]);
+  }
+
+  /** The ice-cream shop: both go in. The map sleeps meanwhile; the shop stays until the next round. */
+  openIceCream(then) {
+    director.play([
+      { name: 'ice-cream pictures', limit: 15000, run: () => makeTextures(this.textures, iceTextures(), FINE) },
+      () => {
+        this.scene.launch('IceCream', { onDone: then });
+        this.scene.bringToTop('Hud');
+        this.scene.sleep();
+      },
+    ]);
+  }
+
+  /** The way on from the place the child stands at, towards home: its points, or null at home. */
+  pastPlace() {
+    const next = this.nextPlace();
+    return next ? routePoints(this.mission, [this.round.at, next]) : null;
+  }
+
+  /** The way on from a bridge: its points from the far end of the bridge to the next place. */
+  pastBridge(edge, from, to) {
+    const points = routePoints(this.mission, [from, to]);
+    const river = riverOf(this.mission, this.mission.edges.find((e) => e.id === edge));
+    const middle = points.reduce((best, q, k) => (Math.hypot(q.x - river.x, q.y - river.y) < Math.hypot(points[best].x - river.x, points[best].y - river.y) ? k : best), 0);
+    const far = points.slice(middle);
+    // The bridge itself reaches a little over each bank.
+    const end = Math.min(river.width / 2 + 48, lengthOf(far) * 0.5);
+    let k = 0;
+    while (k < far.length - 2 && lengthOf(far.slice(0, k + 1)) < end) k += 1;
+    return far.slice(k);
+  }
+
+  /**
+   * After the slide both stand past the place, on the way that leads on, and not on the place
+   * itself: the child sees that this place is done and where the way goes on.
+   */
+  standPast(points) {
+    if (!points || lengthOf(points) < 40) return;
+    const d = Math.min(PAST, lengthOf(points) * 0.45);
+    const p = pointAt(points, d);
+    const q = pointAt(points, Math.max(0, d - FOLLOW));
+    this.trail = [{ x: q.x, y: q.y }, { x: p.x, y: p.y }];
+    this.moveTo(this.piko, { x: q.x, y: q.y + 6 }, 1);
+    this.moveTo(this.child, p);
+  }
+
+  /** A route for walking that starts where the child really stands, which may be a little past a place. */
+  fromHere(points, path) {
+    const here = { x: this.child.x, y: this.child.y };
+    if (!points.length) return [here, placeOf(this.byId[path.at(-1)])];
+    let k = 0;
+    for (let i = 1; i < Math.min(points.length, 80); i++) if (Math.hypot(points[i].x - here.x, points[i].y - here.y) < Math.hypot(points[k].x - here.x, points[k].y - here.y)) k = i;
+    const near = Math.hypot(points[k].x - here.x, points[k].y - here.y) < 30;
+    return [here, ...points.slice(near ? k + 1 : 0)];
+  }
+
+  /** When nothing is left on the way, both walk to the shop by themselves and the friend runs ahead. */
+  goHomeIfFree() {
+    const path = this.round.runHome();
+    if (!path) return;
+    const points = this.fromHere(routePoints(this.mission, path), path);
+    director.play([this.wait(300), this.walk(points.slice(0, Math.max(2, points.length - 12)), RUN, true), () => this.atHome()]);
+  }
+
+  /** At the shop: the round is counted, and both go in for their ice cream. */
+  atHome() {
+    this.round.arriveHome();
+    app.finishRound();
+    for (const [i, who] of [this.piko, this.child].entries()) this.time.delayedCall(i * 120, () => this.hop(who, 2)());
+    director.play([this.wait(700), () => this.openIceCream(() => this.afterRound())]);
+  }
+
+  /**
+   * The play time is checked only here, while both sit on the bench: used up, the friend says it
+   * is very sleepy and the good-night picture comes (scenes/GoodNightScene.js); otherwise "next".
+   */
+  afterRound() {
+    if (app.timeUp()) return director.play([this.say('friend.sleepy'), () => this.goodNight()]);
+    const hud = this.scene.get('Hud');
+    hud.showNext(() => {
+      this.scene.stop('IceCream');
+      this.scene.restart();
+    });
+  }
+
+  goodNight() {
+    this.scene.launch('GoodNight');
+    this.scene.bringToTop('GoodNight');
+    this.scene.bringToTop('Hud');
+  }
+
+  // ---------- steps for the director ----------
+
+  wait(ms) {
+    return { name: `wait ${ms}`, run: () => new Promise((resolve) => this.time.delayedCall(ms, resolve)), limit: ms * 3 + 5000 };
+  }
+
+  say(key) {
+    return { name: `say ${key.key ?? key}`, run: () => new Promise((resolve) => speak(key, { onEnd: resolve })), limit: 15000 };
+  }
+
+  /** Walks the child along the points; Piko follows in the child's footsteps, or runs ahead. */
+  walk(points, speed, pikoAhead = false) {
+    const total = lengthOf(points);
+    return {
+      name: 'walk',
+      limit: (total / speed) * 3000 + 5000,
+      run: () =>
+        new Promise((resolve) => {
+          if (total < 2) return resolve();
+          const state = { s: 0 };
+          let lastStep = 0;
+          this.tweens.add({
+            targets: state,
+            s: total,
+            duration: (total / speed) * 1000,
+            onUpdate: () => {
+              const p = pointAt(points, state.s);
+              this.moveTo(this.child, p);
+              this.trail.push({ x: p.x, y: p.y });
+              const q = pikoAhead ? pointAt(points, state.s + FOLLOW * 1.4) : pointAt(this.trail, lengthOf(this.trail) - FOLLOW);
+              this.moveTo(this.piko, { x: q.x, y: q.y + 6 }, 1);
+              if (this.trail.length > 400) this.trail.splice(0, 200);
+              const bob = Math.abs(Math.sin(state.s / 16));
+              this.child.body.y = -202 - bob * 14;
+              this.piko.body.y = -bob * (pikoAhead ? 34 : 12);
+              if (state.s - lastStep > 60) {
+                lastStep = state.s;
+                sfx.step();
+              }
+            },
+            onComplete: () => {
+              this.child.body.y = -202;
+              this.piko.body.y = 0;
+              resolve();
+            },
+          });
+        }),
+    };
+  }
+
+  moveTo(figure, p, extraDepth = 0) {
+    if (Math.abs(p.x - figure.x) > 0.5) figure.scaleX = Math.abs(figure.scaleX) * (p.x < figure.x ? -1 : 1);
+    figure.setPosition(p.x, p.y);
+    figure.setDepth(p.y + 30 + extraDepth);
+  }
+
+  /** A little jump for joy. */
+  hop(figure, times = 1) {
+    return () =>
+      new Promise((resolve) => {
+        const rest = figure.body.y;
+        this.tweens.add({ targets: figure.body, y: rest - 60, duration: 180, yoyo: true, repeat: times - 1, ease: 'Quad.easeOut', onComplete: resolve });
+      });
+  }
+
+  // ---------- for the browser tests ----------
+
+  /** The next place on the way home, for a test that plays like a child following the way. */
+  nextPlace() {
+    return this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved })?.[1] ?? null;
+  }
+
+  /** Where a place or a bridge is on the screen, in page pixels. */
+  screenOf(id) {
+    const bridge = this.mission.edges.find((e) => e.id === id);
+    const r = bridge && riverOf(this.mission, bridge);
+    const p = r ? { x: r.x, y: r.y + 30 } : placeOf(this.byId[id]);
+    const cam = this.cameras.main;
+    const box = this.game.canvas.getBoundingClientRect();
+    const k = box.width / this.scale.width;
+    return { x: box.left + (p.x - cam.worldView.x) * cam.zoom * k, y: box.top + (p.y - 30 - cam.worldView.y) * cam.zoom * k };
+  }
+}

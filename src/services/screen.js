@@ -1,0 +1,157 @@
+import { stopSpeech } from '../core/i18n.js';
+
+/**
+ * The screen service: fullscreen, landscape, the "turn the phone" picture, pausing, and the size
+ * of the canvas. Everything about the screen is here and nowhere else.
+ *
+ * The game runs in landscape and fullscreen. In a browser tab the landing page and the parent
+ * page are portrait; the installed app is landscape everywhere.
+ *
+ * - Browsers only allow fullscreen from a tap, so `enterGame()` is called from tap handlers.
+ * - Installed app (manifest "display": "fullscreen"): the app is fullscreen from the start, so the
+ *   game never asks for it and Chrome shows no "swipe to exit fullscreen" notice; it only locks
+ *   landscape. The installed app never shows the turn picture (style.css, body.app).
+ * - Android (Chrome): fullscreen and orientation lock work.
+ * - iPhone (Safari): no fullscreen API and no orientation lock. Where the orientation can't be
+ *   locked, a picture asks to turn the device (index.html, #rotate). While it shows, the game
+ *   and its voice wait. A tap on it asks for fullscreen and landscape again; that also helps
+ *   phones with auto-rotate off.
+ */
+const UPRIGHT = '(orientation: portrait) and (max-width: 1024px)';
+const mm = (q) => {
+  try {
+    return Boolean(globalThis.matchMedia?.(q).matches);
+  } catch {
+    return false;
+  }
+};
+const inGame = () => document.body.classList.contains('mode-game');
+
+/** True when the installed app runs fullscreen by itself (no browser bars, no system bars). */
+export function isAppFullscreen() {
+  return mm('(display-mode: fullscreen)');
+}
+
+/** True when the page runs as the installed app (not in a browser tab). */
+export function isInstalledApp() {
+  return isAppFullscreen() || mm('(display-mode: standalone)') || globalThis.navigator?.standalone === true;
+}
+
+/** How the page runs, for the technical notes: 'fullscreen', 'standalone' (app) or 'browser'. */
+export function displayMode() {
+  if (isAppFullscreen()) return 'fullscreen';
+  return isInstalledApp() ? 'standalone' : 'browser';
+}
+
+/**
+ * Whether the turn picture covers the game: a phone held upright, in the game, in a browser tab,
+ * with the page in front. The same condition as the CSS that shows the picture.
+ */
+export function isTurnNeeded({ upright, inGame, installed, visible }) {
+  return upright && inGame && !installed && visible;
+}
+
+function lock(orientation) {
+  try {
+    globalThis.screen?.orientation?.lock?.(orientation)?.catch?.(() => {});
+  } catch {
+    // not allowed here
+  }
+}
+
+/** Fullscreen and landscape for the game. Call from a tap. */
+export function enterGame() {
+  const el = document.documentElement;
+  // Asking for fullscreen in the installed app would only bring up the browser's notice.
+  if (isAppFullscreen() || document.fullscreenElement) {
+    lock('landscape');
+    return;
+  }
+  try {
+    if (el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: 'hide' })
+        .then(() => lock('landscape'))
+        .catch(() => {});
+    } else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else lock('landscape');
+  } catch {
+    // not allowed here
+  }
+}
+
+/** Back to the pages: a browser tab leaves fullscreen and may turn again; the app stays landscape. */
+export function leaveGame() {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch {
+    // ignore
+  }
+  if (isInstalledApp()) lock('landscape');
+  else {
+    try {
+      globalThis.screen?.orientation?.unlock?.();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+/** For taps in the game: brings fullscreen back if the child left it. */
+export function ensureFullscreen() {
+  if (inGame() && !document.fullscreenElement && !isAppFullscreen()) enterGame();
+}
+
+/**
+ * Once at page start. In a browser tab it holds the game in landscape whenever it becomes
+ * fullscreen. The installed app is landscape from the start and again whenever it comes back to
+ * the foreground.
+ */
+export function startScreen() {
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement && inGame()) lock('landscape');
+  });
+  if (!isInstalledApp()) return;
+  document.body.classList.add('app');
+  lock('landscape');
+  const again = () => lock('landscape');
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && again());
+  globalThis.addEventListener('resize', again);
+  globalThis.screen?.orientation?.addEventListener?.('change', again);
+}
+
+/**
+ * Connects the running game: `pause()` and `resume()` are called while the turn picture shows,
+ * and `fit()` whenever the size of the screen may have changed. Call once, when the game is made.
+ *
+ * `fit` is called at once and again a little later, because fullscreen and the turn to landscape
+ * take a moment to settle and the game must not keep a stale size (the screen stayed empty).
+ */
+export function watchScreen({ pause, resume, fit }) {
+  const overlay = document.getElementById('rotate');
+  const upright = globalThis.matchMedia?.(UPRIGHT);
+  let paused = false;
+  const update = () => {
+    const blocked = isTurnNeeded({ upright: Boolean(upright?.matches), inGame: inGame(), installed: document.body.classList.contains('app'), visible: document.visibilityState === 'visible' });
+    if (blocked && !paused) {
+      paused = true;
+      stopSpeech();
+      pause();
+    } else if (!blocked && paused) {
+      paused = false;
+      resume();
+    }
+  };
+  const fitSoon = () => {
+    requestAnimationFrame(fit);
+    setTimeout(fit, 300);
+    setTimeout(fit, 1000);
+  };
+  upright?.addEventListener?.('change', update);
+  document.addEventListener('visibilitychange', update);
+  new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  overlay?.addEventListener('pointerup', () => enterGame());
+  for (const ev of ['resize', 'orientationchange']) globalThis.addEventListener(ev, fitSoon);
+  document.addEventListener('fullscreenchange', fitSoon);
+  update();
+  return { fitSoon };
+}

@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "bowls": 2, "min": 1, "max": 5, "minGap": 2, "maxGap": 4, "look": "die" },
+    "2": { "bowls": 2, "min": 2, "max": 7, "minGap": 1, "maxGap": 1, "look": "row" },
+    "3": { "bowls": 3, "min": 2, "max": 9, "minGap": 1, "maxGap": 3, "look": "scattered" }
+  }
+}

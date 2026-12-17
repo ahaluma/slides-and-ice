@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ecff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient>
+    <pattern id="waffle" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="#e9a75a"/><path d="M0 0H22M0 0V22" stroke="#b9783f" stroke-width="4"/></pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <path d="M0 376 Q256 322 512 370 V512 H0Z" fill="#93d86f"/>
+  <path d="M0 418 Q256 388 512 412 V512 H0Z" fill="#6fc25a"/>
+  <g transform="translate(256 256) scale(0.72) translate(-256 -256)">
+  
+  <circle cx="420" cy="92" r="40" fill="#ffe07a"/>
+  <!-- ladder -->
+  <g stroke="#8a5a2f" stroke-width="16" stroke-linecap="round">
+    <line x1="84" y1="150" x2="84" y2="430"/><line x1="140" y1="150" x2="140" y2="430"/>
+  </g>
+  <g stroke="#c98a4c" stroke-width="12" stroke-linecap="round">
+    <line x1="84" y1="210" x2="140" y2="210"/><line x1="84" y1="270" x2="140" y2="270"/><line x1="84" y1="330" x2="140" y2="330"/><line x1="84" y1="390" x2="140" y2="390"/>
+  </g>
+  <rect x="70" y="136" width="96" height="24" rx="12" fill="#c98a4c"/>
+  <!-- chute -->
+  <path d="M150 150 C 250 150 250 350 360 352" fill="none" stroke="#c94a2c" stroke-width="58" stroke-linecap="round"/>
+  <path d="M150 146 C 250 146 250 346 360 348" fill="none" stroke="#f7764e" stroke-width="40" stroke-linecap="round"/>
+  <path d="M156 138 C 246 140 248 330 350 338" fill="none" stroke="#ffa27f" stroke-width="8" stroke-linecap="round"/>
+  <!-- cone with a blue scoop -->
+  <path d="M352 352 L470 352 L411 486 Z" fill="url(#waffle)" stroke="#8a5a2f" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="411" cy="330" r="50" fill="#4aa3e8"/>
+  <path d="M361 340 q12 20 25 4 q12 20 25 2 q12 20 25 2 q12 18 25 -4" fill="#4aa3e8"/>
+  <circle cx="396" cy="312" r="10" fill="#9ad0f7"/>
+  <!-- pink scoop sliding, with a face -->
+  <g stroke="#ffffff" stroke-width="10" stroke-linecap="round">
+    <line x1="208" y1="150" x2="238" y2="164"/><line x1="196" y1="186" x2="226" y2="196"/>
+  </g>
+  <circle cx="290" cy="214" r="50" fill="#f0567a"/>
+  <circle cx="270" cy="190" r="11" fill="#ff9db4"/>
+  <circle cx="300" cy="160" r="16" fill="#c62828"/>
+  <path d="M300 146 q6 -22 24 -30" stroke="#2f7a3e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="276" cy="216" r="8" fill="#2f3a33"/><circle cx="308" cy="216" r="8" fill="#2f3a33"/>
+  <circle cx="278" cy="213" r="3" fill="#fff"/><circle cx="310" cy="213" r="3" fill="#fff"/>
+  <path d="M280 234 q12 12 24 0" stroke="#2f3a33" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="262" cy="232" r="8" fill="#ff9db4"/><circle cx="322" cy="232" r="8" fill="#ff9db4"/>
+
+</g>
+</svg>

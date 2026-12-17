@@ -7,7 +7,8 @@ so the game works offline.
 | --- | --- | --- |
 | The game world: figures, places, landscape | Drawn in code as vector shapes, in the game's own style | Same as this repository |
 | Animal heads for profile pictures: panda, pig, penguin, elephant, giraffe, hippo, parrot, snake (`src/assets/kenney/animal-pack/`) | [Animal Pack](https://kenney.nl/assets/animal-pack) by Kenney | CC0 1.0 (`License.txt` in the folder) |
-| Profile animals, app icons (`public/icons/`) | Drawn in code: `src/ui/avatars.js` (icons rendered from it) | Same as this repository |
+| Profile animals (`src/ui/avatars.js`) | Drawn in code | Same as this repository |
+| App icons (`public/icons/`) | Drawn for this game: `icon.svg` and `icon-maskable.svg` are the sources, the PNGs are rendered from them | Same as this repository |
 | Font Fredoka, used on the stages (`src/stages/fonts/fredoka.woff2`) | [Fredoka](https://github.com/hafontia/Fredoka-One) by The Fredoka Project Authors | SIL Open Font License 1.1 (`LICENSE-Fredoka.txt` in the folder) |
 | Sound effects | Synthesised in code: `src/core/sfx.js` | Same as this repository |
 | Voice | The browser's speech synthesis, text from `src/data/lang/` | n/a |

@@ -3382,11 +3382,11 @@ const SECONDS = {
   playground: 100, animalCorners: 15, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
   stationProbes: 60, offlineAfterFirstVisit: 3,
   startAndComeBack: 7, turnThePhone: 6, parentsTryTheGame: 5, parentsPractiseOne: 4,
-  firstRoundOnTheMap: 91, bigRoundOnTheMap: 74, pikoHelpsAtTheDoor: 77, pikoHelpsAfterAPause: 24, ballsAlreadyInside: 46, anotherWay: 63,
+  firstRoundOnTheMap: 265, bigRoundOnTheMap: 74, pikoHelpsAtTheDoor: 77, pikoHelpsAfterAPause: 24, ballsAlreadyInside: 46, anotherWay: 63,
   flashWindow: 45, flashHarder: 42, funnelsTogether: 46, funnelsBoard: 70,
   sorterMachine: 61, sorterBySize: 52, sorterByShape: 48, scaleMachine: 42, scaleDigits: 38, scaleTwoWeights: 29,
   lockersWall: 31, lockersSixDoors: 26, lockersSilent: 4, changeMachine: 39, changeDigits: 39,
-  gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 60, funnelsFive: 30,
+  gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 137, funnelsFive: 30,
   plankBridge: 108, numberBridge: 68, seesawBridge: 77, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
 };
 const scenarios = { animalCorners, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };

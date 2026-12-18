@@ -55,6 +55,12 @@ export class GateScene extends CloseUp {
   /** The help ladder does not climb here: the questions have their own pace. */
   update() {}
 
+  /**
+   * No help button: the questions lie over the close-up at once, and the stage gives its own hint
+   * after a miss. A button that only lit up the board would show nothing the child needs.
+   */
+  addHelpButton() {}
+
   // ---------- drawing ----------
 
   /** A round yellow board on a post, with a big question mark: here something is asked. */
@@ -78,7 +84,8 @@ export class GateScene extends CloseUp {
   // ---------- the questions ----------
 
   intro() {
-    director.play([this.wait(450), this.light(AT.board.x, AT.board.y, AT.board.r + 30), this.wait(150), () => this.ask()]);
+    // The board lights up only while the child still learns the gate (rule 26), as the parts of an automat do.
+    director.play([this.wait(450), ...this.lightUp([[AT.board.x, AT.board.y, AT.board.r + 30]]), this.wait(150), () => this.ask()]);
   }
 
   /** The questions of this pass, each from another angle (a step of the stage, a view of the sheets). */
@@ -110,8 +117,12 @@ export class GateScene extends CloseUp {
       silentRight: true,
       memory: (stage) => app.stageMemory(stage),
       keep: (stage, memory) => app.saveStageMemory(stage, memory),
-      // The gate's one result counts (round.solve), not each question on its own.
-      onResult: () => this.help.activity(),
+      // The gate's one result counts (round.solve), not each question on its own; but each answer
+      // brings its time, how fast a miss came and the traps it named into that result.
+      onResult: (result) => {
+        this.help.activity();
+        this.round.answeredOn(result);
+      },
       onClose: ({ results, helped = 0, finished }) => this.answered(results, finished, helped),
     });
   }

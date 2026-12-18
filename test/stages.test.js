@@ -67,6 +67,8 @@ describe('stages in a station', () => {
     const [task] = stageTasks('count', [item(2)], () => 0);
     expect(stageResult('count', { fits: true, task, ms: 4200 })).toMatchObject({ skill: 'count', taskType: 'station.cookies.count', difficulty: 2, solved: true, mistakes: 0, maxHelp: 0, obstacle: 'station', seconds: 4 });
     expect(stageResult('count', { fits: false, task, ms: 900 })).toMatchObject({ solved: false, mistakes: 1 });
+    // The answer time runs from the moment the child could answer, not from the start of the question.
+    expect(stageResult('count', { fits: true, hinted: true, task, ms: 9000, answerMs: 1200 })).toMatchObject({ ms: 1200, seconds: 9, mistakes: 1 });
   });
 
   it('a stage is used only where it speaks the language; else the station shows sheets', () => {

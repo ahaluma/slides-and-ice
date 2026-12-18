@@ -330,22 +330,30 @@ describe('learned things come back, and struggling makes the numbers smaller', (
     return l;
   };
 
-  it('a level that is due again is asked on the easy detour', () => {
-    let rounds = 0;
+  it('a level that is due again is asked in the first or the last village, on the short way', () => {
+    const where = new Set();
     many((seed) => {
       const m = gen(learned(), seed);
       const reviews = Object.values(m.tasks).filter((t) => t.review);
-      expect(reviews.length).toBeLessThanOrEqual(1); // once per round
-      for (const t of reviews) {
-        expect(t.skill).toBe('count');
-        expect(t.difficulty).toBe(1);
-      }
-      if (m.choices.length) {
-        rounds += 1;
-        expect(reviews.map((t) => t.role)).toEqual(['easy']);
-      }
+      expect(reviews).toHaveLength(1); // once per round
+      const [t] = reviews;
+      expect(t).toMatchObject({ skill: 'count', difficulty: 1, role: 'village' });
+      // On the only way in or out: next to the start, or next to the goal.
+      const ends = m.edges.filter((e) => e.from === m.start || e.to === m.goal).flatMap((e) => [e.from, e.to]);
+      expect(ends).toContain(t.at);
+      where.add(m.edges.some((e) => e.from === m.start && e.to === t.at) ? 'first' : 'last');
     }, 100);
-    expect(rounds).toBeGreaterThan(50);
+    expect([...where].sort()).toEqual(['first', 'last']);
+  });
+
+  it('a second level that is due waits on an easy detour', () => {
+    const l = learned();
+    Object.assign(l.skills.subitize, { level: 2, attempts: 6, review: { level: 1, step: 0, due: DAY } });
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, day: DAY });
+      const roles = Object.values(m.tasks).filter((t) => t.review).map((t) => t.role).sort();
+      expect(roles).toEqual(['easy', 'village']);
+    }, 50);
   });
 
   it('nothing comes back before it is due', () => {
@@ -355,13 +363,13 @@ describe('learned things come back, and struggling makes the numbers smaller', (
     }, 50);
   });
 
-  it('the first rounds have detours too, and bring it back there', () => {
+  it('the first rounds have detours too, and bring it back on the short way', () => {
     const l = learned();
     l.missionsCompleted = 0;
     many((seed) => {
       const m = gen(l, seed);
       expect(m.choices).toHaveLength(2);
-      expect(Object.values(m.tasks).filter((t) => t.review).map((t) => t.role)).toEqual(['easy']);
+      expect(Object.values(m.tasks).filter((t) => t.review).map((t) => t.role)).toEqual(['village']);
     }, 50);
   });
 

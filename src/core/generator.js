@@ -56,8 +56,9 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   villages and for the bridges, from the skills each can bring); only where none of
  *   them has an obstacle, any open skill. Detours take any open skill, preferably one already
  *   played. The age plays no part in which skill or level comes; `age` sets only the size.
- * - **Learned things come back.** A level that is due again (see learner.js) is asked on an
- *   easy detour (every round has two).
+ * - **Learned things come back.** A level that is due again (see learner.js) is asked in the
+ *   first or the last village (one per round, so a child who never takes a detour meets it too),
+ *   further ones on an easy detour (every round has two).
  * - **Smaller numbers after struggling.** A task at the child's level is `eased` when the
  *   learner says so. A task type that cannot make smaller numbers itself is played at the level
  *   below (`easedFor`).
@@ -351,7 +352,17 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   at.j = addNode('junction', RING.fork[0] * stretchX, RING.fork[1]);
 
   // ----- every village holds a task: every door is closed -----
-  const give = (key, role) => at[key].obstacles.push(makeObstacle('node', at[key].id, role));
+  // One learned level that is due comes back on the short way, in the first or the last village
+  // (at the learned level, never above the child's): a child who never takes a detour still
+  // meets it. Further due levels wait on the detours.
+  const villageReviews = [...due.keys()].filter((sk) => playable([sk], 'node').length);
+  const review = villageReviews.length ? { key: rng.pick(['r0', 'r4']), skill: rng.pick(villageReviews) } : null;
+  if (review) {
+    review.level = due.get(review.skill);
+    due.delete(review.skill);
+  }
+  const give = (key, role) =>
+    at[key].obstacles.push(review?.key === key && role === 'village' ? record('node', at[key].id, review.skill, review.level, role, true) : makeObstacle('node', at[key].id, role));
   let bridge = null; // the spoke that is a bridge, and the role of its obstacle
   // The short way's stretch task is in the island's village, or, in the largest round, on a
   // bridge to the island (then the island's village is at the child's level, and the short way

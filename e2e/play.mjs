@@ -18,6 +18,7 @@
  * stone bridge, the building-plan bridge, the ball bridge, the stairs bridge and the board bridge.
  */
 import { existsSync } from 'node:fs';
+import { cpus, totalmem } from 'node:os';
 import { preview } from 'vite';
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
@@ -98,6 +99,7 @@ async function waitFor(page, fn, what, timeout = 20000) {
         scenes: g?.scene.getScenes(true).map((x) => x.scene.key),
         canvas: g ? [g.canvas.width, g.canvas.height, Math.round(g.scale.displaySize.width)] : null,
         paused: g?.isPaused,
+        fps: g ? Math.round(g.loop.actualFps) : null, // far under 60: the machine cannot keep up
         body: document.body.className,
         said: window.__said,
       });
@@ -3449,9 +3451,12 @@ for (const name of byLength) {
 // Lanes go round the shares, so each share gets `lanes` of them.
 const mine = load.filter((_, i) => i % parts === part - 1).map((l) => l.names.filter((name) => !only.length || only.includes(name)));
 
+// What the machine is, so a slow run can be told from a broken game.
+console.log(`machine: ${cpus().length} x ${cpus()[0]?.model ?? '?'}, ${Math.round(totalmem() / 2 ** 30)} GB`);
 const server = await preview({ preview: { port: 4179, strictPort: false }, logLevel: 'error' });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+console.log(`browser: ${browser.version()}`);
 let failed = 0;
 let count = 0;
 // Without SHARD and PARALLEL everything plays one after another, as before.
@@ -3460,12 +3465,22 @@ await Promise.all(
     for (const name of names) {
       const t0 = Date.now();
       count += 1;
+      // A scenario that fails never reaches its own `page.close()`. Its game would go on drawing
+      // for the rest of the share and slow every scenario after it, so one failure became many:
+      // whatever a scenario opened is closed here, however it ended.
+      const opened = [];
+      const own = {
+        newPage: async (...args) => (opened.push(await browser.newPage(...args)), opened.at(-1)),
+        newContext: async (...args) => (opened.push(await browser.newContext(...args)), opened.at(-1)),
+      };
       try {
-        await scenarios[name](browser, url);
+        await scenarios[name](own, url);
         console.log(`ok    ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
       } catch (e) {
         failed += 1;
-        console.error(`FAIL  ${name}: ${e.message}`);
+        console.error(`FAIL  ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s): ${e.message}`);
+      } finally {
+        for (const o of opened) await o.close().catch(() => {});
       }
     }
   }),

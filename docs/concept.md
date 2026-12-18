@@ -199,10 +199,10 @@ over the island in the middle, or round the top or the bottom of the ring, each 
 village and a way across to the island. Which side is the top, the width of the ring and the
 places off the middle line change a little every round.
 
-Which villages hold a task is generated for every round from the learner model. A village with a
-task is a gate: every way to or from it is closed until its automat is solved, so no way leads
-past it (the child can always walk back out the way it came). A village without a task this round
-stands open.
+**Every village is closed**: each holds a task, generated for every round from the learner model.
+Only the ice-cream shop (and the playground) stand open. A village is a gate: every way to or from
+it is closed until its automat is solved, so no way leads past it (the child can always walk back
+out the way it came).
 
 - **First and last village:** an automat at the child's level.
 - **The island, the short way:** one task that stretches the child: a little harder than their
@@ -211,10 +211,9 @@ stands open.
 - **Round the sides, the detours:** more places and more tasks, each easier, preferably skills
   the child already knows. Every way round the short task costs more tasks than the short way.
 
-The first two rounds have one task, in the first village. Then the short way holds one task; at
-size 2 the first or the last village holds one too, at size 3 both, and at size 4 the short way
-holds two (a bridge and the island's village, or two automats on the island) and every village of
-the ring holds a task.
+So the short way home always holds three tasks: the first village, the island and the last
+village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island); in a
+smaller round a bridge may come by chance. The first two rounds have no bridge.
 
 **Size of a round = the least number of tasks on the way home.** It is measured in play
 (`src/core/stamina.js`): every child starts with 1. One round says little (one hard task, a parent

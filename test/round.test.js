@@ -20,10 +20,12 @@ const mission = (missions, seed, want = () => true) => {
   }
   throw new Error('no such mission');
 };
-/** One village between start and goal. */
+/** A first round: every village closed, three tasks on the short way, no bridge. */
 const small = () => mission(0, 1);
-/** One choice whose short route is a bridge. */
-const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge'));
+/** The first village: on the only way in, next to the start. */
+const firstVillage = (m) => m.nodes.find((n) => n.id === m.edges.find((e) => e.from === m.start || e.to === m.start)[m.edges.find((e) => e.from === m.start).from === m.start ? 'to' : 'from']);
+/** One choice whose short route is a bridge, from the first village to the island. */
+const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge' && e.from === firstVillage(m).id));
 /** Plays the obstacle the round is at: solve it and take the slide. */
 const solveHere = (round) => {
   expect(round.phase).toBe('obstacle');
@@ -36,6 +38,21 @@ const go = (round, target) => {
   expect(route, `walk to ${target}`).not.toBeNull();
   round.arrive();
   return route;
+};
+/** Opens the first village, which stands before everything else. */
+const openFirst = (round) => {
+  go(round, firstVillage(round.mission).id);
+  solveHere(round);
+};
+/** Walks on towards the goal, solving every obstacle on the way; stops while the last one's slide plays. */
+const solveToHome = (round) => {
+  for (let i = 0; i < 20; i++) {
+    go(round, round.mission.goal);
+    if (round.phase !== 'obstacle') continue;
+    round.solve();
+    if (round.isLast()) return;
+    round.rewarded();
+  }
 };
 
 describe('a round has one state', () => {
@@ -55,7 +72,7 @@ describe('a round has one state', () => {
 
   it('plays the smallest round from the greeting to the end', () => {
     const m = small();
-    const village = m.nodes.find((n) => n.type === 'village');
+    const village = firstVillage(m);
     const round = new Round(m);
     const seen = [round.phase];
     const step = (fn) => {
@@ -72,12 +89,20 @@ describe('a round has one state', () => {
     expect(round.active.task).toBe(m.tasks[village.obstacles[0].taskId]);
     step(() => round.solve());
     step(() => round.rewarded());
+    // Every village is closed: the island and the last village come on the short way.
+    for (let k = 0; k < 2; k++) {
+      step(() => round.walkTo(m.goal));
+      step(() => round.arrive());
+      step(() => round.solve());
+      step(() => round.rewarded());
+    }
     const home = step(() => round.runHome());
-    expect(home[0]).toBe(village.id);
     expect(home.at(-1)).toBe(m.goal);
     step(() => round.arriveHome());
-    expect(seen).toEqual(['intro', 'map', 'walking', 'obstacle', 'reward', 'map', 'home', 'end']);
+    const play = ['walking', 'obstacle', 'reward', 'map'];
+    expect(seen).toEqual(['intro', 'map', ...play, ...play, ...play, 'home', 'end']);
     expect(round.at).toBe(m.goal);
+    expect(round.results).toHaveLength(3);
   });
 
   it('a step that does not fit the phase changes nothing', () => {
@@ -113,18 +138,20 @@ describe('a round has one state', () => {
     round.solve();
     nothingHappens(except('rewarded')); // sliding: a second "solved" does not count twice
     round.rewarded();
+    solveToHome(round);
+    round.rewarded();
     round.runHome();
     nothingHappens(except('arriveHome'));
     round.arriveHome();
     nothingHappens(Object.values(all)); // the end is the end
-    expect(round.results).toHaveLength(1);
+    expect(round.results).toHaveLength(3);
   });
 });
 
 describe('walking', () => {
   it('tapping a village with a closed door leads to the door', () => {
     const m = small();
-    const village = m.nodes.find((n) => n.type === 'village');
+    const village = firstVillage(m);
     const round = new Round(m);
     round.begin();
     const route = round.walkTo(village.id);
@@ -134,7 +161,7 @@ describe('walking', () => {
 
   it('tapping the own place does nothing; walking back is always possible', () => {
     const m = small();
-    const village = m.nodes.find((n) => n.type === 'village');
+    const village = firstVillage(m);
     const round = new Round(m);
     round.begin();
     expect(round.walkTo(m.start)).toBeNull();
@@ -152,6 +179,7 @@ describe('walking', () => {
     const bridge = m.edges.find((e) => e.type === 'bridge');
     const round = new Round(m);
     round.begin();
+    openFirst(round);
     const route = go(round, bridge.to);
     expect(route.path.at(-1)).toBe(bridge.from);
     expect(route.then).toMatchObject({ obstacle: bridge.obstacle, edge: bridge.id, to: bridge.to });
@@ -165,10 +193,13 @@ describe('walking', () => {
     const bridge = m.edges.find((e) => e.type === 'bridge');
     const round = new Round(m);
     round.begin();
-    // Round over the detour to the far bank; the bridge stays closed.
-    for (const id of m.choices[0].detour.nodes) {
-      if (round.walkTo(id)) round.arrive();
-      if (round.phase === 'obstacle') solveHere(round);
+    // Round over the top or the bottom to the island, the far bank; the bridge stays closed.
+    const [crossing, side, middle] = m.choices[0].detour.nodes;
+    for (const id of [crossing, side, middle, bridge.to]) {
+      for (let k = 0; k < 3 && round.at !== id; k++) {
+        if (round.walkTo(id)) round.arrive();
+        if (round.phase === 'obstacle') solveHere(round);
+      }
     }
     expect(round.at).toBe(bridge.to);
     expect(round.solved.has(bridge.obstacle.taskId)).toBe(false);
@@ -186,6 +217,7 @@ describe('walking', () => {
     const bridge = m.edges.find((e) => e.type === 'bridge');
     const round = new Round(m);
     round.begin();
+    openFirst(round);
     const route = round.walkToBridge(bridge.id);
     expect(route.path.at(-1)).toBe(bridge.from);
     expect(route.then.to).toBe(bridge.to);
@@ -223,16 +255,15 @@ describe('walking', () => {
 
   it('what is open stays open, in both directions', () => {
     const m = small();
-    const village = m.nodes.find((n) => n.type === 'village');
     const round = new Round(m);
     round.begin();
-    go(round, m.goal);
-    solveHere(round);
+    solveToHome(round);
+    round.rewarded();
     go(round, m.start);
     expect(round.at).toBe(m.start);
     const again = round.walkTo(m.goal);
     expect(again.then).toBeNull();
-    expect(again.path.slice(0, 2)).toEqual([m.start, village.id]);
+    expect(again.path.slice(0, 2)).toEqual([m.start, firstVillage(m).id]);
     expect(again.path.at(-1)).toBe(m.goal);
   });
 });
@@ -247,6 +278,9 @@ describe('the way home', () => {
     go(round, m.goal);
     expect(round.wayHome()).toBeNull(); // in front of the closed door
     solveHere(round);
+    expect(round.wayHome()).toBeNull(); // the island and the last village are still closed
+    solveToHome(round);
+    round.rewarded();
     expect(round.wayHome()).not.toBeNull();
   });
 
@@ -258,6 +292,9 @@ describe('the way home', () => {
     go(round, m.goal);
     expect(round.isLast()).toBe(false); // not solved yet
     round.solve();
+    expect(round.isLast()).toBe(false); // the first of three
+    round.rewarded();
+    solveToHome(round);
     expect(round.isLast()).toBe(true);
     round.rewarded();
     expect(round.isLast()).toBe(false); // only while the slide plays
@@ -373,6 +410,7 @@ describe('each task is passed on right away', () => {
     // The short way first: tried, left, then the detour.
     const round = new Round(m);
     round.begin();
+    openFirst(round);
     const bridge = m.edges.find((e) => e.obstacle?.taskId === choice.short.taskId);
     round.walkToBridge(bridge.id);
     round.arrive();
@@ -385,6 +423,7 @@ describe('each task is passed on right away', () => {
     // The detour first.
     const other = new Round(m);
     other.begin();
+    openFirst(other);
     for (const id of choice.detour.nodes) {
       if (other.walkTo(id)) other.arrive();
       if (other.phase === 'obstacle') break;

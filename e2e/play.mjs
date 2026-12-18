@@ -2796,8 +2796,14 @@ const plugsState = (page) => sceneState(page, 'Plugs', (s) => ({ links: s.plugs.
 async function plugAll(page) {
   const p = (await plugsState(page)).params;
   for (let i = 0; i < p.left.length; i++) {
-    await dragTo(page, 'Plugs', `plug${i}`, `card${p.answer[i]}`);
-    await page.waitForTimeout(250);
+    // On a busy machine a drag can come while the plug before it still moves, and is lost; then
+    // the door never opens and the friend takes over. So each plug is put in until it holds.
+    for (let tries = 0; tries < 4; tries++) {
+      const now = await plugsState(page);
+      if (now.open || now.links[i] === p.answer[i]) break;
+      await dragTo(page, 'Plugs', `plug${i}`, `card${p.answer[i]}`);
+      await page.waitForTimeout(250 + tries * 400);
+    }
   }
 }
 

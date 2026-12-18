@@ -5,8 +5,8 @@
  * map takes on a warm evening light, so the end of play never comes as a surprise: the round that
  * ends at sunset ends with the good-night picture (scenes/GoodNightScene.js).
  *
- * The sun lies under everything that stands on the map (villages, trees, figures, the shop), so
- * it never hides a place, and a tap goes through it to the map.
+ * The sun stands in the sky of the map's far horizon (scenes/MapScene.js, `drawHorizon`), behind
+ * the hills, so it never hides a place, and a tap there goes through to the map.
  *
  * Children of 4 to 6 cannot read a clock; they can see that it is getting evening. The sun is no
  * timer: it shows only on the map, never in a close-up, it cannot be tapped, and it moves too
@@ -17,7 +17,7 @@
 export const SUN = {
   left: 150, // where the sun rises, from the left edge of the screen, in screen pixels
   right: 250, // where it goes down, from the right edge (the Home button stands right of it)
-  low: 104, // its height at rising and setting, from the top
+  low: 104, // its height at rising and setting (the map fits both heights into the horizon's sky)
   high: 50, // its height at noon
   r: 26, // the sun's disc
   evening: 0.75, // from this part of the play time on, the light turns warm

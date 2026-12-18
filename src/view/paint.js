@@ -140,6 +140,42 @@ export function bush(scene, x, y, s = 1) {
   return scene.add.container(x, y, [g]).setScale(s);
 }
 
+/** The ground colours of the animal corners: soft and muted, never one of the task colours. */
+export const CORNER_GROUND = {
+  orchard: [0xc9efa0, 0xd8f4b4],
+  ice: [0xeef7fb, 0xffffff],
+  dino: [0x7cc47f, 0x8fd08f],
+  outback: [0xefd3a2, 0xf5dfb8],
+  mountain: [0xd9d6e3, 0xe6e3ee],
+};
+
+/**
+ * The ground of an animal corner (core/corners.js): a quiet area with a soft edge, flat on the
+ * meadow. The ice corner has a small frozen pond, the dino valley a low hill.
+ */
+export function cornerGround(g, kind, x, y, rx, ry) {
+  const [outer, inner] = CORNER_GROUND[kind];
+  // A soft edge: the same shape a little smaller each time, each one more solid.
+  for (const [k, alpha] of [[1, 0.28], [0.93, 0.4], [0.86, 0.6], [0.79, 1]]) {
+    g.fillStyle(outer, alpha);
+    g.fillEllipse(x, y, rx * 2 * k, ry * 2 * k, 48);
+  }
+  g.fillStyle(inner, 0.7);
+  g.fillEllipse(x - rx * 0.12, y - ry * 0.1, rx * 1.0, ry * 0.9, 40);
+  if (kind === 'ice') {
+    g.fillStyle(0xbcd9ea, 1);
+    g.fillEllipse(x + 110, y + 120, 250, 96, 36);
+    g.fillStyle(0xd6eaf5, 1);
+    g.fillEllipse(x + 104, y + 116, 220, 76, 36);
+    g.fillStyle(0xffffff, 0.8);
+    g.fillEllipse(x + 70, y + 104, 70, 12, 16);
+  }
+  if (kind === 'outback') {
+    g.fillStyle(0xe2bf8a, 0.7);
+    for (const [dx, dy, w] of [[-60, 60, 150], [120, 20, 110], [10, -70, 130]]) g.fillEllipse(x + dx, y + dy, w, w * 0.22, 24);
+  }
+}
+
 export function flower(g, x, y, color) {
   g.fillStyle(color, 1);
   for (let k = 0; k < 5; k++) g.fillCircle(x + 5 * Math.cos(k * 1.256), y + 5 * Math.sin(k * 1.256), 4);

@@ -174,6 +174,55 @@ async function homeNeedsTwoTaps(browser, url) {
 }
 
 /**
+ * The animal corners: the scenery is on the map, a tapped animal hops once and nobody walks, the
+ * rainbow stands over the shop, the friend's own animal (here a dino) is not scenery, and the
+ * first village's close-up shows the orchard far away.
+ */
+async function animalCorners(browser, url) {
+  const { page, errors } = await openPage(browser, url, { viewport: { width: 1280, height: 1100 } });
+  await page.click('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await doorRound(page);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
+  const map = await page.evaluate(() => {
+    const s = globalThis.__piko.game.scene.getScene('Map');
+    const cam = s.cameras.main;
+    const box = s.game.canvas.getBoundingClientRect();
+    const k = box.width / s.scale.width;
+    return {
+      kinds: s.corners.map((c) => c.kind).sort(),
+      rainbow: !!s.rainbow?.texture && s.rainbow.texture.key !== '__MISSING' && s.rainbow.depth < s.shop.depth,
+      missing: s.children.list.filter((o) => o.texture?.key === '__MISSING').length,
+      animals: s.animals.map((a, i) => ({ i, picture: a.picture, x: box.left + (a.x - cam.worldView.x) * cam.zoom * k, y: box.top + (a.y - 20 - cam.worldView.y) * cam.zoom * k })),
+    };
+  });
+  check(map.kinds.join() === 'ice,mountain,orchard,outback', `four corners, and the dino friend is not scenery (${map.kinds})`);
+  check(map.rainbow, 'the rainbow stands behind the shop');
+  check(map.missing === 0, 'every scenery picture was drawn');
+  await shot(page, 'corners-1-map');
+  const seen = map.animals.find((a) => a.x > 40 && a.x < 1240 && a.y > 40 && a.y < 1060);
+  check(seen, `an animal is on the screen at the start (${JSON.stringify(map.animals)})`);
+  await page.mouse.click(seen.x, seen.y);
+  // A busy machine handles the tap late: wait for the hop, not for a fixed time.
+  await waitFor(page, `() => { const s = globalThis.__piko.game.scene.getScene('Map'); const a = s.animals[${seen.i}]; return a.hops === 1 && a.restUntil > s.time.now; }`, `the tapped ${seen.picture} hops`);
+  const hop = await page.evaluate(() => ({ phase: globalThis.__piko.game.scene.getScene('Map').round.phase }));
+  check(hop.phase === 'map', 'nobody walks when an animal is tapped');
+  await waitFor(page, `() => { const a = globalThis.__piko.game.scene.getScene('Map').animals[${seen.i}]; return Math.abs(a.image.y - a.y) < 1; }`, 'the animal lands where it stood');
+  check((await page.evaluate(() => window.__said)).length === 0, 'no animal speaks a word');
+  // The first village lies beside the orchard: its close-up shows the apple tree far away.
+  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace()));
+  await waitFor(page, doorReady, 'the door is ready for the child', 40000);
+  const far = await page.evaluate(() => {
+    const d = globalThis.__piko.game.scene.getScene('Door');
+    return { scenery: d.scenery, shapes: d.children.list.filter((o) => o.texture?.key?.endsWith('-far')).map((o) => o.texture.key), missing: d.children.list.filter((o) => o.texture?.key === '__MISSING').length };
+  });
+  check(far.scenery === 'orchard' && far.shapes.includes('sc-appletree-far'), `the first village shows the orchard far away (${JSON.stringify(far)})`);
+  check(far.missing === 0, 'every picture of the backdrop was drawn');
+  await shot(page, 'corners-2-orchard');
+  await finish(page, errors);
+}
+
+/**
  * The way back answers a child's tap, even a slow one that rolls a little or ends beside it, and
  * sinks at once when touched; a thumb that rests on it while holding the phone does nothing.
  */
@@ -2606,9 +2655,16 @@ async function changeDigits(browser, url) {
   await changeOne(page, 'one');
   check((await changeState(page)).inFrame === 10, 'two rods are ten, and an eleventh ball bounces back');
   await shot(page, 'change-5-ten');
-  for (const id of (await changeState(page)).inside) {
-    await tapChange(page, `piece:${id}`);
-    await page.waitForTimeout(300);
+  // On a busy machine a piece may still be on its way when the next tap comes, and that tap is
+  // lost: tap what is still inside again, as a child would.
+  for (let round = 0; round < 4; round++) {
+    const inside = (await changeState(page)).inside;
+    if (!inside.length) break;
+    for (const id of inside) {
+      await tapChange(page, `piece:${id}`);
+      await page.waitForTimeout(300);
+    }
+    await page.waitForTimeout(400);
   }
   const left = await changeState(page);
   check(left.inFrame === 0, `all out again (${JSON.stringify(left.inside)})`);
@@ -3244,7 +3300,7 @@ async function playground(browser, url) {
   let shotFriend = false;
   // Bounded by time, not by polls: while the friend plays, every poll counts, and on a slow
   // machine a few long friend turns used up a fixed number of them before the game was over.
-  const until = Date.now() + 150000;
+  const until = Date.now() + 240000;
   for (let turns = 0; Date.now() < until; ) {
     const state = await inPlayground(page, (pg) => ({ screen: pg.screen, mine: pg.turnOf === 'child' && !pg.busy, shown: pg.mem.shown.length, open: pg.mem.deal.cards.map((c, i) => (pg.mem.found.has(i) ? null : c.pair)) }));
     if (state.screen !== 'memory') break;
@@ -3265,7 +3321,7 @@ async function playground(browser, url) {
     await tapIn(page, `card-${wrong >= 0 ? wrong : j}`);
     await page.waitForTimeout(400);
   }
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'end', 'memory ends', 60000);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'end', 'memory ends', 90000);
   const scores = await inPlayground(page, (pg) => pg.scores);
   check(scores.child + scores.friend === 6, `every pair went to a player (${JSON.stringify(scores)})`);
   await page.waitForTimeout(1800);
@@ -3323,17 +3379,17 @@ async function playground(browser, url) {
 // share the scenarios by these times, so that all of them are done at about the same moment.
 // A new scenario without a time counts as a minute; add its time here once it has run.
 const SECONDS = {
-  playground: 60, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
+  playground: 100, animalCorners: 15, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
   stationProbes: 60, offlineAfterFirstVisit: 3,
   startAndComeBack: 7, turnThePhone: 6, parentsTryTheGame: 5, parentsPractiseOne: 4,
-  firstRoundOnTheMap: 91, bigRoundOnTheMap: 74, pikoHelpsAtTheDoor: 77, pikoHelpsAfterAPause: 24, ballsAlreadyInside: 46, anotherWay: 63,
+  firstRoundOnTheMap: 265, bigRoundOnTheMap: 74, pikoHelpsAtTheDoor: 77, pikoHelpsAfterAPause: 24, ballsAlreadyInside: 46, anotherWay: 63,
   flashWindow: 45, flashHarder: 42, funnelsTogether: 46, funnelsBoard: 70,
   sorterMachine: 61, sorterBySize: 52, sorterByShape: 48, scaleMachine: 42, scaleDigits: 38, scaleTwoWeights: 29,
   lockersWall: 31, lockersSixDoors: 26, lockersSilent: 4, changeMachine: 39, changeDigits: 39,
-  gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 60, funnelsFive: 30,
+  gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 137, funnelsFive: 30,
   plankBridge: 108, numberBridge: 68, seesawBridge: 77, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
 };
-const scenarios = { playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
+const scenarios = { animalCorners, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
 // `node e2e/play.mjs <name> ...` plays only the scenarios named.
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !scenarios[name]);

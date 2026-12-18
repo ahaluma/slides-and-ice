@@ -3,6 +3,7 @@ import { sfx } from '../core/sfx.js';
 import { createRng, randomSeed } from '../core/random.js';
 import { iceChoices, dotsOf } from '../core/icechoice.js';
 import { STAGE } from '../obstacles/stage.js';
+import { sceneryKey } from '../view/sceneryart.js';
 import { ICE, ICE_SIZE, TUBS, TUB, WINDOW, WINDOW_MID, FLAVOR_NAMES } from '../view/iceart.js';
 import { CloseUp, Z, CHILD, PIKO } from './CloseUp.js';
 
@@ -89,6 +90,8 @@ export class IceCreamScene extends CloseUp {
     g.fillRoundedRect(-far, STAGE.ground - 22, 2 * far + STAGE.width, 44, 20);
     g.fillStyle(0xf9e7bd, 0.8);
     g.fillRoundedRect(-far, STAGE.ground - 18, 2 * far + STAGE.width, 10, 5);
+    // The rainbow the map showed over the shop stands behind it here too, big and pale in the sky.
+    this.add.image(SHOP.x, STAGE.ground - 40, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale(HALF * 1.8).setDepth(Z.sky);
     this.add.image(AT.bench.x, AT.bench.y, ICE.bench).setOrigin(0.5, 1).setScale(HALF).setDepth(Z.machine - 3);
   }
 

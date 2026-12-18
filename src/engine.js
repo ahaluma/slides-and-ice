@@ -33,6 +33,7 @@ import { PlaygroundScene } from './scenes/PlaygroundScene.js';
 import { FACE, FRIEND_FACE } from './view/face.js';
 import { makeTextures, FINE } from './view/svg.js';
 import { iceTextures } from './view/iceart.js';
+import { sceneryTextures } from './view/sceneryart.js';
 import { HudScene } from './scenes/HudScene.js';
 import { CLOSE_UPS } from './scenes/closeups.js';
 import { app } from './app.js';
@@ -48,8 +49,8 @@ let screen = null;
 const container = () => document.getElementById('game');
 
 export function launch(faces) {
-  // The faces, and the ice-cream shop that the map shows from the start.
-  const setFaces = () => setFace(FACE, faces[0]).then(() => setFace(FRIEND_FACE, faces[1])).then(() => makeTextures(game.textures, iceTextures(), FINE));
+  // The faces, and what the map shows from the start: the ice-cream shop and the scenery of the corners.
+  const setFaces = () => setFace(FACE, faces[0]).then(() => setFace(FRIEND_FACE, faces[1])).then(() => makeTextures(game.textures, { ...iceTextures(), ...sceneryTextures() }, FINE));
   if (game) {
     fit();
     setFaces().then(() => {

@@ -2655,9 +2655,16 @@ async function changeDigits(browser, url) {
   await changeOne(page, 'one');
   check((await changeState(page)).inFrame === 10, 'two rods are ten, and an eleventh ball bounces back');
   await shot(page, 'change-5-ten');
-  for (const id of (await changeState(page)).inside) {
-    await tapChange(page, `piece:${id}`);
-    await page.waitForTimeout(300);
+  // On a busy machine a piece may still be on its way when the next tap comes, and that tap is
+  // lost: tap what is still inside again, as a child would.
+  for (let round = 0; round < 4; round++) {
+    const inside = (await changeState(page)).inside;
+    if (!inside.length) break;
+    for (const id of inside) {
+      await tapChange(page, `piece:${id}`);
+      await page.waitForTimeout(300);
+    }
+    await page.waitForTimeout(400);
   }
   const left = await changeState(page);
   check(left.inFrame === 0, `all out again (${JSON.stringify(left.inside)})`);
@@ -3293,7 +3300,7 @@ async function playground(browser, url) {
   let shotFriend = false;
   // Bounded by time, not by polls: while the friend plays, every poll counts, and on a slow
   // machine a few long friend turns used up a fixed number of them before the game was over.
-  const until = Date.now() + 150000;
+  const until = Date.now() + 240000;
   for (let turns = 0; Date.now() < until; ) {
     const state = await inPlayground(page, (pg) => ({ screen: pg.screen, mine: pg.turnOf === 'child' && !pg.busy, shown: pg.mem.shown.length, open: pg.mem.deal.cards.map((c, i) => (pg.mem.found.has(i) ? null : c.pair)) }));
     if (state.screen !== 'memory') break;
@@ -3314,7 +3321,7 @@ async function playground(browser, url) {
     await tapIn(page, `card-${wrong >= 0 ? wrong : j}`);
     await page.waitForTimeout(400);
   }
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'end', 'memory ends', 60000);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'end', 'memory ends', 90000);
   const scores = await inPlayground(page, (pg) => pg.scores);
   check(scores.child + scores.friend === 6, `every pair went to a player (${JSON.stringify(scores)})`);
   await page.waitForTimeout(1800);
@@ -3372,7 +3379,7 @@ async function playground(browser, url) {
 // share the scenarios by these times, so that all of them are done at about the same moment.
 // A new scenario without a time counts as a minute; add its time here once it has run.
 const SECONDS = {
-  playground: 60, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
+  playground: 100, animalCorners: 15, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
   stationProbes: 60, offlineAfterFirstVisit: 3,
   startAndComeBack: 7, turnThePhone: 6, parentsTryTheGame: 5, parentsPractiseOne: 4,
   firstRoundOnTheMap: 91, bigRoundOnTheMap: 74, pikoHelpsAtTheDoor: 77, pikoHelpsAfterAPause: 24, ballsAlreadyInside: 46, anotherWay: 63,

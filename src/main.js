@@ -6,6 +6,7 @@ import { startScreen } from './services/screen.js';
 import './ui/install.js';
 import { meadowHtml } from './ui/scenery.js';
 import { probeStation, closeStation } from './station/station.js';
+import { preloadGame } from './game.js';
 
 useUiLanguage();
 
@@ -46,6 +47,11 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 startScreen();
+// Phaser and the scenes come in their own file: the pages show without waiting for it, and it
+// loads in the background once they are up, so a child's tap seldom waits.
+const preload = () => setTimeout(() => preloadGame().catch(() => {}), 0);
+if (document.readyState === 'complete') preload();
+else window.addEventListener('load', preload, { once: true });
 
 // Offline: network first, cache as fallback (see public/sw.js). Skipped in dev and where not allowed.
 try {

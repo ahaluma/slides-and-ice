@@ -65,3 +65,23 @@ describe('asking the browser to keep the data', () => {
     expect(await keepData({ persist: async () => { throw new Error('no'); } })).toBe(false);
   });
 });
+
+describe('isBackup checks the profiles of a copy', () => {
+  const copy = (data) => ({ kind: BACKUP_KIND, version: 1, at: 'x', data });
+  it('takes profiles with an id, an older one without the newer fields too', () => {
+    expect(isBackup(copy({ profiles: [{ id: 'a', name: 'Mia', avatar: { type: 'animal', id: 'fox' } }, { id: 'b' }], 'learner.a': {} }))).toBe(true);
+  });
+  it('turns down a list that the game cannot read', () => {
+    expect(isBackup(copy({ profiles: {} }))).toBe(false);
+    expect(isBackup(copy({ profiles: [null] }))).toBe(false);
+    expect(isBackup(copy({ profiles: [{ name: 'no id' }] }))).toBe(false);
+    expect(isBackup(copy({ profiles: [{ id: 'a', name: 7 }] }))).toBe(false);
+    expect(isBackup(copy({ profiles: [{ id: 'a', name: 'x'.repeat(31) }] }))).toBe(false);
+    expect(isBackup(copy({ profiles: [{ id: 'a', avatar: { type: 'photo', data: 'javascript:alert(1)' } }] }))).toBe(false);
+    expect(isBackup(copy({ profiles: [{ id: 'a', avatar: 'fox' }] }))).toBe(false);
+  });
+  it('turns down what is kept per child when it is not an object', () => {
+    expect(isBackup(copy({ profiles: [{ id: 'a' }], 'learner.a': 5 }))).toBe(false);
+    expect(isBackup(copy({ profiles: [{ id: 'a' }], 'playtime.a': [] }))).toBe(false);
+  });
+});

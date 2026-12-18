@@ -260,3 +260,16 @@ describe('practice app: how long it waits before it helps', () => {
     expect(idleFor(learner)).toBe(6000);
   });
 });
+
+describe('the practice lines', () => {
+  it('are written in every language of the game, with the same keys and placeholders as German', async () => {
+    const { own } = await import('../src/sheets/lang/index.js');
+    const { languageCodes } = await import('../src/data/lang/index.js');
+    const holes = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+    for (const code of languageCodes) {
+      expect(own[code], `src/sheets/lang/${code}.json`).toBeTruthy();
+      expect(Object.keys(own[code]).sort(), code).toEqual(Object.keys(own.de).sort());
+      for (const [k, v] of Object.entries(own[code])) expect(holes(v), `${code} ${k}`).toBe(holes(own.de[k]));
+    }
+  });
+});

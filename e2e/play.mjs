@@ -493,13 +493,13 @@ async function playShop(page, { pick = 'biggest' } = {}) {
 }
 
 /** Plays the round that is on: taps the next place on the way, again and again, until home. */
-async function playHome(page, what) {
+async function playHome(page, what, { shop = true } = {}) {
   // Where nothing is left on the way, both walk home by themselves.
   await waitFor(page, () => ['map', 'home', 'end'].includes(globalThis.__piko.game.scene.getScene('Map')?.round?.phase), `${what}: the child may walk`, 30000);
   for (let taps = 0; taps < 30; taps++) {
     if (await phaseIs(page, 'home')) await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', `${what}: home`, 30000);
     if (await phaseIs(page, 'end')) {
-      if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('IceCream'))) await playShop(page);
+      if (shop && (await page.evaluate(() => globalThis.__piko.game.scene.isActive('IceCream')))) await playShop(page);
       return taps;
     }
     if (await phaseIs(page, 'map')) {
@@ -532,8 +532,8 @@ async function tapNext(page) {
 }
 
 /**
- * Starts the round over with one whose places are all ball automats (a node may also get the
- * flash window): for the scenarios about the ball automat. Call right after the game shows.
+ * Starts the round over with one whose first village (the first stop on every way) is a ball
+ * automat: for the scenarios about the ball automat. Call right after the game shows.
  */
 async function doorRound(page) {
   const ok = await page.evaluate(() => {
@@ -541,7 +541,9 @@ async function doorRound(page) {
     const make = app.newMission.bind(app);
     for (let seed = 1; seed < 400; seed++) {
       const m = make(seed);
-      if (!Object.values(m.tasks).every((t) => t.obstacle === 'door')) continue;
+      const way = m.edges.find((e) => e.from === m.start && m.nodes.find((n) => n.id === e.to).type === 'village');
+      const first = m.nodes.find((n) => n.id === way.to);
+      if (!first.obstacles.every((o) => o.kind === 'door')) continue;
       globalThis.__newMission = app.newMission;
       app.newMission = () => make(seed);
       game.scene.getScene('Map').scene.restart();
@@ -549,7 +551,7 @@ async function doorRound(page) {
     }
     return false;
   });
-  check(ok, 'a round with only ball automats exists');
+  check(ok, 'a round whose first village is a ball automat exists');
   await page.waitForTimeout(300);
   await page.evaluate(() => (globalThis.__piko.app.newMission = globalThis.__newMission));
 }
@@ -603,6 +605,9 @@ async function firstRoundOnTheMap(browser, url) {
   check((await doorState(page)).inside === door.inside, 'a ball let go beside the slot is not thrown in');
   await page.waitForTimeout(400);
   await playDoor(page, { wrongFirst: true });
+  await passIceCream(page);
+  // Every village is closed: the island and the last village come on the short way.
+  await playHome(page, 'first round', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'the child comes to the ice-cream shop', 60000);
   const home = await page.evaluate(() => {
     const m = globalThis.__piko.game.scene.getScene('Map');
@@ -613,7 +618,7 @@ async function firstRoundOnTheMap(browser, url) {
   check(home.far < 140, `the child stands at the shop (${Math.round(home.far)} px away)`);
   check(home.open >= 1, 'the door on the way is open');
   check(home.stored === 1, `the round is counted, stored: ${home.stored}`);
-  check(home.history.length === 1 && home.history[0].solved && home.history[0].mistakes === 1, `the learner model knows: solved after one wrong answer (${JSON.stringify(home.history)})`);
+  check(home.history.length === 3 && home.history[0].solved && home.history[0].mistakes === 1, `the learner model knows: three tasks, the first solved after one wrong answer (${JSON.stringify(home.history)})`);
   // The smaller card gives ice cream too: nobody goes away empty.
   await playShop(page, { pick: 'smallest' });
   await tapNext(page);
@@ -1423,7 +1428,8 @@ async function bigRoundOnTheMap(browser, url) {
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const { size, places } = await page.evaluate(() => { const m = globalThis.__piko.game.scene.getScene('Map').mission; return { size: m.size, places: m.nodes.length }; });
-  check(size === 3 && places >= 8, `a child of 5 with 12 rounds gets a big round (${size} tasks, ${places} places)`);
+  // Every village is closed: three tasks on the short way, four with a bridge.
+  check((size === 3 || size === 4) && places >= 8, `a child of 5 with 12 rounds gets a big round (${size} tasks, ${places} places)`);
   const taps = await playHome(page, 'big round');
   check(taps >= 2, `a big round needs several taps (${taps})`);
   const seen = await page.evaluate(() => {
@@ -1508,9 +1514,10 @@ async function pikoHelpsAtTheDoor(browser, url) {
   await shot(page, 'help-3-rescue');
   await pressButton(page);
   await passIceCream(page);
+  await playHome(page, 'through the door and home', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'through the door and home', 90000);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
-  check(history.length === 1 && history[0].solved && history[0].mistakes === (reminded ? 4 : 3) && history[0].maxHelp === 3, `the learner model knows it was the rescue (${JSON.stringify(history)})`);
+  check(history.length === 3 && history[0].solved && history[0].mistakes === (reminded ? 4 : 3) && history[0].maxHelp === 3, `the learner model knows it was the rescue (${JSON.stringify(history)})`);
   await finish(page, errors);
 }
 
@@ -1709,7 +1716,9 @@ async function flashWindow(browser, url) {
     const make = app.newMission.bind(app);
     for (let seed = 1; seed < 400; seed++) {
       const m = make(seed);
-      if (!Object.values(m.tasks).some((t) => t.obstacle === 'flash')) continue;
+      // The flash window in the first village, the first stop on every way.
+      const way = m.edges.find((e) => e.from === m.start && m.nodes.find((n) => n.id === e.to).type === 'village');
+      if (!m.nodes.find((n) => n.id === way.to).obstacles.some((o) => o.kind === 'flash')) continue;
       globalThis.__newMission = app.newMission;
       app.newMission = () => make(seed);
       game.scene.getScene('Map').scene.restart();
@@ -1756,9 +1765,11 @@ async function flashWindow(browser, url) {
   await page.waitForTimeout(1300);
   await shot(page, 'flash-5-right-cup');
   await passIceCream(page);
+  // Every village is closed: the island and the last village come on the short way.
+  await playHome(page, 'through the door and home', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'through the door and home', 90000);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
-  check(history.length === 1 && history[0].skill === 'subitize' && history[0].solved && history[0].mistakes === 1, `the learner model knows (${JSON.stringify(history)})`);
+  check(history.length >= 3 && history[0].skill === 'subitize' && history[0].solved && history[0].mistakes === 1, `the learner model knows (${JSON.stringify(history)})`);
   await finish(page, errors);
 }
 
@@ -2054,10 +2065,11 @@ async function sorterMachine(browser, url) {
   await waitFor(page, sorterReady, 'the piece is in', 20000);
   await shot(page, 'sorter-3-one-in');
   await playSorter(page);
-  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.goal));
+  // Every village is closed: the rest of the way home is played too.
+  await playHome(page, 'home', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'home', 60000);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
-  check(history.at(-1).skill === 'sort' && history.at(-1).solved && history.at(-1).mistakes === 1, `the learner model knows (${JSON.stringify(history.at(-1))})`);
+  check(history[0].skill === 'sort' && history[0].solved && history[0].mistakes === 1, `the learner model knows (${JSON.stringify(history[0])})`);
   await finish(page, errors);
 }
 
@@ -2202,10 +2214,11 @@ async function scaleMachine(browser, url) {
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Scale'), 'through the door and onto the slide', 60000);
   await passIceCream(page);
   await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
-  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.goal));
+  // Every village is closed: the rest of the way home is played too.
+  await playHome(page, 'home', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'home', 60000);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
-  check(history.at(-1).skill === 'numeral-set' && history.at(-1).solved && history.at(-1).mistakes === 1, `the learner model knows (${JSON.stringify(history.at(-1))})`);
+  check(history[0].skill === 'numeral-set' && history[0].solved && history[0].mistakes === 1, `the learner model knows (${JSON.stringify(history[0])})`);
   await finish(page, errors);
 }
 

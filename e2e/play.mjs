@@ -225,7 +225,7 @@ async function animalCorners(browser, url) {
 
 /**
  * The sun shows the day's play time: late in the play time it stands on the right, orange, the
- * map has its evening light, and the sun lies under every village. (A guest sees no sun:
+ * map has its evening light, and the sun stands in the sky of the horizon. (A guest sees no sun:
  * parentsTryTheGame.)
  */
 async function sunSets(browser, url) {
@@ -241,12 +241,13 @@ async function sunSets(browser, url) {
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Map').sunSpot, 'the sun is drawn');
   const sky = await page.evaluate(() => {
     const s = globalThis.__piko.game.scene.getScene('Map');
-    return { x: s.sunSpot.x, width: s.scale.width, color: s.sunColor, light: s.evening.fillColor, under: s.children.list.filter((o) => o !== s.sun && o.depth <= s.sun.depth).map((o) => o.depth) };
+    return { x: s.sunSpot.x, width: s.scale.width, color: s.sunColor, light: s.evening.fillColor, inSky: s.horizonCam.worldView.contains(s.sun.x, s.sun.y), onMap: s.cameras.main.worldView.contains(s.sun.x, s.sun.y), skyLight: s.eveningSky.fillColor };
   });
   check(sky.x > sky.width / 2, `late in the play time the sun stands on the right (${sky.x} of ${sky.width})`);
   check(sky.color !== 0xffd54f && sky.light !== 0xffffff, `the evening has come: an orange sun and a warm light (${sky.color.toString(16)}, ${sky.light.toString(16)})`);
-  // Only the ground lies under the sun: the meadow and the baked picture of ways and rivers.
-  check(sky.under.length <= 2, `the sun lies under every village, tree and figure (${sky.under})`);
+  // The sun stands in the sky of the horizon, at the top of the screen, and nowhere on the map.
+  check(sky.inSky && !sky.onMap, 'the sun stands in the sky of the horizon, so it hides no place');
+  check(sky.skyLight === sky.light, 'the horizon has the same evening light as the map');
   await shot(page, 'sun-1-evening');
   await finish(page, errors);
 }

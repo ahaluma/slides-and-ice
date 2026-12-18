@@ -25,7 +25,8 @@ index.html           the one page: landing page, parent page and the game
 src/
   main.js            starts the pages, the service worker, `#probe`
   app.js             profiles and what is stored per child
-  game.js            starts and stops the Phaser game for a profile
+  game.js            starts and stops the game for a profile; loads engine.js when needed
+  engine.js          Phaser and every scene, in its own file so the pages show without waiting for it
   content.js         lists every task type
   core/              logic without pictures, unit tested
     catalog.js         building blocks by id: obstacles, task types, playthings; checkCatalog()

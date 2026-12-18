@@ -104,9 +104,32 @@ export function importData(backup, store = localStorage) {
   return true;
 }
 
-/** Is this a copy made by `exportData`? */
+/** Is this a copy made by `exportData`, with a list of profiles the game can read? */
 export function isBackup(backup) {
-  return backup?.kind === BACKUP_KIND && backup.data && typeof backup.data === 'object' && !Array.isArray(backup.data);
+  const data = backup?.data;
+  if (backup?.kind !== BACKUP_KIND || !isObject(data)) return false;
+  if ('profiles' in data && !(Array.isArray(data.profiles) && data.profiles.every(isStoredProfile))) return false;
+  // What is kept per child (learner, playtime, ...) is an object, never a number or a text.
+  return Object.entries(data).every(([key, value]) => key === 'profiles' || !key.includes('.') || isObject(value));
+}
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * A profile as a copy may hold it: an id, and where they are there, a name that is text and a
+ * picture that is one of the animals or an image. Older copies may lack fields the game fills
+ * in itself (profiles.js, friendOf), so only what is there is checked.
+ */
+function isStoredProfile(p) {
+  if (!isObject(p) || !['string', 'number'].includes(typeof p.id)) return false;
+  if ('name' in p && (typeof p.name !== 'string' || p.name.length > 30)) return false;
+  if ('avatar' in p) {
+    const a = p.avatar;
+    if (!isObject(a)) return false;
+    if (a.type === 'photo' && !(typeof a.data === 'string' && a.data.startsWith('data:image/'))) return false;
+    if (a.type !== 'photo' && typeof a.id !== 'string') return false;
+  }
+  return true;
 }
 
 export function remove(key) {

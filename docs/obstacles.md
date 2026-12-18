@@ -671,7 +671,8 @@ only the short tick shows, and the door that opens at the end tells the child th
 (`silentRight` in `openStation`).
 
 **Languages.** The stages speak German, English and Nepali (`src/stages/src/*/lines/ne.js`); the
-sheets have Nepali lines too (`src/sheets/lang/ne.json`).
+sheets do too (`src/sheets/lang/en.json`, `ne.json`), and a test checks that each language has every
+line the German file has.
 
 **Code.** `src/tasks/gate/logic.js`, `src/scenes/GateScene.js`, `openStation({ items, end: false })`
 in `src/station/station.js`, `test/obstacles.test.js`, the browser scenario `gateQuestions`.

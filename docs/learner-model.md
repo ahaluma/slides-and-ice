@@ -73,7 +73,8 @@ child has only the root open, at level 1.
   it (also on one day). The harder skills wait until the skill before is at level 3.
 - A skill the child has played stays open, so nothing disappears again.
 - A round works on only a few open skills at once (`FOCUS` = 3, `focusSkills`: the ones with the
-  fewest tasks so far), so each is measured soon.
+  fewest tasks so far), so each is measured soon. The villages and the bridges each have their own
+  focus, from the skills each can bring: a skill with only bridges never takes a village's place.
 - The magic machine's skill, `transform`, is a tool and not part of the tree: it comes only with an
   obstacle the child has already learned without it.
 - The practice skills (`"practice": true`: weight, capacity, solids, money, the clock, the
@@ -97,14 +98,16 @@ A **choice** splits the way: the **short route** over the island of the ring has
 one task that stretches the child (a little harder, or a skill it has not met yet); the **detours**
 round the sides of the ring have at least two places more and more tasks, each easier, preferably
 skills the child knows. The **first and the last village** have no way around and hold an automat
-at the child's level.
+at the child's level; one of them brings back one learned level that is due (further ones wait on
+the detours). The short way shows an automat at most once: where every focus skill would bring one
+that stands there already, another open skill at the child's level takes the place.
 
 ### Size of a round (`src/core/stamina.js`)
 
 The size is the least number of tasks on the way home. Every village is closed, so a round has at
-least three (the first village, the island, the last village); the size measured here decides
-only whether the short way holds a fourth. Every child starts with 1; the first two rounds have no
-bridge.
+least three (the first village, the island, the last village); the size measured here, 3 or 4,
+decides only whether the short way holds a fourth. Every child starts with 3; the first two
+rounds have no bridge, and a round of size 3 has none on the short way.
 
 - Each round leaves a sign. **Tired:** the second half had more trouble than the first, or took more
   than twice as long per task, or the child left before arriving home after playing a task of it.
@@ -113,9 +116,9 @@ bridge.
 - Time is measured against the child's own usual time on that kind of obstacle (a ball bridge takes
   several times as long as a locker wall); a kind played less than twice before is left out.
 - The size looks at the last three rounds at this size: it **grows** by one after a good round when
-  none of them was tired, and **shrinks** by one when two of them were tired.
-- The age sets only the upper limit (`maxByAge` in `src/data/missions/piko-lost.json`: 4 years two
-  tasks, 5 three, 6 four). Which villages of the ring hold a task at each size is in
+  none of them was tired, and **shrinks** by one when two of them were tired, never below 3.
+- The age sets only the upper limit (`maxByAge` in `src/data/missions/piko-lost.json`: the game is
+  for children from 5; 5 years three tasks, 6 four). Which villages of the ring hold a task at each size is in
   [concept.md](concept.md), section 5.
 
 ## 5. Traps: learning from the wrong answer (`src/core/traps.js`)

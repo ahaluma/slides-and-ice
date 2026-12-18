@@ -209,7 +209,7 @@ describe('the ring', () => {
     }, 60);
   });
 
-  it('has the playground: a dead end off the fork after the first village, before the island, always open from there', () => {
+  it('has the playground: a dead end off the fork after the island, before the last village, always open from there', () => {
     many((seed) => {
       const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
       const playground = m.nodes.filter((n) => n.type === 'playground');
@@ -221,13 +221,11 @@ describe('the ring', () => {
       expect([ways[0].from, ways[0].to]).toContain(fork.id);
       expect(ways[0].requires).toEqual([]);
       expect(ways[0].type).toBe('path');
-      // The fork lies between the first village and the island: the first village's task stands
-      // before it, the island's after it.
-      const first = m.choices[0].crossing;
-      const island = m.choices[0].short.nodes[2];
+      // The fork lies between the island and the last village, on the short way.
+      expect(m.choices[0].short.nodes.slice(1)).toEqual([m.choices[0].short.nodes[1], fork.id, m.choices[0].join]);
       const g = new Graph(m);
-      expect(g.findPath(first, playground[0].id)).toEqual([first, fork.id, playground[0].id]);
-      expect(g.findPath(first, island, { solved: new Set(Object.keys(m.tasks)) })).toContain(fork.id);
+      const island = m.choices[0].short.nodes[1];
+      expect(g.findPath(island, playground[0].id, { solved: new Set(Object.keys(m.tasks)) })).toEqual([island, fork.id, playground[0].id]);
     }, 60);
   });
 

@@ -28,8 +28,8 @@ the start nothing is said: the shop blinks gently three times, so the child sees
 - **Machines:** at some obstacles a machine changes a piece (colour, form, one less, one more)
   before it fits.
 
-- **Playground:** a dead end off the way from the first village to the island, a striped tent,
-  open once the first village is. The child may play
+- **Playground:** a dead end off the way from the island to the last village, a striped tent,
+  reached once the island is passed. The child may play
   memory or "find the pair" (shapes and digits, three levels), alone or with the friend, who plays
   so that the child wins about two games of three. Nothing there counts for the learner model.
 

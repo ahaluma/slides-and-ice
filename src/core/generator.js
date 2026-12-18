@@ -99,22 +99,22 @@ export function planSize(template, learner, age) {
  * last (`r4`) lie on the only way in and out; between them the way splits three times: over the
  * island in the middle (`h`, the short way), and round the top or the bottom of the ring, with
  * an outer village (`o1`, `o2`) on each side and a way from the top and the bottom to the island.
- * On the way from the first village to the island, at a fork (`j`), a dead end leads to the
- * playground, where the child may play games for fun: the child reaches it after the first
- * village, before the island.
+ * On the way from the island to the last village, at a fork (`j`), a dead end leads to the
+ * playground, where the child may play games for fun: the child reaches it after the island,
+ * before the last village.
  */
 export const RING = {
   places: { r0: [2, 0], r1: [2.6, -2.7], r2: [6, -3.4], r3: [9.4, -2.7], r4: [10, 0], r5: [9.4, 2.7], r6: [6, 3.4], r7: [2.6, 2.7], h: [6, 0], o1: [6, -6], o2: [6, 6] },
   goal: [12.4, 0],
-  // The fork on the way from the first village to the island, where the way to the playground
+  // The fork on the way from the island to the last village, where the way to the playground
   // branches off.
-  fork: [3.4, 0],
+  fork: [8.6, 0],
   // The playground: a dead end off the fork, with games to play for fun (src/playground). It is
   // always at the same place, below the fork, whichever side of the ring is the top.
-  playground: [3.5, 1.4],
+  playground: [8.5, 1.4],
   ways: [
     ['start', 'r0'], ['r0', 'r1'], ['r1', 'r2'], ['r2', 'r3'], ['r3', 'r4'], ['r0', 'r7'], ['r7', 'r6'], ['r6', 'r5'], ['r5', 'r4'],
-    ['r1', 'o1'], ['o1', 'r3'], ['r7', 'o2'], ['o2', 'r5'], ['r0', 'j'], ['j', 'h'], ['h', 'r4'], ['r2', 'h'], ['r6', 'h'], ['r4', 'goal'],
+    ['r1', 'o1'], ['o1', 'r3'], ['r7', 'o2'], ['o2', 'r5'], ['r0', 'h'], ['h', 'j'], ['j', 'r4'], ['r2', 'h'], ['r6', 'h'], ['r4', 'goal'],
     ['j', 'playground'],
   ],
   // The two sides of the ring: the places of each detour, and its outer village.
@@ -333,8 +333,8 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   const withBridge = kinds.includes('bridge') && !first && (big || rng.pick(kinds) === 'bridge');
   const short = withBridge ? 'bridge' : 'h';
   give('r0', 'village');
-  // A bridge on the left spoke lies between the fork and the island: the way to the playground stays open.
-  if (withBridge) bridge = rng.pick([['j', 'h'], ['h', 'r4']]);
+  // A bridge on the right spoke lies between the island and the fork, clear of the playground.
+  if (withBridge) bridge = rng.pick([['r0', 'h'], ['h', 'j']]);
   // The bridge's obstacle is made in walking order: before the island, after the first village.
   if (bridge) bridge.obstacle = makeObstacle('bridge', `b-${at[bridge[0]].id}`, 'stretch');
   give('h', withBridge ? 'village' : 'stretch');
@@ -369,7 +369,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     for (const side of RING.sides) {
       const way = [at.r0, ...side.way.map((k) => at[k]), at.r4];
       const taskIds = [...side.way, side.outer].flatMap((k) => at[k].obstacles.map((o) => o.taskId));
-      choices.push({ crossing: at.r0.id, join: at.r4.id, short: { nodes: [at.r0.id, at.j.id, at.h.id, at.r4.id], taskId: shortTask }, detour: { nodes: way.map((n) => n.id), taskIds } });
+      choices.push({ crossing: at.r0.id, join: at.r4.id, short: { nodes: [at.r0.id, at.h.id, at.j.id, at.r4.id], taskId: shortTask }, detour: { nodes: way.map((n) => n.id), taskIds } });
     }
   }
 

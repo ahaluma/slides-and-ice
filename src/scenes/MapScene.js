@@ -473,7 +473,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * At the playground, a dead end after the first village: the games open (scenes/PlaygroundScene.js). The
+   * At the playground, a dead end after the island: the games open (scenes/PlaygroundScene.js). The
    * map sleeps meanwhile and wakes where it was; nothing on the way changes.
    */
   openPlayground() {

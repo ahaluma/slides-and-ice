@@ -39,9 +39,10 @@ end. A guest's friend is a sheep without a name. In the code the friend is still
 
 **Start of a round:** no words and no instruction. The map opens at the ice-cream shop (in a big
 round the camera then travels back to the child), and a very short firework goes up over the
-shop. The shop is the biggest and brightest thing on the map: pink walls, a striped awning, a
-giant ice cream on its sign, bunting, the polar bear in its window, two kingfishers on its roof,
-and now and then it sparkles. Only a parent practising one obstacle gets a hand that shows the
+shop. The shop is the brightest thing on the map and a little bigger than a village: a pink
+cottage with a red roof of round tiles, a giant ice cream on its ridge, a mint awning over the
+window where the polar bear looks out, a mint door, bunting, two kingfishers on the eaves, and now
+and then it sparkles. Only a parent practising one obstacle gets a hand that shows the
 way. A round that is stopped early is not kept, but every task finished in it is saved at once.
 
 **On the way:** every village holds an **automat** in front of its door, and every bridge is
@@ -192,15 +193,29 @@ and its fruit (apples on the meadow, berries in the forest), which the seesaw us
 A mission is one round (`src/data/missions/piko-lost.json`): a region, a generated path network,
 a start (the child and the friend) and a goal (the ice-cream shop), and its state.
 
-The network is generated for every round from the learner model (`src/core/generator.js`). It is
-a chain of segments:
+Every round is played on the **ring** (`RING` in `src/core/generator.js`): 11 villages round an
+island. From the signpost one way leads to the **first village**, and from the **last village** one
+way leads to the ice-cream shop; neither has a way around. Between them the way splits: straight
+over the island in the middle, or round the top or the bottom of the ring, each side with an outer
+village and a way across to the island. Which side is the top, the width of the ring and the
+places off the middle line change a little every round.
 
-- **village:** a node with a door and one automat inside, at the child's level.
-- **choice:** a crossing where the way splits. The **short route** has fewer places and one task
-  that stretches the child: a little harder than their level, or a skill they have not met yet
-  (an automat or a bridge right on the way); failing it is allowed. The **detour** goes out to
-  one side, has at least two places more and one task more: two easier tasks, preferably skills
-  the child already knows. Both meet again at a junction.
+Which villages hold a task is generated for every round from the learner model. A village with a
+task is a gate: every way to or from it is closed until its automat is solved, so no way leads
+past it (the child can always walk back out the way it came). A village without a task this round
+stands open.
+
+- **First and last village:** an automat at the child's level.
+- **The island, the short way:** one task that stretches the child: a little harder than their
+  level, or a skill they have not met yet, in the island's village or on a bridge to the island;
+  failing it is allowed.
+- **Round the sides, the detours:** more places and more tasks, each easier, preferably skills
+  the child already knows. Every way round the short task costs more tasks than the short way.
+
+The first two rounds have one task, in the first village. Then the short way holds one task; at
+size 2 the first or the last village holds one too, at size 3 both, and at size 4 the short way
+holds two (a bridge and the island's village, or two automats on the island) and every village of
+the ring holds a task.
 
 **Size of a round = the least number of tasks on the way home.** It is measured in play
 (`src/core/stamina.js`): every child starts with 1. One round says little (one hard task, a parent
@@ -211,15 +226,14 @@ child's own usual time on that kind of obstacle (a ball bridge takes several tim
 locker wall); a kind the child has played less than twice before is left out. The size shrinks by one when two
 of the last three rounds were tired, and grows by one after a round without trouble when none of
 them was tired. The first tasks on a new kind of obstacle are neither trouble nor time: they
-teach how it is played. The age only sets the upper limit (`maxByAge`: at 4 two tasks, at 5 three, at 6 four). The
-first two rounds are one village; then the template's `plans` say, by size, which segments a
-round has. Every round is checked (the short route has fewer places and fewer tasks, its task is
-not easier than the detour's, places keep their distance, ways do not cross, rivers only cross their
-own bridge); a round that fails is generated again.
+teach how it is played. The age only sets the upper limit (`maxByAge`: at 4 two tasks, at 5 three, at 6 four). Every
+round is checked (the short route has fewer places and fewer tasks, every way round its task costs
+more, its task is not easier than the detour's, places keep their distance, ways do not cross,
+rivers only cross their own bridge); a round that fails is generated again.
 
 ### Nodes and edges
 
-- **Nodes:** start (a signpost), goal (the ice-cream shop), village, crossing, junction.
+- **Nodes:** start (a signpost), goal (the ice-cream shop), village (with a task, or open).
 - **Edges:** a path (free) or a bridge (one obstacle). Edges work in both directions and stay
   open once solved. "Short" means fewer places and fewer tasks, not a path that looks shorter.
 

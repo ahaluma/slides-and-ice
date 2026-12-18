@@ -72,7 +72,9 @@ describe('a round has one state', () => {
     expect(round.active.task).toBe(m.tasks[village.obstacles[0].taskId]);
     step(() => round.solve());
     step(() => round.rewarded());
-    expect(step(() => round.runHome())).toEqual([village.id, m.goal]);
+    const home = step(() => round.runHome());
+    expect(home[0]).toBe(village.id);
+    expect(home.at(-1)).toBe(m.goal);
     step(() => round.arriveHome());
     expect(seen).toEqual(['intro', 'map', 'walking', 'obstacle', 'reward', 'map', 'home', 'end']);
     expect(round.at).toBe(m.goal);
@@ -190,6 +192,35 @@ describe('walking', () => {
     expect(round.walkToBridge('nothing')).toBeNull();
   });
 
+  it('a closed village can be left the way the child came, and no other way', () => {
+    // A round of the ring where the child walks into a village it may go round.
+    const m = mission(5, 1, (x) => x.choices.length && x.nodes.some((n) => n.id === x.choices[0].detour.nodes[1] && n.obstacles.length));
+    const ch = m.choices[0];
+    const round = new Round(m);
+    round.begin();
+    const [crossing, side] = ch.detour.nodes;
+    // Through the first village, if it has a task.
+    for (let i = 0; i < 5 && round.at !== crossing; i++) {
+      round.walkTo(crossing);
+      round.arrive();
+      if (round.phase === 'obstacle') solveHere(round);
+    }
+    expect(round.at).toBe(crossing);
+    go(round, side);
+    expect(round.phase).toBe('obstacle');
+    expect(round.at).toBe(side);
+    expect(round.canAvoid()).toBe(true);
+    round.leave();
+    // On past the village: its obstacle comes again.
+    const on = round.walkTo(ch.detour.nodes[2]);
+    expect(on.path).toEqual([side]);
+    expect(on.then.to).toBe(side);
+    round.arrive();
+    round.leave();
+    // Back out the way it came in.
+    expect(round.walkTo(crossing)).toEqual({ path: [side, crossing], then: null });
+  });
+
   it('what is open stays open, in both directions', () => {
     const m = small();
     const village = m.nodes.find((n) => n.type === 'village');
@@ -200,7 +231,9 @@ describe('walking', () => {
     go(round, m.start);
     expect(round.at).toBe(m.start);
     const again = round.walkTo(m.goal);
-    expect(again).toEqual({ path: [m.start, village.id, m.goal], then: null });
+    expect(again.then).toBeNull();
+    expect(again.path.slice(0, 2)).toEqual([m.start, village.id]);
+    expect(again.path.at(-1)).toBe(m.goal);
   });
 });
 
@@ -279,8 +312,11 @@ describe('the way home', () => {
         }
         expect(round.arriveHome()).toBe(true);
         expect(round.phase, `seed ${seed}`).toBe('end');
-        expect(round.results.filter((r) => r.solved)).toHaveLength(m.minTasks + (detours ? m.choices.length : 0));
-        expect(round.results.filter((r) => !r.solved)).toHaveLength(detours ? m.choices.length : 0);
+        // Round the short task costs more tasks than over it. Both detours go round the same short task.
+        const solved = round.results.filter((r) => r.solved).length;
+        if (detours && m.choices.length) expect(solved).toBeGreaterThan(m.minTasks);
+        else expect(solved).toBe(m.minTasks);
+        expect(round.results.filter((r) => !r.solved)).toHaveLength(detours && m.choices.length ? 1 : 0);
       }
     }
   });

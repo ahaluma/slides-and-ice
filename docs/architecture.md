@@ -30,7 +30,7 @@ src/
   content.js         lists every task type
   core/              logic without pictures, unit tested
     catalog.js         building blocks by id: obstacles, task types, playthings; checkCatalog()
-    generator.js       builds a round from the template, learner model and catalog
+    generator.js       builds a round on the ring map from the template, learner model and catalog
     graph.js           path network: nodes, edges, locks, routes
     round.js           the one state of a round: phase, place, what is solved
     maplayout.js       where everything is on the map: places, ways, rivers, frame, camera
@@ -49,7 +49,7 @@ src/
     amounts.js, colors.js, drop.js, tap.js, icechoice.js, backpack.js, profiles.js,
     playtime.js, progress.js, random.js, storage.js, sfx.js
   data/              content as data
-    missions/          the mission template (plans by size, upper size by age)
+    missions/          the mission template (regions, difficulty offsets, upper size by age)
     regions/           meadow and forest: look and fruit
     tasks/             level tables per task type
     lang/              de, en, ne: every line, written natively

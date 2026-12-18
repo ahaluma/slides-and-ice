@@ -175,7 +175,7 @@ async function homeNeedsTwoTaps(browser, url) {
 
 /**
  * The animal corners: the scenery is on the map, a tapped animal hops once and nobody walks, the
- * rainbow stands over the shop, the friend's own animal (here a dino) is not scenery, and the
+ * rainbow rises on the far horizon, the friend's own animal (here a dino) is not scenery, and the
  * first village's close-up shows the orchard far away.
  */
 async function animalCorners(browser, url) {
@@ -191,13 +191,14 @@ async function animalCorners(browser, url) {
     const k = box.width / s.scale.width;
     return {
       kinds: s.corners.map((c) => c.kind).sort(),
-      rainbow: !!s.rainbow?.texture && s.rainbow.texture.key !== '__MISSING' && s.rainbow.depth < s.shop.depth,
+      // The horizon is a strip at the top of the screen with a camera of its own, and the map's camera never sees it.
+      rainbow: !!s.rainbow?.texture && s.rainbow.texture.key !== '__MISSING' && s.horizonCam.y === 0 && s.horizonCam.height > 40 && s.horizonCam.height < s.scale.height * 0.2 && s.horizonCam.worldView.contains(s.rainbow.x, s.rainbow.getTopCenter().y + 20) && !cam.worldView.contains(s.rainbow.x, s.rainbow.y),
       missing: s.children.list.filter((o) => o.texture?.key === '__MISSING').length,
       animals: s.animals.map((a, i) => ({ i, picture: a.picture, x: box.left + (a.x - cam.worldView.x) * cam.zoom * k, y: box.top + (a.y - 20 - cam.worldView.y) * cam.zoom * k })),
     };
   });
   check(map.kinds.join() === 'ice,mountain,orchard,outback', `four corners, and the dino friend is not scenery (${map.kinds})`);
-  check(map.rainbow, 'the rainbow stands behind the shop');
+  check(map.rainbow, 'the rainbow rises on the far horizon, at the top of the screen');
   check(map.missing === 0, 'every scenery picture was drawn');
   await shot(page, 'corners-1-map');
   const seen = map.animals.find((a) => a.x > 40 && a.x < 1240 && a.y > 40 && a.y < 1060);

@@ -23,7 +23,7 @@ const MARGIN_Y = 300;
 // Things that stand are drawn back to front by their y, which can be far below zero.
 const GROUND = -1e6;
 const TAP = 96; // tap radius of a place, in world pixels
-const SHOP_SCALE = 0.6; // the shop on the map: the biggest thing there
+const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
 
 
 

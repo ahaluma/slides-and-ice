@@ -193,20 +193,66 @@ function birdBody() {
   );
 }
 
-/** The whole shop small, with the bear in its window and the two birds, for the map. */
+/**
+ * The shop on the map: a little cottage, only a bit bigger than a village. Pink walls, a red
+ * roof of round tiles with a giant ice cream on its ridge, a serving window with a mint awning
+ * where the bear looks out, a mint door, flowers, bunting and the two kingfishers on the eaves.
+ */
 function onMap() {
   const { width, height } = ICE_SIZE.map;
-  const { body } = shopBody();
-  const k = (width - 20) / ICE_SIZE.shop.width;
-  const top = height - 10 - ICE_SIZE.shop.height * k;
-  const w = WINDOW;
-  let s = `<g transform="translate(10,${top}) scale(${k})">`;
-  s += `<rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" fill="#fff4e0"/>`;
-  s += `<circle cx="320" cy="300" r="62" fill="#f7f9fb" stroke="#c8d3da" stroke-width="6"/><circle cx="274" cy="248" r="20" fill="#f7f9fb" stroke="#c8d3da" stroke-width="6"/><circle cx="366" cy="248" r="20" fill="#f7f9fb" stroke="#c8d3da" stroke-width="6"/>`;
-  s += `<circle cx="298" cy="290" r="8" fill="#12343b"/><circle cx="342" cy="290" r="8" fill="#12343b"/><ellipse cx="320" cy="312" rx="12" ry="9" fill="#12343b"/>`;
-  s += body;
-  s += `<g transform="translate(70,130) scale(1.2)">${birdBody()}</g><g transform="translate(570,130) scale(-1.2,1.2)">${birdBody()}</g>`;
+  const base = height - 10;
+  const mid = width / 2;
+  const eave = 172; // where the roof meets the walls
+  const peak = 94;
+  let s = `<ellipse cx="${mid}" cy="${base + 3}" rx="128" ry="9" fill="#000" opacity=".12"/>`;
+  // Walls with a white plinth.
+  s += `<rect x="56" y="${eave - 6}" width="${width - 112}" height="${base - eave + 6}" rx="6" fill="#ffd3e4" stroke="#e58aae" stroke-width="5"/>`;
+  s += `<rect x="50" y="${base - 16}" width="${width - 100}" height="16" rx="6" fill="#fff" stroke="#e58aae" stroke-width="4"/>`;
+  // The roof: red, with rows of round tiles, and a white edge that overhangs the walls.
+  const roof = `M30 ${eave} L${mid} ${peak} L${width - 30} ${eave}Z`;
+  s += `<clipPath id="roofclip"><path d="${roof}"/></clipPath>`;
+  s += `<path d="${roof}" fill="#f0566a"/>`;
+  s += '<g clip-path="url(#roofclip)">';
+  for (let y = peak + 22, row = 0; y < eave + 14; y += 20, row++)
+    for (let x = 20 + (row % 2) * 14; x < width; x += 28) s += `<path d="M${x - 14} ${y - 8} a14 14 0 0 0 28 0" fill="none" stroke="#c93a52" stroke-width="3"/>`;
   s += '</g>';
+  s += `<path d="${roof}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>`;
+  // A round window in the gable with a scoop in it.
+  s += `<circle cx="${mid}" cy="${eave - 34}" r="17" fill="#fff4e0" stroke="#ffffff" stroke-width="6"/>` + scoop(mid, eave - 36, 9, 'lemon');
+  // The giant ice cream on the ridge.
+  s += cone(mid, peak - 26, 34, 44) + scoop(mid, peak - 30, 18, 'strawberry') + scoop(mid, peak - 50, 15, 'vanilla') + scoop(mid, peak - 66, 12, 'blueberry');
+  s += `<circle cx="${mid + 3}" cy="${peak - 80}" r="5" fill="#e53935"/><path d="M${mid + 3} ${peak - 84} q3 -6 8 -7" stroke="#6d4c41" stroke-width="2.5" fill="none"/>`;
+  // The serving window: the bear looks out under a mint and white awning.
+  const w = { x: 74, y: 204, width: 92, height: 50 };
+  s += `<rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" fill="#fff4e0"/>`;
+  const bx = w.x + w.width / 2;
+  const by = w.y + 46; // the bear's chin, above the counter
+  s += `<circle cx="${bx - 17}" cy="${by - 36}" r="7" fill="#f7f9fb" stroke="#c8d3da" stroke-width="3"/><circle cx="${bx + 17}" cy="${by - 36}" r="7" fill="#f7f9fb" stroke="#c8d3da" stroke-width="3"/>`;
+  s += `<circle cx="${bx}" cy="${by - 18}" r="22" fill="#f7f9fb" stroke="#c8d3da" stroke-width="3"/>`;
+  s += `<circle cx="${bx - 8}" cy="${by - 22}" r="3.5" fill="#12343b"/><circle cx="${bx + 8}" cy="${by - 22}" r="3.5" fill="#12343b"/><ellipse cx="${bx}" cy="${by - 13}" rx="5" ry="4" fill="#12343b"/>`;
+  s += `<rect x="${w.x - 5}" y="${w.y - 5}" width="${w.width + 10}" height="${w.height + 5}" rx="6" fill="none" stroke="#ffffff" stroke-width="6"/>`;
+  s += `<rect x="${w.x - 12}" y="${w.y + w.height - 2}" width="${w.width + 24}" height="13" rx="5" fill="#fff" stroke="#e58aae" stroke-width="3"/>`;
+  for (const [dx, f] of [[-34, 'chocolate'], [34, 'lemon']]) s += scoop(bx + dx, w.y + w.height - 8, 8, f);
+  const n = 5;
+  const aw = (w.width + 20) / n;
+  for (let k = 0; k < n; k++) {
+    const x = w.x - 10 + k * aw;
+    s += `<path d="M${x} ${w.y - 26} h${aw} v12 a${aw / 2} ${aw / 2} 0 0 1 ${-aw} 0Z" fill="${k % 2 ? '#ffffff' : '#5fd6bd'}" stroke="#2fb59a" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+  // The door: mint, round at the top, with a little round window and a knob.
+  const d = { x: 190, width: 52, top: 192 };
+  s += `<path d="M${d.x} ${base - 14} V${d.top + d.width / 2} a${d.width / 2} ${d.width / 2} 0 0 1 ${d.width} 0 V${base - 14}Z" fill="#2fb59a" stroke="#ffffff" stroke-width="5"/>`;
+  s += `<circle cx="${d.x + d.width / 2}" cy="${d.top + 24}" r="9" fill="#bff3e7" stroke="#ffffff" stroke-width="3"/><circle cx="${d.x + d.width - 11}" cy="${base - 46}" r="4" fill="#ffcf33"/>`;
+  // Flowers by the walls.
+  for (const x of [52, width - 52])
+    for (const [dx, dy, c] of [[-10, 0, '#ff6f91'], [6, -6, '#ffd84d'], [14, 4, '#ff9ad5']]) s += `<circle cx="${x + dx}" cy="${base - 14 + dy}" r="7" fill="${c}"/><circle cx="${x + dx}" cy="${base - 14 + dy}" r="2.5" fill="#fff6c2"/>`;
+  // Bunting under the eaves, and the two kingfishers sitting on them.
+  s += bunting(40, eave + 2, width - 40, eave + 2, 5).replace(/M(\S+) (\S+) L(\S+) (\S+) L(\S+) (\S+)Z/g, (m, ...v) => {
+    const [x1, y1, x2, y2, x3, y3] = v.slice(0, 6).map(Number);
+    const c = (x1 + x2) / 2;
+    return `M${c - (c - x1) * 0.6} ${y1} L${c + (x2 - c) * 0.6} ${y2} L${x3} ${y1 + (y3 - y1) * 0.6}Z`;
+  });
+  s += `<g transform="translate(40,${eave - 26}) scale(0.5)">${birdBody()}</g><g transform="translate(${width - 40},${eave - 26}) scale(-0.5,0.5)">${birdBody()}</g>`;
   return svg(width, height, s);
 }
 

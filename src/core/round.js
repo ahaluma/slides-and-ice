@@ -13,6 +13,7 @@ import { trapOf, FAST_MS, TRAPS_PER_TASK } from './traps.js';
  *   map       the child chooses where to go
  *   walking   the figures are on their way along `route`
  *   obstacle  the close-up view of one obstacle (`active`)
+ *   games     at the playground, a dead end off the start: games for fun, nothing is measured
  *   reward    the obstacle is solved: through the door or over the bridge, and down the slide
  *   home      the rest of the way is free; they walk home by themselves
  *   end       arrived; only "next" is left
@@ -29,7 +30,7 @@ import { trapOf, FAST_MS, TRAPS_PER_TASK } from './traps.js';
  * trap from core/traps.js), measures the time from `ready` to the answer, and counts taps while
  * the question still played (`tapEarly`). Time is never a mistake.
  */
-export const PHASES = ['intro', 'map', 'walking', 'obstacle', 'reward', 'home', 'end'];
+export const PHASES = ['intro', 'map', 'walking', 'obstacle', 'reward', 'games', 'home', 'end'];
 
 export class Round {
   constructor(mission, { onResult = null, now = () => Date.now(), taskType = null } = {}) {
@@ -152,6 +153,25 @@ export class Round {
     this.active = { obstacle: then.obstacle, task: this.mission.tasks[then.obstacle.taskId], edge: then.edge, from: this.at, to: then.to, mistakes: 0, maxHelp: HELP.NONE, since: this.now(), readyAt: null, ms: null, traps: [], fastWrong: 0, early: 0 };
     this.phase = 'obstacle';
     return this.phase;
+  }
+
+  /** Is the child at the playground (a dead end with games, generator.js `RING.playground`)? */
+  atPlayground() {
+    return this.graph.node(this.at)?.type === 'playground';
+  }
+
+  /** At the playground, after walking there: the games open. Nothing in them counts for the learner model. */
+  play() {
+    if (this.phase !== 'map' || !this.atPlayground()) return false;
+    this.phase = 'games';
+    return true;
+  }
+
+  /** Back from the games to the map. */
+  played() {
+    if (this.phase !== 'games') return false;
+    this.phase = 'map';
+    return true;
   }
 
   /** The child can answer now: the question and the animations are over. The answer clock starts. */

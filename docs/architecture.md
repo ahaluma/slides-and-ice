@@ -58,7 +58,8 @@ src/
   obstacles/<k>/     an obstacle without pictures: logic.js (what is right), layout.js (what stands where)
   machines/magic/    the colour and form machine, the minus-1 and the plus-1 machine
   playthings/slide/  the eight slides as shapes
-  scenes/            Phaser scenes: Map, Hud, IceCream, GoodNight, Gate and one close-up per obstacle
+  playground/        the games of the playground (memory, find the pair, the friend as player), pure
+  scenes/            Phaser scenes: Map, Hud, IceCream, GoodNight, Gate, Playground and one close-up per obstacle
     CloseUp.js         base of every close-up: stage, figures, slide, help ladder, way back
     GapScene.js        base of the bridges with gaps (MachineGapScene.js adds a machine)
     closeups.js        the one list: obstacle kind -> scene key and the pictures it needs

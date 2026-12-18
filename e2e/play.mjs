@@ -3193,11 +3193,121 @@ async function otherStages(browser, url) {
   await finish(page, errors);
 }
 
+// ---------- the playground ----------
+
+const inPlayground = (page, fn, arg) => page.evaluate(([f, a]) => new Function('p', 'a', `return (${f})(p, a)`)(globalThis.__piko.game.scene.getScene('Playground'), a), [fn.toString(), arg]);
+
+async function tapIn(page, name) {
+  const p = await inPlayground(page, (pg, n) => pg.screenOf(n), name);
+  check(p && p.x > 0 && p.y > 0, `${name} is on the screen`);
+  await page.mouse.click(p.x, p.y);
+}
+
+/**
+ * The playground off the start: the child walks there, plays memory with the friend (the friend
+ * takes its turns by itself) and "find the pair" alone, and goes back to the map, where the round
+ * goes on as before.
+ */
+async function playground(browser, url) {
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 3 });
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
+  const id = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.nodes.find((n) => n.type === 'playground').id);
+  await shot(page, 'playground-0-map');
+  await tapPlace(page, id);
+  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Playground'), 'the playground opens', 30000);
+  check(await phaseIs(page, 'games'), 'the round knows the child is at the games');
+  await page.waitForTimeout(400);
+  await shot(page, 'playground-1-games');
+  // Memory with the friend, level 1: the child turns pairs it knows; the friend plays its turns.
+  await tapIn(page, 'game-memory');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'who', 'who plays and how hard');
+  await shot(page, 'playground-2-who');
+  await tapIn(page, 'level-friend-2');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'memory', 'memory starts');
+  await page.waitForTimeout(300);
+  await shot(page, 'playground-3-memory');
+  let shotFriend = false;
+  for (let guard = 0; guard < 200; guard++) {
+    const state = await inPlayground(page, (pg) => ({ screen: pg.screen, mine: pg.turnOf === 'child' && !pg.busy, shown: pg.mem.shown.length, open: pg.mem.deal.cards.map((c, i) => (pg.mem.found.has(i) ? null : c.pair)) }));
+    if (state.screen !== 'memory') break;
+    if (!state.mine || state.shown) {
+      if (!state.mine && !shotFriend && (await inPlayground(page, (pg) => pg.mem.shown.length === 1 && pg.turnOf === 'friend'))) {
+        shotFriend = true;
+        await shot(page, 'playground-3b-friend-turns');
+      }
+      await page.waitForTimeout(200);
+      continue;
+    }
+    const i = state.open.findIndex((p) => p !== null);
+    const j = state.open.findIndex((p, k) => k !== i && p === state.open[i]);
+    // Now and then a wrong card first, so the friend gets turns.
+    const wrong = guard % 3 === 0 ? state.open.findIndex((p, k) => k !== i && p !== null && p !== state.open[i]) : -1;
+    await tapIn(page, `card-${i}`);
+    await page.waitForTimeout(350);
+    await tapIn(page, `card-${wrong >= 0 ? wrong : j}`);
+    await page.waitForTimeout(400);
+  }
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'end', 'memory ends', 60000);
+  const scores = await inPlayground(page, (pg) => pg.scores);
+  check(scores.child + scores.friend === 6, `every pair went to a player (${JSON.stringify(scores)})`);
+  await page.waitForTimeout(1800);
+  await shot(page, 'playground-4-memory-end');
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.playground.x')));
+  check(kept && Number.isFinite(kept['memory-2']), 'the friend\'s strength is kept for the child');
+  await tapIn(page, 'next');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'who', 'back to the choice');
+  // Find the pair alone, level 3: a wrong picture shakes, the right one takes the card.
+  await page.evaluate(() => globalThis.__piko.game.scene.getScene('Playground').showWho('pairs'));
+  await tapIn(page, 'level-alone-3');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'pairs', 'find the pair starts');
+  await page.waitForTimeout(500);
+  await shot(page, 'playground-5-pairs');
+  for (let guard = 0; guard < 100; guard++) {
+    const state = await inPlayground(page, (pg) => ({ screen: pg.screen, ready: !pg.busy && !pg.resting, shared: pg.deal.shared, round: pg.deal.round, other: pg.deal.left.find((p) => p.symbol.id !== pg.deal.shared).symbol.id }));
+    if (state.screen !== 'pairs') break;
+    if (!state.ready) {
+      await page.waitForTimeout(150);
+      continue;
+    }
+    if (state.round === 1 && guard === 0) {
+      await tapIn(page, `pic-0-${state.other}`);
+      await page.waitForTimeout(100);
+      check(await inPlayground(page, (pg) => pg.resting && pg.deal.round === 1), 'a wrong picture only shakes');
+      await page.waitForTimeout(500);
+      continue;
+    }
+    await tapIn(page, `pic-1-${state.shared}`);
+    await page.waitForTimeout(1600);
+  }
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Playground').screen === 'end', 'find the pair ends', 60000);
+  check((await inPlayground(page, (pg) => pg.scores.child)) === 9, 'alone, every card is the child\'s');
+  // The way back: to the choice, to the games, to the map.
+  for (let k = 0; k < 3; k++) {
+    const back = await inPlayground(page, (pg) => {
+      const cam = pg.cameras.main;
+      const box = pg.game.canvas.getBoundingClientRect();
+      const s = box.width / pg.scale.width;
+      return { x: box.left + (pg.back.x - cam.worldView.x) * cam.zoom * s, y: box.top + (pg.back.y - cam.worldView.y) * cam.zoom * s };
+    });
+    await page.mouse.click(back.x, back.y);
+    await page.waitForTimeout(400);
+  }
+  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map', 20000);
+  check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === 0, 'the games are not counted for the learner model');
+  // The round goes on: the child walks from the playground to the first village.
+  const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
+  await tapPlace(page, next);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map', 'the child walks on');
+  await finish(page, errors);
+}
+
 // Every scenario with how long it took on a GitHub machine (seconds, Dec 2026). The machines
 // share the scenarios by these times, so that all of them are done at about the same moment.
 // A new scenario without a time counts as a minute; add its time here once it has run.
 const SECONDS = {
-  cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
+  playground: 60, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
   stationProbes: 60, offlineAfterFirstVisit: 3,
   startAndComeBack: 7, turnThePhone: 6, parentsTryTheGame: 5, parentsPractiseOne: 4,
   firstRoundOnTheMap: 91, bigRoundOnTheMap: 74, pikoHelpsAtTheDoor: 77, pikoHelpsAfterAPause: 24, ballsAlreadyInside: 46, anotherWay: 63,
@@ -3207,7 +3317,7 @@ const SECONDS = {
   gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 60, funnelsFive: 30,
   plankBridge: 108, numberBridge: 68, seesawBridge: 77, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
 };
-const scenarios = { cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
+const scenarios = { playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
 // `node e2e/play.mjs <name> ...` plays only the scenarios named.
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !scenarios[name]);

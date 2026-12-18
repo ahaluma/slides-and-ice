@@ -100,13 +100,18 @@ export function planSize(template, learner, age) {
  * last (`r4`) lie on the only way in and out; between them the way splits three times: over the
  * island in the middle (`h`, the short way), and round the top or the bottom of the ring, with
  * an outer village (`o1`, `o2`) on each side and a way from the top and the bottom to the island.
+ * Off the start, a dead end leads to the playground, where the child may play games for fun.
  */
 export const RING = {
   places: { r0: [2, 0], r1: [2.6, -2.7], r2: [6, -3.4], r3: [9.4, -2.7], r4: [10, 0], r5: [9.4, 2.7], r6: [6, 3.4], r7: [2.6, 2.7], h: [6, 0], o1: [6, -6], o2: [6, 6] },
   goal: [12.4, 0],
+  // The playground: a dead end off the start, with games to play for fun (src/playground). It is
+  // always at the same place, below the start, whichever side of the ring is the top.
+  playground: [0.4, 2.5],
   ways: [
     ['start', 'r0'], ['r0', 'r1'], ['r1', 'r2'], ['r2', 'r3'], ['r3', 'r4'], ['r0', 'r7'], ['r7', 'r6'], ['r6', 'r5'], ['r5', 'r4'],
     ['r1', 'o1'], ['o1', 'r3'], ['r7', 'o2'], ['o2', 'r5'], ['r0', 'h'], ['h', 'r4'], ['r2', 'h'], ['r6', 'h'], ['r4', 'goal'],
+    ['start', 'playground'],
   ],
   // The two sides of the ring: the places of each detour, and its outer village.
   sides: [{ way: ['r1', 'r2', 'r3'], outer: 'o1' }, { way: ['r7', 'r6', 'r5'], outer: 'o2' }],
@@ -350,6 +355,8 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   }
   const goal = addNode('goal', RING.goal[0] * stretchX, RING.goal[1]);
   at.goal = goal;
+  // A dead end with no task: the way to it is always open, and it leads nowhere else.
+  at.playground = addNode('playground', ...RING.playground);
 
   // ----- the ways -----
   for (const [a, b] of RING.ways) {

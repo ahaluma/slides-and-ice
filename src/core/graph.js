@@ -1,7 +1,7 @@
 /**
  * The path network of a mission.
  *
- * Nodes: { id, type: 'start'|'goal'|'village'|'crossing'|'junction', x, y, obstacles? }
+ * Nodes: { id, type: 'start'|'goal'|'village'|'crossing'|'junction'|'playground', x, y, obstacles? }
  * Edges: { id, from, to, type: 'path'|'bridge', length, requires: [taskId], obstacle? }
  * Obstacle: { id, kind, taskId, reward, slide }
  *

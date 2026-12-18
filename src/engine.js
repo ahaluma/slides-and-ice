@@ -29,6 +29,7 @@ import { BoardScene } from './scenes/BoardScene.js';
 import { PierScene } from './scenes/PierScene.js';
 import { IceCreamScene } from './scenes/IceCreamScene.js';
 import { GoodNightScene } from './scenes/GoodNightScene.js';
+import { PlaygroundScene } from './scenes/PlaygroundScene.js';
 import { FACE, FRIEND_FACE } from './view/face.js';
 import { makeTextures, FINE } from './view/svg.js';
 import { iceTextures } from './view/iceart.js';
@@ -81,6 +82,7 @@ export function launch(faces) {
       for (const { scene } of Object.values(CLOSE_UPS)) game.scene.add(scene, SCENES[scene], false);
       game.scene.add('IceCream', IceCreamScene, false);
       game.scene.add('GoodNight', GoodNightScene, false);
+      game.scene.add('Playground', PlaygroundScene, false);
       game.scene.add('Map', MapScene, true);
       game.scene.bringToTop('Hud');
     }),

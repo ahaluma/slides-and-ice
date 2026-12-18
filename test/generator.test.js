@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMission, validateMission, minTasks, easedFor, RING_MAX } from '../src/core/generator.js';
+import { generateMission, validateMission, minTasks, easedFor, RING_MAX, RING } from '../src/core/generator.js';
 import { maxSize } from '../src/core/stamina.js';
 import { createLearner } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
@@ -185,14 +185,29 @@ describe('the ring', () => {
       const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
       expect(m.nodes.filter((n) => n.type === 'village')).toHaveLength(11);
       const ways = (id) => m.edges.filter((e) => e.from === id || e.to === id).map((e) => (e.from === id ? e.to : e.from));
-      expect(ways(m.start)).toHaveLength(1);
+      const playground = m.nodes.find((n) => n.type === 'playground');
+      expect(ways(m.start).filter((id) => id !== playground.id)).toHaveLength(1);
       expect(ways(m.goal)).toHaveLength(1);
-      const [first] = ways(m.start);
+      const [first] = ways(m.start).filter((id) => id !== playground.id);
       const [last] = ways(m.goal);
       expect(m.nodes.find((n) => n.id === first).type).toBe('village');
       expect(m.nodes.find((n) => n.id === last).type).toBe('village');
       // Every other village has at least two ways on: the network is dense.
       for (const n of m.nodes.filter((x) => x.type === 'village' && x.id !== first && x.id !== last)) expect(ways(n.id).length).toBeGreaterThanOrEqual(2);
+    }, 60);
+  });
+
+  it('has the playground: a dead end off the start, always open, the same place every round', () => {
+    many((seed) => {
+      const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
+      const playground = m.nodes.filter((n) => n.type === 'playground');
+      expect(playground).toHaveLength(1);
+      expect([playground[0].x, playground[0].y]).toEqual(RING.playground);
+      const ways = m.edges.filter((e) => e.from === playground[0].id || e.to === playground[0].id);
+      expect(ways).toHaveLength(1);
+      expect([ways[0].from, ways[0].to]).toContain(m.start);
+      expect(ways[0].requires).toEqual([]);
+      expect(ways[0].type).toBe('path');
     }, 60);
   });
 

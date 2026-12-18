@@ -201,9 +201,11 @@ over the island in the middle, or round the top or the bottom of the ring, each 
 village and a way across to the island. Which side is the top, the width of the ring and the
 places off the middle line change a little every round.
 
-Off the signpost a short way leads to a dead end, the **playground** (a striped tent, `RING.playground`),
-always at the same place below the start and always open. There the child may play for fun,
-before, between or instead of the tasks: memory and "find the pair", with shapes and digits, alone
+After the first village, on the way to the island, a short way branches off at a fork
+(`RING.fork`) and leads to a dead end, the **playground** (a striped tent, `RING.playground`),
+always at the same place below the fork. The child reaches it once the first village is open; the
+way to it has no task of its own. There the child may play for fun, between or instead of the
+tasks: memory and "find the pair", with shapes and digits, alone
 or with the friend. Nothing there counts for the learner model; see [Playground](#playground).
 
 **Every village is closed**: each holds a task, generated for every round from the learner model.

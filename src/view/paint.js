@@ -380,7 +380,7 @@ export function home(scene, x, y) {
 }
 
 /**
- * The playground, a dead end off the start: a striped tent with a pennant, and in front of it a
+ * The playground, a dead end off the way from the first village to the island: a striped tent with a pennant, and in front of it a
  * round card and a square card with shapes, so it looks like a place for games, not for a task.
  * It has no door and no lamp: it is always open.
  */

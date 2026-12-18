@@ -3407,6 +3407,19 @@ async function playground(browser, url) {
   }
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map', 20000);
   check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === 0, 'the games are not counted for the learner model');
+  // A second visit: the way back leads out again (it once stayed shut after the first visit).
+  await page.waitForTimeout(400);
+  await tapPlace(page, id);
+  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Playground'), 'the playground opens again', 30000);
+  await page.waitForTimeout(400);
+  const back = await inPlayground(page, (pg) => {
+    const cam = pg.cameras.main;
+    const box = pg.game.canvas.getBoundingClientRect();
+    const s = box.width / pg.scale.width;
+    return { x: box.left + (pg.back.x - cam.worldView.x) * cam.zoom * s, y: box.top + (pg.back.y - cam.worldView.y) * cam.zoom * s };
+  });
+  await page.mouse.click(back.x, back.y);
+  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map after a second visit', 20000);
   // The round goes on: the child walks from the playground to the first village.
   const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
   await tapPlace(page, next);

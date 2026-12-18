@@ -15,8 +15,8 @@ import { LINES as beadLines } from '../src/beads/lines.js';
 import { LINES as blockLines } from '../src/blocks/lines.js';
 import { LINES as machineLines } from '../src/machine/lines.js';
 import { LINES as busLines } from '../src/bus/lines.js';
-import { LINES as buttonLines } from '../src/buttons/lines.js';
-import { LINES as toyLines } from '../src/toyroom/lines.js';
+import { LINES as buttonLines, linesFor as buttonLinesFor } from '../src/buttons/lines.js';
+import { LINES as toyLines, linesFor as toyLinesFor } from '../src/toyroom/lines.js';
 import { CODES } from '../src/core/languages.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
@@ -220,4 +220,37 @@ test('the practice kit reads the finger through stage-point and gives things to 
     const s = readFileSync(new URL(`../src/${id}/stage.js`, import.meta.url), 'utf8');
     assert.doesNotMatch(s, /getBoundingClientRect/, `${id} reads positions only through the kit`);
   }
+});
+
+test('for a change the button box holds marbles or sweets, and the toy room has a teddy or a duck: the same lines with another word', () => {
+  assert.deepEqual(buttons.THINGS, ['button', 'marble', 'sweet']);
+  assert.deepEqual(toyroom.THINGS, ['ball', 'teddy', 'duck']);
+  for (const [plan, make, base, word] of [[buttons, buttonLinesFor, buttonLines, /button|Knopf|Knöpfe|बटन/i], [toyroom, toyLinesFor, toyLines, /ball|"बल /i]]) {
+    assert.deepEqual(new Set([0, 0.4, 0.99].map((r) => plan.thingFor(() => r))), new Set(plan.THINGS), 'every thing comes');
+    for (const code of CODES) {
+      for (const thing of plan.THINGS) {
+        const L = make(code, thing);
+        assert.deepEqual(Object.keys(L).sort(), Object.keys(base.en).sort(), `${code}.${thing}`);
+        const said = [];
+        for (const [key, v] of Object.entries(L)) {
+          if (key === 'orderResult') continue;
+          if (typeof v !== 'function') { said.push(v); continue; }
+          if (key === 'where' || key === 'whereResult') said.push(v('table.under', true), v('red.behind', false));
+          else if (key === 'side' || key === 'sideResult') for (const kind of ['side', 'far', 'of']) said.push(v({ kind, side: 'left' }));
+          else said.push(v(1, 1), v(4, 3));
+        }
+        const text = JSON.stringify(said);
+        assert.doesNotMatch(text, /undefined/, `${code}.${thing}`);
+        if (thing !== plan.THINGS[0]) assert.doesNotMatch(text, word, `${code}.${thing} keeps no old word`);
+      }
+    }
+  }
+  assert.equal(buttonLinesFor('de', 'marble').diffResult(1), 'Eine rote Murmel mehr.');
+  assert.equal(buttonLinesFor('de', 'sweet').diffResult(1), 'Ein rotes Bonbon mehr.');
+  assert.equal(buttonLinesFor('de', 'button').diffResult(1), buttonLines.de.diffResult(1));
+  assert.equal(buttonLinesFor('en', 'marble').glance, 'How many marbles did you see?');
+  assert.equal(toyLinesFor('de', 'duck').where('table.under', true), 'Leg die Ente unter den Tisch.');
+  assert.equal(toyLinesFor('de', 'teddy').ordinalResult(2), 'Der Teddy ist im zweiten Wagen.');
+  assert.equal(toyLinesFor('en', 'duck').side({ kind: 'side', side: 'right' }), 'Put the duck in the right basket.');
+  assert.equal(toyLinesFor('ne', 'duck').ordinal(1), 'हाँस पहिलो डब्बामा राख।');
 });

@@ -8,6 +8,11 @@
 // the stage does the steps in the order the child chose, and the world shows whether that order works.
 import { makeLevels, any, shuffle } from '../practice/levels.js';
 
+// What the child puts down in a visit: the ball, or for a change the teddy or the duck. Where it goes stays the
+// same; only the picture and the word change. The jobs of first and then keep their ball.
+export const THINGS = ['ball', 'teddy', 'duck'];
+export const thingFor = (random = Math.random) => THINGS[Math.min(THINGS.length - 1, Math.floor(random() * THINGS.length))];
+
 // Ids never change once released: the child's progress hangs on them.
 export const STEPS = [
   { id: 'where', skill: 'where' },

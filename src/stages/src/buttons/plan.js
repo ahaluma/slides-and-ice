@@ -8,6 +8,11 @@
 // the jar is poured out into rows of five and counted; the nearest card fits.
 import { makeLevels, any, shuffle } from '../practice/levels.js';
 
+// What the box holds in a visit: buttons, or for a change marbles or sweets. The math stays the same; only the
+// picture and the word change.
+export const THINGS = ['button', 'marble', 'sweet'];
+export const thingFor = (random = Math.random) => THINGS[Math.min(THINGS.length - 1, Math.floor(random() * THINGS.length))];
+
 // Ids never change once released: the child's progress hangs on them.
 export const STEPS = [
   { id: 'glance', skill: 'glance' },

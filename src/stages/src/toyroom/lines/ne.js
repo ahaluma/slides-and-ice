@@ -11,32 +11,38 @@ const one = (s, single) => (single ? s.replace('रातो ', '') : s);
 const ORD = ['', 'पहिलो', 'दोस्रो', 'तेस्रो', 'चौथो', 'पाँचौँ'];
 const SIDE = { left: 'देब्रे', right: 'दाहिने' };
 
-export default {
-  number: (n) => N[n] ?? String(n),
-  where: (place, single) => `बल ${one(AT[place], single)} राख।`,
-  whereResult: (place, single) => `बल ${one(AT[place], single)} छ।`,
-  side: (t) => {
-    const s = SIDE[t.side];
-    if (t.kind === 'side') return `बल ${s} टोकरीमा राख।`;
-    if (t.kind === 'far') return `बल सबैभन्दा ${s} पट्टिको टोकरीमा राख।`;
-    return `बल रातो टोकरीको ${s} पट्टिको टोकरीमा राख।`;
-  },
-  sideResult: (t) => {
-    const s = SIDE[t.side];
-    if (t.kind === 'side') return `बल ${s} टोकरीमा छ।`;
-    if (t.kind === 'far') return `बल सबैभन्दा ${s} पट्टिको टोकरीमा छ।`;
-    return `बल रातोको ${s} पट्टिको टोकरीमा छ।`;
-  },
-  ordinal: (n) => `बल ${ORD[n]} डब्बामा राख।`,
-  ordinalWord: (n) => ORD[n],
-  ordinalResult: (n) => `बल ${ORD[n]} डब्बामा छ।`,
-  first: 'पहिले के आउँछ?',
-  then: 'त्यसपछि के आउँछ?',
-  orderResult: {
-    box: 'पहिले ढकन खोल्ने, अनि बल हाल्ने।',
-    box3: 'पहिले ढकन खोल्ने, अनि बल हाल्ने, अनि ढकन बन्द गर्ने।',
-    tower: 'पहिले ठूलो ब्लक, अनि सानो।',
-    cup: 'पहिले कप राख्ने, अनि जुस हाल्ने।',
-  },
-  colour: { yellow: 'पहेँलो', green: 'हरियो', red: 'रातो', purple: 'बैजनी' },
+// What the child puts down (THINGS in plan.js): the ball, the teddy or the duck.
+export const THINGS = { ball: 'बल', teddy: 'टेडी', duck: 'हाँस' };
+
+export default (thing = 'ball') => {
+  const T = THINGS[thing] ?? THINGS.ball;
+  return {
+    number: (n) => N[n] ?? String(n),
+    where: (place, single) => `${T} ${one(AT[place], single)} राख।`,
+    whereResult: (place, single) => `${T} ${one(AT[place], single)} छ।`,
+    side: (t) => {
+      const s = SIDE[t.side];
+      if (t.kind === 'side') return `${T} ${s} टोकरीमा राख।`;
+      if (t.kind === 'far') return `${T} सबैभन्दा ${s} पट्टिको टोकरीमा राख।`;
+      return `${T} रातो टोकरीको ${s} पट्टिको टोकरीमा राख।`;
+    },
+    sideResult: (t) => {
+      const s = SIDE[t.side];
+      if (t.kind === 'side') return `${T} ${s} टोकरीमा छ।`;
+      if (t.kind === 'far') return `${T} सबैभन्दा ${s} पट्टिको टोकरीमा छ।`;
+      return `${T} रातोको ${s} पट्टिको टोकरीमा छ।`;
+    },
+    ordinal: (n) => `${T} ${ORD[n]} डब्बामा राख।`,
+    ordinalWord: (n) => ORD[n],
+    ordinalResult: (n) => `${T} ${ORD[n]} डब्बामा छ।`,
+    first: 'पहिले के आउँछ?',
+    then: 'त्यसपछि के आउँछ?',
+    orderResult: {
+      box: 'पहिले ढकन खोल्ने, अनि बल हाल्ने।',
+      box3: 'पहिले ढकन खोल्ने, अनि बल हाल्ने, अनि ढकन बन्द गर्ने।',
+      tower: 'पहिले ठूलो ब्लक, अनि सानो।',
+      cup: 'पहिले कप राख्ने, अनि जुस हाल्ने।',
+    },
+    colour: { yellow: 'पहेँलो', green: 'हरियो', red: 'रातो', purple: 'बैजनी' },
+  };
 };

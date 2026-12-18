@@ -153,6 +153,8 @@ Each question is one sentence per language (`src/stages/src/practice/lines/<code
 
 A table with a tin of buttons, a frame of ten, two rows of buttons and a glass jar. The game's voice asks; the stage shows how many there really are. It trains seeing amounts: at a glance, in rows of five, the same after spreading out, the difference and a guess.
 
+**For a change** a visit has marbles or sweets instead of buttons (`THINGS` and `thingFor` in `plan.js`, `linesFor(lang, thing)` in `lines.js`). The tasks stay the same; only the picture and the word change.
+
 | Step | Skill | Question (English / German) | What the stage shows |
 | --- | --- | --- | --- |
 | glance | `glance` | How many buttons did you see? / Wie viele Knöpfe hast du gesehen? | The lid of the tin opens for a moment and closes. The child picks a number card; the lid opens and the buttons are counted. Result: "Vier Knöpfe." |
@@ -184,6 +186,8 @@ A big red vending machine. It trains numerals and money. Both are conventions; t
 ### The toy room (`toyroom`, `src/stages/src/toyroom/`)
 
 A table, boxes, baskets, a toy train and little jobs. The game's voice asks; the ball lands where the child puts it, and the world shows whether that is the place asked for. It trains where things are, left and right, the order in a row and what comes first.
+
+**For a change** the child puts down a teddy or a duck instead of the ball (`THINGS` and `thingFor` in `plan.js`, `linesFor(lang, thing)` in `lines.js`). The places stay the same; the jobs of first and then keep their ball.
 
 | Step | Skill | Question (English / German) | What the stage shows |
 | --- | --- | --- | --- |

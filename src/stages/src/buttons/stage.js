@@ -1,12 +1,12 @@
-// The button box on the screen (docs/stages.md): a table with a tin of buttons, a frame of ten, two rows of
+// The button box on the screen (docs/stages.md): a table with a tin of buttons (or marbles, or sweets: THINGS in plan.js), a frame of ten, two rows of
 // buttons and a glass jar. The game's voice asks; the stage shows how many there really are. The tasks and the
 // progress are pure (src/buttons/plan.js); this file draws, moves and speaks. The common parts are in
 // src/practice/kit.js.
 //
 //   playButtons({ root, lang, mute, fast, progress, random }) resolves to { results, progress }
 import { createStage, INK, px, choose } from '../practice/kit.js';
-import { level, secure, record, planRun, glanceTask, fivesTask, keepTask, diffTask, guessTask, DICE, inFives } from './plan.js';
-import { LINES } from './lines.js';
+import { level, secure, record, planRun, glanceTask, fivesTask, keepTask, diffTask, guessTask, DICE, inFives, thingFor } from './plan.js';
+import { LINES, linesFor } from './lines.js';
 import { SOURCE } from '../core/languages.js';
 
 const RED = '#E5534B', BLUE = '#3D7FD9', COLOURS = ['#E5534B', '#3D7FD9', '#3FA34D', '#F2C230', '#8E5CC4', '#F28C28'];
@@ -14,6 +14,8 @@ const RED = '#E5534B', BLUE = '#3D7FD9', COLOURS = ['#E5534B', '#3D7FD9', '#3FA3
 const STYLE = `
 .bt-stage .btn{border-radius:50%;border:4px solid ${INK};box-sizing:border-box;z-index:4;transition:left .8s ease-in-out,top .8s ease-in-out,opacity .4s;
   background-image:radial-gradient(circle at 38% 38%,${INK} 0 8%,transparent 9%),radial-gradient(circle at 62% 38%,${INK} 0 8%,transparent 9%),radial-gradient(circle at 38% 62%,${INK} 0 8%,transparent 9%),radial-gradient(circle at 62% 62%,${INK} 0 8%,transparent 9%)}
+.bt-stage .btn.marble{background-image:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9) 0 13%,transparent 15%),radial-gradient(circle at 50% 50%,transparent 0 55%,rgba(0,0,0,.18) 75%)}
+.bt-stage .btn.sweet{background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95) 0 12%,transparent 13%),repeating-conic-gradient(rgba(255,255,255,.8) 0 22deg,transparent 22deg 60deg)}
 .bt-stage .tin{border-radius:40px;background:#C9D6DF;border:6px solid ${INK};box-sizing:border-box;z-index:2}
 .bt-stage .lid{border-radius:40px;background:#8FA7B8;border:6px solid ${INK};box-sizing:border-box;z-index:6;transition:top .6s ease-in-out}
 .bt-stage .frame{background:#fff;border:6px solid ${INK};box-sizing:border-box;z-index:2;display:grid;grid-template-columns:repeat(5,90px);grid-auto-rows:90px}
@@ -25,8 +27,8 @@ const STYLE = `
 .bt-stage .jar::before{content:'';position:absolute;left:-18px;right:-18px;top:-20px;height:26px;border-radius:10px;background:#C9D6DF;border:6px solid ${INK}}
 `;
 
-export async function playButtons({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null }) {
-  const L = LINES[lang] ?? LINES[SOURCE];
+export async function playButtons({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null, thing = thingFor(random) }) {
+  const L = linesFor(lang, thing) ?? linesFor(SOURCE, thing) ?? LINES[SOURCE];
   const k = createStage({ root, cls: 'bt-stage', style: STYLE, wall: '#4C6A85', floor: '#E2B98A', lines: L, mute, fast, progress, lang, levels: { level, secure, record, planRun }, tasks, onAnswer, silentRight, hints, signal });
   const { add, say, sleep, mark, wait, result, yesMark, answered, quick, count, cards, showCard } = k;
   const close = async (skill, fits, text) => {
@@ -34,7 +36,7 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
     await result(fits, text);
     answered(skill, fits);
   };
-  const button = (x, y, colour, size = 70) => add('abs btn', x, y, '', `width:${size}px;height:${size}px;background-color:${colour}`);
+  const button = (x, y, colour, size = 70) => add(`abs btn ${thing}`, x, y, '', `width:${size}px;height:${size}px;background-color:${colour}`);
   // The child's number; a number that fits gets only the tick when the skill is quick.
   const askNumber = async (lines, most, withDots = true) => {
     await say(choose(lines, random));

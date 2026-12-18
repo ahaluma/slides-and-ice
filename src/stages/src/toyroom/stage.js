@@ -1,18 +1,25 @@
 // The toy room on the screen (docs/stages.md): a table, boxes, baskets, a toy train and little jobs. The
-// game's voice asks; the ball lands where the child puts it, and the world shows whether that is the place
+// game's voice asks; the ball (or the teddy, or the duck: THINGS in plan.js) lands where the child puts it, and the world shows whether that is the place
 // asked for. The tasks and the progress are pure (src/toyroom/plan.js); this file draws, moves and speaks. The
 // common parts are in src/practice/kit.js.
 //
 //   playToyroom({ root, lang, mute, fast, progress, random }) resolves to { results, progress }
 import { createStage, INK, px, choose } from '../practice/kit.js';
-import { level, secure, record, planRun, whereTask, frontTask, sideTask, ordinalTask, orderTask, firstWrong } from './plan.js';
-import { LINES } from './lines.js';
+import { level, secure, record, planRun, whereTask, frontTask, sideTask, ordinalTask, orderTask, firstWrong, thingFor } from './plan.js';
+import { LINES, linesFor } from './lines.js';
 import { BALL, wherePlaces, frontPlaces, sidePlaces, ordinalPlaces, ballStart } from './places.js';
 import { SOURCE } from '../core/languages.js';
 
 const WOOD = '#C98A4B', COL = { red: '#E5534B', blue: '#3D7FD9', yellow: '#F2C230', green: '#3FA34D', purple: '#8E5CC4' };
 
+// The teddy and the duck, for a change instead of the ball (thingFor in plan.js): as big as the ball, the same dark line.
+const TOY = {
+  teddy: `<svg viewBox="0 0 90 90" width="${BALL}" height="${BALL}" aria-hidden="true"><g stroke="${INK}" stroke-width="4"><circle cx="22" cy="16" r="10" fill="#B07A4F"/><circle cx="68" cy="16" r="10" fill="#B07A4F"/><ellipse cx="45" cy="66" rx="25" ry="21" fill="#B07A4F"/><circle cx="45" cy="34" r="23" fill="#B07A4F"/><ellipse cx="45" cy="42" rx="10" ry="8" fill="#E8C9A0"/></g><circle cx="37" cy="30" r="3.5" fill="${INK}"/><circle cx="53" cy="30" r="3.5" fill="${INK}"/><ellipse cx="45" cy="39" rx="4" ry="3" fill="${INK}"/><ellipse cx="45" cy="70" rx="12" ry="10" fill="#E8C9A0"/></svg>`,
+  duck: `<svg viewBox="0 0 90 90" width="${BALL}" height="${BALL}" aria-hidden="true"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M8 52 C8 80 78 86 82 56 C84 44 72 44 62 50 C54 54 30 52 8 52 Z" fill="#F2C230"/><circle cx="58" cy="30" r="18" fill="#F2C230"/><path d="M74 30 L88 34 L74 40 Z" fill="#F28C28"/></g><circle cx="62" cy="26" r="3.5" fill="${INK}"/><path d="M28 60 Q40 70 54 60" fill="none" stroke="#C99A1A" stroke-width="4" stroke-linecap="round"/></svg>`,
+};
+
 const STYLE = `
+.tr-stage .ball.teddy,.tr-stage .ball.duck{border:none;background:none;line-height:0}
 .tr-stage .ball{width:${BALL}px;height:${BALL}px;border-radius:50%;border:5px solid ${INK};box-sizing:border-box;background:radial-gradient(circle at 35% 35%,#fff 0 12%,transparent 13%),linear-gradient(90deg,#E5534B 0 33%,#F2C230 33% 66%,#3D7FD9 66%);z-index:7;transition:left .8s ease-in-out,top .8s ease-in-out}
 .tr-stage .wood{background:${WOOD};border:5px solid ${INK};box-sizing:border-box;border-radius:8px}
 .tr-stage .crate{border:6px solid ${INK};box-sizing:border-box;border-radius:10px;z-index:4;background-image:repeating-linear-gradient(0deg,transparent 0 46px,rgba(0,0,0,.18) 46px 52px)}
@@ -43,8 +50,8 @@ const ICON = {
   pour: `<svg viewBox="0 0 110 110"><path d="M20 30 H62 V92 H20 Z" fill="#F28C28" stroke="${INK}" stroke-width="5" transform="rotate(-30 40 60)"/><path d="M78 56 Q86 76 84 100" stroke="#F28C28" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`,
 };
 
-export async function playToyroom({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null }) {
-  const L = LINES[lang] ?? LINES[SOURCE];
+export async function playToyroom({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null, thing = thingFor(random) }) {
+  const L = linesFor(lang, thing) ?? linesFor(SOURCE, thing) ?? LINES[SOURCE];
   const k = createStage({ root, cls: 'tr-stage', style: STYLE, wall: '#7A9E7E', floor: '#E8C9A0', lines: L, mute, fast, progress, lang, levels: { level, secure, record, planRun }, tasks, onAnswer, silentRight, hints, signal });
   const { add, say, sleep, mark, wait, result, yesMark, answered, quick, laserAt } = k;
   const close = async (skill, fits, text) => {
@@ -54,7 +61,7 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
   };
   const centre = (r) => [r.x + r.w / 2 - BALL / 2, r.y + r.h / 2 - BALL / 2];
   // The ball waits up in the corner; the child drags it to a place, or taps the place.
-  const ballAt = (x = 1120, y = 60) => { const b = add('abs ball', x, y); b.dataset.pick = 'ball'; return b; };
+  const ballAt = (x = 1120, y = 60) => { const b = add(`abs ball ${thing}`, x, y, TOY[thing] ?? ''); b.dataset.pick = 'ball'; b.dataset.thing = thing; return b; };
   // Put the ball where the child chose; when it is not the place asked for, it glows, the laser dot shows the
   // right place, and the ball goes there.
   const place = async (ball, places, chosen, right, z = () => 7) => {

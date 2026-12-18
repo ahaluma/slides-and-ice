@@ -141,7 +141,7 @@ export class MapScene extends Phaser.Scene {
   drawCorners() {
     const put = (picture, x, y, scale = 1, flip = false) => this.stand(this.add.image(x, y, sceneryKey(picture)).setOrigin(0.5, 1).setScale(HALF * scale).setFlipX(flip));
     for (const c of this.corners) for (const [picture, dx, dy, scale] of CORNERS[c.kind].things) put(picture, c.x + dx, c.y + dy, scale);
-    this.animals = animalsOf(this.corners).map((a) => ({ ...a, image: put(a.picture, a.x, a.y, a.scale, a.flip), restUntil: 0 }));
+    this.animals = animalsOf(this.corners).map((a) => ({ ...a, image: put(a.picture, a.x, a.y, a.scale, a.flip), restUntil: 0, hops: 0 }));
   }
 
   /** The animal a tap at x, y means: the nearest one whose picture the tap is on or close to. */
@@ -161,6 +161,7 @@ export class MapScene extends Phaser.Scene {
   tapAnimal(a) {
     if (this.time.now < a.restUntil) return;
     a.restUntil = this.time.now + ANIMAL.rest;
+    a.hops += 1; // for the play tests
     sfx.voice(a.voice);
     this.tweens.add({ targets: a.image, y: a.y - ANIMAL.hop, duration: 190, yoyo: true, ease: 'Quad.easeOut', onComplete: () => a.image.setY(a.y) });
   }

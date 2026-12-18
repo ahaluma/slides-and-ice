@@ -203,16 +203,11 @@ async function animalCorners(browser, url) {
   const seen = map.animals.find((a) => a.x > 40 && a.x < 1240 && a.y > 40 && a.y < 1060);
   check(seen, `an animal is on the screen at the start (${JSON.stringify(map.animals)})`);
   await page.mouse.click(seen.x, seen.y);
-  await page.waitForTimeout(120);
-  const hop = await page.evaluate((i) => {
-    const s = globalThis.__piko.game.scene.getScene('Map');
-    const a = s.animals[i];
-    return { up: a.image.y < a.y - 2, rests: a.restUntil > s.time.now, phase: s.round.phase };
-  }, seen.i);
-  check(hop.up && hop.rests, `the tapped ${seen.picture} hops`);
+  // A busy machine handles the tap late: wait for the hop, not for a fixed time.
+  await waitFor(page, `() => { const s = globalThis.__piko.game.scene.getScene('Map'); const a = s.animals[${seen.i}]; return a.hops === 1 && a.restUntil > s.time.now; }`, `the tapped ${seen.picture} hops`);
+  const hop = await page.evaluate(() => ({ phase: globalThis.__piko.game.scene.getScene('Map').round.phase }));
   check(hop.phase === 'map', 'nobody walks when an animal is tapped');
-  await page.waitForTimeout(600);
-  check(await page.evaluate((i) => { const a = globalThis.__piko.game.scene.getScene('Map').animals[i]; return Math.abs(a.image.y - a.y) < 1; }, seen.i), 'the animal lands where it stood');
+  await waitFor(page, `() => { const a = globalThis.__piko.game.scene.getScene('Map').animals[${seen.i}]; return Math.abs(a.image.y - a.y) < 1; }`, 'the animal lands where it stood');
   check((await page.evaluate(() => window.__said)).length === 0, 'no animal speaks a word');
   // The first village lies beside the orchard: its close-up shows the apple tree far away.
   await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace()));

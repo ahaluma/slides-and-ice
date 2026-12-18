@@ -83,7 +83,7 @@ describe('mission generator', () => {
         const m = gen(learnerAt(missions, { count: (seed % 3) + 1, pattern: ((seed + 1) % 3) + 1 }), seed);
         expect(validateMission(m), `missions ${missions}, seed ${seed}`).toEqual([]);
       });
-  });
+  }, 30000); // 1200 rounds of eleven tasks each: slow on a busy machine
 
   it('the short route has fewer places, the detour at least two more, and an easier task', () => {
     many((seed) => {

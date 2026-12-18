@@ -2556,6 +2556,8 @@ async function gateQuestions(browser, url) {
   check(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.active.mistakes === 2), 'right after the hint is one more mistake');
   await shot(page, 'gate-2-open');
   check(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Gate').result?.solved === true), 'the gate is solved');
+  check(await page.evaluate(() => Number.isFinite(globalThis.__piko.game.scene.getScene('Gate').result?.ms)), 'the gate keeps the answer time of its question');
+  check(await page.evaluate(() => !globalThis.__piko.game.scene.getScene('Gate').helpButton), 'the gate has no help button');
   await throughTheDoor(page, 'Gate');
   await finish(page, errors);
 }

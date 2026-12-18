@@ -249,6 +249,19 @@ describe('the round keeps how the child answered', () => {
     expect(round.solve().early).toBe(2);
   });
 
+  it('takes the answers of the question gate with their own clock', () => {
+    const { round } = setup();
+    // The first question missed fast, with a trap named by the sheet; the second pass answered right.
+    round.answeredOn({ mistakes: 1, ms: FAST_MS - 200, traps: [{ id: 'total', fast: true }] });
+    round.answeredOn({ mistakes: 0, ms: 3000, traps: [] });
+    round.mistake();
+    const r = round.solve();
+    expect(r.ms).toBe(FAST_MS - 200);
+    expect(r.fastWrong).toBe(1);
+    expect(r.traps).toEqual([{ id: 'total', fast: true }]);
+    expect(r.mistakes).toBe(1);
+  });
+
   it('names nothing without an answer', () => {
     const { round } = setup();
     round.mistake();

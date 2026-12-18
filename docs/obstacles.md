@@ -670,6 +670,16 @@ the stage shows the answer and says it, and the question comes once more. A righ
 only the short tick shows, and the door that opens at the end tells the child the answers were right
 (`silentRight` in `openStation`).
 
+**What counts.** The gate gives one result to the learner model, as every obstacle does. Each answer
+on the station brings into it what the automats measure themselves: the time to the first answer
+(from the moment the child could answer, `answerMs` of the stages, `firstMs` of the sheets), a first
+answer that did not fit faster than `FAST_MS` as fast wrong, and the traps a sheet named
+(`answeredOn` in `src/core/round.js`).
+
+**Pointing.** The board lights up at the start only while the child still learns the gate (rule 26),
+like the parts of an automat. There is no help button: the questions lie over the close-up at once,
+and the stage gives its own hint.
+
 **Languages.** The stages speak German, English and Nepali (`src/stages/src/*/lines/ne.js`); the
 sheets do too (`src/sheets/lang/en.json`, `ne.json`), and a test checks that each language has every
 line the German file has.

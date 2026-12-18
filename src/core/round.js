@@ -203,6 +203,25 @@ export class Round {
     return ms;
   }
 
+  /**
+   * An answer given on a station over the close-up (the question gate): the station keeps its own
+   * clock, so the answer comes with its time and the traps it named (a sheet's or a stage's result:
+   * { mistakes, ms, traps }). The time of the first answer is the task's answer time; a first answer
+   * that did not fit and came faster than FAST_MS counts as fast wrong. The mistakes themselves are
+   * counted by the gate (`mistake`), once it knows how the questions ended.
+   */
+  answeredOn({ mistakes = 0, ms = null, traps = [] } = {}) {
+    if (this.phase !== 'obstacle') return false;
+    const a = this.active;
+    a.asked = true;
+    a.readyAt = null;
+    if (ms != null && a.ms == null) a.ms = ms;
+    if (mistakes > 0 && ms != null && ms < FAST_MS) a.fastWrong = (a.fastWrong ?? 0) + 1;
+    a.traps ??= [];
+    for (const trap of traps ?? []) if (trap?.id && a.traps.length < TRAPS_PER_TASK) a.traps.push(trap);
+    return true;
+  }
+
   /** A right answer that does not end the task yet (one jar of several): the answer clock stops. */
   answered() {
     if (this.phase !== 'obstacle') return false;

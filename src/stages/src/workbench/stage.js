@@ -318,7 +318,8 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
 
   // A question's answer: the time until it comes is measured, and when the child takes about twice its usual
   // time the answer buttons (or the things to choose) pulse softly, without a word.
-  let askedAt = 0, nudge = null;
+  // `lastMs`: how long the child took for the last answer, from the moment it could answer (the game's answer clock).
+  let askedAt = 0, nudge = null, lastMs = null;
   const wait = (kind) => {
     if (stopped) return hang();
     asking = kind;
@@ -332,6 +333,7 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   function answer(v) {
     if (!resolver) return;
     const r = resolver;
+    lastMs = Math.round(performance.now() - askedAt);
     if (asking !== 'done') progress = notePace(progress, 'answer', (performance.now() - askedAt) / k);
     clearTimeout(nudge);
     S.querySelectorAll('.nudge').forEach((b) => b.classList.remove('nudge'));
@@ -381,19 +383,24 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   let task = null, taskAt = 0;
   // Whether this question needed the hint before its second try (`again`, as in practice/kit.js).
   let hinted = false;
+  // The time to the first answer, kept over the hint.
+  let firstMs = null;
   const answered = (skill, fits) => {
     if (stopped) return;
     results.push({ skill, fits });
     if (!fits) misses++;
     progress = record(progress, skill, fits && !hinted);
-    onAnswer({ skill, fits, hinted, task, ms: Math.round(performance.now() - taskAt) });
+    // `answerMs`: the time to the first answer of this question (before the hint, where there was one).
+    onAnswer({ skill, fits, hinted, task, ms: Math.round(performance.now() - taskAt), answerMs: firstMs ?? lastMs });
     hinted = false;
+    firstMs = null;
   };
   // At the question gate (`hints`) a first answer that does not fit gets a hint and one more try: the world
   // plays the first answer out where that shows what is wrong, else the question is said again.
   const again = async (first, right, hint, kind) => {
     if (right(first) || !hints || stopped) return first;
     hinted = true;
+    firstMs = lastMs;
     await hint();
     return wait(kind);
   };

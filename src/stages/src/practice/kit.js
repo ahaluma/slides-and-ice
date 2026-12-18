@@ -94,7 +94,8 @@ ${buttonCss(c)}
 // tray (src/practice/cookie-stage.js):
 //   tasks     [{ step, at }] one question each, in this order, instead of the stage's own plan; each at
 //             the stage's level (0 to 2) the game chose. Step ids are the skills' ids.
-//   onAnswer  ({ skill, fits, task, ms }) after every answer
+//   onAnswer  ({ skill, fits, hinted, task, ms, answerMs }) after every answer: `ms` from the start of the question,
+//             `answerMs` from the moment the child could first answer it
 //   signal    an AbortSignal: the child left; the stage stops at once and resolves with { stopped: true }
 // Then every task is asked, whatever the misses (the game decides how many). On its own the stage
 // keeps its rule: two misses end the run. Either way a run never asks the same question twice (kit.fresh).
@@ -252,7 +253,8 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   // 'pick' (a thing with data-pick; with opts.targets also a drag to, or a tap on, a target; with opts.done the
   // tick shows too, and answers 'done'). When the child
   // takes about twice its usual time, the buttons or the things to choose pulse softly, without a word.
-  let askedAt = 0, nudge = null;
+  // `lastMs`: how long the child took for the last answer, from the moment it could answer (the game's answer clock).
+  let askedAt = 0, nudge = null, lastMs = null;
   const wait = (kind, opts = {}) => {
     if (stopped) return hang();
     asking = kind;
@@ -268,6 +270,7 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   function answer(v) {
     if (!resolver) return;
     const r = resolver;
+    lastMs = Math.round(performance.now() - askedAt);
     if (asking !== 'done') progress = notePace(progress, 'answer', (performance.now() - askedAt) / k);
     clearTimeout(nudge);
     S.querySelectorAll('.nudge').forEach((b) => b.classList.remove('nudge'));
@@ -317,14 +320,18 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   let task = null, taskAt = 0;
   // Whether this question needed the hint before its second try (`again`).
   let hinted = false;
+  // The time to the first answer, kept over the hint.
+  let firstMs = null;
   const answered = (skill, fits) => {
     if (stopped) return;
     results.push({ skill, fits });
     if (!fits) misses++;
     // On the stage's own pace a right answer after the hint is not a clean one.
     progress = levels.record(progress, skill, fits && !hinted);
-    onAnswer({ skill, fits, hinted, task, ms: Math.round(performance.now() - taskAt) });
+    // `answerMs`: the time to the first answer of this question (before the hint, where there was one).
+    onAnswer({ skill, fits, hinted, task, ms: Math.round(performance.now() - taskAt), answerMs: firstMs ?? lastMs });
     hinted = false;
+    firstMs = null;
   };
   // At the question gate (`hints`) a first answer that does not fit is not the end: a hint shows what to look at
   // and the child answers once more (`wait(kind, opts)` again). The hint is a picture where there is one (the
@@ -336,6 +343,7 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   const again = async (first, right, hint, kind, opts) => {
     if (right(first) || !hints || stopped) return first;
     hinted = true;
+    firstMs = lastMs;
     await hint();
     return kind ? wait(kind, opts) : first;
   };

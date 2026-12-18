@@ -163,7 +163,9 @@ export function stageTasks(skill, items, random = Math.random) {
  */
 // `hinted`: the first answer did not fit, a hint followed (at the gate) and the second
 // answer is this one. Right after the hint the question is solved with help: one mistake, help level 1 (HINT).
-export function stageResult(skill, { fits, hinted = false, task, ms }) {
+// `ms` runs from the start of the question; `answerMs` (where the stage gives it) from the moment the child could
+// first answer, which is the answer time the learner model keeps (as a sheet's `firstMs`).
+export function stageResult(skill, { fits, hinted = false, task, ms, answerMs = null }) {
   return {
     skill,
     taskType: `station.${MAP[skill]?.stage}.${task.step}`,
@@ -176,7 +178,7 @@ export function stageResult(skill, { fits, hinted = false, task, ms }) {
     obstacle: 'station',
     guess: task.guess,
     seconds: Math.round(ms / 1000),
-    ms,
+    ms: answerMs ?? ms,
   };
 }
 

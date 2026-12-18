@@ -119,7 +119,8 @@ export class MapScene extends Phaser.Scene {
         const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
         // The door opens when all automats of the village are solved.
         for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))) };
-      } else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
+      } else if (n.type === 'playground') this.stand(paint.playground(this, p.x, p.y - 6));
+      else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
     }
   }
@@ -274,13 +275,15 @@ export class MapScene extends Phaser.Scene {
     for (const n of this.mission.nodes) {
       const p = placeOf(n);
       const d = Math.hypot(p.x - x, p.y - 30 - y);
-      if (d < TAP * 1.25 && (!best || d < best.d)) best = { d, route: () => this.round.walkTo(n.id) };
+      if (d < TAP * 1.25 && (!best || d < best.d)) best = { d, id: n.id, route: () => this.round.walkTo(n.id) };
     }
     for (const e of this.mission.edges.filter((b) => b.type === 'bridge')) {
       const r = riverOf(this.mission, e);
       const d = Math.hypot(r.x - x, r.y - y);
       if (d < TAP && (!best || d < best.d)) best = { d, route: () => this.round.walkToBridge(e.id) };
     }
+    // Tapped the playground while standing there (back from the games): the games open again.
+    if (best?.id === this.round.at && this.round.atPlayground()) return this.openPlayground();
     const route = best?.route();
     if (!route) return;
     sfx.tap();
@@ -290,7 +293,31 @@ export class MapScene extends Phaser.Scene {
 
   arrived() {
     if (this.round.arrive() === 'obstacle') this.atObstacle();
+    else if (this.round.atPlayground()) this.openPlayground();
     else this.goHomeIfFree();
+  }
+
+  /**
+   * At the playground, a dead end off the start: the games open (scenes/PlaygroundScene.js). The
+   * map sleeps meanwhile and wakes where it was; nothing on the way changes.
+   */
+  openPlayground() {
+    if (!this.round.play()) return;
+    sfx.tap();
+    director.play([
+      { name: 'playground pictures', limit: 15000, run: () => makeTextures(this.textures, doorTextures(), FINE) },
+      () => {
+        this.scene.launch('Playground', {
+          round: this.round,
+          onDone: () => {
+            this.scene.wake();
+            this.round.played();
+          },
+        });
+        this.scene.bringToTop('Hud');
+        this.scene.sleep();
+      },
+    ]);
   }
 
   /** The child stands in front of a closed obstacle: its close-up opens. */

@@ -70,6 +70,30 @@ describe('a round has one state', () => {
     expect(new Round(m).phase).toBe('intro');
   });
 
+  it('the playground is a dead end: the child walks there and back any time, and nothing is counted', () => {
+    for (const m of [small(), withBridge()]) {
+      const round = new Round(m);
+      round.begin();
+      const playground = m.nodes.find((n) => n.type === 'playground').id;
+      expect(round.play()).toBe(false); // not there yet
+      const route = go(round, playground);
+      expect(route.then).toBeNull();
+      expect(round.phase).toBe('map');
+      expect(round.atPlayground()).toBe(true);
+      expect(round.play()).toBe(true);
+      expect(round.phase).toBe('games');
+      expect(round.walkTo(m.goal)).toBeNull(); // no walking while the games are open
+      expect(round.played()).toBe(true);
+      expect(round.played()).toBe(false);
+      expect(round.wayHome()).toBeNull(); // the way home still needs its tasks
+      // On to the first village: the way leads back past the start.
+      const on = go(round, m.goal);
+      expect(on.path.slice(0, 2)).toEqual([playground, m.start]);
+      expect(round.phase).toBe('obstacle');
+      expect(round.results).toEqual([]);
+    }
+  });
+
   it('plays the smallest round from the greeting to the end', () => {
     const m = small();
     const village = firstVillage(m);

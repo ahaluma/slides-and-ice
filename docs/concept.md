@@ -199,8 +199,13 @@ over the island in the middle, or round the top or the bottom of the ring, each 
 village and a way across to the island. Which side is the top, the width of the ring and the
 places off the middle line change a little every round.
 
+Off the signpost a short way leads to a dead end, the **playground** (a striped tent, `RING.playground`),
+always at the same place below the start and always open. There the child may play for fun,
+before, between or instead of the tasks: memory and "find the pair", with shapes and digits, alone
+or with the friend. Nothing there counts for the learner model; see [Playground](#playground).
+
 **Every village is closed**: each holds a task, generated for every round from the learner model.
-Only the ice-cream shop (and the playground) stand open. A village is a gate: every way to or from
+Only the ice-cream shop and the playground stand open. A village is a gate: every way to or from
 it is closed until its automat is solved, so no way leads past it (the child can always walk back
 out the way it came).
 
@@ -264,6 +269,28 @@ another device.
   own at any level, install as an app, technical notes.
 - **Game:** landscape, fullscreen where the device allows it.
 
+
+### Playground
+
+The playground (`src/playground/`, `src/scenes/PlaygroundScene.js`) is a place for play, not for
+tasks. It is wordless like the rest: a tap on a game, then on a row (the child's face alone, or the
+child's and the friend's) and on one, two or three stars.
+
+- **Memory:** cards face down; two the same stay open. One star: 3 pairs of shapes. Two stars:
+  6 pairs of shapes and digits. Three stars: 8 pairs, each a digit and as many dots.
+- **Find the pair:** two round cards with pictures; exactly one picture is on both, and the child
+  taps it on either card. Then the right card moves to the left and a new one comes. One star:
+  3 pictures a card, each shape in its own colour. Two stars: 5 pictures, shapes and digits, in
+  different sizes. Three stars: 7 pictures, shapes in every colour (the same shape in another
+  colour is not the pair), turned and in different sizes. Digits never turn (a 6 would be a 9).
+  5, 7 or 9 cards, so a game with the friend always has a winner.
+- **With the friend:** the game plays the friend's moves. At memory the friend takes turns and
+  remembers each card it saw with a chance; at "find the pair" it looks for the pair and its paw
+  takes the card when it finds it first. How strong it plays is one number per game and level, kept
+  per child (`playground.<id>`): up a little after the child won, twice as much down after the child
+  lost. That settles where the child wins about two games of three (`src/playground/friend.js`,
+  tested in `test/playground.test.js` with simulated children who are fast, slow, or remember
+  much or little).
 
 ## 6. Extensibility
 

@@ -28,6 +28,10 @@ the start nothing is said: the shop blinks gently three times, so the child sees
 - **Machines:** at some obstacles a machine changes a piece (colour, form, one less, one more)
   before it fits.
 
+- **Playground:** a dead end off the start, a striped tent, always open. The child may play
+  memory or "find the pair" (shapes and digits, three levels), alone or with the friend, who plays
+  so that the child wins about two games of three. Nothing there counts for the learner model.
+
 After each obstacle both climb a slide and slide down. At the shop the polar bear holds out two or
 three cards (1 to 10, as a digit or as dots); the child taps one and both get that many scoops,
 then they sit on the bench and eat. What the child did on the way goes into the learner model,

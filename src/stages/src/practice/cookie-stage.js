@@ -23,8 +23,8 @@
 import { toStage } from '../core/stage-point.js';
 import { tick, cross, buttonCss } from '../stage/marks.js';
 import { Speaker } from '../stage/speech.js';
-import { planRun, record, secure, goesOn, pairs, fairShare, shapesFor, checksRight, finishRun, cookiesForRun, notePace, countWait, nudgeAfter } from './plan.js';
-import { LINES } from './lines.js';
+import { planRun, record, secure, goesOn, pairs, fairShare, shapesFor, thingFor, checksRight, finishRun, cookiesForRun, notePace, countWait, nudgeAfter } from './plan.js';
+import { LINES, linesFor } from './lines.js';
 import { SOURCE } from '../core/languages.js';
 
 // The game's voice: no character, one calm voice on the device's voice in the language. A question sounds
@@ -69,6 +69,16 @@ const SHAPE_SVG = Object.fromEntries(Object.entries({
   triangle: `<path d="M30 3 L58 55 L2 55 Z" ${dough}/>${chips([[30, 26, 4], [21, 45, 5], [40, 44, 4]])}`,
   rectangle: `<rect x="1" y="13" width="58" height="34" rx="5" ${dough}/>${chips([[16, 26, 4], [31, 35, 5], [45, 24, 4]])}`,
   hexagon: `<path d="M30 2 L55 16 L55 44 L30 58 L5 44 L5 16 Z" ${dough}/>${chips([[21, 23, 5], [39, 22, 4], [31, 40, 5]])}`,
+}).map(([k, v]) => [k, `<svg width="${COOKIE}" height="${COOKIE}" viewBox="0 0 60 60" aria-hidden="true">${v}</svg>`]));
+
+// Fruit instead of cookies, for a change (thingFor in plan.js): the same size and the same dark outline, so the
+// rings, glows and pairs look the same on them.
+const line = 'stroke="#3B2A1A" stroke-width="3" stroke-linejoin="round"';
+const grape = (x, y) => `<circle cx="${x}" cy="${y}" r="8.5" fill="#8E44AD" ${line}/><circle cx="${x - 3}" cy="${y - 3}" r="2.3" fill="#C59BDD"/>`;
+const FRUIT_SVG = Object.fromEntries(Object.entries({
+  apple: `<path d="M30 15 C20 8 5 12 5 30 C5 47 17 58 30 54 C43 58 55 47 55 30 C55 12 40 8 30 15 Z" fill="#E53935" ${line}/><path d="M30 15 Q31 7 35 3" fill="none" stroke="#5A3A20" stroke-width="4" stroke-linecap="round"/><path d="M33 10 Q42 2 50 7 Q42 15 33 10 Z" fill="#4CAF50" ${line}/><ellipse cx="17" cy="27" rx="4" ry="7" fill="#FF8A80" transform="rotate(20 17 27)"/>`,
+  strawberry: `<path d="M30 57 C14 47 5 30 9 21 C14 13 46 13 51 21 C55 30 46 47 30 57 Z" fill="#E8283B" ${line}/>${[[20, 27], [30, 25], [40, 27], [24, 37], [36, 37], [30, 46]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.4" fill="#FFE27A"/>`).join('')}<path d="M14 18 L22 13 L26 4 L30 12 L34 4 L38 13 L46 18 L37 21 L30 18 L23 21 Z" fill="#43A047" ${line}/>`,
+  grape: `<path d="M30 6 Q30 2 34 1" fill="none" stroke="#5A3A20" stroke-width="3.5" stroke-linecap="round"/>${[[20, 14], [30, 12], [40, 14], [15, 28], [25, 27], [35, 27], [45, 28], [20, 41], [30, 41], [40, 41], [30, 54]].map(([x, y]) => grape(x, y)).join('')}`,
 }).map(([k, v]) => [k, `<svg width="${COOKIE}" height="${COOKIE}" viewBox="0 0 60 60" aria-hidden="true">${v}</svg>`]));
 
 // The buttons share the game's marks (src/stage/marks.js): a green circle with a white tick, a white one with a red cross.
@@ -147,8 +157,8 @@ ${buttonCss('ck-stage')}
 
 const pick = (list, random) => (Array.isArray(list) ? list[Math.floor(random() * list.length)] : list);
 
-export async function playCookies({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer = () => {}, silentRight = false, hints = false, signal = null }) {
-  const L = LINES[lang] ?? LINES[SOURCE];
+export async function playCookies({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer = () => {}, silentRight = false, hints = false, signal = null, thing = thingFor(random) }) {
+  const L = linesFor(lang, thing) ?? linesFor(SOURCE, thing) ?? LINES[SOURCE];
   const k = fast ? 0.1 : 1;
   // Once stopped, every wait stays open, so a question that was running when the child left goes no further.
   let stopped = false;
@@ -220,11 +230,12 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   const restock = (n) => {
     cookies.forEach((c) => c.el.remove());
     cookies = [];
-    const shapes = shapesFor(progress, n, random);
+    const shapes = thing === 'cookie' ? shapesFor(progress, n, random) : Array(n).fill(thing);
     for (let i = 0; i < n; i++) {
       const el = document.createElement('div');
       el.className = 'ck';
-      if (shapes[i] !== 'round') { el.classList.add('shaped'); el.dataset.shape = shapes[i]; el.innerHTML = SHAPE_SVG[shapes[i]]; }
+      el.dataset.thing = thing;
+      if (FRUIT_SVG[shapes[i]]) { el.classList.add('shaped'); el.innerHTML = FRUIT_SVG[shapes[i]]; } else if (shapes[i] !== 'round') { el.classList.add('shaped'); el.dataset.shape = shapes[i]; el.innerHTML = SHAPE_SVG[shapes[i]]; }
       S.insertBefore(el, $('.cover'));
       const c = { el, loc: 'tray' };
       el._c = c;

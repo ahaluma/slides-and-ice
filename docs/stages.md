@@ -132,6 +132,8 @@ What each stage asks and what it shows after an answer. A question is one senten
 
 It has **no story and no characters**, but a living stage: a tray of cookies, a red plate and a blue plate. The game's own voice asks; the stage shows what every answer does, then the cookies are counted and the result is said. Nobody says "wrong", and there is no extra correction: the consequence on the stage and the result said aloud are the correction.
 
+**For a change** a run lays out apples, strawberries or grapes instead of cookies (`THINGS` and `thingFor` in `plan.js`, picked anew each run). The math and the steps stay the same; only the picture and the word in the lines change (`linesFor(lang, thing)` in `lines.js`; German minds the gender: "Eine kommt dazu."). Only cookies come in other geometric shapes.
+
 | Step | Skill | Question (English / German) | What the stage shows |
 | --- | --- | --- | --- |
 | count | `count` | How many cookies are on the red plate? / Wie viele Kekse liegen auf dem roten Teller? (the plate circled) | The child picks a number card, then counts with a tap anywhere: each tap makes the next cookie blink and its number sound. Nothing says "tap anywhere": a white tapping finger pulses in the sky until the first tap. |

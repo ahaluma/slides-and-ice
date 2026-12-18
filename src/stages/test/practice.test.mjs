@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, SKILLS, planRun, record, secure, goesOn, pairs, fairShare, MAX_MISSES, notePace, countWait, nudgeAfter, COUNT_WAIT, FIRST_LEVEL, FIVES, cookiesForRun, RUNS_WITH_CHECK, checksRight, finishRun, AMOUNTS, MAX_COOKIES, amountLevel, cookiesFor, shapesFor, shapeLevel, SHAPES } from '../src/practice/plan.js';
-import { LINES } from '../src/practice/lines.js';
+import { STEPS, SKILLS, planRun, record, secure, goesOn, pairs, fairShare, MAX_MISSES, notePace, countWait, nudgeAfter, COUNT_WAIT, FIRST_LEVEL, FIVES, cookiesForRun, RUNS_WITH_CHECK, checksRight, finishRun, AMOUNTS, MAX_COOKIES, amountLevel, cookiesFor, shapesFor, shapeLevel, SHAPES, THINGS, thingFor } from '../src/practice/plan.js';
+import { LINES, linesFor } from '../src/practice/lines.js';
 import { CODES } from '../src/core/languages.js';
 
 test('the steps follow the learning trajectories: count, compare, make the same, one more and one less, share', () => {
@@ -62,6 +62,32 @@ test('every language has every line, and each line gives text', () => {
   assert.equal(LINES.de.total(1), 'Ein Keks.');
   assert.equal(LINES.de.matchResult(2), 'Zwei und zwei. Gleich viele.');
   assert.equal(LINES.en.shareResult(2, 1), 'Two and two. One is left over.');
+});
+
+test('for a change the tray holds apples, strawberries or grapes: the same lines with another word', () => {
+  assert.deepEqual(THINGS, ['cookie', 'apple', 'strawberry', 'grape']);
+  assert.deepEqual(new Set([0, 0.3, 0.6, 0.99].map((r) => thingFor(() => r))), new Set(THINGS), 'every thing comes');
+  const keys = Object.keys(LINES.en).sort();
+  for (const code of CODES) {
+    for (const thing of THINGS) {
+      const L = linesFor(code, thing);
+      assert.deepEqual(Object.keys(L).sort(), keys, `${code}.${thing}`);
+      const text = JSON.stringify(Object.values(L).map((v) => (typeof v === 'function' ? [v(1, 0, 1), v(3, 1, 4)] : v)));
+      assert.doesNotMatch(text, /undefined/, `${code}.${thing}`);
+      if (thing !== 'cookie') assert.doesNotMatch(text, /cookie|Keks|बिस्कुट/i, `${code}.${thing} names no cookie`);
+    }
+  }
+  assert.equal(linesFor('de', 'cookie').total(1), LINES.de.total(1));
+  assert.equal(linesFor('de', 'apple').total(1), 'Ein Apfel.');
+  assert.equal(linesFor('de', 'apple').howMany('roten'), 'Wie viele Äpfel liegen auf dem roten Teller?');
+  assert.equal(linesFor('de', 'strawberry').total(1), 'Eine Erdbeere.');
+  assert.equal(linesFor('de', 'strawberry').oneIn, 'Eine kommt dazu.');
+  assert.equal(linesFor('de', 'grape').oneOut, 'Ein Vogel hat eine weggenommen.');
+  assert.equal(linesFor('de', 'grape').matchResult(1), 'Eine und eine. Gleich viele.');
+  assert.equal(linesFor('de', 'grape').shareResult(2, 1), 'Zwei und zwei. Eine bleibt übrig.');
+  assert.equal(linesFor('en', 'strawberry').leftResult(3), 'Three strawberries are left.');
+  assert.equal(linesFor('en', 'grape').total(1), 'One grape.');
+  assert.equal(linesFor('ne', 'apple').total(3), 'तीनवटा स्याउ।');
 });
 
 test('every question is a question by its words: it starts with a question word or a verb', () => {

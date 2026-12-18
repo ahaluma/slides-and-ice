@@ -98,6 +98,12 @@ export function shapesFor(state, n, random = Math.random) {
   return out;
 }
 
+// What lies on the tray in a run: cookies, or for a change apples, strawberries or grapes. The math stays the same;
+// only the picture and the word change. One kind for the whole run, picked anew each run. Only cookies come in
+// other shapes (shapesFor); fruit keeps its own shape.
+export const THINGS = ['cookie', 'apple', 'strawberry', 'grape'];
+export const thingFor = (random = Math.random) => THINGS[Math.min(THINGS.length - 1, Math.floor(random() * THINGS.length))];
+
 // Right answers. In the first runs a right answer is checked on the stage as before (counted, paired) and the
 // result is said; once the skill is secure only a green tick and the result. From the third run on a right
 // answer gets only a short green tick: no counting, no pairing, no result. An answer that does not fit is

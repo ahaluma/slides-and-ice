@@ -3314,9 +3314,10 @@ async function tapIn(page, name) {
 }
 
 /**
- * The playground off the start: the child walks there, plays memory with the friend (the friend
- * takes its turns by itself) and "find the pair" alone, and goes back to the map, where the round
- * goes on as before.
+ * The playground after the island: the child taps it, the walk stops at the first village's
+ * automat and then at the island's, and once those are open the child walks on to the playground, plays memory with the
+ * friend (the friend takes its turns by itself) and "find the pair" alone, and goes back to the
+ * map, where the round goes on as before.
  */
 async function playground(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { rounds: 3 });
@@ -3325,8 +3326,16 @@ async function playground(browser, url) {
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
   const id = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.nodes.find((n) => n.type === 'playground').id);
   await shot(page, 'playground-0-map');
-  await tapPlace(page, id);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Playground'), 'the playground opens', 30000);
+  // The first village and the island stand before the playground: each walk there stops at an automat.
+  let stops = 0;
+  for (; stops < 6; stops++) {
+    await tapPlace(page, id);
+    await waitFor(page, `() => globalThis.__piko.game.scene.isActive('Playground') || ${JSON.stringify(CLOSE_UPS)}.some((k) => globalThis.__piko.game.scene.isActive(k))`, 'the walk ends at an automat or at the playground', 40000);
+    if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Playground'))) break;
+    await playOnTheWay(page);
+  }
+  check(stops >= 2, `the first village and the island come before the playground (${stops} automats)`);
+  const solved = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length);
   check(await phaseIs(page, 'games'), 'the round knows the child is at the games');
   await page.waitForTimeout(400);
   await shot(page, 'playground-1-games');
@@ -3408,7 +3417,7 @@ async function playground(browser, url) {
     await page.waitForTimeout(400);
   }
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map', 20000);
-  check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === 0, 'the games are not counted for the learner model');
+  check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === solved, 'the games are not counted for the learner model');
   // A second visit: the way back leads out again (it once stayed shut after the first visit).
   await page.waitForTimeout(400);
   await tapPlace(page, id);
@@ -3422,7 +3431,7 @@ async function playground(browser, url) {
   });
   await page.mouse.click(back.x, back.y);
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map after a second visit', 20000);
-  // The round goes on: the child walks from the playground to the first village.
+  // The round goes on: the child walks from the playground on towards the last village.
   const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
   await tapPlace(page, next);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map', 'the child walks on');

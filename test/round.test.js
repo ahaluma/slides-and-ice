@@ -24,6 +24,8 @@ const mission = (missions, seed, want = () => true) => {
 const small = () => mission(0, 1);
 /** The first village: on the only way in, next to the start. */
 const firstVillage = (m) => m.nodes.find((n) => n.id === m.edges.find((e) => e.from === m.start || e.to === m.start)[m.edges.find((e) => e.from === m.start).from === m.start ? 'to' : 'from']);
+/** The fork on the way from the island to the last village, where the way to the playground branches off. */
+const fork = (m) => m.nodes.find((n) => n.type === 'junction');
 /** One choice whose short route is a bridge, from the first village to the island. */
 const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge' && e.from === firstVillage(m).id));
 /** Plays the obstacle the round is at: solve it and take the slide. */
@@ -70,14 +72,31 @@ describe('a round has one state', () => {
     expect(new Round(m).phase).toBe('intro');
   });
 
-  it('the playground is a dead end: the child walks there and back any time, and nothing is counted', () => {
+  it('the playground is a dead end after the island: once the way there is open, the child walks there and back any time, and nothing is counted', () => {
     for (const m of [small(), withBridge()]) {
       const round = new Round(m);
       round.begin();
       const playground = m.nodes.find((n) => n.type === 'playground').id;
       expect(round.play()).toBe(false); // not there yet
+      // The first village and the island stand before the playground: each walk there stops at an obstacle.
+      const first = round.walkTo(playground);
+      expect(first.then).not.toBeNull();
+      expect(first.path.at(-1)).toBe(firstVillage(m).id);
+      round.arrive();
+      let solved = 0;
+      for (; solved < 10 && round.phase === 'obstacle'; solved++) {
+        solveHere(round);
+        round.walkTo(playground);
+        round.arrive();
+      }
+      expect(solved).toBeGreaterThanOrEqual(2);
+      expect(round.atPlayground()).toBe(true);
+      round.walkTo(firstVillage(m).id);
+      round.arrive();
+      const before = round.results.length;
       const route = go(round, playground);
       expect(route.then).toBeNull();
+      expect(route.path.slice(-2)).toEqual([fork(m).id, playground]);
       expect(round.phase).toBe('map');
       expect(round.atPlayground()).toBe(true);
       expect(round.play()).toBe(true);
@@ -86,11 +105,11 @@ describe('a round has one state', () => {
       expect(round.played()).toBe(true);
       expect(round.played()).toBe(false);
       expect(round.wayHome()).toBeNull(); // the way home still needs its tasks
-      // On to the first village: the way leads back past the start.
+      // On towards the last village: the way leads back over the fork.
       const on = go(round, m.goal);
-      expect(on.path.slice(0, 2)).toEqual([playground, m.start]);
+      expect(on.path.slice(0, 2)).toEqual([playground, fork(m).id]);
       expect(round.phase).toBe('obstacle');
-      expect(round.results).toEqual([]);
+      expect(round.results).toHaveLength(before);
     }
   });
 

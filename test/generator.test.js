@@ -89,7 +89,9 @@ describe('mission generator', () => {
     many((seed) => {
       const m = gen(learnerAt(7, { count: 3, pattern: 3 }), seed);
       for (const ch of m.choices) {
-        expect(ch.detour.nodes.length - ch.short.nodes.length).toBeGreaterThanOrEqual(2);
+        // Places with a village: the fork on the short way, where the playground branches off, is none.
+        const villages = (ids) => ids.filter((id) => m.nodes.find((n) => n.id === id).type === 'village').length;
+        expect(villages(ch.detour.nodes) - villages(ch.short.nodes)).toBeGreaterThanOrEqual(2);
         for (const t of ch.detour.taskIds) expect(m.tasks[t].difficulty).toBeLessThan(m.tasks[ch.short.taskId].difficulty);
       }
     });
@@ -207,17 +209,23 @@ describe('the ring', () => {
     }, 60);
   });
 
-  it('has the playground: a dead end off the start, always open, the same place every round', () => {
+  it('has the playground: a dead end off the fork after the island, before the last village, always open from there', () => {
     many((seed) => {
       const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
       const playground = m.nodes.filter((n) => n.type === 'playground');
       expect(playground).toHaveLength(1);
-      expect([playground[0].x, playground[0].y]).toEqual(RING.playground);
+      expect(playground[0].y).toBe(RING.playground[1]);
       const ways = m.edges.filter((e) => e.from === playground[0].id || e.to === playground[0].id);
       expect(ways).toHaveLength(1);
-      expect([ways[0].from, ways[0].to]).toContain(m.start);
+      const fork = m.nodes.find((n) => n.type === 'junction');
+      expect([ways[0].from, ways[0].to]).toContain(fork.id);
       expect(ways[0].requires).toEqual([]);
       expect(ways[0].type).toBe('path');
+      // The fork lies between the island and the last village, on the short way.
+      expect(m.choices[0].short.nodes.slice(1)).toEqual([m.choices[0].short.nodes[1], fork.id, m.choices[0].join]);
+      const g = new Graph(m);
+      const island = m.choices[0].short.nodes[1];
+      expect(g.findPath(island, playground[0].id, { solved: new Set(Object.keys(m.tasks)) })).toEqual([island, fork.id, playground[0].id]);
     }, 60);
   });
 

@@ -59,8 +59,10 @@ describe('mission generator', () => {
           const m = gen(learnerAt(5, {}, size), seed, age);
           const planned = Math.max(3, Math.min(size, maxSize(template, age)));
           expect(m.size, `size ${size}, age ${age}`).toBe(expectedSize(m, planned));
-          // A round is never bigger than planned: below the largest size, no bridge on the short way.
-          if (planned < RING_MAX) expect(m.edges.some((e) => e.type === 'bridge')).toBe(false);
+          // A round is never bigger than planned: below the largest size, a bridge to the island
+          // leaves the island open.
+          const island = m.nodes.find((n) => n.id === m.choices[0].short.nodes[1]);
+          if (planned < RING_MAX && m.edges.some((e) => e.type === 'bridge')) expect(island.obstacles).toEqual([]);
         }, 10);
     // The game is for children from 5: the smallest round (3) for them, the largest (4) from 6.
     expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([3, 3, 4]);
@@ -500,10 +502,14 @@ describe('a varied short way', () => {
     const l = createLearner(skills);
     l.missionsCompleted = 10;
     Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    let rounds = 0;
     many((seed) => {
       const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 5, day: DAY });
-      expect(shortWay(m).filter((t) => t.obstacle === 'gate')).toHaveLength(1);
+      const gates = shortWay(m).filter((t) => t.obstacle === 'gate');
+      expect(gates.length).toBeLessThanOrEqual(1);
+      if (gates.length) rounds += 1;
     }, 40);
+    expect(rounds).toBeGreaterThan(20);
   });
 });
 
@@ -531,5 +537,27 @@ describe('the focus of villages and bridges', () => {
       const bridge = m.edges.find((e) => e.type === 'bridge');
       expect(['pattern', 'order-size', 'shapes']).toContain(m.tasks[bridge.obstacle.taskId].skill);
     }, 40);
+  });
+});
+
+describe('a bridge in a round of three', () => {
+  it('leaves the island open, so a child of 5 meets bridges in rounds of three tasks', () => {
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    let bridges = 0;
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 5, day: DAY });
+      expect(validateMission(m)).toEqual([]);
+      expect(m.size).toBe(3);
+      const bridge = m.edges.find((e) => e.type === 'bridge');
+      const island = m.nodes.find((n) => n.id === m.choices[0].short.nodes[1]);
+      if (!bridge) return expect(island.obstacles).toHaveLength(1);
+      bridges += 1;
+      expect(island.obstacles).toEqual([]);
+      expect(m.tasks[bridge.obstacle.taskId].role).toBe('stretch');
+      expect(m.choices[0].short.taskId).toBe(bridge.obstacle.taskId);
+    }, 60);
+    expect(bridges).toBeGreaterThan(10);
   });
 });

@@ -209,7 +209,8 @@ tasks: memory and "find the pair", with shapes and digits, alone
 or with the friend. Nothing there counts for the learner model; see [Playground](#playground).
 
 **Every village is closed**: each holds a task, generated for every round from the learner model.
-Only the ice-cream shop and the playground stand open. A village is a gate: every way to or from
+Only the ice-cream shop and the playground stand open, and the island in a round of 3 whose
+bridge to it is the short way's task. A village is a gate: every way to or from
 it is closed until its automat is solved, so no way leads past it (the child can always walk back
 out the way it came).
 
@@ -227,9 +228,10 @@ place. Villages and bridges each have their own few skills in focus, so a skill 
 bridges never takes a village's place.
 
 So the short way home always holds three tasks: the first village, the island and the last
-village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island); a
-smaller round has no bridge on the short way, so a round is never bigger than planned. The first
-two rounds have size 3.
+village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island). In
+a round of 3 a bridge to the island may come too: then the island stands open (the bridge is its
+gate), so the round keeps three tasks and a child of 5 meets bridges and the magic machine. The
+first two rounds have size 3 and no bridge.
 
 **Size of a round = the least number of tasks on the way home.** It is measured in play
 (`src/core/stamina.js`): the ring has two sizes, 3 and 4, and every child starts with 3. One round says little (one hard task, a parent

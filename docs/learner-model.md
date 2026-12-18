@@ -107,7 +107,8 @@ that stands there already, another open skill at the child's level takes the pla
 The size is the least number of tasks on the way home. Every village is closed, so a round has at
 least three (the first village, the island, the last village); the size measured here, 3 or 4,
 decides only whether the short way holds a fourth. Every child starts with 3; the first two
-rounds have no bridge, and a round of size 3 has none on the short way.
+rounds have no bridge. In a round of 3 a bridge to the island may come: then the island stands
+open, and the round keeps three tasks.
 
 - Each round leaves a sign. **Tired:** the second half had more trouble than the first, or took more
   than twice as long per task, or the child left before arriving home after playing a task of it.

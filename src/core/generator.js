@@ -26,15 +26,17 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *
  * - **Nodes and edges.** A `village` is a node with obstacles (one automat, two in the largest
  *   round's island). Every village holds one in every round: every door on the map is closed,
- *   only the shop and the playground stand open. A village is a gate: every
+ *   only the shop and the playground stand open, and the island in a round of 3 whose bridge to
+ *   it is the short way's task. A village is a gate: every
  *   way to or from it needs its obstacles solved, so no way leads past it from any side. A
  *   `bridge` is an edge that is one obstacle. Every obstacle carries one task and has a slide
  *   behind it.
  * - **Size.** The shortest way home always passes the first village, the island and the last
  *   village: three tasks (`MIN_SIZE`). How big a round may be is measured in play (stamina.js)
  *   and capped by the age; at size 4 (`RING_MAX`) the short way holds a second task (a bridge to
- *   the island, or two automats on the island); at size 3 it has no bridge, so a round is never
- *   bigger than planned. The first rounds (`choiceFrom`) have size 3.
+ *   the island, or two automats on the island); at size 3 a bridge to the island may come, and
+ *   then the island stands open, so a round is never bigger than planned. The first rounds
+ *   (`choiceFrom`) have size 3 and no bridge.
  * - **Size = tasks on the shortest way.** How big a round is, is the least number of tasks the
  *   child must solve on the way to the goal (`minTasks`), not the number of paths.
  * - **Short is a stretch, long is easy.** The short way over the island has one task that is a
@@ -364,20 +366,24 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   const give = (key, role) =>
     at[key].obstacles.push(review?.key === key && role === 'village' ? record('node', at[key].id, review.skill, review.level, role, true) : makeObstacle('node', at[key].id, role));
   let bridge = null; // the spoke that is a bridge, and the role of its obstacle
-  // The short way's stretch task is in the island's village, or, in the largest round, on a
-  // bridge to the island (then the island's village is at the child's level, and the short way
-  // holds four tasks). The largest round always has two tasks on the short way: the bridge and
-  // the island, or, where no bridge fits the child, two automats in the island's village. A
-  // smaller round has no bridge on the short way: it is never bigger than planned.
+  // The short way's stretch task is in the island's village or on a bridge to the island. In
+  // the largest round the bridge comes whenever one fits the child, and the island's village
+  // holds a task at the child's level besides (four tasks); where no bridge fits, two automats
+  // stand on the island. In a round of 3 a bridge may come by chance: then the island stands
+  // open (the bridge is its gate), so the round keeps its three tasks. The first rounds have no bridge.
   const big = size >= RING_MAX && !first;
-  const withBridge = big && skillsFor('bridge', 'stretch').length > 0;
+  const kinds = [];
+  if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
+  if (skillsFor('node', 'stretch').length) kinds.push('village');
+  const withBridge = kinds.includes('bridge') && !first && (big || rng.pick(kinds) === 'bridge');
   const short = withBridge ? 'bridge' : 'h';
   give('r0', 'village');
   // A bridge on the right spoke lies between the island and the fork, clear of the playground.
   if (withBridge) bridge = rng.pick([['r0', 'h'], ['h', 'j']]);
   // The bridge's obstacle is made in walking order: before the island, after the first village.
   if (bridge) bridge.obstacle = makeObstacle('bridge', `b-${at[bridge[0]].id}`, 'stretch');
-  give('h', withBridge ? 'village' : 'stretch');
+  if (!withBridge) give('h', 'stretch');
+  else if (big) give('h', 'village'); // else the island stands open behind its bridge
   if (big && !withBridge) give('h', 'village');
   // The detours round the top and the bottom are easy: every village of a side, the outer one too.
   for (const side of RING.sides) for (const key of [side.way[0], side.outer, side.way[1], side.way[2]]) give(key, 'easy');

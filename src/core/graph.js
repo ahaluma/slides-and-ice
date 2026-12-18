@@ -6,8 +6,9 @@
  * Obstacle: { id, kind, taskId, reward, slide }
  *
  * An edge is open when every task in `requires` is solved. A bridge requires the task of its
- * own obstacle, a path behind a village requires the tasks of the village's obstacles. Edges
- * work in both directions and stay open once solved.
+ * own obstacle; every way to or from a village requires the tasks of the village's obstacles, so
+ * no way leads past a village that is not solved. Edges work in both directions and stay open
+ * once solved.
  */
 export class Graph {
   constructor({ nodes, edges }) {
@@ -44,9 +45,11 @@ export class Graph {
    * Shortest route from `from` to `to`.
    * Locked edges are allowed but cost a lot, so an open route is preferred.
    * `avoidTask` makes every edge that requires that task impassable.
+   * `open` is a set of edge ids that are open whatever they require (the way the child came
+   * into a village it has not solved yet: it can always go back out).
    * Returns a list of node ids, or null.
    */
-  findPath(from, to, { solved = new Set(), avoidTask = null, lockedCost = 1000 } = {}) {
+  findPath(from, to, { solved = new Set(), avoidTask = null, lockedCost = 1000, open = null } = {}) {
     const dist = new Map([[from, 0]]);
     const prev = new Map();
     const queue = new Set([from]);
@@ -56,9 +59,10 @@ export class Graph {
       queue.delete(cur);
       if (cur === to) break;
       for (const e of this.edgesOf(cur)) {
-        if (avoidTask && (e.requires ?? []).includes(avoidTask)) continue;
+        const free = open?.has(e.id);
+        if (avoidTask && !free && (e.requires ?? []).includes(avoidTask)) continue;
         const nxt = this.other(e, cur);
-        const cost = dist.get(cur) + e.length + (this.isOpen(e, solved) ? 0 : lockedCost);
+        const cost = dist.get(cur) + e.length + (free || this.isOpen(e, solved) ? 0 : lockedCost);
         if (!dist.has(nxt) || cost < dist.get(nxt)) {
           dist.set(nxt, cost);
           prev.set(nxt, cur);
@@ -94,11 +98,11 @@ export class Graph {
    * Splits a route at the first locked edge.
    * Returns { walk: node ids that can be walked, blockedBy: edge or null }.
    */
-  walkable(path, solved) {
+  walkable(path, solved, open = null) {
     const walk = [path[0]];
     for (let i = 1; i < path.length; i++) {
       const e = this.edgeBetween(path[i - 1], path[i]);
-      if (!this.isOpen(e, solved)) return { walk, blockedBy: e };
+      if (!open?.has(e.id) && !this.isOpen(e, solved)) return { walk, blockedBy: e };
       walk.push(path[i]);
     }
     return { walk, blockedBy: null };

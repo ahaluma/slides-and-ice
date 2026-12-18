@@ -93,10 +93,11 @@ learner model:
    obstacle's own model before the child sees it (`src/core/witness.js`, rule 31 in
    [ux-guide.md](ux-guide.md)).
 
-A **choice** splits the way: the **short route** has fewer places and one task that stretches the
-child (a little harder, or a skill it has not met yet); the **detour** has at least two places more
-and one task more, each easier, preferably skills the child knows. A **village** on the way holds
-one automat at the child's level.
+A **choice** splits the way: the **short route** over the island of the ring has fewer places and
+one task that stretches the child (a little harder, or a skill it has not met yet); the **detours**
+round the sides of the ring have at least two places more and more tasks, each easier, preferably
+skills the child knows. The **first and the last village** have no way around and hold an automat
+at the child's level.
 
 ### Size of a round (`src/core/stamina.js`)
 
@@ -112,7 +113,8 @@ rounds are one village.
 - The size looks at the last three rounds at this size: it **grows** by one after a good round when
   none of them was tired, and **shrinks** by one when two of them were tired.
 - The age sets only the upper limit (`maxByAge` in `src/data/missions/piko-lost.json`: 4 years two
-  tasks, 5 three, 6 four). The template's `plans` say which segments a round of each size has.
+  tasks, 5 three, 6 four). Which villages of the ring hold a task at each size is in
+  [concept.md](concept.md), section 5.
 
 ## 5. Traps: learning from the wrong answer (`src/core/traps.js`)
 

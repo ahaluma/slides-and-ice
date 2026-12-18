@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMission, validateMission, minTasks, easedFor } from '../src/core/generator.js';
+import { generateMission, validateMission, minTasks, easedFor, RING_MAX } from '../src/core/generator.js';
 import { maxSize } from '../src/core/stamina.js';
 import { createLearner } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
@@ -52,7 +52,8 @@ describe('mission generator', () => {
     expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([2, 3, 4]);
     // The first rounds are one village, whatever the size.
     many((seed) => expect(gen(learnerAt(1, {}, 3), seed, 6).choices).toHaveLength(0), 10);
-    expect(gen(learnerAt(2)).choices).toHaveLength(1);
+    // From then on the way splits: over the island, or round either side of the ring.
+    expect(gen(learnerAt(2)).choices).toHaveLength(2);
   });
 
   it('makes an eased task easier for every task type', () => {
@@ -123,13 +124,14 @@ describe('mission generator', () => {
           expect(m.minTasks).toBe(m.size);
           expect(m.minTasks).toBe(missions < template.choiceFrom ? 1 : Math.min(learnerAt(missions).stamina.size, maxSize(template, age)));
           for (const ch of m.choices) {
-            expect(ch.detour.taskIds.length).toBe(2);
-            // From the crossing to the join: the short route costs 1 task, the detour 2.
-            expect(minTasks(m, ch.crossing, ch.join)).toBe(1);
+            // Every way round the short task costs more than the short way. The short way holds
+            // one task, two in the largest round (the first and last village count on both).
+            const short = minTasks(m, ch.crossing, ch.join);
+            const ends = [ch.crossing, ch.join].filter((id) => m.nodes.find((n) => n.id === id).obstacles.length).length;
+            expect(short - ends).toBe(m.size >= RING_MAX ? 2 : 1);
+            expect(minTasks(m, ch.crossing, ch.join, ch.short.taskId)).toBeGreaterThan(short);
+            expect(ch.detour.taskIds.length).toBeGreaterThanOrEqual(2);
           }
-          // Every detour costs one task more than its short route: the way over all detours
-          // needs minTasks + choices tasks; in all there are minTasks + 2 per choice.
-          expect(Object.keys(m.tasks)).toHaveLength(m.minTasks + 2 * m.choices.length);
         }, 20);
   });
 
@@ -142,7 +144,8 @@ describe('mission generator', () => {
         const viaShort = g.findPath(ch.crossing, ch.join, { solved: all });
         const viaDetour = g.findPath(ch.crossing, ch.join, { solved: all, avoidTask: ch.short.taskId });
         expect(viaShort).toEqual(ch.short.nodes);
-        expect(viaDetour).toEqual(ch.detour.nodes);
+        // Round the top or round the bottom of the ring: either is a detour.
+        expect(m.choices.map((c) => c.detour.nodes)).toContainEqual(viaDetour);
         expect(viaShort.length).toBeLessThan(viaDetour.length);
       }
     }, 100);
@@ -176,6 +179,40 @@ describe('mission generator', () => {
   });
 });
 
+describe('the ring', () => {
+  it('has eleven villages round an island; the first and the last lie on the only way in and out', () => {
+    many((seed) => {
+      const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
+      expect(m.nodes.filter((n) => n.type === 'village')).toHaveLength(11);
+      const ways = (id) => m.edges.filter((e) => e.from === id || e.to === id).map((e) => (e.from === id ? e.to : e.from));
+      expect(ways(m.start)).toHaveLength(1);
+      expect(ways(m.goal)).toHaveLength(1);
+      const [first] = ways(m.start);
+      const [last] = ways(m.goal);
+      expect(m.nodes.find((n) => n.id === first).type).toBe('village');
+      expect(m.nodes.find((n) => n.id === last).type).toBe('village');
+      // Every other village has at least two ways on: the network is dense.
+      for (const n of m.nodes.filter((x) => x.type === 'village' && x.id !== first && x.id !== last)) expect(ways(n.id).length).toBeGreaterThanOrEqual(2);
+    }, 60);
+  });
+
+  it('every village with a task locks all of its ways, so no way leads past it', () => {
+    many((seed) => {
+      const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
+      for (const n of m.nodes.filter((x) => x.type === 'village'))
+        for (const e of m.edges.filter((x) => x.from === n.id || x.to === n.id)) for (const o of n.obstacles) expect(e.requires).toContain(o.taskId);
+    }, 60);
+  });
+
+  it('the largest round holds a task in every village', () => {
+    many((seed) => {
+      const m = gen(learnerAt(10, { count: 2, pattern: 2 }, 4), seed, 6);
+      expect(m.size).toBe(RING_MAX);
+      for (const n of m.nodes.filter((x) => x.type === 'village')) expect(n.obstacles.length).toBeGreaterThanOrEqual(1);
+    }, 30);
+  });
+});
+
 describe('the size of a round', () => {
   const node = (id) => ({ id });
   const edge = (from, to, requires) => ({ id: `${from}-${to}`, from, to, requires });
@@ -201,7 +238,8 @@ describe('nodes, obstacles and playthings', () => {
       const m = gen(learnerAt(10, { count: 2, pattern: 2 }), seed);
       const found = [];
       for (const n of m.nodes) {
-        if (n.type === 'village') expect(n.obstacles.length).toBeGreaterThanOrEqual(1);
+        // A village without a task this round stands open.
+        if (n.type === 'village') expect(Array.isArray(n.obstacles)).toBe(true);
         else expect(n.obstacles).toBeUndefined();
         for (const o of n.obstacles ?? []) found.push(['node', o, n.id]);
       }
@@ -229,7 +267,7 @@ describe('nodes, obstacles and playthings', () => {
   it('the last obstacle of every village is an automat with a door', () => {
     many((seed) => {
       const m = generateMission({ template, regions, learner: learnerAt(seed % 12, { count: 2 }), catalog: content.catalog, skills, seed, age: 6, day: DAY });
-      for (const n of m.nodes.filter((x) => x.type === 'village')) expect(['door', 'flash', 'funnels', 'sorter', 'scale', 'lockers', 'change', 'gate', 'knock', 'plugs', 'train', 'lift', 'eggs', 'jars']).toContain(n.obstacles.at(-1).kind);
+      for (const n of m.nodes.filter((x) => x.type === 'village' && x.obstacles.length)) expect(['door', 'flash', 'funnels', 'sorter', 'scale', 'lockers', 'change', 'gate', 'knock', 'plugs', 'train', 'lift', 'eggs', 'jars']).toContain(n.obstacles.at(-1).kind);
       expect(validateMission(m)).toEqual([]);
     });
   });

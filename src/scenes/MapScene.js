@@ -116,7 +116,10 @@ export class MapScene extends Phaser.Scene {
       const p = placeOf(n);
       if (n.type === 'village') {
         const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
-        for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v) };
+        // The door opens when all automats of the village are solved.
+        for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))) };
+        // A village without a task this round stands open: the way goes through it.
+        if (!n.obstacles.length) marker.setOpen(true);
       } else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
     }
@@ -251,7 +254,7 @@ export class MapScene extends Phaser.Scene {
 
   /** The hand shows the next place on a way that does not need the task the child left. */
   pointAround(taskId) {
-    const path = this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved, avoidTask: taskId });
+    const path = this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved, avoidTask: taskId, open: this.round.openWays() });
     if (!path?.[1]) return;
     const p = placeOf(this.byId[path[1]]);
     const h = paint.hand(this, p.x, p.y - 70).setDepth(9000);

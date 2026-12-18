@@ -255,7 +255,8 @@ The numbers stay fixed, because code and other documents refer to them.
 **Route and generator**
 
 15. **The hard route has fewer places and fewer tasks than the easy detour.** The short route has
-    one task that stretches the child; the detour has one task more, each easier. *(Test:
+    one task that stretches the child (two in the largest round); every way round it costs more
+    tasks, each easier, and no way leads past a closed village. *(Test:
     `generator.test.js`.)*
 16. **Opened ways stay open, and the child can go back.** *(Test: `graph.test.js`.)*
 17. **The result goes into the learner model:** solved, solved with help, or avoided. *(Test:

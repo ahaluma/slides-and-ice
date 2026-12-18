@@ -45,6 +45,17 @@ export class Round {
     this.active = null; // obstacle and reward: { obstacle, task, edge, from, to, mistakes, maxHelp }
     this.results = []; // what the learner model gets, one entry per finished task
     this.routes = new Map(); // crossing id -> 'short' | 'detour': the way the child tried first
+    this.door = null; // { node, edge }: the closed village the child went into, and the way it came in
+  }
+
+  /**
+   * The ways open besides the solved ones: the way the child came into a village it has not
+   * solved yet. Every way of a village needs its task (generator.js), but going back out is
+   * always possible. A set of edge ids, or null.
+   */
+  openWays() {
+    if (!this.door || this.door.node !== this.at || !this.graph.openObstacle(this.at, this.solved)) return null;
+    return new Set([this.door.edge]);
   }
 
   /** The greeting is over. */
@@ -59,20 +70,26 @@ export class Round {
    * `path` are the node ids to walk. It ends in front of the first closed way, or at the place
    * itself. `then` is the obstacle waiting there as { obstacle, edge, to }, or null: a closed
    * bridge, the village whose obstacle locks the way on, or the tapped village when its own
-   * obstacle is still closed. Walking back is always possible: an obstacle only locks the ways
-   * behind it. Returns null when there is no way, when the child is already there with nothing
+   * obstacle is still closed. A village locks every way to and from it (see generator.js): the
+   * child walks in up to its door, and only the way it came in stays open until the village is
+   * solved, so walking back is always possible and no way leads past it. Returns null when there is no way, when the child is already there with nothing
    * to do, or when it is not the time to walk.
    */
   walkTo(target) {
     if (this.phase !== 'map') return null;
-    const full = this.graph.findPath(this.at, target, { solved: this.solved });
+    const open = this.openWays();
+    const full = this.graph.findPath(this.at, target, { solved: this.solved, open });
     if (!full) return null;
     const path = [full[0]];
     let then = null;
     for (let i = 1; i < full.length && !then; i++) {
       const edge = this.graph.edgeBetween(full[i - 1], full[i]);
-      if (this.graph.isOpen(edge, this.solved)) path.push(full[i]);
-      else then = this.blocker(edge, full[i - 1], full[i]);
+      if (open?.has(edge.id) || this.graph.isOpen(edge, this.solved)) path.push(full[i]);
+      else {
+        then = this.blocker(edge, full[i - 1], full[i]);
+        // A closed village ahead: the child walks in, up to its door.
+        if (then && !then.edge && then.to === full[i]) path.push(full[i]);
+      }
     }
     if (!then) {
       const own = this.graph.openObstacle(target, this.solved);
@@ -95,8 +112,8 @@ export class Round {
     if (!edge?.obstacle) return null;
     const task = edge.obstacle.taskId;
     const ways = [edge.from, edge.to]
-      .map((bank) => ({ bank, path: this.graph.findPath(this.at, bank, { solved: this.solved, avoidTask: task }) }))
-      .filter((w) => w.path && !this.graph.walkable(w.path, this.solved).blockedBy)
+      .map((bank) => ({ bank, path: this.graph.findPath(this.at, bank, { solved: this.solved, avoidTask: task, open: this.openWays() }) }))
+      .filter((w) => w.path && !this.graph.walkable(w.path, this.solved, this.openWays()).blockedBy)
       .sort((a, b) => this.graph.pathLength(a.path) - this.graph.pathLength(b.path));
     if (!ways.length) return this.walkTo(edge.from); // something else is in the way first
     const { bank, path } = ways[0];
@@ -126,6 +143,8 @@ export class Round {
     const { path, then } = this.route;
     this.route = null;
     this.at = path[path.length - 1];
+    // Into a closed village: remember the way in, the child may go back out of it.
+    if (then && !then.edge && then.to === this.at && path.length > 1) this.door = { node: this.at, edge: this.graph.edgeBetween(path[path.length - 2], this.at).id };
     if (!then) {
       this.phase = 'map';
       return this.phase;
@@ -209,7 +228,7 @@ export class Round {
    */
   canAvoid() {
     if (this.phase !== 'obstacle') return false;
-    return this.graph.findPath(this.at, this.mission.goal, { avoidTask: this.active.task.id }) !== null;
+    return this.graph.findPath(this.at, this.mission.goal, { avoidTask: this.active.task.id, open: this.openWays() }) !== null;
   }
 
   /** The obstacle is solved: its way stays open for the rest of the round. Returns the result. */

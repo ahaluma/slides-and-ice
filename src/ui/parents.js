@@ -1,6 +1,6 @@
 import { app } from '../app.js';
 import { t } from '../core/i18n.js';
-import { GENDERS, ANIMALS, LIMITS, newProfile, validateProfile } from '../core/profiles.js';
+import { ANIMALS, LIMITS, newProfile, validateProfile } from '../core/profiles.js';
 import { secondsToday, lastDays, extraRoundsToday } from '../core/playtime.js';
 import { startGame } from '../game.js';
 import { h, mount, showPage } from './dom.js';
@@ -112,7 +112,7 @@ function renderList() {
       'div',
       { class: 'card profile' },
       h('span', { class: 'avatar small', html: avatarHtml(p.avatar) }),
-      h('div', { class: 'grow' }, h('strong', {}, p.name), h('div', { class: 'muted' }, `${p.age} · ${t(`parent.gender.${p.gender}`)} · ${languageName(p.lang ?? 'de')}`), h('div', { class: 'muted' }, t('parent.today', { m: minutes, max: p.dailyMinutes }))),
+      h('div', { class: 'grow' }, h('strong', {}, p.name), h('div', { class: 'muted' }, `${p.age} · ${languageName(p.lang ?? 'de')}`), h('div', { class: 'muted' }, t('parent.today', { m: minutes, max: p.dailyMinutes }))),
       h(
         'div',
         { class: 'actions' },
@@ -295,14 +295,6 @@ function renderForm(existing) {
 
   const name = h('input', { type: 'text', value: p.name, maxlength: '30', autocomplete: 'off', oninput: (e) => (p.name = e.target.value) });
 
-  const genders = h(
-    'div',
-    { class: 'chips', role: 'radiogroup' },
-    GENDERS.map((g) =>
-      h('label', { class: 'chip' }, h('input', { type: 'radio', name: 'gender', value: g, checked: p.gender === g, onchange: () => (p.gender = g) }), h('span', {}, t(`parent.gender.${g}`))),
-    ),
-  );
-
   // Profile picture: an animal or a photo (which stays on this device).
   const avatars = h('div', { class: 'avatar-pick' });
   const fileInput = h('input', {
@@ -347,6 +339,7 @@ function renderForm(existing) {
     e.preventDefault();
     p.name = p.name.trim();
     p.friend.name = p.friend.name.trim();
+    delete p.gender; // older profiles still carry one; it plays no part
     const problems = validateProfile(p);
     if (problems.length) {
       errors.replaceChildren(...problems.map((k) => h('div', {}, t(k))));
@@ -385,7 +378,6 @@ function renderForm(existing) {
         field('parent.field.name', name),
         field('parent.field.age', select('age', range(LIMITS.age)), 'parent.field.ageHint'),
         h('label', { class: 'field' }, h('span', { class: 'label' }, t('parent.field.lang')), langSelect, h('small', { class: 'muted' }, t('parent.field.langHint')), voiceHint),
-        h('fieldset', { class: 'field' }, h('legend', { class: 'label' }, t('parent.field.gender')), genders),
         h('fieldset', { class: 'field' }, h('legend', { class: 'label' }, t('parent.field.avatar')), avatars, fileInput, h('small', { class: 'muted' }, t('parent.avatar.photoHint'))),
         h('fieldset', { class: 'field' }, h('legend', { class: 'label' }, t('parent.field.friend')), friends, h('small', { class: 'muted' }, t('parent.field.friendHint'))),
         field('parent.field.friendName', friendName),

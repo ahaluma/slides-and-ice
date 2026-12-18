@@ -27,11 +27,11 @@ describe('profiles', () => {
   });
 
   it('rejects values out of range', () => {
-    const p = { ...newProfile('a'), name: 'Mia', friend: { animal: 'sheep', name: 'Lolo' }, age: 12, dailyMinutes: 1, gender: 'x' };
-    expect(validateProfile(p)).toEqual(['parent.error.age', 'parent.error.minutes', 'parent.error.gender']);
+    const p = { ...newProfile('a'), name: 'Mia', friend: { animal: 'sheep', name: 'Lolo' }, age: 12, dailyMinutes: 1 };
+    expect(validateProfile(p)).toEqual(['parent.error.age', 'parent.error.minutes']);
     // The game is for children of 4 to 6.
-    for (const age of [3, 7]) expect(validateProfile({ ...p, age, dailyMinutes: 20, gender: 'none' })).toEqual(['parent.error.age']);
-    for (const age of [4, 5, 6]) expect(validateProfile({ ...p, age, dailyMinutes: 20, gender: 'none' })).toEqual([]);
+    for (const age of [3, 7]) expect(validateProfile({ ...p, age, dailyMinutes: 20 })).toEqual(['parent.error.age']);
+    for (const age of [4, 5, 6]) expect(validateProfile({ ...p, age, dailyMinutes: 20 })).toEqual([]);
   });
 
   it('a new child starts at level 1 everywhere: what it can do is measured in play', () => {

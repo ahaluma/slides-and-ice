@@ -32,7 +32,7 @@ if (!existsSync('dist/index.html')) throw new Error('Build first: npm run build'
 
 // ---------- page helpers ----------
 
-const PROFILE = { id: 'x', name: 'Mia', age: 4, gender: 'girl', avatar: { type: 'animal', id: 'fox' }, friend: { animal: 'dino', name: 'Grunosaurus' }, dailyMinutes: 60, lang: 'de', createdAt: 1 };
+const PROFILE = { id: 'x', name: 'Mia', age: 4, avatar: { type: 'animal', id: 'fox' }, friend: { animal: 'dino', name: 'Grunosaurus' }, dailyMinutes: 60, lang: 'de', createdAt: 1 };
 
 async function openPage(browser, url, { viewport = { width: 1280, height: 720 }, phone = false, rounds = 0, skills = {}, age = PROFILE.age } = {}) {
   const page = await browser.newPage({ viewport, ...(phone ? { hasTouch: true, isMobile: true } : {}) });

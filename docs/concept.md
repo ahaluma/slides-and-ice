@@ -260,7 +260,7 @@ only sets how big a round may get.
 
 ### Child profiles, play time and pages
 
-Parents create one profile per child: name, age (4 to 6), gender, picture (an animal or a photo),
+Parents create one profile per child: name, age (4 to 6), picture (an animal or a photo),
 the friend (an animal and its name), language, and play minutes per day. The age only sets how big a round may get. Play time is
 checked only at the end of a round; "Play once more" on the parent page allows one more round
 today. All data stays on the device (localStorage); there is no account and no server. Because

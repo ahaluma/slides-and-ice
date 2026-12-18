@@ -38,11 +38,10 @@ end. A guest's friend is a sheep without a name. In the code the friend is still
 (the game was called Piko the Lamb before), and below "Piko" means the friend.
 
 **Start of a round:** no words and no instruction. The map opens at the ice-cream shop (in a big
-round the camera then travels back to the child), and a very short firework goes up over the
-shop. The shop is the brightest thing on the map and a little bigger than a village: a pink
+round the camera then travels back to the child), and the shop blinks gently three times, so the
+child sees where the way ends. No hello, no firework. The shop is the brightest thing on the map and a little bigger than a village: a pink
 cottage with a red roof of round tiles, a giant ice cream on its ridge, a mint awning over the
-window where the polar bear looks out, a mint door, bunting, two kingfishers on the eaves, and now
-and then it sparkles. Only a parent practising one obstacle gets a hand that shows the
+window where the polar bear looks out, a mint door, bunting and two kingfishers on the eaves. Only a parent practising one obstacle gets a hand that shows the
 way. A round that is stopped early is not kept, but every task finished in it is saved at once.
 
 **On the way:** every village holds an **automat** in front of its door, and every bridge is
@@ -205,10 +204,10 @@ always at the same place below the start and always open. There the child may pl
 before, between or instead of the tasks: memory and "find the pair", with shapes and digits, alone
 or with the friend. Nothing there counts for the learner model; see [Playground](#playground).
 
-Which villages hold a task is generated for every round from the learner model. A village with a
-task is a gate: every way to or from it is closed until its automat is solved, so no way leads
-past it (the child can always walk back out the way it came). A village without a task this round
-stands open.
+**Every village is closed**: each holds a task, generated for every round from the learner model.
+Only the ice-cream shop and the playground stand open. A village is a gate: every way to or from
+it is closed until its automat is solved, so no way leads past it (the child can always walk back
+out the way it came).
 
 - **First and last village:** an automat at the child's level.
 - **The island, the short way:** one task that stretches the child: a little harder than their
@@ -217,10 +216,9 @@ stands open.
 - **Round the sides, the detours:** more places and more tasks, each easier, preferably skills
   the child already knows. Every way round the short task costs more tasks than the short way.
 
-The first two rounds have one task, in the first village. Then the short way holds one task; at
-size 2 the first or the last village holds one too, at size 3 both, and at size 4 the short way
-holds two (a bridge and the island's village, or two automats on the island) and every village of
-the ring holds a task.
+So the short way home always holds three tasks: the first village, the island and the last
+village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island); in a
+smaller round a bridge may come by chance. The first two rounds have no bridge.
 
 **Size of a round = the least number of tasks on the way home.** It is measured in play
 (`src/core/stamina.js`): every child starts with 1. One round says little (one hard task, a parent

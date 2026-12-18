@@ -42,7 +42,7 @@ describe('the ice-cream shop', () => {
     for (const f of FLAVOR_NAMES) expect(pictures[ICE.scoop(f)], f).toMatch(/^<svg /);
   });
 
-  it('every flavour has a tub on the counter, so a kingfisher can fetch it', () => {
+  it('every flavour has a tub on the counter, so the bear can scoop it', () => {
     expect(TUBS.map((t) => t.flavor).sort()).toEqual([...FLAVOR_NAMES].sort());
   });
 

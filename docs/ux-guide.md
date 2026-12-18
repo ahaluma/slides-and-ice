@@ -275,8 +275,8 @@ The numbers stay fixed, because code and other documents refer to them.
 20. **A math question is unambiguous in picture, and in words where there are words.** A display
     shows the digit together with its amount; a spoken line that names a number names it with the
     thing ("My backpack is in locker four!", "Two balls are already in.").
-21. **No instruction at the start.** Only a hello; the shop and its short firework invite by
-    themselves. *(Test: `closeups.test.js`.)*
+21. **No instruction at the start.** Not even a hello; the shop blinks gently three times and
+    invites by itself. *(Test: `closeups.test.js`.)*
 22. **The end is shown, not told.** At the shop the child picks a card, both get their ice cream
     and eat it on the bench; nobody says a word. *(Test: e2e `firstRoundOnTheMap`.)*
 

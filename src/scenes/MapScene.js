@@ -24,6 +24,7 @@ const MARGIN_Y = 300;
 const GROUND = -1e6;
 const TAP = 96; // tap radius of a place, in world pixels
 const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
+const BLINK = { times: 3, duration: 380, glow: 0.7, swell: 1.07 }; // how the shop lights up at the start
 
 
 
@@ -52,7 +53,7 @@ export class MapScene extends Phaser.Scene {
     this.round = new Round(this.mission, { onResult: (result) => app.recordResult(result), taskType: (id) => app.catalog.taskType(id) });
     this.byId = Object.fromEntries(this.mission.nodes.map((n) => [n.id, n]));
     this.markers = {}; // task id -> the thing on the map that shows open or closed
-    this.signs = []; // glow and hand of the greeting
+    this.signs = []; // the hand that shows the way
     this.drawWorld();
     this.placeFigures();
     this.fitCamera();
@@ -118,68 +119,34 @@ export class MapScene extends Phaser.Scene {
         const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
         // The door opens when all automats of the village are solved.
         for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))) };
-        // A village without a task this round stands open: the way goes through it.
-        if (!n.obstacles.length) marker.setOpen(true);
       } else if (n.type === 'playground') this.stand(paint.playground(this, p.x, p.y - 6));
       else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
     }
   }
 
-  /**
-   * The ice-cream shop, the goal of the round: big, bright, the bear in its window, and it
-   * sparkles now and then, so the child wants to go there without being told.
-   */
+  /** The ice-cream shop, the goal of the round: a cottage, a little bigger than a village. */
   drawShop(p) {
     const at = { x: p.x + 70, y: p.y - 10 };
-    this.shopAt = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE * 0.6 };
+    this.shopAt = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE * 0.5 };
+    // A soft light behind the shop, seen only while it blinks at the start.
+    this.shopGlow = this.add.ellipse(this.shopAt.x, this.shopAt.y, 260, 230, 0xfff6c2).setAlpha(0).setDepth(at.y - 1);
     this.shop = this.stand(this.add.image(at.x, at.y, ICE.map).setOrigin(0.5, 1).setScale(SHOP_SCALE));
-    const top = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE };
-    this.time.addEvent({
-      delay: 900,
-      loop: true,
-      callback: () => {
-        const s = this.add.star(top.x + Phaser.Math.Between(-110, 110), top.y + Phaser.Math.Between(-20, 140), 4, 4, 13, 0xffffff).setDepth(at.y + 1).setScale(0);
-        this.tweens.add({ targets: s, scale: 1, angle: 45, duration: 380, yoyo: true, ease: 'Sine.easeInOut', onComplete: () => s.destroy() });
-      },
-    });
   }
 
-  /** A short firework over the shop: three bursts in the ice-cream colours, about a second and a half. */
-  fireworks() {
+  /**
+   * The shop lights up gently three times at the start, so the child sees where the round
+   * ends: a soft light behind it and a small swell, no sound and no word.
+   */
+  blinkShop() {
     return {
-      name: 'fireworks over the shop',
-      limit: 6000,
+      name: 'the shop blinks',
+      limit: 8000,
       run: () =>
         new Promise((resolve) => {
-          const { x, y } = this.shopAt;
-          const colours = [0xf0566a, 0xffcf33, 0x4aa8f0, 0xff9ad5, 0xffffff];
-          const bursts = [{ dx: -80, dy: -150 }, { dx: 70, dy: -190 }, { dx: 0, dy: -120 }];
-          bursts.forEach((b, i) =>
-            this.time.delayedCall(i * 300, () => {
-              const c = colours[i % colours.length];
-              const to = { x: x + b.dx, y: y + b.dy };
-              const rocket = this.add.circle(x + b.dx * 0.3, y + 40, 5, 0xfff6c2).setDepth(9500);
-              sfx.whee();
-              this.tweens.add({
-                targets: rocket,
-                x: to.x,
-                y: to.y,
-                duration: 420,
-                ease: 'Quad.easeOut',
-                onComplete: () => {
-                  rocket.destroy();
-                  sfx.spark();
-                  for (let k = 0; k < 14; k++) {
-                    const a = (k / 14) * Math.PI * 2;
-                    const dot = this.add.circle(to.x, to.y, 8, k % 3 ? c : colours[(i + 2) % colours.length]).setDepth(9500);
-                    this.tweens.add({ targets: dot, x: to.x + Math.cos(a) * 110, y: to.y + Math.sin(a) * 110 + 20, alpha: 0, scale: 0.4, duration: 750, ease: 'Quad.easeOut', onComplete: () => dot.destroy() });
-                  }
-                },
-              });
-            }),
-          );
-          this.time.delayedCall(300 * bursts.length + 1100, resolve);
+          const one = BLINK.duration;
+          this.tweens.add({ targets: this.shopGlow, alpha: BLINK.glow, duration: one, yoyo: true, repeat: BLINK.times - 1, ease: 'Sine.easeInOut' });
+          this.tweens.add({ targets: this.shop, scale: SHOP_SCALE * BLINK.swell, duration: one, yoyo: true, repeat: BLINK.times - 1, ease: 'Sine.easeInOut', onComplete: () => (this.shop.setScale(SHOP_SCALE), resolve()) });
         }),
     };
   }
@@ -230,13 +197,13 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  // ---------- the greeting ----------
+  // ---------- the start ----------
 
   greet() {
-    // Nothing is said and nothing is shown: the shop greets with a short firework, and the child
-    // wants to go there. Only a parent practising one obstacle gets the hand that shows the way.
+    // Nothing is said: the shop blinks gently three times, so the child sees where the way
+    // ends. Only a parent practising one obstacle gets the hand that shows the way.
     const practice = !!this.mission.practice;
-    const steps = this.follows ? [this.showHomeFirst()] : [this.wait(400), this.fireworks()];
+    const steps = this.follows ? [this.showHomeFirst()] : [this.wait(400), this.blinkShop()];
     steps.push(() => {
       if (practice) this.pointAtNext();
       this.round.begin();
@@ -272,7 +239,7 @@ export class MapScene extends Phaser.Scene {
 
   /**
    * In a big round the shop is not on the screen at the start. So the round opens at the shop,
-   * with its firework, and the camera travels the way back to the child.
+   * which blinks, and the camera travels the way back to the child.
    */
   showHomeFirst() {
     return {
@@ -290,9 +257,9 @@ export class MapScene extends Phaser.Scene {
           signal.addEventListener('abort', follow);
           cam.stopFollow();
           cam.centerOn(goal.x, goal.y - 60);
-          // The firework plays while the camera waits at the shop.
-          this.fireworks().run();
-          this.time.delayedCall(1900, () => {
+          // The shop blinks while the camera waits there.
+          this.blinkShop().run();
+          this.time.delayedCall(BLINK.times * BLINK.duration * 2 + 300, () => {
             cam.pan(this.child.x, this.child.y, 2200, 'Sine.easeInOut', true, (c, progress) => progress === 1 && follow());
           });
         }),

@@ -101,8 +101,10 @@ at the child's level.
 
 ### Size of a round (`src/core/stamina.js`)
 
-The size is the least number of tasks on the way home. Every child starts with 1; the first two
-rounds are one village.
+The size is the least number of tasks on the way home. Every village is closed, so a round has at
+least three (the first village, the island, the last village); the size measured here decides
+only whether the short way holds a fourth. Every child starts with 1; the first two rounds have no
+bridge.
 
 - Each round leaves a sign. **Tired:** the second half had more trouble than the first, or took more
   than twice as long per task, or the child left before arriving home after playing a task of it.

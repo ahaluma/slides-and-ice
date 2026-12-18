@@ -3,9 +3,10 @@ import { svg } from './svg.js';
 /**
  * The pictures of the ice-cream shop, the goal of every round, as SVG in the drawn style. The
  * shop is cut in layers so the polar bear can stand behind its serving window: the room behind
- * the window, the bear, then the house with a hole for the window, the counter with the tubs, the
- * striped awning, a sign with a giant ice cream on the roof and bunting. Two kingfishers sit on
- * the roof. No green anywhere: everything stands on the meadow.
+ * the window, the bear, then the house with a hole for the window. Up close the shop is the
+ * cottage of the map without its trimmings (no bunting or flowers); only the two kingfishers
+ * sit on its roof. No green anywhere:
+ * everything stands on the meadow.
  */
 export const FLAVORS = {
   strawberry: ['#f0566a', '#ffb3bd'],
@@ -39,10 +40,16 @@ export const ICE_SIZE = {
   map: { width: 320, height: 300 },
 };
 
-/** The serving window in the shop picture (x, y from its top left), and the counter under it. */
-export const WINDOW = { x: 170, y: 200, width: 300, height: 170 };
-// The tubs on the counter: where each flavour lies, measured from the middle of the shop picture.
-export const TUBS = ['chocolate', 'vanilla', 'strawberry', 'lemon', 'blueberry'].map((flavor, i) => ({ flavor, dx: -120 + i * 60 }));
+/**
+ * The serving window in the shop picture (x, y from its top left), and the counter under it.
+ * Like the cottage on the map, the window is on the left and the door on the right.
+ */
+export const WINDOW = { x: 80, y: 220, width: 290, height: 145 };
+/** The middle of the serving window, from the left of the shop picture: the bear stands there. */
+const SHOP_TOP = 90; // room above the shop picture for the giant ice cream
+export const WINDOW_MID = WINDOW.x + WINDOW.width / 2;
+// The tubs on the counter: where each flavour lies, measured from the middle of the window.
+export const TUBS = ['chocolate', 'vanilla', 'strawberry', 'lemon', 'blueberry'].map((flavor, i) => ({ flavor, dx: -108 + i * 54 }));
 export const TUB = { width: 50, top: WINDOW.y + WINDOW.height - 8 }; // a tub's width, and where its scoop sits
 
 function scoop(cx, cy, r, flavor) {
@@ -87,57 +94,61 @@ function bunting(x1, y1, x2, y2, sag) {
 }
 
 /**
- * The shop: pink walls with white trim, a serving window (a hole: the room and the bear show
- * through), the counter with five tubs, a mint and white awning with round scallops, a sign on
- * the roof that carries a giant cone with three scoops, flower boxes and bunting.
+ * The shop up close: the same cottage as on the map, and nothing more. Pink walls on a white
+ * plinth, a red roof of round tiles with a white edge, a round window in the gable, the giant
+ * ice cream on the ridge, two kingfishers on the eaves, the serving window under a mint and white awning (a hole: the room and
+ * the bear show through) with the counter and five tubs, and the mint door on the right.
  */
 function shopBody() {
   const { width, height } = ICE_SIZE.shop;
   const w = WINDOW;
   const base = height - 10;
-  let s = `<ellipse cx="${width / 2}" cy="${base + 2}" rx="${width / 2 - 20}" ry="10" fill="#000" opacity=".12"/>`;
-  // Walls, with the window cut out.
-  s += `<path fill-rule="evenodd" d="M50 200 H${width - 50} V${base} H50Z M${w.x} ${w.y} h${w.width} v${w.height} h${-w.width}Z" fill="#ffd3e4" stroke="#e58aae" stroke-width="6"/>`;
-  for (let y = 230; y < base; y += 34) s += `<path d="M56 ${y} H${w.x - 6} M${w.x + w.width + 6} ${y} H${width - 56}" stroke="#ffc0d8" stroke-width="3"/>`;
-  s += `<rect x="40" y="${base - 26}" width="${width - 80}" height="26" rx="8" fill="#ffffff" stroke="#e58aae" stroke-width="5"/>`;
-  // Window frame and counter.
-  s += `<rect x="${w.x - 12}" y="${w.y - 12}" width="${w.width + 24}" height="${w.height + 12}" rx="14" fill="none" stroke="#ffffff" stroke-width="12"/>`;
-  s += `<rect x="${w.x - 30}" y="${w.y + w.height - 4}" width="${w.width + 60}" height="30" rx="10" fill="#fff" stroke="#e58aae" stroke-width="5"/>`;
+  const mid = width / 2;
+  const eave = 165; // where the roof meets the walls
+  const peak = 25;
+  let s = `<ellipse cx="${mid}" cy="${base + 2}" rx="${mid - 30}" ry="10" fill="#000" opacity=".12"/>`;
+  // Walls, with the window cut out, on a white plinth.
+  s += `<path fill-rule="evenodd" d="M50 ${eave - 8} H${width - 50} V${base} H50Z M${w.x} ${w.y} h${w.width} v${w.height} h${-w.width}Z" fill="#ffd3e4" stroke="#e58aae" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<rect x="40" y="${base - 28}" width="${width - 80}" height="28" rx="10" fill="#ffffff" stroke="#e58aae" stroke-width="6"/>`;
+  // The roof: red, with rows of round tiles, and a white edge that overhangs the walls.
+  const roof = `M14 ${eave} L${mid} ${peak} L${width - 14} ${eave}Z`;
+  s += `<clipPath id="shoproof"><path d="${roof}"/></clipPath>`;
+  s += `<path d="${roof}" fill="#f0566a"/>`;
+  s += '<g clip-path="url(#shoproof)">';
+  for (let y = peak + 44, row = 0; y < eave + 28; y += 40, row++)
+    for (let x = (row % 2) * 28; x < width + 28; x += 56) s += `<path d="M${x - 28} ${y - 16} a28 28 0 0 0 56 0" fill="none" stroke="#c93a52" stroke-width="5"/>`;
+  s += '</g>';
+  s += `<path d="${roof}" fill="none" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>`;
+  // A round window in the gable with a scoop in it.
+  s += `<circle cx="${mid}" cy="${eave - 58}" r="32" fill="#fff4e0" stroke="#ffffff" stroke-width="11"/>` + scoop(mid, eave - 62, 17, 'lemon');
+  // The giant ice cream on the ridge.
+  s += cone(mid, peak - 18, 46, 58) + scoop(mid, peak - 24, 26, 'strawberry') + scoop(mid, peak - 54, 22, 'vanilla') + scoop(mid, peak - 80, 19, 'blueberry');
+  s += `<circle cx="${mid + 3}" cy="${peak - 102}" r="8" fill="#e53935"/><path d="M${mid + 3} ${peak - 109} q5 -10 13 -12" stroke="#6d4c41" stroke-width="3" fill="none"/>`;
+  // The serving window: a white frame, the counter with the tubs, and the awning above.
+  s += `<rect x="${w.x - 10}" y="${w.y - 10}" width="${w.width + 20}" height="${w.height + 10}" rx="12" fill="none" stroke="#ffffff" stroke-width="12"/>`;
+  s += `<rect x="${w.x - 24}" y="${w.y + w.height - 4}" width="${w.width + 48}" height="28" rx="10" fill="#fff" stroke="#e58aae" stroke-width="5"/>`;
   for (const t of TUBS) {
-    const x = width / 2 + t.dx;
+    const x = WINDOW_MID + t.dx;
     s += `<path d="M${x - TUB.width / 2} ${TUB.top + 12} h${TUB.width} l-6 -22 h${-(TUB.width - 12)}Z" fill="#fff" stroke="#9fb3bd" stroke-width="3" stroke-linejoin="round"/>`;
     s += scoop(x, TUB.top - 8, 20, t.flavor);
   }
-  // Below the counter: a big painted ice cream between two round windows full of scoops.
-  const mid = width / 2;
-  s += cone(mid, 452, 38, 54) + scoop(mid, 440, 22, 'strawberry') + scoop(mid, 412, 20, 'lemon') + scoop(mid, 386, 18, 'blueberry');
-  for (const [x, f] of [[mid - 150, 'chocolate'], [mid - 96, 'vanilla'], [mid + 96, 'strawberry'], [mid + 150, 'lemon']]) s += `<circle cx="${x}" cy="455" r="22" fill="${FLAVORS[f][0]}" stroke="#ffffff" stroke-width="6"/>`;
-  // Flower boxes at the corners.
-  for (const x of [70, width - 130]) {
-    s += `<rect x="${x}" y="${base - 70}" width="60" height="24" rx="6" fill="#c98a4a"/>`;
-    for (const [dx, c] of [[10, '#ff6f91'], [30, '#ffd84d'], [50, '#ff9ad5']]) s += `<circle cx="${x + dx}" cy="${base - 78}" r="10" fill="${c}"/><circle cx="${x + dx}" cy="${base - 78}" r="4" fill="#fff6c2"/>`;
-  }
-  // The awning: mint and white stripes, round scallops.
-  const n = 9;
-  const aw = (width - 20) / n;
-  s += `<rect x="10" y="150" width="${width - 20}" height="22" rx="8" fill="#2fb59a"/>`;
+  const n = 6;
+  const aw = (w.width + 40) / n;
   for (let k = 0; k < n; k++) {
-    const x = 10 + k * aw;
-    s += `<path d="M${x} 160 h${aw} v26 a${aw / 2} ${aw / 2} 0 0 1 ${-aw} 0Z" fill="${k % 2 ? '#ffffff' : '#5fd6bd'}" stroke="#2fb59a" stroke-width="4" stroke-linejoin="round"/>`;
+    const x = w.x - 20 + k * aw;
+    s += `<path d="M${x} ${w.y - 52} h${aw} v24 a${aw / 2} ${aw / 2} 0 0 1 ${-aw} 0Z" fill="${k % 2 ? '#ffffff' : '#5fd6bd'}" stroke="#2fb59a" stroke-width="5" stroke-linejoin="round"/>`;
   }
-  // The sign on the roof, and the giant ice cream on it.
-  s += `<rect x="${mid - 150}" y="100" width="300" height="56" rx="26" fill="#f0566a" stroke="#ffffff" stroke-width="6"/>`;
-  for (let k = 0; k < 7; k++) s += `<circle cx="${mid - 120 + k * 40}" cy="128" r="9" fill="${['#ffcf33', '#ffffff', '#4aa8f0'][k % 3]}"/>`;
-  s += cone(mid, 58, 54, 70) + scoop(mid, 50, 30, 'strawberry') + scoop(mid, 16, 27, 'vanilla') + scoop(mid, -12, 24, 'blueberry').replace(/cy="-/g, 'cy="-');
-  s += `<circle cx="${mid + 4}" cy="-36" r="9" fill="#e53935"/><path d="M${mid + 4} -44 q6 -14 14 -16" stroke="#6d4c41" stroke-width="3" fill="none"/>`;
-  s += bunting(14, 152, mid - 160, 116, 14) + bunting(mid + 160, 116, width - 14, 152, 14);
+  // The door: mint, round at the top, with a little round window and a knob.
+  const d = { x: 420, width: 116, top: 220 };
+  s += `<path d="M${d.x} ${base - 28} V${d.top + d.width / 2} a${d.width / 2} ${d.width / 2} 0 0 1 ${d.width} 0 V${base - 28}Z" fill="#2fb59a" stroke="#ffffff" stroke-width="10"/>`;
+  s += `<circle cx="${d.x + d.width / 2}" cy="${d.top + 52}" r="20" fill="#bff3e7" stroke="#ffffff" stroke-width="6"/><circle cx="${d.x + d.width - 22}" cy="${base - 100}" r="8" fill="#ffcf33"/>`;
   return { width, height, body: s };
 }
 
 function shop() {
   const { width, height, body } = shopBody();
   // The giant ice cream reaches over the top of the picture: give it room.
-  return svg(width, height + 60, `<g transform="translate(0,60)">${body}</g>`, `0 0 ${width} ${height + 60}`);
+  return svg(width, height + SHOP_TOP, `<g transform="translate(0,${SHOP_TOP})">${body}</g>`, `0 0 ${width} ${height + SHOP_TOP}`);
 }
 
 /** A wooden park bench, seen from the front. */
@@ -170,6 +181,7 @@ function bear() {
 /**
  * A sitting kingfisher, looking right: round body, big head, long pointed dark beak, short tail,
  * blue back and head, orange belly and cheek, a white throat. Its feet are at the bottom middle.
+ * Two sit on the roof of the shop, up close and on the map.
  */
 function bird() {
   const { width, height } = ICE_SIZE.bird;

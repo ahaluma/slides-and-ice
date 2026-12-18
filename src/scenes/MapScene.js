@@ -27,7 +27,10 @@ const GROUND = -1e6;
 const TAP = 96; // tap radius of a place, in world pixels
 const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
 const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size (see makeTextures)
-const RAINBOW = { up: 30, scale: 0.72 }; // the rainbow over the shop: how far its feet stand behind the shop, and its size
+// The far horizon at the top of the screen: a strip of sky with far hills, and the rainbow
+// rising behind them. It is drawn far outside the map (`at`) and shown by a camera of its own.
+// `height`: the strip as drawn; on the screen it takes `part` of the height, between `min` and `max` pixels.
+const HORIZON = { at: { x: -60000, y: -60000 }, height: 104, part: 0.145, min: 54, max: 112, rainbow: { x: -170, radius: 250, top: 8 } };
 const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near it with one hop, then rests
 const BLINK = { times: 3, duration: 380, glow: 0.7, swell: 1.07 }; // how the shop lights up at the start
 
@@ -60,6 +63,7 @@ export class MapScene extends Phaser.Scene {
     this.markers = {}; // task id -> the thing on the map that shows open or closed
     this.signs = []; // the hand that shows the way
     this.drawWorld();
+    this.drawHorizon();
     this.placeFigures();
     this.fitCamera();
     this.scale.on('resize', this.fitCamera, this);
@@ -69,7 +73,11 @@ export class MapScene extends Phaser.Scene {
       this.scale.off('resize', this.fitCamera, this);
       director.clear();
     });
-    this.input.on('pointerdown', (pointer) => this.tap(pointer.worldX, pointer.worldY));
+    // The place a tap means is asked from the map's own camera: the pointer may lie on the horizon's.
+    this.input.on('pointerdown', (pointer) => {
+      const p = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+      this.tap(p.x, p.y);
+    });
     this.greet();
   }
 
@@ -166,13 +174,46 @@ export class MapScene extends Phaser.Scene {
     this.tweens.add({ targets: a.image, y: a.y - ANIMAL.hop, duration: 190, yoyo: true, ease: 'Quad.easeOut', onComplete: () => a.image.setY(a.y) });
   }
 
+  /**
+   * The far horizon: along the top of the screen the meadow ends in a line of hills, behind
+   * them lie paler hills, and behind those the rainbow rises into the sky. Only its bow shows,
+   * wide and pale, as a rainbow far away does. The horizon stays where it is while the map
+   * moves under it, as far things do; it has no part of a task, does not move and cannot be
+   * tapped (a tap there means the map beneath, as everywhere).
+   */
+  drawHorizon() {
+    const { at, height, rainbow } = HORIZON;
+    const far = 4000; // wider than any screen
+    const g = this.add.graphics().setPosition(at.x, at.y);
+    g.fillGradientStyle(0x8fd3f4, 0x8fd3f4, 0xe4f6fb, 0xe4f6fb, 1);
+    g.fillRect(-far, -200, 2 * far, height + 200 - 14);
+    // The rainbow's bow: its middle lies far below the hills, so the feet are never seen.
+    const scale = rainbow.radius / 300;
+    this.rainbow = this.add.image(at.x + rainbow.x, at.y + rainbow.top + (SCENERY.rainbow.height - 20) * scale, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale(HALF * scale);
+    const hills = this.add.graphics().setPosition(at.x, at.y);
+    // Far hills, pale and bluish; then the last hills of the meadow, in the meadow's own green.
+    hills.fillStyle(0xc6e9cc, 1);
+    for (let x = -far; x < far; x += 330) hills.fillEllipse(x + ((x / 330) % 2 ? 40 : 0), height + 6, 520, 64 + (Math.abs(x / 330) % 3) * 12, 40);
+    hills.fillStyle(0xb4e283, 1);
+    for (let x = -far + 120; x < far; x += 410) hills.fillEllipse(x, height + 6, 640, 44 + (Math.abs(Math.round(x / 410)) % 2) * 10, 40);
+    hills.fillRect(-far, height - 4, 2 * far, 40);
+    this.horizonCam = this.cameras.add(0, 0, this.scale.width, height);
+    this.horizonCam.inputEnabled = false;
+  }
+
+  /** The horizon takes the same part of every screen, however big or small. */
+  fitHorizon() {
+    if (!this.horizonCam) return;
+    const h = Math.round(Math.min(HORIZON.max, Math.max(HORIZON.min, this.scale.height * HORIZON.part)));
+    this.horizonCam.setViewport(0, 0, this.scale.width, h);
+    this.horizonCam.setZoom(h / HORIZON.height);
+    this.horizonCam.centerOn(HORIZON.at.x, HORIZON.at.y + HORIZON.height / 2);
+  }
+
   /** The ice-cream shop, the goal of the round: a cottage, a little bigger than a village. */
   drawShop(p) {
     const at = { x: p.x + 70, y: p.y - 10 };
     this.shopAt = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE * 0.5 };
-    // A rainbow stands over the shop: the way ends where the rainbow is. It is pale and far
-    // behind, its feet fade out before they reach the ground, and it cannot be tapped.
-    this.rainbow = this.add.image(at.x, at.y - RAINBOW.up, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale(HALF * 2 * RAINBOW.scale).setDepth(at.y - RAINBOW.up - 2);
     // A soft light behind the shop, seen only while it blinks at the start.
     this.shopGlow = this.add.ellipse(this.shopAt.x, this.shopAt.y, 260, 230, 0xfff6c2).setAlpha(0).setDepth(at.y - 1);
     this.shop = this.stand(this.add.image(at.x, at.y, ICE.map).setOrigin(0.5, 1).setScale(SHOP_SCALE));
@@ -204,9 +245,8 @@ export class MapScene extends Phaser.Scene {
   scatter(frame, rng, flat) {
     const m = this.mission;
     const free = (p, room) => clearance(m, p, this.ways) > room && m.nodes.every((n) => Math.hypot(n.x * 170 - p.x, n.y * 170 - 40 - p.y) > room + 110);
-    // Nothing is sprinkled into an animal corner or in front of the rainbow: they stay quiet.
-    const goal = placeOf(this.byId[m.goal]);
-    const quiet = (p) => this.corners.some((c) => ((p.x - c.x) / (CORNER.rx * 1.12)) ** 2 + ((p.y - c.y) / (CORNER.ry * 1.25)) ** 2 < 1) || (Math.abs(p.x - goal.x - 70) < 290 && p.y > goal.y - 330 && p.y < goal.y + 40);
+    // Nothing is sprinkled into an animal corner: it stays quiet.
+    const quiet = (p) => this.corners.some((c) => ((p.x - c.x) / (CORNER.rx * 1.12)) ** 2 + ((p.y - c.y) / (CORNER.ry * 1.25)) ** 2 < 1);
     const spot = () => ({ x: rng.range(frame.x - MARGIN_X + 20, frame.x + frame.width + MARGIN_X - 20), y: rng.range(frame.y - MARGIN_Y + 20, frame.y + frame.height + MARGIN_Y - 20) });
     const count = Math.round((frame.width * frame.height) / 64000);
     for (let i = 0; i < count; i++) {
@@ -235,6 +275,7 @@ export class MapScene extends Phaser.Scene {
   fitCamera() {
     const { zoom, bounds, follows } = viewOf(frameOf(this.mission), this.scale.width, this.scale.height);
     const cam = this.cameras.main;
+    this.fitHorizon();
     cam.setZoom(zoom);
     cam.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
     this.follows = follows;

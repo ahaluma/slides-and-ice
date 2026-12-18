@@ -95,8 +95,11 @@ at what moves, has a face or is bright, and finds the way by landmarks, not by l
   few trees and flowers are sprinkled between them.
 - **The friend's own animal is never scenery.** For a child whose friend is a dino or a
   penguin, the mountain corner (snowy peaks, rhododendron, a yak) takes that place.
-- **A rainbow stands over the ice-cream shop,** on the map and behind the shop up close: the
-  way ends where the rainbow is. It is pastel, far behind, and cannot be tapped.
+- **A rainbow rises on the far horizon.** Along the top of the map the meadow ends in a line of
+  hills with paler hills behind them, and behind those the rainbow's bow stands in the sky,
+  wide and pale, its feet never seen. The horizon stays in its place while the map moves under
+  it, as far things do; a tap there means the map beneath. At the ice-cream shop the same
+  rainbow is seen far away behind the hills. It is pastel, does not move and cannot be tapped.
 - **A tapped animal hops once and makes its sound,** then rests a moment. No points, nothing to
   collect, no word. A corner keeps away from every way and place, and a tap on a place always
   means the place.

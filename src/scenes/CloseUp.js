@@ -142,6 +142,11 @@ export class CloseUp extends Phaser.Scene {
     sky.fillCircle(1120, 110, 96);
     sky.fillStyle(0xffe45c, 1);
     sky.fillCircle(1120, 110, 58);
+    // The rainbow on the far horizon (only where a scene asks for it): behind every hill, so only its bow shows.
+    if (this.farRainbow) {
+      const { x, radius, top } = this.farRainbow;
+      this.add.image(x, top + (310 * radius) / 300, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale((0.5 * radius) / 300).setDepth(Z.sky);
+    }
     // The far layer: pale hills, and on them the corner's own things as pale shapes.
     if (set.peaks) for (const [x, y, s] of [[230, 548, 1.5], [1120, 548, 1.1], [-420, 560, 1.3], [1760, 560, 1.4]]) this.add.image(x, y, sceneryKey('peak')).setOrigin(0.5, 1).setScale(0.5 * s).setAlpha(0.6).setDepth(Z.sky);
     const hills = this.add.graphics().setDepth(Z.sky);

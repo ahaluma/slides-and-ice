@@ -464,3 +464,37 @@ describe('the minus-1 machine at the stairs and the lift', () => {
     }
   });
 });
+
+describe('a varied short way', () => {
+  // A child with many skills open, whose focus skills have only the question gate in a village.
+  const wide = (size) => {
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    l.stamina.size = size;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    for (const id of Object.keys(skills).slice(1, 13)) Object.assign(l.skills[id], { level: 2, attempts: 8, cleanTasks: 5 });
+    return l;
+  };
+  const shortWay = (m) => Object.values(m.tasks).filter((t) => t.role !== 'easy');
+
+  it('shows an automat at most once on the short way while other open skills bring another', () => {
+    for (const [size, age] of [[3, 5], [4, 6]])
+      many((seed) => {
+        const m = generateMission({ template, regions, learner: wide(size), catalog: content.catalog, skills, seed, age, day: DAY });
+        expect(validateMission(m)).toEqual([]);
+        const kinds = shortWay(m).map((t) => t.obstacle);
+        expect(new Set(kinds).size, kinds.join(',')).toBe(kinds.length);
+      }, 60);
+  });
+
+  it('keeps the focus where it brings a new automat', () => {
+    // Only the question gate for one-to-one, one of the focus skills: it stands once on the short way.
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 5, day: DAY });
+      expect(shortWay(m).filter((t) => t.obstacle === 'gate')).toHaveLength(1);
+    }, 40);
+  });
+});

@@ -47,6 +47,9 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   type of that skill, then one of its obstacles that fits the child's level (see
  *   catalog.js, `obstaclesForChild`). Among those, a kind that this round has shown least comes
  *   first, and skills that can bring such a kind are preferred, so a round mixes its automats.
+ *   On the short way an automat stands at most once: where every focus skill would bring one
+ *   that stands there already (many skills have only the question gate), another open skill at
+ *   the child's level takes the place, if one brings a new automat.
  * - **Only open skills, and few at once.** A task trains a skill the child can meet now: one
  *   whose prerequisites in the skill tree the child has shown (see skills.js). Villages and short
  *   routes take the few skills the child is working on now (`focusSkills`); only where none of
@@ -174,6 +177,15 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // Automats (and bridges) already standing in this round: the next place prefers another kind,
   // so a round does not show the same machine again and again.
   const used = new Map();
+  // Automats on the short way (the first and the last village, the island and its bridge): a
+  // place there prefers a kind that does not stand there yet, so the short way does not show,
+  // say, the question gate three times.
+  const onShort = new Set();
+  const preferNew = (ids, role) => {
+    if (role === 'easy') return ids;
+    const fresh = ids.filter((k) => !onShort.has(k));
+    return fresh.length ? fresh : ids;
+  };
   const fresh = (ids) => {
     const least = Math.min(...ids.map((k) => used.get(k) ?? 0));
     return ids.filter((k) => (used.get(k) ?? 0) === least);
@@ -216,12 +228,14 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     // The round's trap task: a village of the trap's skill, on a task type that knows traps.
     const trap = trapPlan && !trapPlan.used && role === 'village' && !review && !machine && skill === trapPlan.skill ? trapPlan.id : null;
     if (trap && types.some((t) => t.trapOf)) types = types.filter((t) => t.trapOf);
-    const kindsOf = (t) => (machine ? machineKinds(t, at, difficulty) : catalog.obstaclesForChild(t, at, { difficulty }));
-    const leastOf = (t) => Math.min(...kindsOf(t).map((k) => used.get(k) ?? 0));
+    const kindsOf = (t) => preferNew(machine ? machineKinds(t, at, difficulty) : catalog.obstaclesForChild(t, at, { difficulty }), role);
+    // A task type that brings a kind new to the short way first; then the kind least shown.
+    const leastOf = (t) => (kindsOf(t).some((k) => !onShort.has(k)) || role === 'easy' ? 0 : 1000) + Math.min(...kindsOf(t).map((k) => used.get(k) ?? 0));
     const least = Math.min(...types.map(leastOf));
     const type = rng.pick(types.filter((t) => leastOf(t) === least));
     const kind = rng.pick(fresh(kindsOf(type)));
     used.set(kind, (used.get(kind) ?? 0) + 1);
+    if (role !== 'easy') onShort.add(kind);
     const level = levelOf(learner, skill);
     const eased = difficulty === level && isEased(learner, skill);
     // A second automat in the same village gets its own task: t-v9, then t-v9-2.
@@ -253,8 +267,21 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
    * role 'stretch': the short route of a choice. A little harder than the child's level, or a
    *   skill the child has not met yet (at level 1). Failing it is allowed: the detour is there.
    */
+  /**
+   * On the short way, skills that bring an automat the short way does not show yet: of the
+   * focus first, else any other open skill at the child's level, else the focus as it is.
+   */
+  const newOnShort = (pool, at, role) => {
+    if (role === 'easy') return pool;
+    const lvl = (sk) => clamp(levelOf(learner, sk) + (role === 'stretch' ? offsets.stretch : offsets.village), 1, skills[sk]?.maxLevel ?? 3);
+    const bringsNew = (sk) => kindsFor(sk, at, lvl(sk)).some((k) => !onShort.has(k));
+    const fit = pool.filter(bringsNew);
+    if (fit.length) return fit;
+    const others = playable(open, at).filter((sk) => !skills[sk].tool && !pool.includes(sk) && bringsNew(sk));
+    return others.length ? others : pool;
+  };
   const makeObstacle = (at, where, role) => {
-    const pool = skillsFor(at, role);
+    const pool = newOnShort(skillsFor(at, role), at, role);
     if (role === 'stretch') {
       const options = [];
       for (const skill of pool) {

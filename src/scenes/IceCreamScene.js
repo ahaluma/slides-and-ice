@@ -18,6 +18,8 @@ export const AT = {
   bear: inShop(WINDOW_MID, WINDOW.y + 214), // the bear's feet, hidden behind the counter
   cones: [inShop(WINDOW_MID - 70, WINDOW.y + WINDOW.height - 70), inShop(WINDOW_MID + 70, WINDOW.y + WINDOW.height - 70)],
   cards: { y: inShop(0, 470).y, gap: 150 },
+  // The two kingfishers sit on the eaves, at both ends of the roof, looking in.
+  birds: [{ ...inShop(64, 150), flip: false }, { ...inShop(576, 150), flip: true }],
   bench: { x: 300, y: STAGE.ground + 6 },
   child: { x: 520, y: STAGE.ground },
   piko: { x: 400, y: STAGE.ground },
@@ -94,6 +96,7 @@ export class IceCreamScene extends CloseUp {
     this.add.image(AT.window.x, AT.window.y, ICE.room).setScale(HALF).setDepth(Z.machine - 2);
     this.bear = this.add.image(AT.bear.x, AT.bear.y, ICE.bear).setOrigin(0.5, 1).setScale(HALF * BEAR).setDepth(Z.machine - 1);
     this.shop = this.add.image(SHOP.x, SHOP.bottom, ICE.shop).setOrigin(0.5, 1).setScale(HALF).setDepth(Z.machine);
+    this.birds = AT.birds.map((b) => this.add.image(b.x, b.y, ICE.bird).setOrigin(0.5, 1).setScale(HALF).setFlipX(b.flip).setDepth(Z.machine + 1));
   }
 
   /** Where the scoop of a tub is. */

@@ -4,7 +4,8 @@ import { svg } from './svg.js';
  * The pictures of the ice-cream shop, the goal of every round, as SVG in the drawn style. The
  * shop is cut in layers so the polar bear can stand behind its serving window: the room behind
  * the window, the bear, then the house with a hole for the window. Up close the shop is the
- * cottage of the map without its trimmings (no bunting, birds or flowers). No green anywhere:
+ * cottage of the map without its trimmings (no bunting or flowers); only the two kingfishers
+ * sit on its roof. No green anywhere:
  * everything stands on the meadow.
  */
 export const FLAVORS = {
@@ -20,6 +21,7 @@ export const ICE = {
   room: 'ice-room',
   shop: 'ice-shop',
   bear: 'ice-bear',
+  bird: 'ice-bird',
   cone: 'ice-cone',
   bench: 'ice-bench',
   map: 'ice-shop-map',
@@ -32,6 +34,7 @@ export const ICE_SIZE = {
   room: { width: 300, height: 200 },
   bench: { width: 260, height: 120 },
   bear: { width: 220, height: 250 },
+  bird: { width: 140, height: 120 },
   cone: { width: 60, height: 92 },
   scoop: { width: 72, height: 66 },
   map: { width: 320, height: 300 },
@@ -93,7 +96,7 @@ function bunting(x1, y1, x2, y2, sag) {
 /**
  * The shop up close: the same cottage as on the map, and nothing more. Pink walls on a white
  * plinth, a red roof of round tiles with a white edge, a round window in the gable, the giant
- * ice cream on the ridge, the serving window under a mint and white awning (a hole: the room and
+ * ice cream on the ridge, two kingfishers on the eaves, the serving window under a mint and white awning (a hole: the room and
  * the bear show through) with the counter and five tubs, and the mint door on the right.
  */
 function shopBody() {
@@ -175,7 +178,17 @@ function bear() {
   return svg(width, height, s);
 }
 
-/** A sitting kingfisher, looking right, for the eaves of the cottage on the map. Its feet are at the bottom middle. */
+/**
+ * A sitting kingfisher, looking right: round body, big head, long pointed dark beak, short tail,
+ * blue back and head, orange belly and cheek, a white throat. Its feet are at the bottom middle.
+ * Two sit on the roof of the shop, up close and on the map.
+ */
+function bird() {
+  const { width, height } = ICE_SIZE.bird;
+  const g = `<g transform="translate(${width / 2 - 14},${height - 60}) scale(1.05)">` + birdBody() + '</g>';
+  return svg(width, height, g);
+}
+
 function birdBody() {
   return (
     '<path d="M-14 26 L-30 50 L-18 52 L-6 30Z" fill="#0f6fa8"/>' +
@@ -257,7 +270,7 @@ function onMap() {
 
 /** The pictures of the shop scene, as { key: svg } for makeTextures. */
 export function iceTextures() {
-  const out = { [ICE.room]: room(), [ICE.shop]: shop(), [ICE.bear]: bear(), [ICE.bench]: bench(), [ICE.map]: onMap() };
+  const out = { [ICE.room]: room(), [ICE.shop]: shop(), [ICE.bear]: bear(), [ICE.bird]: bird(), [ICE.bench]: bench(), [ICE.map]: onMap() };
   out[ICE.cone] = svg(ICE_SIZE.cone.width, ICE_SIZE.cone.height, cone(ICE_SIZE.cone.width / 2, 6, 50, 82));
   for (const f of FLAVOR_NAMES) out[ICE.scoop(f)] = svg(ICE_SIZE.scoop.width, ICE_SIZE.scoop.height, scoop(36, 32, 28, f));
   return out;

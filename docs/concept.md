@@ -38,11 +38,10 @@ end. A guest's friend is a sheep without a name. In the code the friend is still
 (the game was called Piko the Lamb before), and below "Piko" means the friend.
 
 **Start of a round:** no words and no instruction. The map opens at the ice-cream shop (in a big
-round the camera then travels back to the child), and a very short firework goes up over the
-shop. The shop is the brightest thing on the map and a little bigger than a village: a pink
+round the camera then travels back to the child), and the shop blinks gently three times, so the
+child sees where the way ends. No hello, no firework. The shop is the brightest thing on the map and a little bigger than a village: a pink
 cottage with a red roof of round tiles, a giant ice cream on its ridge, a mint awning over the
-window where the polar bear looks out, a mint door, bunting, two kingfishers on the eaves, and now
-and then it sparkles. Only a parent practising one obstacle gets a hand that shows the
+window where the polar bear looks out, a mint door, bunting and two kingfishers on the eaves. Only a parent practising one obstacle gets a hand that shows the
 way. A round that is stopped early is not kept, but every task finished in it is saved at once.
 
 **On the way:** every village holds an **automat** in front of its door, and every bridge is

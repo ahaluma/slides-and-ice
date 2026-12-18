@@ -3,10 +3,11 @@ import { sfx } from '../core/sfx.js';
 import { createRng, randomSeed } from '../core/random.js';
 import { iceChoices, dotsOf } from '../core/icechoice.js';
 import { STAGE } from '../obstacles/stage.js';
-import { ICE, ICE_SIZE, TUBS, TUB, WINDOW, FLAVOR_NAMES } from '../view/iceart.js';
+import { ICE, ICE_SIZE, TUBS, TUB, WINDOW, WINDOW_MID, FLAVOR_NAMES } from '../view/iceart.js';
 import { CloseUp, Z, CHILD, PIKO } from './CloseUp.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size (see makeTextures)
+const BEAR = 0.8; // the bear, against its picture: small enough to fit the window with its whole head
 const SHOP = { x: 830, bottom: STAGE.ground + 10 }; // the middle of the shop and where it stands
 /** A point of the shop picture (x, y from the top left of the house) on the stage. */
 const inShop = (x, y) => ({ x: SHOP.x - ICE_SIZE.shop.width / 2 + x, y: SHOP.bottom - ICE_SIZE.shop.height + y });
@@ -14,10 +15,9 @@ const inShop = (x, y) => ({ x: SHOP.x - ICE_SIZE.shop.width / 2 + x, y: SHOP.bot
 /** Where everything stands in the shop scene, in stage pixels. */
 export const AT = {
   window: inShop(WINDOW.x + WINDOW.width / 2, WINDOW.y + WINDOW.height / 2),
-  bear: inShop(ICE_SIZE.shop.width / 2, WINDOW.y + 222), // the bear's feet, hidden behind the counter
-  cones: [inShop(ICE_SIZE.shop.width / 2 - 70, WINDOW.y + WINDOW.height - 70), inShop(ICE_SIZE.shop.width / 2 + 70, WINDOW.y + WINDOW.height - 70)],
+  bear: inShop(WINDOW_MID, WINDOW.y + 214), // the bear's feet, hidden behind the counter
+  cones: [inShop(WINDOW_MID - 70, WINDOW.y + WINDOW.height - 70), inShop(WINDOW_MID + 70, WINDOW.y + WINDOW.height - 70)],
   cards: { y: inShop(0, 470).y, gap: 150 },
-  birds: [{ ...inShop(80, 150), flip: false }, { ...inShop(560, 150), flip: true }],
   bench: { x: 300, y: STAGE.ground + 6 },
   child: { x: 520, y: STAGE.ground },
   piko: { x: 400, y: STAGE.ground },
@@ -92,15 +92,14 @@ export class IceCreamScene extends CloseUp {
 
   drawShop() {
     this.add.image(AT.window.x, AT.window.y, ICE.room).setScale(HALF).setDepth(Z.machine - 2);
-    this.bear = this.add.image(AT.bear.x, AT.bear.y, ICE.bear).setOrigin(0.5, 1).setScale(HALF).setDepth(Z.machine - 1);
+    this.bear = this.add.image(AT.bear.x, AT.bear.y, ICE.bear).setOrigin(0.5, 1).setScale(HALF * BEAR).setDepth(Z.machine - 1);
     this.shop = this.add.image(SHOP.x, SHOP.bottom, ICE.shop).setOrigin(0.5, 1).setScale(HALF).setDepth(Z.machine);
-    this.birds = AT.birds.map((b) => this.add.image(b.x, b.y, ICE.bird).setOrigin(0.5, 1).setScale(HALF).setFlipX(b.flip).setDepth(Z.machine + 1));
   }
 
   /** Where the scoop of a tub is. */
   tubAt(flavor) {
     const tub = TUBS.find((t) => t.flavor === flavor);
-    return inShop(ICE_SIZE.shop.width / 2 + tub.dx, TUB.top - 8);
+    return inShop(WINDOW_MID + tub.dx, TUB.top - 8);
   }
 
   /** Where card `i` hangs. */

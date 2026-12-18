@@ -37,9 +37,9 @@ export function preloadGame() {
  */
 export function startGame(profile, { guest = false, practice = null, onExit }) {
   unlockAudio();
-  // Piko speaks the child's language; a guest hears the language of the pages.
+  // Piko speaks the child's language; a guest hears the language of the pages. Nothing is said
+  // at the start: no hello.
   useLanguage(!guest && profile?.lang ? profile.lang : uiLanguage());
-  speak(profile?.name ? { key: 'piko.helloName', params: { name: profile.name } } : 'piko.hello');
   enterGame();
   app.useProfile(profile, { guest, practice });
   app.onExit = () => {

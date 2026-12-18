@@ -286,9 +286,9 @@ async function startAndComeBack(browser, url) {
     await tap('.player');
     await waitFor(page, gameShows, `the game shows (start ${turn})`);
     await page.waitForTimeout(300);
-    // The first thing said at a start is the greeting; the round's own lines may follow at once.
-    const first = (await page.evaluate(() => window.__said))[before];
-    check(first?.includes('Mia'), `Piko greets the child by name at start ${turn}, said: ${first}`);
+    // Nothing is said at a start: no hello.
+    const said = (await page.evaluate(() => window.__said)).slice(before);
+    check(!said.some((line) => line.includes('Mia')), `no hello at start ${turn}, said: ${said.join(' | ')}`);
     await tapHome(page, false);
     await waitFor(page, pagesShow, `back on the landing page (start ${turn})`);
   }
@@ -555,7 +555,7 @@ async function doorRound(page) {
 }
 
 /**
- * A child's first round: nothing is said and nothing points, the shop invites with its firework.
+ * A child's first round: nothing is said and nothing points, the shop invites by blinking.
  * The child taps the shop and comes to the automatic door. One wrong answer, then the right one,
  * down the slide and on to the shop: the smallest card gives ice cream too. Then the next round.
  */
@@ -574,7 +574,7 @@ async function firstRoundOnTheMap(browser, url) {
   check(await phaseIs(page, 'intro'), 'a tap during the greeting is ignored');
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
   check(!(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').signs.length)), 'no hand and no instruction: the shop invites by itself');
-  check((await page.evaluate(() => window.__said)).every((line) => line.startsWith('Hallo')), 'only a hello at the start, no story to listen to');
+  check((await page.evaluate(() => window.__said)).length === 0, `nothing is said at the start, not even a hello (${(await page.evaluate(() => window.__said)).join(' | ')})`);
   // The child taps home right away: the way is closed at the village, so the walk stops there.
   await tapPlace(page, first.goal);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map', 'the child walks');

@@ -38,11 +38,11 @@ describe('the choice at the ice-cream shop', () => {
 describe('the ice-cream shop', () => {
   it('has a picture for every part, and a scoop for every flavour', () => {
     const pictures = iceTextures();
-    for (const key of [ICE.room, ICE.shop, ICE.bear, ICE.bird, ICE.cone, ICE.bench, ICE.map]) expect(pictures[key], key).toMatch(/^<svg /);
+    for (const key of [ICE.room, ICE.shop, ICE.bear, ICE.cone, ICE.bench, ICE.map]) expect(pictures[key], key).toMatch(/^<svg /);
     for (const f of FLAVOR_NAMES) expect(pictures[ICE.scoop(f)], f).toMatch(/^<svg /);
   });
 
-  it('every flavour has a tub on the counter, so a kingfisher can fetch it', () => {
+  it('every flavour has a tub on the counter, so the bear can scoop it', () => {
     expect(TUBS.map((t) => t.flavor).sort()).toEqual([...FLAVOR_NAMES].sort());
   });
 

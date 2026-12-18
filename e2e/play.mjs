@@ -3242,7 +3242,10 @@ async function playground(browser, url) {
   await page.waitForTimeout(300);
   await shot(page, 'playground-3-memory');
   let shotFriend = false;
-  for (let guard = 0; guard < 200; guard++) {
+  // Bounded by time, not by polls: while the friend plays, every poll counts, and on a slow
+  // machine a few long friend turns used up a fixed number of them before the game was over.
+  const until = Date.now() + 150000;
+  for (let turns = 0; Date.now() < until; ) {
     const state = await inPlayground(page, (pg) => ({ screen: pg.screen, mine: pg.turnOf === 'child' && !pg.busy, shown: pg.mem.shown.length, open: pg.mem.deal.cards.map((c, i) => (pg.mem.found.has(i) ? null : c.pair)) }));
     if (state.screen !== 'memory') break;
     if (!state.mine || state.shown) {
@@ -3255,8 +3258,8 @@ async function playground(browser, url) {
     }
     const i = state.open.findIndex((p) => p !== null);
     const j = state.open.findIndex((p, k) => k !== i && p === state.open[i]);
-    // Now and then a wrong card first, so the friend gets turns.
-    const wrong = guard % 3 === 0 ? state.open.findIndex((p, k) => k !== i && p !== null && p !== state.open[i]) : -1;
+    // Every third turn of the child a wrong card first, so the friend gets turns.
+    const wrong = turns++ % 3 === 0 ? state.open.findIndex((p, k) => k !== i && p !== null && p !== state.open[i]) : -1;
     await tapIn(page, `card-${i}`);
     await page.waitForTimeout(350);
     await tapIn(page, `card-${wrong >= 0 ? wrong : j}`);

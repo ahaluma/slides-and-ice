@@ -174,6 +174,60 @@ async function homeNeedsTwoTaps(browser, url) {
 }
 
 /**
+ * The animal corners: the scenery is on the map, a tapped animal hops once and nobody walks, the
+ * rainbow stands over the shop, the friend's own animal (here a dino) is not scenery, and the
+ * first village's close-up shows the orchard far away.
+ */
+async function animalCorners(browser, url) {
+  const { page, errors } = await openPage(browser, url, { viewport: { width: 1280, height: 1100 } });
+  await page.click('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await doorRound(page);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
+  const map = await page.evaluate(() => {
+    const s = globalThis.__piko.game.scene.getScene('Map');
+    const cam = s.cameras.main;
+    const box = s.game.canvas.getBoundingClientRect();
+    const k = box.width / s.scale.width;
+    return {
+      kinds: s.corners.map((c) => c.kind).sort(),
+      rainbow: !!s.rainbow?.texture && s.rainbow.texture.key !== '__MISSING' && s.rainbow.depth < s.shop.depth,
+      missing: s.children.list.filter((o) => o.texture?.key === '__MISSING').length,
+      animals: s.animals.map((a, i) => ({ i, picture: a.picture, x: box.left + (a.x - cam.worldView.x) * cam.zoom * k, y: box.top + (a.y - 20 - cam.worldView.y) * cam.zoom * k })),
+    };
+  });
+  check(map.kinds.join() === 'ice,mountain,orchard,outback', `four corners, and the dino friend is not scenery (${map.kinds})`);
+  check(map.rainbow, 'the rainbow stands behind the shop');
+  check(map.missing === 0, 'every scenery picture was drawn');
+  await shot(page, 'corners-1-map');
+  const seen = map.animals.find((a) => a.x > 40 && a.x < 1240 && a.y > 40 && a.y < 1060);
+  check(seen, `an animal is on the screen at the start (${JSON.stringify(map.animals)})`);
+  await page.mouse.click(seen.x, seen.y);
+  await page.waitForTimeout(120);
+  const hop = await page.evaluate((i) => {
+    const s = globalThis.__piko.game.scene.getScene('Map');
+    const a = s.animals[i];
+    return { up: a.image.y < a.y - 2, rests: a.restUntil > s.time.now, phase: s.round.phase };
+  }, seen.i);
+  check(hop.up && hop.rests, `the tapped ${seen.picture} hops`);
+  check(hop.phase === 'map', 'nobody walks when an animal is tapped');
+  await page.waitForTimeout(600);
+  check(await page.evaluate((i) => { const a = globalThis.__piko.game.scene.getScene('Map').animals[i]; return Math.abs(a.image.y - a.y) < 1; }, seen.i), 'the animal lands where it stood');
+  check((await page.evaluate(() => window.__said)).length === 0, 'no animal speaks a word');
+  // The first village lies beside the orchard: its close-up shows the apple tree far away.
+  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace()));
+  await waitFor(page, doorReady, 'the door is ready for the child', 40000);
+  const far = await page.evaluate(() => {
+    const d = globalThis.__piko.game.scene.getScene('Door');
+    return { scenery: d.scenery, shapes: d.children.list.filter((o) => o.texture?.key?.endsWith('-far')).map((o) => o.texture.key), missing: d.children.list.filter((o) => o.texture?.key === '__MISSING').length };
+  });
+  check(far.scenery === 'orchard' && far.shapes.includes('sc-appletree-far'), `the first village shows the orchard far away (${JSON.stringify(far)})`);
+  check(far.missing === 0, 'every picture of the backdrop was drawn');
+  await shot(page, 'corners-2-orchard');
+  await finish(page, errors);
+}
+
+/**
  * The way back answers a child's tap, even a slow one that rolls a little or ends beside it, and
  * sinks at once when touched; a thumb that rests on it while holding the phone does nothing.
  */
@@ -3333,7 +3387,7 @@ const SECONDS = {
   gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 60, funnelsFive: 30,
   plankBridge: 108, numberBridge: 68, seesawBridge: 77, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
 };
-const scenarios = { playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
+const scenarios = { animalCorners, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
 // `node e2e/play.mjs <name> ...` plays only the scenarios named.
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !scenarios[name]);

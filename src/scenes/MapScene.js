@@ -13,6 +13,8 @@ import { doorTextures } from '../view/doorart.js';
 import { slideTextures } from '../view/slideart.js';
 import { iceTextures, ICE, ICE_SIZE } from '../view/iceart.js';
 import { CLOSE_UPS } from './closeups.js';
+import { CORNER, CORNERS, cornersOf, sceneryOf, animalsOf } from '../core/corners.js';
+import { SCENERY, sceneryKey } from '../view/sceneryart.js';
 
 const WALK = 300; // pixels per second on the map
 const RUN = 430;
@@ -24,6 +26,9 @@ const MARGIN_Y = 300;
 const GROUND = -1e6;
 const TAP = 96; // tap radius of a place, in world pixels
 const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
+const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size (see makeTextures)
+const RAINBOW = { up: 30, scale: 0.72 }; // the rainbow over the shop: how far its feet stand behind the shop, and its size
+const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near it with one hop, then rests
 const BLINK = { times: 3, duration: 380, glow: 0.7, swell: 1.07 }; // how the shop lights up at the start
 
 
@@ -84,6 +89,9 @@ export class MapScene extends Phaser.Scene {
       flat.fillStyle(i % 2 ? 0xc6ec98 : 0x5fb552, i % 2 ? 0.4 : 0.22);
       flat.fillEllipse(rng.range(frame.x, frame.x + frame.width), rng.range(frame.y, frame.y + frame.height), rng.range(420, 700), rng.range(180, 300), 40);
     }
+    // The animal corners: each a quiet area of its own ground outside the ring (core/corners.js).
+    this.corners = cornersOf(m, app.friend().animal);
+    for (const c of this.corners) paint.cornerGround(flat, c.kind, c.x, c.y, CORNER.rx, CORNER.ry);
     const bridges = m.edges.filter((e) => e.type === 'bridge');
     for (const e of bridges) {
       const r = riverOf(m, e);
@@ -112,6 +120,7 @@ export class MapScene extends Phaser.Scene {
       const far = placeOf(this.byId[e.to]);
       this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 52, e.id.length));
     }
+    this.drawCorners();
     let look = 0;
     for (const n of m.nodes) {
       const p = placeOf(n);
@@ -125,10 +134,44 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * What stands in the animal corners: each corner's landmark and its animal family. The
+   * animals answer a tap with one hop and their voice (see `tapAnimal`), and nothing else.
+   */
+  drawCorners() {
+    const put = (picture, x, y, scale = 1, flip = false) => this.stand(this.add.image(x, y, sceneryKey(picture)).setOrigin(0.5, 1).setScale(HALF * scale).setFlipX(flip));
+    for (const c of this.corners) for (const [picture, dx, dy, scale] of CORNERS[c.kind].things) put(picture, c.x + dx, c.y + dy, scale);
+    this.animals = animalsOf(this.corners).map((a) => ({ ...a, image: put(a.picture, a.x, a.y, a.scale, a.flip), restUntil: 0 }));
+  }
+
+  /** The animal a tap at x, y means: the nearest one whose picture the tap is on or close to. */
+  animalAt(x, y) {
+    let best = null;
+    for (const a of this.animals) {
+      const d = Math.hypot(a.x - x, a.y - (SCENERY[a.picture].height * a.scale) / 2 - y);
+      if (d < Math.max(ANIMAL.tap, (SCENERY[a.picture].height * a.scale) / 2 + 20) && (!best || d < best.d)) best = { d, animal: a };
+    }
+    return best?.animal ?? null;
+  }
+
+  /**
+   * A tapped animal hops once and makes its sound, then rests a moment. No points and nothing
+   * to collect: the world answers the child, and that is all.
+   */
+  tapAnimal(a) {
+    if (this.time.now < a.restUntil) return;
+    a.restUntil = this.time.now + ANIMAL.rest;
+    sfx.voice(a.voice);
+    this.tweens.add({ targets: a.image, y: a.y - ANIMAL.hop, duration: 190, yoyo: true, ease: 'Quad.easeOut', onComplete: () => a.image.setY(a.y) });
+  }
+
   /** The ice-cream shop, the goal of the round: a cottage, a little bigger than a village. */
   drawShop(p) {
     const at = { x: p.x + 70, y: p.y - 10 };
     this.shopAt = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE * 0.5 };
+    // A rainbow stands over the shop: the way ends where the rainbow is. It is pale and far
+    // behind, its feet fade out before they reach the ground, and it cannot be tapped.
+    this.rainbow = this.add.image(at.x, at.y - RAINBOW.up, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale(HALF * 2 * RAINBOW.scale).setDepth(at.y - RAINBOW.up - 2);
     // A soft light behind the shop, seen only while it blinks at the start.
     this.shopGlow = this.add.ellipse(this.shopAt.x, this.shopAt.y, 260, 230, 0xfff6c2).setAlpha(0).setDepth(at.y - 1);
     this.shop = this.stand(this.add.image(at.x, at.y, ICE.map).setOrigin(0.5, 1).setScale(SHOP_SCALE));
@@ -160,17 +203,21 @@ export class MapScene extends Phaser.Scene {
   scatter(frame, rng, flat) {
     const m = this.mission;
     const free = (p, room) => clearance(m, p, this.ways) > room && m.nodes.every((n) => Math.hypot(n.x * 170 - p.x, n.y * 170 - 40 - p.y) > room + 110);
+    // Nothing is sprinkled into an animal corner or in front of the rainbow: they stay quiet.
+    const goal = placeOf(this.byId[m.goal]);
+    const quiet = (p) => this.corners.some((c) => ((p.x - c.x) / (CORNER.rx * 1.12)) ** 2 + ((p.y - c.y) / (CORNER.ry * 1.25)) ** 2 < 1) || (Math.abs(p.x - goal.x - 70) < 290 && p.y > goal.y - 330 && p.y < goal.y + 40);
     const spot = () => ({ x: rng.range(frame.x - MARGIN_X + 20, frame.x + frame.width + MARGIN_X - 20), y: rng.range(frame.y - MARGIN_Y + 20, frame.y + frame.height + MARGIN_Y - 20) });
-    const count = Math.round((frame.width * frame.height) / 52000);
+    const count = Math.round((frame.width * frame.height) / 64000);
     for (let i = 0; i < count; i++) {
       const p = spot();
-      if (!free(p, 120)) continue;
+      if (!free(p, 120) || quiet(p)) continue;
       const kind = rng.pick(['tree', 'tree', 'pine', 'bush']);
       this.stand(paint[kind](this, p.x, p.y, rng.range(0.6, 0.95)));
     }
-    for (let i = 0; i < count * 3; i++) {
+    // Only a few flowers: the corners bring the colour now, and the map stays calm.
+    for (let i = 0; i < count * 1.2; i++) {
       const p = spot();
-      if (free(p, 50)) paint.flower(flat, p.x, p.y, rng.pick(paint.C.flowers));
+      if (free(p, 50) && !quiet(p)) paint.flower(flat, p.x, p.y, rng.pick(paint.C.flowers));
     }
   }
 
@@ -284,6 +331,9 @@ export class MapScene extends Phaser.Scene {
     }
     // Tapped the playground while standing there (back from the games): the games open again.
     if (best?.id === this.round.at && this.round.atPlayground()) return this.openPlayground();
+    // Not a place: an animal in its corner answers the tap, and nobody walks.
+    const animal = best ? null : this.animalAt(x, y);
+    if (animal) return this.tapAnimal(animal);
     const route = best?.route();
     if (!route) return;
     sfx.tap();
@@ -336,6 +386,8 @@ export class MapScene extends Phaser.Scene {
         this.scene.launch(closeUp.scene, {
           task,
           obstacle,
+          // The corner this place lies in: its far background shows the same corner.
+          scenery: sceneryOf(this.mission, edge ? null : to, this.corners),
           round: this.round,
           onDone: () => {
             this.scene.wake();

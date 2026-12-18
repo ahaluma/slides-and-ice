@@ -12,6 +12,8 @@ import { shirtColor } from '../view/face.js';
 import { lengthOf, pointAt } from '../core/maplayout.js';
 import { tapButton } from '../view/tapbutton.js';
 import { hastyNow, HASTY } from '../core/traps.js';
+import { MEADOW, BACKDROP } from '../core/corners.js';
+import { farKey, sceneryKey } from '../view/sceneryart.js';
 
 /** What lies over what in a close-up, from the back to the front. */
 /** How far a thing taken with a finger rides over the fingertip, in page pixels (about a finger and a half). */
@@ -67,7 +69,7 @@ export class CloseUp extends Phaser.Scene {
   }
 
   init(data) {
-    Object.assign(this, { task: data.task, obstacle: data.obstacle, round: data.round, onDone: data.onDone, onLeave: data.onLeave });
+    Object.assign(this, { task: data.task, obstacle: data.obstacle, round: data.round, onDone: data.onDone, onLeave: data.onLeave, scenery: data.scenery ?? MEADOW });
   }
 
   /** Call first in create(): the state every close-up has. */
@@ -126,24 +128,41 @@ export class CloseUp extends Phaser.Scene {
 
   // ---------- drawing ----------
 
-  /** Sky, sun, clouds, hills and trees. The ground in front is the obstacle's own. */
+  /**
+   * Sky, sun, clouds, the far layer, the middle hills and trees (see `BACKDROP`). The ground in
+   * front is the obstacle's own. Nothing here moves and nothing can be tapped.
+   */
   drawLandscape() {
-    const g = this.add.graphics().setDepth(Z.sky);
+    const set = BACKDROP[this.scenery] ?? BACKDROP[MEADOW];
     const far = 2600;
-    g.fillGradientStyle(0x8fd3f4, 0x8fd3f4, 0xe4f6fb, 0xe4f6fb, 1);
-    g.fillRect(-far, -1500, 2 * far + STAGE.width, 1500 + 520);
-    g.fillStyle(0xfff3a8, 0.5);
-    g.fillCircle(1120, 110, 96);
-    g.fillStyle(0xffe45c, 1);
-    g.fillCircle(1120, 110, 58);
-    g.fillStyle(0xa6dd7c, 1);
-    g.fillEllipse(260, 560, 1500, 300, 48);
-    g.fillEllipse(1250, 575, 1300, 260, 48);
-    g.fillStyle(0x93d86f, 1);
-    g.fillEllipse(-700, 590, 1500, 300, 32);
-    g.fillEllipse(2100, 590, 1500, 300, 32);
+    const sky = this.add.graphics().setDepth(Z.sky);
+    sky.fillGradientStyle(0x8fd3f4, 0x8fd3f4, 0xe4f6fb, 0xe4f6fb, 1);
+    sky.fillRect(-far, -1500, 2 * far + STAGE.width, 1500 + 520);
+    sky.fillStyle(0xfff3a8, 0.5);
+    sky.fillCircle(1120, 110, 96);
+    sky.fillStyle(0xffe45c, 1);
+    sky.fillCircle(1120, 110, 58);
+    // The far layer: pale hills, and on them the corner's own things as pale shapes.
+    if (set.peaks) for (const [x, y, s] of [[230, 548, 1.5], [1120, 548, 1.1], [-420, 560, 1.3], [1760, 560, 1.4]]) this.add.image(x, y, sceneryKey('peak')).setOrigin(0.5, 1).setScale(0.5 * s).setAlpha(0.6).setDepth(Z.sky);
+    const hills = this.add.graphics().setDepth(Z.sky);
+    hills.fillStyle(set.hill, 1);
+    hills.fillEllipse(160, 600, 1050, 380, 48);
+    hills.fillEllipse(1040, 572, 1000, 170, 48);
+    hills.fillEllipse(1700, 566, 900, 220, 48);
+    hills.fillEllipse(-620, 566, 900, 220, 48);
     for (const [x, y, s] of [[170, 120, 0.9], [560, 80, 0.7], [860, 150, 0.6], [-260, 170, 1], [1500, 190, 0.9]]) this.add.image(x, y, 'door-cloud').setScale(s).setAlpha(0.92).setDepth(Z.sky);
-    for (const [kind, x, y, s] of [['tree', 60, 548, 0.8], ['pine', 300, 536, 0.6], ['tree', 470, 540, 0.55], ['pine', -160, 560, 0.9], ['tree', 1420, 560, 0.9], ['bush', 1560, 600, 1]]) paint[kind](this, x, y, s).setDepth(Z.sky + 1);
+    for (const [picture, x, y, s, flip] of set.far) this.add.image(x, y, farKey(picture)).setOrigin(0.5, 1).setScale(0.5 * s).setFlipX(Boolean(flip)).setAlpha(0.85).setDepth(Z.sky);
+    // The middle layer, and the ground the obstacle draws on.
+    const g = this.add.graphics().setDepth(Z.sky);
+    g.fillStyle(set.mid[0], 1);
+    g.fillEllipse(260, 590, 1500, 240, 48);
+    g.fillEllipse(1250, 600, 1300, 210, 48);
+    g.fillStyle(set.mid[1], 1);
+    g.fillEllipse(-700, 610, 1500, 260, 32);
+    g.fillEllipse(2100, 610, 1500, 260, 32);
+    const trees = [['pine', -160, 560, 0.9], ['tree', 1420, 560, 0.9], ['bush', 1560, 600, 1]];
+    if (set.trees) trees.push(['tree', 60, 548, 0.8], ['pine', 300, 536, 0.6], ['tree', 470, 540, 0.55]);
+    for (const [kind, x, y, s] of trees) paint[kind](this, x, y, s).setDepth(Z.sky + 1);
     return g;
   }
 

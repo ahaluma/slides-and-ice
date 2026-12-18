@@ -343,6 +343,64 @@ export function home(scene, x, y) {
   return scene.add.container(x, y, [g]);
 }
 
+/**
+ * The playground, a dead end off the start: a striped tent with a pennant, and in front of it a
+ * round card and a square card with shapes, so it looks like a place for games, not for a task.
+ * It has no door and no lamp: it is always open.
+ */
+export function playground(scene, x, y) {
+  const g = scene.add.graphics();
+  g.fillStyle(C.hedgeDark, 1);
+  g.fillEllipse(0, -6, 216, 92, 40);
+  g.fillStyle(C.sand, 1);
+  g.fillEllipse(0, -14, 200, 80, 40);
+  shade(g, 0, 14, 80, 14, 0.18);
+  // The tent: stripes in red and cream, round at the foot.
+  const stripes = 6;
+  for (let i = 0; i < stripes; i++) {
+    const x0 = -72 + (144 * i) / stripes;
+    const x1 = -72 + (144 * (i + 1)) / stripes;
+    g.fillStyle(i % 2 ? C.cream : 0xff6f61, 1);
+    g.fillTriangle(0, -120, x0, 4, x1, 4);
+  }
+  g.fillStyle(0x7a5bd0, 1);
+  g.fillTriangle(-26, 4, 0, -56, 26, 4);
+  g.fillStyle(C.wood, 1);
+  g.fillRoundedRect(-3, -152, 6, 36, 3);
+  g.fillStyle(0xffb52e, 1);
+  g.fillTriangle(3, -152, 40, -142, 3, -132);
+  // Two cards on the sand: a round one with a star, a square one with a triangle and a dot.
+  g.fillStyle(0x12343b, 0.25);
+  g.fillCircle(-78, 24, 28);
+  g.fillStyle(0xffffff, 1);
+  g.fillCircle(-80, 20, 28);
+  g.lineStyle(3, 0x12343b, 1);
+  g.strokeCircle(-80, 20, 28);
+  starPoints(g, -80, 20, 15, 7, 0xffc21a);
+  g.fillStyle(0x12343b, 0.25);
+  g.fillRoundedRect(54, -4, 50, 56, 8);
+  g.fillStyle(0xffffff, 1);
+  g.fillRoundedRect(50, -8, 50, 56, 8);
+  g.lineStyle(3, 0x12343b, 1);
+  g.strokeRoundedRect(50, -8, 50, 56, 8);
+  g.fillStyle(0x3f8fe6, 1);
+  g.fillTriangle(62, 14, 75, -2, 88, 14);
+  g.fillStyle(0xef3b2f, 1);
+  g.fillCircle(75, 32, 9);
+  return scene.add.container(x, y, [g]);
+}
+
+function starPoints(g, x, y, outer, inner, color) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? inner : outer;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    pts.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r });
+  }
+  g.fillStyle(color, 1);
+  g.fillPoints(pts, true);
+}
+
 /** The signpost where the round starts. */
 export function signpost(scene, x, y) {
   const g = scene.add.graphics();

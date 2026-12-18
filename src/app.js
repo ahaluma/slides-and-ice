@@ -14,7 +14,7 @@ import { canSpeak } from './core/i18n.js';
 import { load, save, device, useMemoryStorage } from './core/storage.js';
 
 /** What is stored per child, each under "<name>.<profile id>". */
-const CHILD_KEYS = ['learner', 'playtime', 'backpack', 'controls', 'stages'];
+const CHILD_KEYS = ['learner', 'playtime', 'backpack', 'controls', 'stages', 'playground'];
 
 /**
  * App state: the child profiles, and for the child who is playing the learner model, the
@@ -121,6 +121,18 @@ export const app = {
   saveStageMemory(stage, memory) {
     if (!this.profile) return;
     save(this.key('stages'), { ...(load(this.key('stages'), {}) ?? {}), [stage]: memory });
+  },
+
+  /**
+   * What the playground keeps about this child: how strong the friend plays each game and level
+   * (src/playground/friend.js) and the last choice. A guest keeps it for this visit only.
+   */
+  playgroundMemory() {
+    return (this.profile && load(this.key('playground'), {})) ?? {};
+  },
+
+  savePlaygroundMemory(memory) {
+    if (this.profile) save(this.key('playground'), memory);
   },
 
   saveBackpack() {

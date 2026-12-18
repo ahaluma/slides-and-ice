@@ -52,6 +52,8 @@ export class PlaygroundScene extends Phaser.Scene {
   create() {
     this.memory = app.playgroundMemory();
     this.screen = null; // 'games' | 'who' | 'memory' | 'pairs' | 'end'
+    // The scene is the same object on every visit: without this, the way back stayed shut after the first.
+    this.leaving = false;
     this.layer = null; // everything of the screen that shows now
     this.drawRoom();
     this.child = paint.child(this, SPOT.child.x, SPOT.child.y, { scale: FIGURE, shirt: shirtColor(app.guest ? null : app.profile?.avatar) }).setDepth(5);

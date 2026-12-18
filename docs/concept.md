@@ -56,7 +56,9 @@ rows of up to five; how many cards, which amounts (never two the same) and which
 for the child and one for the friend. Every card gives ice cream, so nobody goes away empty; the
 bigger number gives the taller ice cream, so the child learns by itself which number is bigger.
 The choice is not recorded in the learner model. Then both sit on the bench beside the shop and
-eat with relish for about two seconds. No thank-you. A big "next" arrow starts a new round. When
+eat with relish for about two seconds. No thank-you. A big "next" arrow starts a new round. A sun
+on the map goes from left to right as the day's play time is used, and the map turns to evening
+light near the end, so the end never comes as a surprise ([ux-guide.md](ux-guide.md), the sun). When
 the day's play time is used up, the friend says it is very sleepy, a good-night picture fades in
 (a starry sky, the friend asleep), and a tap goes back to the start page.
 

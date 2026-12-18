@@ -47,7 +47,8 @@ src/
     director.js        plays steps strictly one after another
     i18n.js            language files and speech; voices.js picks the device voice
     amounts.js, colors.js, drop.js, tap.js, icechoice.js, backpack.js, profiles.js,
-    playtime.js, progress.js, random.js, storage.js, sfx.js
+    playtime.js, progress.js, random.js, storage.js, sfx.js,
+    daylight.js        the sun on the map: how much of the day's play time is used
   data/              content as data
     missions/          the mission template (regions, difficulty offsets, upper size by age)
     regions/           meadow and forest: look and fruit

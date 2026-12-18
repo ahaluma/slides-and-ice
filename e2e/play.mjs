@@ -75,8 +75,9 @@ async function openPage(browser, url, { viewport = { width: 1280, height: 720 },
   // is open except the harder skills behind a level-3 arrow, and a seed can bring any obstacle.
   {
     const all = Object.fromEntries(Object.keys(SKILLS).map((id) => [id, skills[id] ?? { level: 1, attempts: 0, cleanTasks: 3 }]));
-    // A child who has played a few rounds has grown its rounds to three tasks (at most what its age allows).
-    const stamina = { size: rounds >= 2 ? 3 : 1, round: null };
+    // A child who has played a few rounds has grown its rounds to the largest, four tasks (at most
+    // what its age allows: a bridge stands on the short way only there, from age 6).
+    const stamina = { size: rounds >= 2 ? 4 : 3, round: null };
     await page.evaluate(([n, s, st]) => localStorage.setItem('piko.learner.x', JSON.stringify({ version: 3, missionsCompleted: n, skills: s, history: [], stamina: st })), [rounds, all, stamina]);
   }
   await page.reload();
@@ -980,7 +981,7 @@ const magicState = (page) =>
  * through as often as the child likes: no mistake. A raw stone dropped into a hole is a mistake;
  * through the machine it comes out right and fits. The machine counts for its own skill.
  */
-async function magicMachine(browser, url, { level = 1, age = 5, shots = 'magic' } = {}) {
+async function magicMachine(browser, url, { level = 1, age = 6, shots = 'magic' } = {}) {
   const skills = { count: { level: 2, attempts: 6 }, shapes: { level: 2, attempts: 8, review: { level: 1, step: 0, due: 99999 } }, transform: { level, attempts: 6 } };
   const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age });
   await tap('.player');
@@ -1096,7 +1097,7 @@ async function minusChecks(page, scene, shots) {
  */
 async function plusPlanks(browser, url) {
   const skills = { count: { level: 2, attempts: 6 }, 'number-sequence': { level: 2, attempts: 8, review: { level: 1, step: 0, due: 99999 } }, transform: { level: 1, attempts: 6 } };
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 5 });
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 6 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   await walkToBridge(page, 'planks', 'number-row', true);
@@ -1158,7 +1159,7 @@ async function minusLift(browser, url) {
 
 async function minusStairs(browser, url) {
   const skills = { count: { level: 2, attempts: 6 }, 'order-size': { level: 2, attempts: 8, review: { level: 1, step: 0, due: 99999 } }, transform: { level: 1, attempts: 6 } };
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 5 });
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 6 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   await walkToBridge(page, 'stairs', 'order-size', true);
@@ -1311,7 +1312,7 @@ async function playBalls(page) {
  */
 async function ballBridge(browser, url) {
   const skill = (level) => ({ level, attempts: 6, successes: 6, recent: [], fails: 0, eased: false, review: null });
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 5, skills: { count: skill(2), 'compare-sets': skill(3) } }); // chance needs comparing at level 3
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 6, skills: { count: skill(2), 'compare-sets': skill(3) } }); // chance needs comparing at level 3
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const bridge = await walkToBridge(page, 'balls', 'chance');
@@ -1504,14 +1505,13 @@ async function seesawBridge(browser, url) {
 
 /** A big round with detours and a bridge: every tap leads on, the camera keeps the child in view. */
 async function bigRoundOnTheMap(browser, url) {
-  // Age 5: a round of three tasks, which always has at least 8 places. At 4 the age allows only
-  // two tasks, and a round of two has 7 places in about one round of five.
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 5 });
+  // Age 6: the largest round, four tasks, with a bridge where one fits the child.
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 6 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const { size, places } = await page.evaluate(() => { const m = globalThis.__piko.game.scene.getScene('Map').mission; return { size: m.size, places: m.nodes.length }; });
-  // Every village is closed: three tasks on the short way, four with a bridge.
-  check((size === 3 || size === 4) && places >= 8, `a child of 5 with 12 rounds gets a big round (${size} tasks, ${places} places)`);
+  // Every village is closed: the largest round has four tasks on the short way.
+  check(size === 4 && places >= 8, `a child of 6 with 12 rounds gets the largest round (${size} tasks, ${places} places)`);
   const taps = await playHome(page, 'big round');
   check(taps >= 2, `a big round needs several taps (${taps})`);
   const seen = await page.evaluate(() => {

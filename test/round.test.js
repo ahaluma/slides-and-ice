@@ -11,11 +11,13 @@ const learnerAt = (missions) => {
   const l = createLearner(skills);
   l.missionsCompleted = missions;
   l.skills.count.level = 2;
+  // The largest round from the third on: a bridge stands on the short way only there.
+  l.stamina.size = 4;
   return l;
 };
 const mission = (missions, seed, want = () => true) => {
   for (let s = seed; s < seed + 500; s++) {
-    const m = generateMission({ template, regions, learner: learnerAt(missions), catalog, skills, seed: s, age: 4, day: DAY });
+    const m = generateMission({ template, regions, learner: learnerAt(missions), catalog, skills, seed: s, age: 6, day: DAY });
     if (want(m)) return m;
   }
   throw new Error('no such mission');

@@ -22,7 +22,7 @@ const DAY = dayNumber(new Date(2026, 0, 10));
 const gen = (learner, seed = 1, age, day = DAY) => generateMission({ template, regions, learner, catalog, skills, seed, age, day });
 
 // The round size is measured in play (stamina.js); here it is set as a child of that experience would have it.
-const learnerAt = (missions, levels = {}, size = missions >= 10 ? 3 : missions >= 4 ? 2 : 1) => {
+const learnerAt = (missions, levels = {}, size = missions >= 10 ? 4 : 3) => {
   const l = createLearner(skills);
   l.missionsCompleted = missions;
   l.stamina.size = size;
@@ -31,9 +31,9 @@ const learnerAt = (missions, levels = {}, size = missions >= 10 ? 3 : missions >
 };
 /**
  * Every village is closed, so the short way always holds the first village, the island and the
- * last village: three tasks; four with a bridge to the island, or in the largest round.
+ * last village: three tasks; four in the largest round (a bridge to the island, or two automats on it).
  */
-const expectedSize = (m, planned) => (planned >= RING_MAX || m.edges.some((e) => e.type === 'bridge') ? 4 : 3);
+const expectedSize = (m, planned) => (planned >= RING_MAX ? 4 : 3);
 const many = (fn, n = 200) => {
   for (let seed = 0; seed < n; seed++) fn(seed);
 };
@@ -57,9 +57,13 @@ describe('mission generator', () => {
       for (const age of [4, 5, 6, undefined])
         many((seed) => {
           const m = gen(learnerAt(5, {}, size), seed, age);
-          expect(m.size, `size ${size}, age ${age}`).toBe(expectedSize(m, Math.min(size, maxSize(template, age))));
+          const planned = Math.max(3, Math.min(size, maxSize(template, age)));
+          expect(m.size, `size ${size}, age ${age}`).toBe(expectedSize(m, planned));
+          // A round is never bigger than planned: below the largest size, no bridge on the short way.
+          if (planned < RING_MAX) expect(m.edges.some((e) => e.type === 'bridge')).toBe(false);
         }, 10);
-    expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([2, 3, 4]);
+    // The game is for children from 5: the smallest round (3) for them, the largest (4) from 6.
+    expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([3, 3, 4]);
     // The first rounds are the smallest, whatever the size.
     many((seed) => expect(gen(learnerAt(1, {}, 4), seed, 6).size).toBe(3), 10);
     // Every round splits: over the island, or round either side of the ring.
@@ -119,7 +123,7 @@ describe('mission generator', () => {
   it('every round is valid when one skill is at its top level and another is new', () => {
     for (const age of [4, 6])
       many((seed) => {
-        const l = learnerAt(10, { count: 5 });
+        const l = learnerAt(10, { count: 5 }, 3);
         l.skills.count.attempts = 5;
         const m = gen(l, seed, age);
         expect(m.size).toBe(expectedSize(m, Math.min(3, maxSize(template, age))));
@@ -406,7 +410,7 @@ describe('the magic machine on the stone bridge', () => {
   });
 
   it('comes at a level of the stone bridge the child has learned, as the short, harder way', () => {
-    const found = machineTasks(withShapes(2, { level: 1, step: 0, due: DAY + 2 }), 5);
+    const found = machineTasks(withShapes(2, { level: 1, step: 0, due: DAY + 2 }), 6);
     expect(found.length).toBeGreaterThan(0);
     for (const t of found) {
       expect(t).toMatchObject({ obstacle: 'stones', skill: 'shapes', difficulty: 1, role: 'stretch', machine: { kind: 'magic', level: 1 } });
@@ -417,7 +421,8 @@ describe('the magic machine on the stone bridge', () => {
   it('two machines one behind the other at level 3 of the machine, whatever the age', () => {
     const l = withShapes(3, { level: 2, step: 0, due: DAY + 2 });
     l.skills.transform.level = 3;
-    for (const age of [4, 6]) {
+    // Bridges stand on the short way only in the largest round (from age 6); the age plays no other part.
+    for (const age of [6, undefined]) {
       const found = machineTasks(l, age);
       expect(found.length).toBeGreaterThan(0);
       expect(found.every((t) => t.machine.level === 3 && t.params.machine.rules.length === 2)).toBe(true);
@@ -427,9 +432,9 @@ describe('the magic machine on the stone bridge', () => {
   it('after the machine failed twice today, the bridge comes without it for the rest of the day', () => {
     const l = withShapes(2, { level: 1, step: 0, due: DAY + 2 });
     l.history.push(...[1, 2].map(() => ({ skill: 'transform', solved: false, maxHelp: 4, day: DAY })));
-    expect(machineTasks(l, 5)).toEqual([]);
+    expect(machineTasks(l, 6)).toEqual([]);
     for (const r of l.history) r.day = DAY - 1;
-    expect(machineTasks(l, 5).length).toBeGreaterThan(0);
+    expect(machineTasks(l, 6).length).toBeGreaterThan(0);
   });
 });
 
@@ -451,7 +456,7 @@ describe('the minus-1 machine at the stairs and the lift', () => {
   };
 
   it('comes at a level of the stairs the child has learned, always as one machine, whatever the age', () => {
-    const found = minusTasks(withStairs(), 4);
+    const found = minusTasks(withStairs(), 6);
     expect(found.length).toBeGreaterThan(0);
     for (const t of found) {
       expect(t).toMatchObject({ obstacle: 'stairs', skill: 'order-size', difficulty: 1, role: 'stretch', machine: { kind: 'minus', level: 1 } });

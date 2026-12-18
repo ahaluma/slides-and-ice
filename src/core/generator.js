@@ -1,7 +1,7 @@
 import { createRng } from './random.js';
 import { levelOf, isEased, dueReviews, dayNumber } from './learner.js';
 import { openSkills, isSkillOpen, focusSkills, depthOf, FOCUS, hasReached, SHOWN } from './skills.js';
-import { roundSize } from './stamina.js';
+import { roundSize, MIN_SIZE } from './stamina.js';
 import { magicLevel, machineOpen, machineLevels } from '../machines/magic/logic.js';
 import { HELP } from './help.js';
 import { solvableTask } from './witness.js';
@@ -31,10 +31,10 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   `bridge` is an edge that is one obstacle. Every obstacle carries one task and has a slide
  *   behind it.
  * - **Size.** The shortest way home always passes the first village, the island and the last
- *   village: three tasks. How big a round may be is measured in play (stamina.js) and capped by
- *   the age; at size 4 (`RING_MAX`) the short way always holds a second task (a bridge to the
- *   island, or two automats on the island); in a smaller round a bridge may come by chance (then
- *   four tasks too). The first rounds (`choiceFrom`) have no bridge: three tasks.
+ *   village: three tasks (`MIN_SIZE`). How big a round may be is measured in play (stamina.js)
+ *   and capped by the age; at size 4 (`RING_MAX`) the short way holds a second task (a bridge to
+ *   the island, or two automats on the island); at size 3 it has no bridge, so a round is never
+ *   bigger than planned. The first rounds (`choiceFrom`) have size 3.
  * - **Size = tasks on the shortest way.** How big a round is, is the least number of tasks the
  *   child must solve on the way to the goal (`minTasks`), not the number of paths.
  * - **Short is a stretch, long is easy.** The short way over the island has one task that is a
@@ -70,7 +70,7 @@ export function generateMission({ template, regions, learner, catalog: all, skil
   const regionId = rng.pick(template.regions);
   const region = regions[regionId];
   const first = learner.missionsCompleted < (template.choiceFrom ?? 0);
-  const size = first ? 1 : planSize(template, learner, age);
+  const size = first ? MIN_SIZE : planSize(template, learner, age);
 
   for (let attempt = 0; attempt < 60; attempt++) {
     const mission = build({ size, first, template, region, regionId, learner, catalog, skills, rng, seed, day, focus });
@@ -79,7 +79,7 @@ export function generateMission({ template, regions, learner, catalog: all, skil
   // Extremely unlikely: fall back to the smallest round, checked like every other.
   let small = null;
   for (let attempt = 0; attempt < 60; attempt++) {
-    small = build({ size: 1, first: true, template, region, regionId, learner, catalog, skills, rng, seed, day, focus });
+    small = build({ size: MIN_SIZE, first: true, template, region, regionId, learner, catalog, skills, rng, seed, day, focus });
     if (validateMission(small).length === 0) break;
   }
   return small;
@@ -322,15 +322,13 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // ----- every village holds a task: every door is closed -----
   const give = (key, role) => at[key].obstacles.push(makeObstacle('node', at[key].id, role));
   let bridge = null; // the spoke that is a bridge, and the role of its obstacle
-  // The short way's stretch task is in the island's village, or on a bridge to the island (then
-  // the island's village is at the child's level, and the short way holds four tasks). The
-  // largest round always has two tasks on the short way: the bridge and the island, or, where
-  // no bridge fits the child, two automats in the island's village.
-  const big = size >= RING_MAX;
-  const kinds = [];
-  if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
-  if (skillsFor('node', 'stretch').length) kinds.push('village');
-  const withBridge = kinds.includes('bridge') && !first && (big || rng.pick(kinds) === 'bridge');
+  // The short way's stretch task is in the island's village, or, in the largest round, on a
+  // bridge to the island (then the island's village is at the child's level, and the short way
+  // holds four tasks). The largest round always has two tasks on the short way: the bridge and
+  // the island, or, where no bridge fits the child, two automats in the island's village. A
+  // smaller round has no bridge on the short way: it is never bigger than planned.
+  const big = size >= RING_MAX && !first;
+  const withBridge = big && skillsFor('bridge', 'stretch').length > 0;
   const short = withBridge ? 'bridge' : 'h';
   give('r0', 'village');
   // A bridge on the right spoke lies between the island and the fork, clear of the playground.

@@ -18,6 +18,7 @@
  * stone bridge, the building-plan bridge, the ball bridge, the stairs bridge and the board bridge.
  */
 import { existsSync } from 'node:fs';
+import { cpus, totalmem } from 'node:os';
 import { preview } from 'vite';
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
@@ -98,6 +99,7 @@ async function waitFor(page, fn, what, timeout = 20000) {
         scenes: g?.scene.getScenes(true).map((x) => x.scene.key),
         canvas: g ? [g.canvas.width, g.canvas.height, Math.round(g.scale.displaySize.width)] : null,
         paused: g?.isPaused,
+        fps: g ? Math.round(g.loop.actualFps) : null, // far under 60: the machine cannot keep up
         body: document.body.className,
         said: window.__said,
       });
@@ -225,7 +227,7 @@ async function animalCorners(browser, url) {
 
 /**
  * The sun shows the day's play time: late in the play time it stands on the right, orange, the
- * map has its evening light, and the sun lies under every village. (A guest sees no sun:
+ * map has its evening light, and the sun stands in the sky of the horizon. (A guest sees no sun:
  * parentsTryTheGame.)
  */
 async function sunSets(browser, url) {
@@ -241,12 +243,13 @@ async function sunSets(browser, url) {
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Map').sunSpot, 'the sun is drawn');
   const sky = await page.evaluate(() => {
     const s = globalThis.__piko.game.scene.getScene('Map');
-    return { x: s.sunSpot.x, width: s.scale.width, color: s.sunColor, light: s.evening.fillColor, under: s.children.list.filter((o) => o !== s.sun && o.depth <= s.sun.depth).map((o) => o.depth) };
+    return { x: s.sunSpot.x, width: s.scale.width, color: s.sunColor, light: s.evening.fillColor, inSky: s.horizonCam.worldView.contains(s.sun.x, s.sun.y), onMap: s.cameras.main.worldView.contains(s.sun.x, s.sun.y), skyLight: s.eveningSky.fillColor };
   });
   check(sky.x > sky.width / 2, `late in the play time the sun stands on the right (${sky.x} of ${sky.width})`);
   check(sky.color !== 0xffd54f && sky.light !== 0xffffff, `the evening has come: an orange sun and a warm light (${sky.color.toString(16)}, ${sky.light.toString(16)})`);
-  // Only the ground lies under the sun: the meadow and the baked picture of ways and rivers.
-  check(sky.under.length <= 2, `the sun lies under every village, tree and figure (${sky.under})`);
+  // The sun stands in the sky of the horizon, at the top of the screen, and nowhere on the map.
+  check(sky.inSky && !sky.onMap, 'the sun stands in the sky of the horizon, so it hides no place');
+  check(sky.skyLight === sky.light, 'the horizon has the same evening light as the map');
   await shot(page, 'sun-1-evening');
   await finish(page, errors);
 }
@@ -2795,8 +2798,14 @@ const plugsState = (page) => sceneState(page, 'Plugs', (s) => ({ links: s.plugs.
 async function plugAll(page) {
   const p = (await plugsState(page)).params;
   for (let i = 0; i < p.left.length; i++) {
-    await dragTo(page, 'Plugs', `plug${i}`, `card${p.answer[i]}`);
-    await page.waitForTimeout(250);
+    // On a busy machine a drag can come while the plug before it still moves, and is lost; then
+    // the door never opens and the friend takes over. So each plug is put in until it holds.
+    for (let tries = 0; tries < 4; tries++) {
+      const now = await plugsState(page);
+      if (now.open || now.links[i] === p.answer[i]) break;
+      await dragTo(page, 'Plugs', `plug${i}`, `card${p.answer[i]}`);
+      await page.waitForTimeout(250 + tries * 400);
+    }
   }
 }
 
@@ -3442,9 +3451,12 @@ for (const name of byLength) {
 // Lanes go round the shares, so each share gets `lanes` of them.
 const mine = load.filter((_, i) => i % parts === part - 1).map((l) => l.names.filter((name) => !only.length || only.includes(name)));
 
+// What the machine is, so a slow run can be told from a broken game.
+console.log(`machine: ${cpus().length} x ${cpus()[0]?.model ?? '?'}, ${Math.round(totalmem() / 2 ** 30)} GB`);
 const server = await preview({ preview: { port: 4179, strictPort: false }, logLevel: 'error' });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+console.log(`browser: ${browser.version()}`);
 let failed = 0;
 let count = 0;
 // Without SHARD and PARALLEL everything plays one after another, as before.
@@ -3453,12 +3465,22 @@ await Promise.all(
     for (const name of names) {
       const t0 = Date.now();
       count += 1;
+      // A scenario that fails never reaches its own `page.close()`. Its game would go on drawing
+      // for the rest of the share and slow every scenario after it, so one failure became many:
+      // whatever a scenario opened is closed here, however it ended.
+      const opened = [];
+      const own = {
+        newPage: async (...args) => (opened.push(await browser.newPage(...args)), opened.at(-1)),
+        newContext: async (...args) => (opened.push(await browser.newContext(...args)), opened.at(-1)),
+      };
       try {
-        await scenarios[name](browser, url);
+        await scenarios[name](own, url);
         console.log(`ok    ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
       } catch (e) {
         failed += 1;
-        console.error(`FAIL  ${name}: ${e.message}`);
+        console.error(`FAIL  ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s): ${e.message}`);
+      } finally {
+        for (const o of opened) await o.close().catch(() => {});
       }
     }
   }),

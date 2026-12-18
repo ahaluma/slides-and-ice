@@ -15,7 +15,7 @@ import { iceTextures, ICE, ICE_SIZE } from '../view/iceart.js';
 import { CLOSE_UPS } from './closeups.js';
 import { CORNER, CORNERS, cornersOf, sceneryOf, animalsOf } from '../core/corners.js';
 import { SCENERY, sceneryKey } from '../view/sceneryart.js';
-import { sunOf } from '../core/daylight.js';
+import { sunOf, SUN } from '../core/daylight.js';
 
 const WALK = 300; // pixels per second on the map
 const RUN = 430;
@@ -31,10 +31,21 @@ const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size 
 // The far horizon at the top of the screen: a strip of sky with far hills, and the rainbow
 // rising behind them. It is drawn far outside the map (`at`) and shown by a camera of its own.
 // `height`: the strip as drawn; on the screen it takes `part` of the height, between `min` and `max` pixels.
-const HORIZON = { at: { x: -60000, y: -60000 }, height: 104, part: 0.145, min: 54, max: 112, rainbow: { x: -170, radius: 250, top: 8 } };
+const HORIZON = {
+  at: { x: -60000, y: -60000 },
+  height: 104,
+  part: 0.145,
+  min: 54,
+  max: 112,
+  rainbow: { x: -170, radius: 250, top: 8 },
+  // The sun (core/daylight.js) goes through this sky: how high its middle stands when it rises
+  // and sets (half behind the far hills), and at noon.
+  sun: { low: 74, high: 32 },
+  z: { sky: 0, rainbow: 1, sun: 2, hills: 3, light: 4 }, // back to front
+};
 const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near it with one hop, then rests
-// The evening light lies over the whole map; the sun lies on the ground, under every village, tree
-// and figure, so it never hides a place. How often both are measured (ms).
+// The evening light lies over the whole map; the sun stands in the horizon's sky, so it never
+// hides a place. How often both are measured (ms).
 const SKY = { light: 1e6, every: 1000 };
 const BLINK = { times: 3, duration: 380, glow: 0.7, swell: 1.07 }; // how the shop lights up at the start
 
@@ -189,13 +200,13 @@ export class MapScene extends Phaser.Scene {
   drawHorizon() {
     const { at, height, rainbow } = HORIZON;
     const far = 4000; // wider than any screen
-    const g = this.add.graphics().setPosition(at.x, at.y);
+    const g = this.add.graphics().setPosition(at.x, at.y).setDepth(HORIZON.z.sky);
     g.fillGradientStyle(0x8fd3f4, 0x8fd3f4, 0xe4f6fb, 0xe4f6fb, 1);
     g.fillRect(-far, -200, 2 * far, height + 200 - 14);
     // The rainbow's bow: its middle lies far below the hills, so the feet are never seen.
     const scale = rainbow.radius / 300;
-    this.rainbow = this.add.image(at.x + rainbow.x, at.y + rainbow.top + (SCENERY.rainbow.height - 20) * scale, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale(HALF * scale);
-    const hills = this.add.graphics().setPosition(at.x, at.y);
+    this.rainbow = this.add.image(at.x + rainbow.x, at.y + rainbow.top + (SCENERY.rainbow.height - 20) * scale, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale(HALF * scale).setDepth(HORIZON.z.rainbow);
+    const hills = this.add.graphics().setPosition(at.x, at.y).setDepth(HORIZON.z.hills);
     // Far hills, pale and bluish; then the last hills of the meadow, in the meadow's own green.
     hills.fillStyle(0xc6e9cc, 1);
     for (let x = -far; x < far; x += 330) hills.fillEllipse(x + ((x / 330) % 2 ? 40 : 0), height + 6, 520, 64 + (Math.abs(x / 330) % 3) * 12, 40);
@@ -213,6 +224,7 @@ export class MapScene extends Phaser.Scene {
     this.horizonCam.setViewport(0, 0, this.scale.width, h);
     this.horizonCam.setZoom(h / HORIZON.height);
     this.horizonCam.centerOn(HORIZON.at.x, HORIZON.at.y + HORIZON.height / 2);
+    this.placeSun();
   }
 
   /** The ice-cream shop, the goal of the round: a cottage, a little bigger than a village. */
@@ -294,17 +306,22 @@ export class MapScene extends Phaser.Scene {
   // ---------- the sun: the day's play time (core/daylight.js) ----------
 
   /**
-   * The sun stands at the top of the screen and goes from left to right as the day's play time
-   * is used; near the end it turns orange and the map takes on a warm evening light. A guest and
-   * a parent practising have no play time and see no sun.
+   * The sun goes through the sky of the horizon from left to right as the day's play time is
+   * used: it rises behind the far hills, stands high at noon and sinks behind the hills again.
+   * Near the end it turns orange, and the map and the horizon take on a warm evening light. A
+   * guest and a parent practising have no play time and see no sun.
    */
   drawSky() {
     this.sun = null;
     if (app.dayPart() == null) return;
     const frame = frameOf(this.mission);
-    // The evening light: the whole map is multiplied with a warm colour (white changes nothing).
+    const { at, height, z } = HORIZON;
+    // The evening light: the whole map is multiplied with a warm colour (white changes nothing),
+    // and the horizon with it.
     this.evening = this.add.rectangle(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000, 0xffffff).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(SKY.light);
-    this.sun = this.add.graphics().setDepth(GROUND + 2);
+    this.eveningSky = this.add.rectangle(at.x - 4000, at.y - 200, 8000, height + 400, 0xffffff).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(z.light);
+    // In the horizon's sky: in front of the rainbow, behind the hills.
+    this.sun = this.add.graphics().setDepth(z.sun);
     this.skyAt = -Infinity;
     this.sunColor = null;
     this.measureSky();
@@ -314,6 +331,8 @@ export class MapScene extends Phaser.Scene {
     const sun = sunOf(app.dayPart() ?? 0, this.scale.width);
     this.sunSpot = sun;
     this.evening.setFillStyle(sun.light);
+    this.eveningSky.setFillStyle(sun.light);
+    this.placeSun();
     if (sun.sun === this.sunColor) return;
     this.sunColor = sun.sun;
     const g = this.sun.clear();
@@ -333,16 +352,21 @@ export class MapScene extends Phaser.Scene {
     g.fillCircle(-sun.r * 0.3, -sun.r * 0.3, sun.r * 0.35);
   }
 
+  /**
+   * The sun in the horizon's sky: as far from the left edge of the screen as core/daylight.js
+   * says, and as high between the hills and the top as its height there says.
+   */
+  placeSun() {
+    if (!this.sun || !this.sunSpot || !this.horizonCam) return;
+    const { at, sun } = HORIZON;
+    const up = (SUN.low - this.sunSpot.y) / (SUN.low - SUN.high); // 0 at rising and setting, 1 at noon
+    this.sun.setPosition(at.x + (this.sunSpot.x - this.scale.width / 2) / this.horizonCam.zoom, at.y + sun.low - (sun.low - sun.high) * up);
+  }
+
   update(time) {
-    if (!this.sun) return;
-    if (time - this.skyAt >= SKY.every) {
-      this.skyAt = time;
-      this.measureSky();
-    }
-    // The sun keeps its place and size on the screen while the camera follows the child.
-    const cam = this.cameras.main;
-    const at = cam.getWorldPoint(this.sunSpot.x, this.sunSpot.y);
-    this.sun.setPosition(at.x, at.y).setScale(1 / cam.zoom);
+    if (!this.sun || time - this.skyAt < SKY.every) return;
+    this.skyAt = time;
+    this.measureSky();
   }
 
   // ---------- the start ----------

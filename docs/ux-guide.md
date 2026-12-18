@@ -112,6 +112,26 @@ at what moves, has a face or is bright, and finds the way by landmarks, not by l
 
 *(Tests: `corners.test.js`; the play test `animalCorners`.)*
 
+### The sun: the day's play time
+
+Children of 4 to 6 cannot read a clock, and stopping is hard when it comes as a surprise. So the
+map shows the day's play time as a sun (`src/core/daylight.js`):
+
+- **It rises at the top left and goes down at the top right.** At the start of the day's play it
+  stands low on the left, in the middle of the play time it stands highest, and when the minutes
+  are used up it stands low on the right, left of the Home button.
+- **In the last quarter the evening comes:** the sun turns orange and the whole map takes on a
+  soft, warm light (the map is multiplied with a warm colour, so every colour keeps its place
+  apart from the others). The round that ends then ends with the friend's sleepy line and the
+  good-night picture, as before.
+- **It is no timer:** only on the map, never in a close-up or on a stage; it moves too slowly
+  to watch, has no face, cannot be tapped, and lies on the ground under every village, tree and
+  figure, so it never hides a place.
+- **No sun without play time:** a guest and a parent practising one obstacle see none. After
+  "play once more" the sun stays low on the right, in the evening light.
+
+*(Tests: `daylight.test.js`.)*
+
 
 ## 3. Controls
 

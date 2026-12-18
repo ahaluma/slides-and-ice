@@ -7,7 +7,8 @@ import { migrateLearner, recordTask, completeMission } from './core/learner.js';
 import { createBackpack } from './core/backpack.js';
 import { createControls, recordControl, needsGuide } from './core/controls.js';
 import { initialLearner, newProfile, friendOf } from './core/profiles.js';
-import { addSeconds, isTimeUp, allowExtraRound, startRound } from './core/playtime.js';
+import { addSeconds, isTimeUp, allowExtraRound, startRound, secondsToday } from './core/playtime.js';
+import { dayPart } from './core/daylight.js';
 import { randomSeed } from './core/random.js';
 import { beginRound, endRound, playing } from './core/stamina.js';
 import { canSpeak } from './core/i18n.js';
@@ -172,6 +173,15 @@ export const app = {
 
   timeUp() {
     return !this.guest && isTimeUp(this.playtime, this.profile.dailyMinutes);
+  },
+
+  /**
+   * How much of today's play time is used (0 to 1), for the sun on the map (core/daylight.js).
+   * A guest and a parent practising one obstacle have no play time, so no sun: null.
+   */
+  dayPart() {
+    if (this.guest || this.practice || !this.profile) return null;
+    return dayPart(secondsToday(this.playtime), this.profile.dailyMinutes);
   },
 
   /** A task is finished: the learner model gets what the child did, and it is kept on the device right away. */

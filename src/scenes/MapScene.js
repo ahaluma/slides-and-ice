@@ -15,6 +15,7 @@ import { iceTextures, ICE, ICE_SIZE } from '../view/iceart.js';
 import { CLOSE_UPS } from './closeups.js';
 import { CORNER, CORNERS, cornersOf, sceneryOf, animalsOf } from '../core/corners.js';
 import { SCENERY, sceneryKey } from '../view/sceneryart.js';
+import { sunOf } from '../core/daylight.js';
 
 const WALK = 300; // pixels per second on the map
 const RUN = 430;
@@ -29,6 +30,9 @@ const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village,
 const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size (see makeTextures)
 const RAINBOW = { up: 30, scale: 0.72 }; // the rainbow over the shop: how far its feet stand behind the shop, and its size
 const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near it with one hop, then rests
+// The evening light lies over the whole map; the sun lies on the ground, under every village, tree
+// and figure, so it never hides a place. How often both are measured (ms).
+const SKY = { light: 1e6, every: 1000 };
 const BLINK = { times: 3, duration: 380, glow: 0.7, swell: 1.07 }; // how the shop lights up at the start
 
 
@@ -62,6 +66,7 @@ export class MapScene extends Phaser.Scene {
     this.drawWorld();
     this.placeFigures();
     this.fitCamera();
+    this.drawSky();
     this.scale.on('resize', this.fitCamera, this);
     this.closing = false;
     this.events.once('shutdown', () => {
@@ -243,6 +248,60 @@ export class MapScene extends Phaser.Scene {
       cam.stopFollow();
       cam.centerOn(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
     }
+  }
+
+  // ---------- the sun: the day's play time (core/daylight.js) ----------
+
+  /**
+   * The sun stands at the top of the screen and goes from left to right as the day's play time
+   * is used; near the end it turns orange and the map takes on a warm evening light. A guest and
+   * a parent practising have no play time and see no sun.
+   */
+  drawSky() {
+    this.sun = null;
+    if (app.dayPart() == null) return;
+    const frame = frameOf(this.mission);
+    // The evening light: the whole map is multiplied with a warm colour (white changes nothing).
+    this.evening = this.add.rectangle(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000, 0xffffff).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(SKY.light);
+    this.sun = this.add.graphics().setDepth(GROUND + 2);
+    this.skyAt = -Infinity;
+    this.sunColor = null;
+    this.measureSky();
+  }
+
+  measureSky() {
+    const sun = sunOf(app.dayPart() ?? 0, this.scale.width);
+    this.sunSpot = sun;
+    this.evening.setFillStyle(sun.light);
+    if (sun.sun === this.sunColor) return;
+    this.sunColor = sun.sun;
+    const g = this.sun.clear();
+    // A soft halo, short round rays, the disc: no face, so it never asks for the eye.
+    for (let i = 3; i >= 1; i--) {
+      g.fillStyle(sun.sun, 0.12);
+      g.fillCircle(0, 0, sun.r + 8 * i);
+    }
+    g.lineStyle(6, sun.sun, 0.9);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      g.lineBetween(Math.cos(a) * (sun.r + 8), Math.sin(a) * (sun.r + 8), Math.cos(a) * (sun.r + 17), Math.sin(a) * (sun.r + 17));
+    }
+    g.fillStyle(sun.sun, 1);
+    g.fillCircle(0, 0, sun.r);
+    g.fillStyle(0xffffff, 0.35);
+    g.fillCircle(-sun.r * 0.3, -sun.r * 0.3, sun.r * 0.35);
+  }
+
+  update(time) {
+    if (!this.sun) return;
+    if (time - this.skyAt >= SKY.every) {
+      this.skyAt = time;
+      this.measureSky();
+    }
+    // The sun keeps its place and size on the screen while the camera follows the child.
+    const cam = this.cameras.main;
+    const at = cam.getWorldPoint(this.sunSpot.x, this.sunSpot.y);
+    this.sun.setPosition(at.x, at.y).setScale(1 / cam.zoom);
   }
 
   // ---------- the start ----------

@@ -223,6 +223,34 @@ async function animalCorners(browser, url) {
 }
 
 /**
+ * The sun shows the day's play time: late in the play time it stands on the right, orange, the
+ * map has its evening light, and the sun lies under every village. (A guest sees no sun:
+ * parentsTryTheGame.)
+ */
+async function sunSets(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  // 54 of the child's 60 minutes are used today.
+  await page.evaluate(() => {
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('piko.playtime.x', JSON.stringify({ days: { [day]: 54 * 60 } }));
+  });
+  await page.click('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Map').sunSpot, 'the sun is drawn');
+  const sky = await page.evaluate(() => {
+    const s = globalThis.__piko.game.scene.getScene('Map');
+    return { x: s.sunSpot.x, width: s.scale.width, color: s.sunColor, light: s.evening.fillColor, under: s.children.list.filter((o) => o !== s.sun && o.depth <= s.sun.depth).map((o) => o.depth) };
+  });
+  check(sky.x > sky.width / 2, `late in the play time the sun stands on the right (${sky.x} of ${sky.width})`);
+  check(sky.color !== 0xffd54f && sky.light !== 0xffffff, `the evening has come: an orange sun and a warm light (${sky.color.toString(16)}, ${sky.light.toString(16)})`);
+  // Only the ground lies under the sun: the meadow and the baked picture of ways and rivers.
+  check(sky.under.length <= 2, `the sun lies under every village, tree and figure (${sky.under})`);
+  await shot(page, 'sun-1-evening');
+  await finish(page, errors);
+}
+
+/**
  * The way back answers a child's tap, even a slow one that rolls a little or ends beside it, and
  * sinks at once when touched; a thumb that rests on it while holding the phone does nothing.
  */
@@ -426,6 +454,7 @@ async function parentsTryTheGame(browser, url) {
   check((await page.textContent('#parents')).includes('Mia'), 'the parent area lists the child');
   await page.click('text=▶');
   await waitFor(page, gameShows, 'the game shows for a guest');
+  check(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').sun === null), 'a guest has no play time and sees no sun');
   await tapHome(page, false);
   await waitFor(page, () => document.body.className.includes('mode-page') && !document.getElementById('parents').hidden, 'back in the parent area');
   check(!(await page.evaluate(() => Object.keys(localStorage).some((k) => k.includes('guest')))), 'a guest leaves nothing on the device');
@@ -3379,7 +3408,7 @@ async function playground(browser, url) {
 // share the scenarios by these times, so that all of them are done at about the same moment.
 // A new scenario without a time counts as a minute; add its time here once it has run.
 const SECONDS = {
-  playground: 100, animalCorners: 15, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
+  playground: 100, animalCorners: 15, sunSets: 3, cookieStation: 15, fiveFriendsHint: 60, otherStages: 200,
   stationProbes: 60, offlineAfterFirstVisit: 3,
   startAndComeBack: 7, turnThePhone: 6, parentsTryTheGame: 5, parentsPractiseOne: 4,
   firstRoundOnTheMap: 265, bigRoundOnTheMap: 74, pikoHelpsAtTheDoor: 77, pikoHelpsAfterAPause: 24, ballsAlreadyInside: 46, anotherWay: 63,
@@ -3389,7 +3418,7 @@ const SECONDS = {
   gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 137, funnelsFive: 30,
   plankBridge: 108, numberBridge: 68, seesawBridge: 77, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
 };
-const scenarios = { animalCorners, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
+const scenarios = { animalCorners, sunSets, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
 // `node e2e/play.mjs <name> ...` plays only the scenarios named.
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !scenarios[name]);

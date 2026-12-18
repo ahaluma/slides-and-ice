@@ -498,3 +498,30 @@ describe('a varied short way', () => {
     }, 40);
   });
 });
+
+describe('the focus of villages and bridges', () => {
+  it('a skill with only bridges takes no village its place in the focus', () => {
+    // Sort learned: one-to-one, subitize (villages) and pattern, order-size, shapes (bridges) open.
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    // The first village is made first: before, its focus was one-to-one alone (the other two focus
+    // skills have only bridges); now the villages' own focus brings it more than one skill.
+    const first = new Set();
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 5, day: DAY });
+      const village = m.edges.find((e) => e.from === m.start).to;
+      first.add(Object.values(m.tasks).find((t) => t.at === village).skill);
+      const villages = Object.values(m.tasks).filter((t) => t.role !== 'easy');
+      expect(new Set(villages.map((t) => t.skill)).size, villages.map((t) => t.skill).join(',')).toBe(villages.length);
+    }, 40);
+    expect(first.size).toBeGreaterThan(1);
+    // In the largest round the bridge takes a skill of the bridges' focus.
+    l.stamina.size = 4;
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 6, day: DAY });
+      const bridge = m.edges.find((e) => e.type === 'bridge');
+      expect(['pattern', 'order-size', 'shapes']).toContain(m.tasks[bridge.obstacle.taskId].skill);
+    }, 40);
+  });
+});

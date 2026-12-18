@@ -52,7 +52,8 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   the child's level takes the place, if one brings a new automat.
  * - **Only open skills, and few at once.** A task trains a skill the child can meet now: one
  *   whose prerequisites in the skill tree the child has shown (see skills.js). Villages and short
- *   routes take the few skills the child is working on now (`focusSkills`); only where none of
+ *   routes take the few skills the child is working on now (`focusSkills`, chosen apart for the
+ *   villages and for the bridges, from the skills each can bring); only where none of
  *   them has an obstacle, any open skill. Detours take any open skill, preferably one already
  *   played. The age plays no part in which skill or level comes; `age` sets only the size.
  * - **Learned things come back.** A level that is due again (see learner.js) is asked on an
@@ -143,8 +144,11 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     return n;
   };
   const open = openSkills(skills, learner);
-  const focus = focusSkills(skills, learner, open, focusSize);
   const playable = (list, at) => list.filter((s) => catalog.taskTypesFor(s, at).length);
+  // The focus of each kind of place: the villages from the skills a village can bring, the
+  // bridges from those a bridge can bring. A skill that has only bridges then takes no village's
+  // place in the focus (it would stay there, with few tries, and leave the villages one skill).
+  const focusAt = { node: focusSkills(skills, learner, playable(open, 'node'), focusSize), bridge: focusSkills(skills, learner, playable(open, 'bridge'), focusSize) };
   // Only when the catalog has no obstacle for any open skill at a village (a catalog without the
   // root's automat, as in some tests): the skills nearest the root that it has.
   const nearest = (at) => {
@@ -154,7 +158,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   };
   /** Skills for a place: the focus first, else any open skill there. A bridge may have none. */
   const skillsFor = (at, role) => {
-    const fit = role === 'easy' ? [] : playable(focus, at);
+    const fit = role === 'easy' ? [] : focusAt[at];
     if (fit.length) return fit;
     const any = playable(open, at);
     return any.length || at === 'bridge' ? any : nearest(at);
@@ -166,7 +170,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // can bring, the active trap seen most. Not after hasty play: a hasty mistake teaches nothing.
   const trapPlan = (() => {
     if (hastyNow(learner.history)) return null;
-    const found = playable(focus, 'node')
+    const found = focusAt.node
       .map((skill) => ({ skill, trap: activeTrap(learner.skills[skill], day) }))
       .filter((c) => c.trap)
       .sort((a, b) => b.trap.seen - a.trap.seen || a.skill.localeCompare(b.skill));

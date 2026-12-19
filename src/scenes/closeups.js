@@ -44,6 +44,7 @@ export const CLOSE_UPS = {
   lift: { scene: 'Lift', pictures: (task) => liftTextures(task.params) },
   planks: { scene: 'Planks', pictures: (task) => planksTextures(task.params) },
   seesaw: { scene: 'Seesaw', pictures: (task) => seesawTextures(task.params) },
+  slope: { scene: 'Slope', pictures: (task) => seesawTextures(task.params) },
   stones: { scene: 'Stones', pictures: (task) => stonesTextures(task.params) },
   plan: { scene: 'Plan', pictures: (task) => planTextures(task.params) },
   wings: { scene: 'Wings', pictures: (task) => wingsTextures(task.params) },

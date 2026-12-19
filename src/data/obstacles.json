@@ -15,6 +15,7 @@
   "lift": { "at": "node", "checks": "piece", "reward": "slide", "machine": "minus" },
   "planks": { "at": "bridge", "checks": "piece", "reward": "slide", "machine": "plus" },
   "seesaw": { "at": "bridge", "checks": "live", "reward": "slide" },
+  "slope": { "at": "bridge", "checks": "live", "reward": "slide" },
   "stones": { "at": "bridge", "checks": "piece", "reward": "slide", "machine": "magic" },
   "plan": { "at": "bridge", "checks": "piece", "reward": "slide" },
   "wings": { "at": "bridge", "checks": "piece", "reward": "slide" },

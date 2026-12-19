@@ -14,7 +14,7 @@
  * usual places (GitHub's Ubuntu runners have Google Chrome installed).
  *
  * The rebuild adds a scenario with every step: so far the pages, the frame of the game, a
- * round on the map, the automatic door with Piko's help, the plank bridge, the seesaw bridge, the
+ * round on the map, the automatic door with Piko's help, the plank bridge, the seesaw bridge, the slope bridge, the
  * stone bridge, the building-plan bridge, the ball bridge, the stairs bridge and the board bridge.
  */
 import { existsSync } from 'node:fs';
@@ -589,10 +589,10 @@ async function playHome(page, what, { shop = true } = {}) {
       const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
       await tapPlace(page, next);
     }
-    await waitFor(page, () => ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase) || ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)), `${what}: the walk ends (tap ${taps + 1})`, 40000);
-    const closeUp = await page.evaluate(() => ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null);
+    await waitFor(page, () => ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase) || ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)), `${what}: the walk ends (tap ${taps + 1})`, 40000);
+    const closeUp = await page.evaluate(() => ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null);
     if (closeUp) {
-      await { Door: playDoor, Flash: playFlash, Funnels: playFunnels, Sorter: playSorter, Scale: playScale, Lockers: playLockers, Change: playChange, Gate: playGate, Knock: playKnock, Plugs: playPlugs, Train: playTrain, Lift: playLift, Eggs: playEggs, Jars: playJars, Planks: playPlanks, Seesaw: playSeesaw, Stones: playStones, Plan: playPlan, Wings: playWings, Balls: playBalls, Stairs: playStairs, Board: playBoard, Pier: playPier }[closeUp](page);
+      await { Door: playDoor, Flash: playFlash, Funnels: playFunnels, Sorter: playSorter, Scale: playScale, Lockers: playLockers, Change: playChange, Gate: playGate, Knock: playKnock, Plugs: playPlugs, Train: playTrain, Lift: playLift, Eggs: playEggs, Jars: playJars, Planks: playPlanks, Seesaw: playSeesaw, Slope: playSlope, Stones: playStones, Plan: playPlan, Wings: playWings, Balls: playBalls, Stairs: playStairs, Board: playBoard, Pier: playPier }[closeUp](page);
       await passIceCream(page);
       await waitFor(page, () => ['map', 'walking', 'home', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase), `${what}: the map goes on after the ${closeUp}`, 40000);
     }
@@ -759,13 +759,13 @@ async function playPlanks(page) {
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Planks'), 'both are over the bridge and down the slide', 60000);
 }
 
-const CLOSE_UPS = ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'];
+const CLOSE_UPS = ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'];
 
 /** If a close-up is open, the child plays it to the end and the map goes on. Returns its name, or null. */
 async function playOnTheWay(page) {
   const open = await page.evaluate((keys) => keys.find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null, CLOSE_UPS);
   if (!open) return null;
-  await { Door: playDoor, Flash: playFlash, Funnels: playFunnels, Sorter: playSorter, Scale: playScale, Lockers: playLockers, Change: playChange, Gate: playGate, Knock: playKnock, Plugs: playPlugs, Train: playTrain, Lift: playLift, Eggs: playEggs, Jars: playJars, Planks: playPlanks, Seesaw: playSeesaw, Stones: playStones, Plan: playPlan, Wings: playWings, Balls: playBalls, Stairs: playStairs, Board: playBoard, Pier: playPier }[open](page);
+  await { Door: playDoor, Flash: playFlash, Funnels: playFunnels, Sorter: playSorter, Scale: playScale, Lockers: playLockers, Change: playChange, Gate: playGate, Knock: playKnock, Plugs: playPlugs, Train: playTrain, Lift: playLift, Eggs: playEggs, Jars: playJars, Planks: playPlanks, Seesaw: playSeesaw, Slope: playSlope, Stones: playStones, Plan: playPlan, Wings: playWings, Balls: playBalls, Stairs: playStairs, Board: playBoard, Pier: playPier }[open](page);
   await passIceCream(page);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', `the map goes on after the ${open}`, 40000);
   return open;
@@ -773,7 +773,7 @@ async function playOnTheWay(page) {
 
 /** Starts a round that has a bridge of `kind` with a task of `type`, and walks to the bridge (doors on the way are played). */
 async function walkToBridge(page, kind, type, machine = false) {
-  const scene = { planks: 'Planks', seesaw: 'Seesaw', stones: 'Stones', plan: 'Plan', wings: 'Wings', balls: 'Balls', stairs: 'Stairs', board: 'Board', pier: 'Pier' }[kind];
+  const scene = { planks: 'Planks', seesaw: 'Seesaw', slope: 'Slope', stones: 'Stones', plan: 'Plan', wings: 'Wings', balls: 'Balls', stairs: 'Stairs', board: 'Board', pier: 'Pier' }[kind];
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map', 'the first greeting ends', 30000);
   const seed = await page.evaluate(([kind, want, machine]) => {
     const { app } = globalThis.__piko;
@@ -796,7 +796,7 @@ async function walkToBridge(page, kind, type, machine = false) {
   }, [kind, type, machine]);
   for (let i = 0; i < 8; i++) {
     await tapPlace(page, bridge);
-    await waitFor(page, () => ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)) || globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the walk ends', 40000);
+    await waitFor(page, () => ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)) || globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the walk ends', 40000);
     if (await page.evaluate((k) => globalThis.__piko.game.scene.isActive(k), scene)) return bridge;
     // Another place on the way (a door, another bridge) is played first.
     await playOnTheWay(page);
@@ -1503,6 +1503,106 @@ async function seesawBridge(browser, url) {
   await finish(page, errors);
 }
 
+// ---------- the slope bridge ----------
+
+const slopeReady = () => {
+  const g = globalThis.__piko.game;
+  return g.scene.isActive('Slope') && g.scene.getScene('Slope').busy === false;
+};
+const slopeOver = () => !globalThis.__piko.game.scene.isActive('Slope') || globalThis.__piko.game.scene.getScene('Slope').won;
+const slopeState = (page) =>
+  page.evaluate(() => {
+    const s = globalThis.__piko.game.scene.getScene('Slope');
+    const p = s.task.params;
+    return { near: s.see.near.length, count: p.count, target: p.target, answer: p.answer, pin: p.pin, pinned: s.see.pinned, pile: s.see.pile.length, mistakes: s.see.mistakes, help: s.help.level, difference: s.difference(), angle: s.angle, arrow: !!s.arrow, won: s.won };
+  });
+
+/** Drags an apple from `from` to `to` (names of the slope scene's screenOf), the way a finger does. */
+async function dragSlope(page, from, to) {
+  let a = null;
+  let b = null;
+  for (let i = 0; i < 50 && !(a && b); i++) {
+    [a, b] = await page.evaluate(([f, t]) => {
+      const s = globalThis.__piko.game.scene.getScene('Slope');
+      return [...s.pile, ...s.near].some((thing) => thing.flying) ? [null, null] : [s.screenOf(f), s.screenOf(t)];
+    }, [from, to]);
+    if (!(a && b)) await page.waitForTimeout(60);
+  }
+  check(a && b, `there is something to drag from ${from} to ${to}`);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, Math.min(a.y, b.y) - 50, { steps: 3 });
+  await page.mouse.move(b.x, b.y, { steps: 3 });
+  const now = await page.evaluate((t) => globalThis.__piko.game.scene.getScene('Slope').screenOf(t), to);
+  if (now) await page.mouse.move(now.x, now.y);
+  await page.mouse.up();
+  await page.waitForTimeout(260);
+}
+
+async function pullSlopePin(page) {
+  const at = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Slope').screenOf('pin'));
+  check(at, 'the pin is in');
+  await page.mouse.click(at.x, at.y);
+  await page.waitForTimeout(400);
+}
+
+/** Puts as many apples in as the flag asks, pulls the pin where there is one, and waits until the slide is over. */
+async function playSlope(page) {
+  for (let i = 0; i < 30; i++) {
+    await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Slope') || globalThis.__piko.game.scene.getScene('Slope').won || globalThis.__piko.game.scene.getScene('Slope').busy === false, 'the slope is ready for the child', 60000);
+    if (await page.evaluate(slopeOver)) break;
+    const st = await slopeState(page);
+    if (st.difference < 0) await dragSlope(page, 'thing', 'basket');
+    else if (st.difference > 0) await dragSlope(page, 'inside', 'pile');
+    else if (st.pinned) await pullSlopePin(page);
+    else await page.waitForTimeout(300); // it is judged after a still moment
+  }
+  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Slope'), 'both are over the slope and down the slide', 60000);
+}
+
+/**
+ * The slope bridge with the pin (one more or one less): the board stays level while the child
+ * fills, without a word. Pulling the pin with as many as over there (or one short) does not
+ * hold: one mistake, the board swings back and the pin goes in again, the apples stay. With the
+ * right amount the far end catches on the flag's rung, and both cross and slide.
+ */
+async function slopeBridge(browser, url) {
+  const skill = (level) => ({ level, attempts: 6, successes: 6, recent: [], fails: 0, eased: false, review: null });
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills: { count: skill(2), 'one-more': skill(2) } });
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  const bridge = await walkToBridge(page, 'slope', 'slope-one');
+  const saidBefore = (await page.evaluate(() => window.__said)).length;
+  await waitFor(page, slopeReady, 'the slope is ready for the child', 40000);
+  const start = await slopeState(page);
+  check((await page.evaluate(() => window.__said)).length === saidBefore, 'nobody speaks at the slope');
+  check(start.near === 0 && start.pin && start.pinned && start.angle === 0 && Math.abs(start.target) === 1 && start.pile > start.answer, `the pin holds the board level, the basket is empty, the flag is one rung off (${JSON.stringify(start)})`);
+  await shot(page, 'slope-1-question');
+
+  // One short of the flag, then the pin: it does not hold.
+  for (let i = 0; i < start.answer - 1; i++) await dragSlope(page, 'thing', 'basket');
+  check((await slopeState(page)).angle === 0, 'the board stays level while the pin is in');
+  await pullSlopePin(page);
+  await page.waitForTimeout(600);
+  await shot(page, 'slope-2-short');
+  await waitFor(page, slopeReady, 'the miss is over: the child may go on', 40000);
+  const missed = await slopeState(page);
+  check(missed.mistakes === 1 && missed.pinned && missed.near === start.answer - 1 && !missed.won, `a pulled pin short of the flag is one mistake; the pin is back and the apples stay (${JSON.stringify(missed)})`);
+
+  await dragSlope(page, 'thing', 'basket');
+  await pullSlopePin(page);
+  await page.waitForTimeout(700);
+  await shot(page, 'slope-3-held');
+  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Slope'), 'both are over the slope and down the slide', 60000);
+  const after = await page.evaluate((bridge) => {
+    const m = globalThis.__piko.game.scene.getScene('Map');
+    const e = m.mission.edges.find((x) => x.id === bridge);
+    return { open: m.round.solved.has(e.obstacle.taskId), result: m.round.results.at(-1) };
+  }, bridge);
+  check(after.open && after.result.solved && after.result.mistakes === 1 && after.result.taskType === 'slope-one', `the slope is a bridge, solved after one mistake (${JSON.stringify(after)})`);
+  await finish(page, errors);
+}
+
 /** A big round with detours and a bridge: every tap leads on, the camera keeps the child in view. */
 async function bigRoundOnTheMap(browser, url) {
   // Age 6: the largest round, four tasks, with a bridge where one fits the child.
@@ -1654,7 +1754,7 @@ async function anotherWay(browser, url) {
   // Walk towards the door of the short way, solving what lies before it.
   let atDoor = false;
   for (let taps = 0; taps < 12 && !atDoor; taps++) {
-    await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map' || ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)), 'on the way to the choice', 40000);
+    await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map' || ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)), 'on the way to the choice', 40000);
     if (!(await page.evaluate(() => globalThis.__piko.game.scene.isActive('Door'))) && (await playOnTheWay(page))) continue;
     if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Door'))) {
       await waitFor(page, doorReady, 'the door is ready', 40000);
@@ -3450,9 +3550,9 @@ const SECONDS = {
   sorterMachine: 61, sorterBySize: 52, sorterByShape: 48, scaleMachine: 42, scaleDigits: 38, scaleTwoWeights: 29,
   lockersWall: 31, lockersSixDoors: 26, lockersSilent: 4, changeMachine: 39, changeDigits: 39,
   gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 137, funnelsFive: 30,
-  plankBridge: 108, numberBridge: 68, seesawBridge: 77, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
+  plankBridge: 108, numberBridge: 68, seesawBridge: 77, slopeBridge: 70, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
 };
-const scenarios = { animalCorners, sunSets, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
+const scenarios = { animalCorners, sunSets, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, slopeBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
 // `node e2e/play.mjs <name> ...` plays only the scenarios named.
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !scenarios[name]);

@@ -26,6 +26,7 @@ import { createTrain, load } from '../obstacles/train/logic.js';
 import { createSlots, place } from '../obstacles/slots.js';
 import { createEggs, choose as chooseBasket } from '../obstacles/eggs/logic.js';
 import { createJars, pour } from '../obstacles/jars/logic.js';
+import { createSlope, putIn as putInSlope, pull, rungOf, judge } from '../obstacles/slope/logic.js';
 import { createMagic, feed as feedMachine, revert, taken, rightPiece, transform } from '../machines/magic/logic.js';
 
 /**
@@ -166,6 +167,13 @@ const WITNESS = {
       return k >= 0 && pile.splice(k, 1);
     });
     return fromPile && near.every((id) => type.fits(p, id)) && type.solved(p, near) && type.tilt(p, near) === 0;
+  },
+  slope: (type, p) => {
+    // The answer comes from the pile, and the far end then stands at the flag's rung.
+    const s = createSlope(p, type);
+    for (let i = 0; i < p.answer; i++) if (!putInSlope(s, p.item.id)?.fits) return false;
+    pull(s);
+    return rungOf(s) === p.target && judge(s).state === 'held';
   },
   balls: (type, p) => {
     const b = createBalls(p);

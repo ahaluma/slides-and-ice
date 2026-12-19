@@ -9,6 +9,7 @@ import { matchAmount, matchNumeral, completeAmount } from './tasks/amounts/logic
 import { patternRow } from './tasks/pattern-row/logic.js';
 import { numberRow } from './tasks/number-row/logic.js';
 import { balance } from './tasks/balance/logic.js';
+import { slopeOne, slopeDiff } from './tasks/slope/logic.js';
 import { shapes } from './tasks/shapes/logic.js';
 import { orderSize } from './tasks/order-size/logic.js';
 import { position } from './tasks/position/logic.js';
@@ -41,6 +42,6 @@ export const content = {
   catalog: createCatalog({
     obstacles,
     playthings,
-    taskTypes: [matchAmount, matchNumeral, completeAmount, patternRow, numberRow, balance, shapes, orderSize, position, chance, compareLength, plankPair, flashAmount, twoFunnels, funnelFive, sortPieces, weighNumeral, lockerNumeral, changeFive, countKnocks, ordinalWagon, countDown, eggFive, eggTen, compareJars, symmetry, plugNumeral, ...gateTasks],
+    taskTypes: [matchAmount, matchNumeral, completeAmount, patternRow, numberRow, balance, slopeOne, slopeDiff, shapes, orderSize, position, chance, compareLength, plankPair, flashAmount, twoFunnels, funnelFive, sortPieces, weighNumeral, lockerNumeral, changeFive, countKnocks, ordinalWagon, countDown, eggFive, eggTen, compareJars, symmetry, plugNumeral, ...gateTasks],
   }),
 };

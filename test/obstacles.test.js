@@ -31,6 +31,7 @@ import { createPlugs, plugIn } from '../src/obstacles/plugs/logic.js';
 import { createTrain, load } from '../src/obstacles/train/logic.js';
 import { createEggs, choose as chooseBasket } from '../src/obstacles/eggs/logic.js';
 import { createJars, pour } from '../src/obstacles/jars/logic.js';
+import { createSlope, putIn as putInSlope, pull, judge as judgeSlope } from '../src/obstacles/slope/logic.js';
 
 const rows = (type) => ({
   question: (p) => p.gaps.length > 0 && p.sequence.length > p.gaps.length && p.gaps.every((g) => p.choices.includes(p.sequence[g])),
@@ -186,6 +187,17 @@ const PLAYERS = {
     wrong: (p) => {
       const tooMany = p.pile.slice();
       return !type.solved(p, tooMany) && type.tilt(p, tooMany) < 0;
+    },
+  }),
+  slope: (type) => ({
+    // Something lies on the far side, the flag is not on the level rung, and the pile holds the answer and one more.
+    question: (p) => p.count > 0 && p.target !== 0 && p.answer >= 1 && p.pile.length > p.answer && p.pile.length >= p.count + 1,
+    // One past the flag (one too many, or for "fewer" as many as over there) is a mistake.
+    wrong: (p) => {
+      const s = createSlope(p, type);
+      for (let i = 0; i < p.answer + 1; i++) putInSlope(s, p.item.id);
+      pull(s);
+      return judgeSlope(s).mistake === true && s.mistakes === 1;
     },
   }),
   balls: () => ({

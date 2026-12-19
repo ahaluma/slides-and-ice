@@ -34,9 +34,10 @@ There are two kinds of obstacles:
 | [Egg automat](#211-egg-automat-eier-automat) | automat | `five-friends`, `ten-friends` | `egg-five`, `egg-ten` | piece | 3 / 3 |
 | [Jar automat](#212-jar-automat-behälter-automat) | automat | `compare-sets` | `compare-jars` | piece | 3 |
 | [Plug automat](#213-plug-automat-stecker-automat) | automat | `numeral-set` | `plug-numeral` | piece | 3 |
-| [Question gate](#214-question-gate-fragetor) | automat | `one-to-one`, `take-away`, `one-more`, `share`, `conserve`, `double`, `match-sets`, `pattern-error`, and the practice skills (weight, capacity, solids, money, clock, difference, estimate, pattern-copy, pattern-transfer, first-then) | `gate.<skill>` | button | 3 |
+| [Question gate](#214-question-gate-fragetor) | automat | `one-to-one`, `take-away`, `one-more` (also the ladder bridge), `share`, `conserve`, `double`, `match-sets`, `pattern-error`, and the practice skills (weight, capacity, solids, money, clock, difference, estimate, pattern-copy, pattern-transfer, first-then) | `gate.<skill>` | button | 3 |
 | [Plank bridge](#31-plank-bridge-plankenbrücke) | bridge | `pattern`, `number-sequence` | `pattern-row`, `number-row` | piece | 3 / 3 |
 | [Seesaw bridge](#32-seesaw-bridge-wippenbrücke) | bridge | `compare-sets` | `balance` | live | 3 |
+| [Ladder bridge](#310-ladder-bridge-leiterbrücke) | bridge | `one-more`, `difference` | `slope-one`, `slope-diff` | live (level 1), the pin (from level 2) | 3 / 3 |
 | [Stone bridge](#33-stone-bridge-steinbrücke) | bridge | `shapes` (+ `transform`) | `shapes` | piece | 3 |
 | [Building-plan bridge](#34-building-plan-bridge-bauplanbrücke) | bridge | `position` | `position` | piece | 3 |
 | [Butterfly bridge](#39-butterfly-bridge-schmetterlingsbrücke) | bridge | `symmetry` | `symmetry` | piece | 3 |
@@ -966,6 +967,58 @@ in by itself, or Piko offers another way.
 **Code.** `src/tasks/symmetry/logic.js`, `src/data/tasks/symmetry.json`,
 `src/obstacles/wings/{logic,layout}.js`, `src/scenes/WingsScene.js`, `src/view/wingsart.js`,
 `test/wings.test.js`.
+
+### 3.10 Ladder bridge (Leiterbrücke)
+
+**What happens.** The seesaw of the seesaw bridge, with a longer board, and a ladder on the edge
+of the far bank. The far basket holds apples (berries in the forest) that stay there. The ladder's
+light rung, with "=" beside it, is where the far end lies when both sides hold as many. One rung is
+green and carries a yellow flag: only there the far end catches. Every apple of difference moves
+the far end one rung, so the flag over "=" asks for one more (two more, ...), under it for fewer.
+The rungs from "=" to the flag carry a dot each, so the distance is an amount too; without dots
+the flag shows the digit. The child fills the near basket from the pile and may take apples out.
+
+- **Level 1, live** (`checks: live`): the board tilts with every apple and is judged when it has
+  stood still. Not at the flag yet (also "as many" when one more is asked) is no mistake; past the
+  flag is one, counted once until the basket changes.
+- **From level 2, the pin:** a red pin through the rock holds the board level while the child
+  fills, so adding apple by apple until it clicks does not work. Tapping the pin pulls it: the
+  board swings to its rung. Not at the flag, short or past, is one mistake; the board swings back
+  level, the pin goes in again and the apples stay.
+- **"Fewer":** the child fills from empty, so the far end only rises. As many as on the far side
+  is already past the flag: as many is not one less.
+- **Held:** the far end clicks into the green rung and the board stays sloped. Child and Piko walk
+  over it, climb down the ladder and slide.
+
+**Skills.** Two task types on the same bridge:
+
+- `slope-one` (**one-more**, Eins mehr, eins weniger), which the question gate also asks.
+- `slope-diff` (**difference**, Unterschied: x more, x fewer), so far asked only at the gate.
+
+**Levels.**
+
+| Task | Level | Far basket | Flag | Board | Ladder |
+| --- | --- | --- | --- | --- | --- |
+| slope-one | 1 | 1–3 | one more | live | dots |
+| | 2 | 2–5 | one more or one less | pin | dots |
+| | 3 | 4–9 | one more or one less | pin | dots |
+| slope-diff | 1 | 1–3 | two more | pin | dots |
+| | 2 | 2–6 | two or three, more or fewer | pin | dots |
+| | 3 | 3–8 | one to three, more or fewer | pin | the digit on the flag |
+
+At least one apple always goes in (never "two fewer than two"). The pile holds the answer and two
+more, at least one more than the far basket. The ladder has four rungs over and under "="; a bigger
+difference stops at the end of the ladder. Eased: the lower half of the numbers, and only the
+nearest flag of the level (one more, or two for `slope-diff`).
+
+**Help.** The hand points at the far basket, climbs the rungs from "=" to the flag, and taps the
+pin (never how many apples); Piko gives back the apples, fills the basket counting aloud (one off
+about half the time) and pulls the pin; at the end the right apples go in by themselves, or the
+other way. A helper's try that does not hold is not the child's mistake.
+
+**Code.** `src/tasks/slope/logic.js`, `src/data/tasks/{slope-one,slope-diff}.json`,
+`src/obstacles/slope/{logic,layout}.js`, `src/scenes/SlopeScene.js`; the pictures are the seesaw's
+(`src/view/seesawart.js`), the ladder, flag and pin are drawn in the scene.
 
 ## 4. The magic machine (Zaubermaschine)
 

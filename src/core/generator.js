@@ -448,23 +448,39 @@ export function minTasks(m, from = m.start, to = m.goal, avoid = null) {
   // Search over (place, tasks needed so far): the same place reached with other tasks is
   // another state, so a way that costs more now but shares its tasks with what lies ahead is
   // not lost. Exact for any map; a round has few tasks, so the states stay few.
-  const key = (node, need) => `${node}|${[...need].sort().join(',')}`;
+  // The tasks needed are bits of a number (a round has far fewer than 31 tasks), so a state is cheap to compare.
+  const bit = new Map();
+  for (const e of m.edges) for (const t of e.requires ?? []) if (!bit.has(t)) bit.set(t, 1 << bit.size);
+  if (bit.size > 30) throw new Error(`minTasks: ${bit.size} tasks are too many`);
+  const count = (mask) => {
+    let n = 0;
+    for (let x = mask; x; x &= x - 1) n++;
+    return n;
+  };
+  const around = new Map();
+  for (const e of m.edges) {
+    if (avoid && (e.requires ?? []).includes(avoid)) continue;
+    const mask = (e.requires ?? []).reduce((acc, t) => acc | bit.get(t), 0);
+    for (const [a, b] of [[e.from, e.to], [e.to, e.from]]) {
+      if (!around.has(a)) around.set(a, []);
+      around.get(a).push({ next: b, mask });
+    }
+  }
+  // The states wait in buckets by how many tasks they need, so the cheapest comes first.
   const seen = new Set();
-  const queue = [{ node: from, need: new Set() }];
-  while (queue.length) {
-    queue.sort((a, b) => a.need.size - b.need.size);
-    const { node, need } = queue.shift();
-    if (node === to) return need.size;
-    const k = key(node, need);
-    if (seen.has(k)) continue;
-    seen.add(k);
-    for (const e of m.edges) {
-      if (e.from !== node && e.to !== node) continue;
-      if (avoid && (e.requires ?? []).includes(avoid)) continue;
-      const next = e.from === node ? e.to : e.from;
-      const more = new Set(need);
-      for (const t of e.requires ?? []) more.add(t);
-      if (!seen.has(key(next, more))) queue.push({ node: next, need: more });
+  const buckets = [[{ node: from, need: 0 }]];
+  for (let size = 0; size < buckets.length; size++) {
+    const bucket = buckets[size] ?? [];
+    for (let i = 0; i < bucket.length; i++) {
+      const { node, need } = bucket[i];
+      if (node === to) return size;
+      const k = `${node}|${need}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      for (const { next, mask } of around.get(node) ?? []) {
+        const more = need | mask;
+        if (!seen.has(`${next}|${more}`)) (buckets[count(more)] ??= []).push({ node: next, need: more });
+      }
     }
   }
   return Infinity;

@@ -1,4 +1,5 @@
 import { stopSpeech } from '../core/i18n.js';
+import { inFrame } from './shell.js';
 
 /**
  * The screen service: fullscreen, landscape, the "turn the phone" picture, pausing, and the size
@@ -17,8 +18,10 @@ import { stopSpeech } from '../core/i18n.js';
  *   can't be locked, a picture asks to turn the device (index.html, #rotate). While it shows, the
  *   game and its voice wait. A tap on it asks for fullscreen and landscape again; that also helps
  *   phones with auto-rotate off.
- * - Installed app where the lock fails (iPhone): body gets the class `no-lock`, and the picture
- *   covers every page held upright, not only the game, so the app is never used upright.
+ * - Installed app where the lock fails (iPhone): src/boot.js runs the game inside a frame that
+ *   is always landscape and turns it while the device is upright (`?frame` counts as the app).
+ *   Should the game still run outside such a frame, body gets the class `no-lock`, and the
+ *   picture covers every page held upright, not only the game.
  */
 const UPRIGHT = '(orientation: portrait) and (max-width: 1024px)';
 const mm = (q) => {
@@ -30,9 +33,13 @@ const mm = (q) => {
 };
 const inGame = () => document.body.classList.contains('mode-game');
 
-/** True when the installed app runs fullscreen by itself (no browser bars, no system bars). */
+/**
+ * True when the installed app runs fullscreen by itself (no browser bars, no system bars). The
+ * turned frame (src/boot.js) counts too: asking for fullscreen there would take the frame out of
+ * its turn (the iPad has the fullscreen API).
+ */
 export function isAppFullscreen() {
-  return mm('(display-mode: fullscreen)');
+  return inFrame() || mm('(display-mode: fullscreen)');
 }
 
 /** True when the page runs as the installed app (not in a browser tab). */
@@ -40,8 +47,9 @@ export function isInstalledApp() {
   return isAppFullscreen() || mm('(display-mode: standalone)') || globalThis.navigator?.standalone === true;
 }
 
-/** How the page runs, for the technical notes: 'fullscreen', 'standalone' (app) or 'browser'. */
+/** How the page runs, for the technical notes: 'frame', 'fullscreen', 'standalone' (app) or 'browser'. */
 export function displayMode() {
+  if (inFrame()) return 'frame';
   if (isAppFullscreen()) return 'fullscreen';
   return isInstalledApp() ? 'standalone' : 'browser';
 }

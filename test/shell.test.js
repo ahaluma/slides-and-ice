@@ -1,0 +1,31 @@
+/** The turned frame for the iPhone home-screen app (src/boot.js, src/services/shell.js). */
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { wantsShell, inFrame } from '../src/services/shell.js';
+
+describe('the turned frame', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('holds the game only in the iOS home-screen app that cannot lock landscape, or when asked', () => {
+    const iphoneApp = { frame: false, shell: false, installed: true, ios: true, locks: false };
+    expect(wantsShell(iphoneApp)).toBe(true);
+    for (const change of [{ installed: false }, { ios: false }, { locks: true }, { frame: true }]) expect(wantsShell({ ...iphoneApp, ...change })).toBe(false);
+    expect(wantsShell({ frame: false, shell: true, installed: false, ios: false, locks: true })).toBe(true);
+    expect(wantsShell({ frame: true, shell: true, installed: true, ios: true, locks: false })).toBe(false);
+  });
+
+  it('knows the frame by its address', () => {
+    vi.stubGlobal('location', { search: '?frame=' });
+    expect(inFrame()).toBe(true);
+    vi.stubGlobal('location', { search: '' });
+    expect(inFrame()).toBe(false);
+  });
+
+  it('the page starts with the boot script, which turns the frame while the device is upright', () => {
+    expect(readFileSync(new URL('../index.html', import.meta.url), 'utf8')).toContain('src="/src/boot.js"');
+    const boot = readFileSync(new URL('../src/boot.js', import.meta.url), 'utf8');
+    expect(boot).toContain('@media (orientation: portrait)');
+    expect(boot).toContain('rotate(90deg)');
+    expect(boot).toContain("import('./main.js')");
+  });
+});

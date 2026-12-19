@@ -818,6 +818,14 @@ All of it is in `src/services/screen.js`.
   device, and the game and its speech wait. Added to the home screen, the game runs without bars.
 - **Installed app** (`manifest.webmanifest`, `display: fullscreen`): fullscreen from the start;
   only the landscape lock is asked for; the turn picture never shows.
+- **iPhone and iPad home-screen app:** iOS ignores the manifest's orientation and can't lock it.
+  So `src/boot.js` (the page's first script) puts the game into an iframe (`?frame`) that is
+  always landscape-shaped and turns it by 90 degrees while the device is upright: the game shows
+  sideways from the first moment, and once the device is turned, iOS turns the page and the
+  frame stands straight. Inside the frame the screen is landscape, so the pages, media queries,
+  Phaser and touches work unchanged; the frame counts as the installed app and never asks for
+  fullscreen (that would undo the turn). Elsewhere `boot.js` loads `main.js` directly.
+  `?shell` forces the frame in any browser, to try it.
 
 `core/tap.js` decides whether a touch was a real tap (`TAP = { maxMs: 1200, slop: 60 }`): the
 buttons at the screen edge (Home, the way back) ignore a thumb resting while holding the phone.

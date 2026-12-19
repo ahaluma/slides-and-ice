@@ -118,6 +118,20 @@ describe('the screen service', () => {
     expect(screen.displayMode()).toBe('fullscreen');
   });
 
+  it('inside the turned frame (iPhone app) it never asks for fullscreen, which would undo the turn', async () => {
+    const page = fakePage({ lockFails: true });
+    vi.stubGlobal('location', { search: '?frame=' });
+    const screen = await load();
+    screen.startScreen();
+    page.enterGameMode();
+    screen.enterGame();
+    screen.ensureFullscreen();
+    await settle();
+    expect(page.calls).not.toContain('fullscreen');
+    expect(page.classes.has('app')).toBe(true);
+    expect(screen.displayMode()).toBe('frame');
+  });
+
   it('a tap in the game brings fullscreen back, a tap on the pages does not', async () => {
     const page = fakePage();
     const screen = await load();

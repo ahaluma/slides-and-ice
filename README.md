@@ -88,4 +88,5 @@ directly does not work, because the browser cannot run the unbuilt source.
   and no server. "Save progress" saves a copy as a file and loads it back, also on another device.
 - **Android and iOS:** landscape only in the game. Android gets fullscreen and an install button;
   on iPhone and iPad the game runs without browser bars when added to the home screen. Where the
-  device is held upright, a picture asks to turn it, and the game and its speech wait.
+  device is held upright, a picture asks to turn it, and the game and its speech wait. The
+  iPhone and iPad home-screen app shows itself sideways even while held upright.

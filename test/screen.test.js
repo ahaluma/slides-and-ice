@@ -132,6 +132,22 @@ describe('the screen service', () => {
     expect(screen.displayMode()).toBe('frame');
   });
 
+  it('the installed app stands upright on the parent page and lies sideways everywhere else', async () => {
+    const page = fakePage({ installed: true });
+    vi.stubGlobal('location', { search: '', hash: '#eltern' });
+    const screen = await load();
+    expect(screen.appOrientation({ hash: '#eltern', inGame: false })).toBe('portrait');
+    expect(screen.appOrientation({ hash: '', inGame: false })).toBe('landscape');
+    expect(screen.appOrientation({ hash: '#eltern', inGame: true })).toBe('landscape');
+    screen.startScreen();
+    await settle();
+    expect(page.calls).toEqual(['lock portrait']);
+    expect(page.classes.has('no-lock')).toBe(false);
+    vi.stubGlobal('location', { search: '', hash: '' });
+    page.listeners.window.hashchange.forEach((fn) => fn());
+    expect(page.calls).toEqual(['lock portrait', 'lock landscape']);
+  });
+
   it('a tap in the game brings fullscreen back, a tap on the pages does not', async () => {
     const page = fakePage();
     const screen = await load();

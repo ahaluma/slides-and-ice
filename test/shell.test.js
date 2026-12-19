@@ -1,7 +1,7 @@
 /** The turned frame for the iPhone home-screen app (src/boot.js, src/services/shell.js). */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { wantsShell, inFrame } from '../src/services/shell.js';
+import { wantsShell, inFrame, UPRIGHT_PAGES } from '../src/services/shell.js';
 
 describe('the turned frame', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -12,6 +12,10 @@ describe('the turned frame', () => {
     for (const change of [{ installed: false }, { ios: false }, { locks: true }, { frame: true }]) expect(wantsShell({ ...iphoneApp, ...change })).toBe(false);
     expect(wantsShell({ frame: false, shell: true, installed: false, ios: false, locks: true })).toBe(true);
     expect(wantsShell({ frame: true, shell: true, installed: true, ios: true, locks: false })).toBe(false);
+  });
+
+  it('only the parent page stands upright', () => {
+    expect(UPRIGHT_PAGES).toEqual(['#eltern']);
   });
 
   it('knows the frame by its address', () => {
@@ -27,5 +31,8 @@ describe('the turned frame', () => {
     expect(boot).toContain('@media (orientation: portrait)');
     expect(boot).toContain('rotate(90deg)');
     expect(boot).toContain("import('./main.js')");
+    // The parent page stands upright in the frame.
+    expect(boot).toContain('body.upright #frame');
+    expect(boot).toContain('rotate(-90deg)');
   });
 });

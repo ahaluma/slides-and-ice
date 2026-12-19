@@ -826,6 +826,10 @@ All of it is in `src/services/screen.js`.
   Phaser and touches work unchanged; the frame counts as the installed app and never asks for
   fullscreen (that would undo the turn). Elsewhere `boot.js` loads `main.js` directly.
   `?shell` forces the frame in any browser, to try it.
+- **Parent page in the installed app** (`#eltern`, `UPRIGHT_PAGES` in `services/shell.js`): it
+  stands upright. Android locks `portrait` there (`appOrientation`); in the iPhone frame the
+  shell follows the frame's address and makes the frame upright-shaped, turned by -90 degrees
+  while the device is sideways.
 
 `core/tap.js` decides whether a touch was a real tap (`TAP = { maxMs: 1200, slop: 60 }`): the
 buttons at the screen edge (Home, the way back) ignore a thumb resting while holding the phone.

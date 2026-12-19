@@ -34,5 +34,7 @@ describe('the turned frame', () => {
     // The parent page stands upright in the frame.
     expect(boot).toContain('body.upright #frame');
     expect(boot).toContain('rotate(-90deg)');
+    // Lying the other way, the upright page turns the other way, so it never stands on its head.
+    expect(boot).toContain('body.upright.lies-right #frame');
   });
 });

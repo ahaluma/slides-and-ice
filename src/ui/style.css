@@ -209,7 +209,7 @@ body.app:not(.no-lock) #rotate { display: none !important; }
  * iPhone has none), the game starts a band lower; the band shows the sky. Android in fullscreen
  * and the installed app keep the whole screen.
  */
-:root { --top-guard: 44px; }
+:root { --top-guard: 64px; } /* the same as SKY_BAND in services/shell.js */
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   html:not(:fullscreen) body.mode-game:not(.app) { background: #8fd3f4; }
   html:not(:fullscreen) body.mode-game:not(.app) #game { top: var(--top-guard); }

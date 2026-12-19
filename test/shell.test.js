@@ -1,7 +1,7 @@
 /** The turned frame for the iPhone home-screen app (src/boot.js, src/services/shell.js). */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { wantsShell, inFrame, UPRIGHT_PAGES, isPhone, standsUpright } from '../src/services/shell.js';
+import { wantsShell, inFrame, UPRIGHT_PAGES, isPhone, standsUpright, SKY_BAND, showsRotateHint, HINT_AGAIN_MS, AUTO_ROTATE_SEEN } from '../src/services/shell.js';
 
 describe('the turned frame', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -47,6 +47,32 @@ describe('the turned frame', () => {
     // Lying the other way, the upright page turns the other way, so it never stands on its head.
     expect(boot).toContain('body.upright.lies-right #frame');
     // Sideways, a band keeps the game away from the edge where iOS pulls down its notification centre.
-    expect(boot).toContain('body:not(.upright) #frame { --t: max(env(safe-area-inset-top, 0px), 44px); }');
+    expect(boot).toContain('body:not(.upright) #frame { --t: max(env(safe-area-inset-top, 0px), ${SKY_BAND}px); }');
+    // It notes when iOS turned the page sideways (auto-rotate on), for the hint on the parent page.
+    expect(boot).toContain('AUTO_ROTATE_SEEN');
+    expect(AUTO_ROTATE_SEEN).toBe('piko.autoRotateSeen');
+  });
+
+  it('the band of sky is 64 px, in the frame and in a browser tab alike', () => {
+    expect(SKY_BAND).toBe(64);
+    const css = readFileSync(new URL('../src/ui/style.css', import.meta.url), 'utf8');
+    expect(css).toContain(`--top-guard: ${SKY_BAND}px;`);
+  });
+
+  it('the hint for the orientation lock shows only in the iOS app that lay sideways, and stays away after "Got it"', () => {
+    const now = 100 * HINT_AGAIN_MS;
+    const iphoneApp = { ios: true, mode: 'frame', seen: now - 1000, dismissed: 0, now };
+    expect(showsRotateHint(iphoneApp)).toBe(true);
+    // Not on Android, not in a browser tab, not as long as the app never lay sideways.
+    expect(showsRotateHint({ ...iphoneApp, ios: false, mode: 'fullscreen' })).toBe(false);
+    expect(showsRotateHint({ ...iphoneApp, mode: 'browser' })).toBe(false);
+    expect(showsRotateHint({ ...iphoneApp, seen: 0 })).toBe(false);
+    // Put away: gone, also when the app lies sideways again within a week.
+    expect(showsRotateHint({ ...iphoneApp, dismissed: now - 500 })).toBe(false);
+    expect(showsRotateHint({ ...iphoneApp, dismissed: now - 2 * 24 * 3600 * 1000, seen: now - 1000 })).toBe(false);
+    // A week after "Got it", and sideways again since: back.
+    expect(showsRotateHint({ ...iphoneApp, dismissed: now - HINT_AGAIN_MS - 1, seen: now - 1000 })).toBe(true);
+    // A week after "Got it" but never sideways since: stays away.
+    expect(showsRotateHint({ ...iphoneApp, dismissed: now - HINT_AGAIN_MS - 1, seen: now - HINT_AGAIN_MS - 5 })).toBe(false);
   });
 });

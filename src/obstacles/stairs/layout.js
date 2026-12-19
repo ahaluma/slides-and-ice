@@ -14,7 +14,7 @@ export const AT = {
   deck: 365, // the top of the high bridge
   start: 214, // where the stair begins on the way
   down: 70, // how far the stair down on the far bank reaches
-  rack: { x: 700, top: 24, width: 310 },
+  rack: { x: 700, top: 52, width: 310 },
   board: { x: 700 }, // the middle of the rack, where the hand starts
   slide: { x: 896, y: 273 },
 };
@@ -32,13 +32,13 @@ export const MAGIC_AT = {
   left: 690,
   right: 850,
   start: 360,
-  rack: { x: 740, top: 24, width: 310 },
+  rack: { x: 740, top: 52, width: 310 },
   board: { x: 740 },
   slide: { x: 940, y: 273 },
 };
 
 export const LYING = 48; // how thick a block is on the rack
-const SHELF_PITCH = LYING + 16;
+const SHELF_PITCH = LYING + 10;
 
 /** The stair of `lengths` (in units, from the bottom): { unit, width, spots, steps }. A step's spot is its middle. */
 export function stairLayout(lengths, at = AT) {

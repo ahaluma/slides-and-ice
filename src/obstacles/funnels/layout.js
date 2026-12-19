@@ -14,7 +14,7 @@ export { STAGE };
 export const AT = {
   piko: { x: 66, y: 650 },
   child: { x: 180, y: 648 },
-  board: { x: 615, top: 110 }, // the hanging board with the balls; `top` is the top of the board
+  board: { x: 615, top: 124 }, // the hanging board with the balls; `top` is the top of the board
   machine: { x: 470, y: 250, width: 290, height: 390 },
   // The middle of each funnel's mouth: big funnels, far apart, so the child hits the one it means.
   funnels: { left: { x: 510, y: 222 }, right: { x: 720, y: 222 } },

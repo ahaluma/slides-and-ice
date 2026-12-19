@@ -481,6 +481,28 @@ async function tapPlace(page, id) {
   await page.mouse.click(p.x, p.y);
 }
 
+/**
+ * Taps a place to walk there, and makes sure the walk starts. On a slow machine a tap can come
+ * while a close-up is still closing, and is lost; and right after the tap the map still waits,
+ * one frame before the walk starts. So the finger waits for the map to take taps, and taps again
+ * if nobody walks.
+ */
+async function walkTowards(page, id) {
+  const closeUps = ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier', 'IceCream'];
+  const mapTakesTaps = (keys) => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map' && !keys.some((k) => globalThis.__piko.game.scene.isActive(k));
+  const walks = (keys) => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map' || keys.some((k) => globalThis.__piko.game.scene.isActive(k));
+  for (let tries = 0; tries < 4; tries++) {
+    await waitFor(page, `() => (${mapTakesTaps})(${JSON.stringify(closeUps)})`, `the map takes a tap on ${id}`, 40000);
+    await tapPlace(page, id);
+    const end = Date.now() + 8000;
+    while (Date.now() < end) {
+      if (await page.evaluate(walks, closeUps)) return;
+      await page.waitForTimeout(100);
+    }
+  }
+  throw new Error(`a tap on ${id} starts no walk`);
+}
+
 const doorReady = () => {
   const g = globalThis.__piko.game;
   return g.scene.isActive('Door') && g.scene.getScene('Door').busy === false;
@@ -593,7 +615,7 @@ async function playHome(page, what, { shop = true } = {}) {
     }
     if (await phaseIs(page, 'map')) {
       const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
-      await tapPlace(page, next);
+      await walkTowards(page, next);
     }
     await waitFor(page, () => ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase) || ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)), `${what}: the walk ends (tap ${taps + 1})`, 40000);
     const closeUp = await page.evaluate(() => ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null);
@@ -609,15 +631,24 @@ async function playHome(page, what, { shop = true } = {}) {
 /** Taps the big "next" button (bottom right, in game coordinates). */
 async function tapNext(page) {
   if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('IceCream') && !globalThis.__piko.game.scene.getScene('IceCream').chosen)) await playShop(page);
-  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Hud').next, 'the next button shows');
-  await page.waitForTimeout(500);
-  const p = await page.evaluate(() => {
-    const g = globalThis.__piko.game;
-    const r = g.canvas.getBoundingClientRect();
-    const k = r.width / g.scale.width;
-    return { x: r.left + (g.scale.width - 120) * k, y: r.top + (g.scale.height - 110) * k };
-  });
-  await page.mouse.click(p.x, p.y);
+  // The button grows in first; on a slow machine a tap while it is still small misses it, so the
+  // finger waits until it is full size, and taps again while it is still there.
+  for (let tries = 0; tries < 4; tries++) {
+    await waitFor(page, () => globalThis.__piko.game.scene.getScene('Hud').next?.scale >= 1, 'the next button shows', 20000);
+    const p = await page.evaluate(() => {
+      const g = globalThis.__piko.game;
+      const r = g.canvas.getBoundingClientRect();
+      const k = r.width / g.scale.width;
+      return { x: r.left + (g.scale.width - 120) * k, y: r.top + (g.scale.height - 110) * k };
+    });
+    await page.mouse.click(p.x, p.y);
+    const end = Date.now() + 5000;
+    while (Date.now() < end) {
+      if (await page.evaluate(() => !globalThis.__piko.game.scene.getScene('Hud').next)) return;
+      await page.waitForTimeout(100);
+    }
+  }
+  throw new Error('a tap on the next button is not taken');
 }
 
 /**
@@ -801,7 +832,7 @@ async function walkToBridge(page, kind, type, machine = false) {
     return m.mission.edges.find((e) => e.obstacle?.kind === kind && m.mission.tasks[e.obstacle.taskId].type === want && !!m.mission.tasks[e.obstacle.taskId].machine === machine).id;
   }, [kind, type, machine]);
   for (let i = 0; i < 8; i++) {
-    await tapPlace(page, bridge);
+    await walkTowards(page, bridge);
     await waitFor(page, () => ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)) || globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the walk ends', 40000);
     if (await page.evaluate((k) => globalThis.__piko.game.scene.isActive(k), scene)) return bridge;
     // Another place on the way (a door, another bridge) is played first.

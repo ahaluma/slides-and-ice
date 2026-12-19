@@ -522,6 +522,9 @@ director.play([
   `AbortSignal` that aborts when the step is cut off.
 - `limit` (ms): the director moves on even if the step never ends (a destroyed tween, a voice
   that never reports its end). It reports `A step took too long and was cut off: <name>`.
+  Below 20 frames a second the limit runs at the pace of the frames (each drawn frame counts
+  for at most 50 ms, `director.frames` is set in `engine.js`): every turn of a tween takes a
+  frame, so at 3 frames a second a 0.7 s shake takes over 3 s and must not be cut off.
 - A step that throws is reported to `onError` (logged as `[piko] ...`) and the next one plays.
 - `play(steps)` resolves `true` when all played, `false` when dropped by `clear()`.
 - `clear()` drops the queue and aborts the running step (leaving a scene).

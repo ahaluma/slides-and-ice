@@ -135,4 +135,48 @@ describe('the director plays one step after another', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(log).toEqual(['walk starts', 'walk cut off']);
   });
+
+  /** A game that draws `fps` frames a second, as the director counts them. */
+  function drawing(fps) {
+    const start = Date.now();
+    return () => Math.floor(((Date.now() - start) * fps) / 1000);
+  }
+
+  it('on a device with 3 frames a second a short shake is not cut off', async () => {
+    const errors = [];
+    const log = [];
+    const director = new Director({ onError: (e) => errors.push(e.message), frames: drawing(3) });
+    const shake = manual(log, 'jar shakes');
+    director.play({ name: 'jar shakes', run: shake.step, limit: 3000 });
+    // Ten turns of the tween take a frame each: 3.3 s.
+    await vi.advanceTimersByTimeAsync(3400);
+    shake.end();
+    await settle();
+    expect(log).toEqual(['jar shakes starts', 'jar shakes ends']);
+    expect(errors).toEqual([]);
+  });
+
+  it('on a slow device a step that hangs is still cut off, after 20 frames for each second of its limit', async () => {
+    const errors = [];
+    const log = [];
+    const director = new Director({ onError: (e) => errors.push(e.message), frames: drawing(3) });
+    const stuck = manual(log, 'slide');
+    director.play({ name: 'slide', run: stuck.step, limit: 3000 });
+    await vi.advanceTimersByTimeAsync(19500);
+    expect(log).toEqual(['slide starts']);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(log).toEqual(['slide starts', 'slide cut off']);
+    expect(errors).toEqual(['A step took too long and was cut off: slide']);
+  });
+
+  it('on a fast device the limit is plain clock time', async () => {
+    const log = [];
+    const director = new Director({ frames: drawing(60) });
+    const stuck = manual(log, 'slide');
+    director.play({ run: stuck.step, limit: 3000 });
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(log).toEqual(['slide starts']);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(log).toEqual(['slide starts', 'slide cut off']);
+  });
 });

@@ -46,5 +46,7 @@ describe('the turned frame', () => {
     expect(boot).toContain('rotate(-90deg)');
     // Lying the other way, the upright page turns the other way, so it never stands on its head.
     expect(boot).toContain('body.upright.lies-right #frame');
+    // Sideways, a band keeps the game away from the edge where iOS pulls down its notification centre.
+    expect(boot).toContain('body:not(.upright) #frame { --t: max(env(safe-area-inset-top, 0px), 44px); }');
   });
 });

@@ -97,8 +97,9 @@ const CSS = `
 .wb-stage .card b{display:block;font-size:56px;line-height:1;font-weight:700}
 .wb-stage .card i{display:block;width:64px;margin:8px auto 0;line-height:0}
 .wb-stage .card i span{display:inline-block;width:12px;height:12px;margin:2px;border-radius:50%;background:#5A3A20}
-.wb-stage .ring{border:7px solid #FF2020;border-radius:34px;box-sizing:border-box;box-shadow:0 0 0 4px rgba(255,255,255,.85);z-index:9;pointer-events:none;animation:wb-circle 1.2s ease-in-out infinite}
-@keyframes wb-circle{50%{transform:scale(1.03)}}
+.wb-stage .ring{border:7px solid #FF2020;border-radius:34px;box-sizing:border-box;box-shadow:0 0 0 4px rgba(255,255,255,.85);z-index:9;pointer-events:none;animation:wb-circle .3s ease-in-out 3,wb-gone .25s .9s forwards}
+@keyframes wb-circle{50%{opacity:.05;transform:scale(1.06)}}
+@keyframes wb-gone{to{opacity:0}}
 .wb-stage .laser{width:16px;height:16px;border-radius:50%;background:#FF2020;box-shadow:0 0 0 8px rgba(255,40,40,.3);z-index:10;transition:left .7s ease,top .7s ease,opacity .3s;opacity:0;pointer-events:none}
 .wb-stage .tap-hint{left:610px;top:200px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.9);z-index:11;pointer-events:none;display:none}
 .wb-stage .tap-hint.on{display:block;animation:wb-tap 1.2s infinite}

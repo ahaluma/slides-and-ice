@@ -47,7 +47,7 @@ const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near
 // The evening light lies over the whole map; the sun stands in the horizon's sky, so it never
 // hides a place. How often both are measured (ms).
 const SKY = { light: 1e6, every: 1000 };
-const BLINK = { times: 3, duration: 380, glow: 0.7, swell: 1.07 }; // how the shop lights up at the start
+const BLINK = { times: 3, duration: 200, glow: 1, swell: 1.16 }; // how the shop lights up at the start: three quick, strong blinks
 
 
 
@@ -239,8 +239,8 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * The shop lights up gently three times at the start, so the child sees where the round
-   * ends: a soft light behind it and a small swell, no sound and no word.
+   * The shop lights up quickly and strongly three times at the start, so the child sees where the round
+   * ends: a bright light behind it and a clear swell, no sound and no word.
    */
   blinkShop() {
     return {
@@ -374,7 +374,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- the start ----------
 
   greet() {
-    // Nothing is said: the shop blinks gently three times, so the child sees where the way
+    // Nothing is said: the shop blinks quickly three times, so the child sees where the way
     // ends. Only a parent practising one obstacle gets the hand that shows the way.
     const practice = !!this.mission.practice;
     const steps = this.follows ? [this.showHomeFirst()] : [this.wait(400), this.blinkShop()];

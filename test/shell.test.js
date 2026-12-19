@@ -1,7 +1,7 @@
 /** The turned frame for the iPhone home-screen app (src/boot.js, src/services/shell.js). */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { wantsShell, inFrame, UPRIGHT_PAGES } from '../src/services/shell.js';
+import { wantsShell, inFrame, UPRIGHT_PAGES, isPhone, standsUpright } from '../src/services/shell.js';
 
 describe('the turned frame', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -14,8 +14,15 @@ describe('the turned frame', () => {
     expect(wantsShell({ frame: true, shell: true, installed: true, ios: true, locks: false })).toBe(false);
   });
 
-  it('only the parent page stands upright', () => {
+  it('only the parent page stands upright, and only on a phone', () => {
     expect(UPRIGHT_PAGES).toEqual(['#eltern']);
+    expect(standsUpright('#eltern', true)).toBe(true);
+    expect(standsUpright('', true)).toBe(false);
+    expect(standsUpright('#eltern', false)).toBe(false);
+    expect(isPhone({ width: 390, height: 844 })).toBe(true);
+    expect(isPhone({ width: 932, height: 430 })).toBe(true);
+    expect(isPhone({ width: 744, height: 1133 })).toBe(false); // iPad mini
+    expect(isPhone({ width: 1280, height: 800 })).toBe(false); // Android tablet
   });
 
   it('knows the frame by its address', () => {

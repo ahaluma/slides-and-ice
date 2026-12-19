@@ -1,5 +1,5 @@
 import { stopSpeech } from '../core/i18n.js';
-import { inFrame, UPRIGHT_PAGES } from './shell.js';
+import { inFrame, standsUpright } from './shell.js';
 
 /**
  * The screen service: fullscreen, landscape, the "turn the phone" picture, pausing, and the size
@@ -76,9 +76,9 @@ function lock(orientation) {
   }
 }
 
-/** The orientation the installed app wants now: upright for the parent page, else landscape. */
-export function appOrientation({ hash, inGame }) {
-  return !inGame && UPRIGHT_PAGES.includes(hash) ? 'portrait' : 'landscape';
+/** The orientation the installed app wants now: upright for the parent page on a phone, else landscape. */
+export function appOrientation({ hash, inGame, phone }) {
+  return !inGame && standsUpright(hash, phone) ? 'portrait' : 'landscape';
 }
 
 /**

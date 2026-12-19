@@ -826,7 +826,7 @@ All of it is in `src/services/screen.js`.
   Phaser and touches work unchanged; the frame counts as the installed app and never asks for
   fullscreen (that would undo the turn). Elsewhere `boot.js` loads `main.js` directly.
   `?shell` forces the frame in any browser, to try it.
-- **Parent page in the installed app** (`#eltern`, `UPRIGHT_PAGES` in `services/shell.js`): it
+- **Parent page in the installed app on a phone** (`#eltern`, `UPRIGHT_PAGES` and `isPhone` in `services/shell.js`; tablets, from 600 CSS pixels on the short side, keep it sideways): it
   stands upright. Android locks `portrait` there (`appOrientation`); in the iPhone frame the
   shell follows the frame's address and makes the frame upright-shaped, turned by -90 degrees
   while the device is sideways (+90 degrees when it lies the other way, `screen.orientation.angle` 270, so the page never stands on its head).

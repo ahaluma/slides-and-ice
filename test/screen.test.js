@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-function fakePage({ installed = false, fullscreenApi = true } = {}) {
+function fakePage({ installed = false, standalone = false, fullscreenApi = true, lockFails = false } = {}) {
   const calls = [];
   const listeners = { document: {}, window: {}, upright: [], overlay: {} };
   const on = (bag) => (ev, fn) => (bag[ev] ??= []).push(fn);
@@ -22,7 +22,7 @@ function fakePage({ installed = false, fullscreenApi = true } = {}) {
     : {};
   vi.stubGlobal('document', {
     documentElement: root,
-    body: { classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c) } },
+    body: { classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c), remove: (c) => classes.delete(c) } },
     get fullscreenElement() {
       return page.fullscreen ? root : null;
     },
@@ -38,7 +38,7 @@ function fakePage({ installed = false, fullscreenApi = true } = {}) {
     getElementById: (id) => (id === 'rotate' ? { addEventListener: on(listeners.overlay) } : null),
   });
   vi.stubGlobal('matchMedia', (q) => {
-    if (q.includes('display-mode')) return { matches: installed && q.includes('fullscreen') };
+    if (q.includes('display-mode')) return { matches: (installed && q.includes('fullscreen')) || (standalone && q.includes('standalone')) };
     return {
       get matches() {
         return page.upright;
@@ -50,7 +50,7 @@ function fakePage({ installed = false, fullscreenApi = true } = {}) {
     orientation: {
       lock: (o) => {
         calls.push(`lock ${o}`);
-        return Promise.resolve();
+        return lockFails ? Promise.reject(new Error('NotSupportedError')) : Promise.resolve();
       },
       unlock: () => calls.push('unlock'),
       addEventListener: () => {},
@@ -144,6 +144,32 @@ describe('the screen service', () => {
     const yes = { upright: true, inGame: true, installed: false, visible: true };
     expect(isTurnNeeded(yes)).toBe(true);
     for (const change of [{ upright: false }, { inGame: false }, { installed: true }, { visible: false }]) expect(isTurnNeeded({ ...yes, ...change })).toBe(false);
+    // The installed app that can't lock landscape (iPhone) needs it too.
+    expect(isTurnNeeded({ ...yes, installed: true, locked: false })).toBe(true);
+  });
+
+  it('the iPhone home-screen app, where the lock fails, is marked so the turn picture covers it', async () => {
+    const page = fakePage({ standalone: true, lockFails: true });
+    const screen = await load();
+    screen.startScreen();
+    await settle();
+    expect(page.classes.has('app')).toBe(true);
+    expect(page.classes.has('no-lock')).toBe(true);
+    const log = [];
+    screen.watchScreen({ pause: () => log.push('pause'), resume: () => log.push('resume'), fit: () => {} });
+    page.set({ upright: true });
+    page.enterGameMode();
+    expect(log).toEqual(['pause']);
+    page.set({ upright: false });
+    expect(log).toEqual(['pause', 'resume']);
+  });
+
+  it('the installed app whose lock holds (Android) is not marked', async () => {
+    const page = fakePage({ installed: true });
+    const screen = await load();
+    screen.startScreen();
+    await settle();
+    expect(page.classes.has('no-lock')).toBe(false);
   });
 
   it('while the turn picture shows, the game and the voice wait; a tap on it asks for landscape', async () => {
@@ -183,10 +209,11 @@ describe('the screen service', () => {
     vi.useRealTimers();
   });
 
-  it('the page shows the turn picture under the same condition, and never in the installed app', () => {
+  it('the page shows the turn picture under the same condition, and in the installed app only where the lock fails', () => {
     const css = readFileSync(new URL('../src/ui/style.css', import.meta.url), 'utf8');
     expect(css).toContain('@media (orientation: portrait) and (max-width: 1024px) { body.mode-game #rotate');
-    expect(css).toContain('body.app #rotate { display: none !important; }');
+    expect(css).toContain('body.app:not(.no-lock) #rotate { display: none !important; }');
+    expect(css).toContain('body.app.no-lock #rotate { display: flex; }');
     const manifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
     expect(manifest).toMatchObject({ display: 'fullscreen', orientation: 'landscape' });
   });

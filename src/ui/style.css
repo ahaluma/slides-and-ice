@@ -195,8 +195,13 @@ section > .card + .card { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; } }
 /* The game wants landscape on phones and tablets. */
 @media (orientation: portrait) and (max-width: 1024px) { body.mode-game #rotate { display: flex; } }
-/* The installed app turns itself to landscape: no picture there, ever. */
-body.app #rotate { display: none !important; }
+/* The installed app turns itself to landscape: no picture there (Android). */
+body.app:not(.no-lock) #rotate { display: none !important; }
+/*
+ * The iPhone home-screen app can't lock landscape and opens the way the phone is held: the
+ * picture covers every page held upright there, so the app is only ever used sideways.
+ */
+@media (orientation: portrait) and (max-width: 1024px) { body.app.no-lock #rotate { display: flex; } }
 /*
  * Safari on a phone held sideways does not pass on touches that start near the top of the page:
  * they bring back its bars instead (WebKit bug 209470). A ball, a plank or a button up there

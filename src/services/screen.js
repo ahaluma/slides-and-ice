@@ -12,10 +12,13 @@ import { stopSpeech } from '../core/i18n.js';
  *   game never asks for it and Chrome shows no "swipe to exit fullscreen" notice; it only locks
  *   landscape. The installed app never shows the turn picture (style.css, body.app).
  * - Android (Chrome): fullscreen and orientation lock work.
- * - iPhone (Safari): no fullscreen API and no orientation lock. Where the orientation can't be
- *   locked, a picture asks to turn the device (index.html, #rotate). While it shows, the game
- *   and its voice wait. A tap on it asks for fullscreen and landscape again; that also helps
+ * - iPhone (Safari): no fullscreen API and no orientation lock, and the home-screen app ignores
+ *   the manifest's "orientation" too: it opens the way the phone is held. Where the orientation
+ *   can't be locked, a picture asks to turn the device (index.html, #rotate). While it shows, the
+ *   game and its voice wait. A tap on it asks for fullscreen and landscape again; that also helps
  *   phones with auto-rotate off.
+ * - Installed app where the lock fails (iPhone): body gets the class `no-lock`, and the picture
+ *   covers every page held upright, not only the game, so the app is never used upright.
  */
 const UPRIGHT = '(orientation: portrait) and (max-width: 1024px)';
 const mm = (q) => {
@@ -47,16 +50,31 @@ export function displayMode() {
  * Whether the turn picture covers the game: a phone held upright, in the game, in a browser tab,
  * with the page in front. The same condition as the CSS that shows the picture.
  */
-export function isTurnNeeded({ upright, inGame, installed, visible }) {
-  return upright && inGame && !installed && visible;
+export function isTurnNeeded({ upright, inGame, installed, visible, locked = installed }) {
+  return upright && inGame && !locked && visible;
 }
 
+/** Asks for the orientation. Resolves true when the device holds it, false when it can't. */
 function lock(orientation) {
   try {
-    globalThis.screen?.orientation?.lock?.(orientation)?.catch?.(() => {});
+    const p = globalThis.screen?.orientation?.lock?.(orientation);
+    if (!p?.then) return Promise.resolve(false);
+    return p.then(
+      () => true,
+      () => false,
+    );
   } catch {
-    // not allowed here
+    return Promise.resolve(false); // not allowed here
   }
+}
+
+/** The installed app: lock landscape, and mark the page when the lock doesn't hold (iPhone). */
+function lockApp() {
+  return lock('landscape').then((ok) => {
+    const list = document.body.classList;
+    if (ok) list.remove?.('no-lock');
+    else list.add('no-lock');
+  });
 }
 
 /** Fullscreen and landscape for the game. Call from a tap. */
@@ -86,7 +104,7 @@ export function leaveGame() {
   } catch {
     // ignore
   }
-  if (isInstalledApp()) lock('landscape');
+  if (isInstalledApp()) lockApp();
   else {
     try {
       globalThis.screen?.orientation?.unlock?.();
@@ -112,8 +130,8 @@ export function startScreen() {
   });
   if (!isInstalledApp()) return;
   document.body.classList.add('app');
-  lock('landscape');
-  const again = () => lock('landscape');
+  lockApp();
+  const again = () => lockApp();
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && again());
   globalThis.addEventListener('resize', again);
   globalThis.screen?.orientation?.addEventListener?.('change', again);
@@ -131,7 +149,9 @@ export function watchScreen({ pause, resume, fit }) {
   const upright = globalThis.matchMedia?.(UPRIGHT);
   let paused = false;
   const update = () => {
-    const blocked = isTurnNeeded({ upright: Boolean(upright?.matches), inGame: inGame(), installed: document.body.classList.contains('app'), visible: document.visibilityState === 'visible' });
+    const cls = document.body.classList;
+    const installed = cls.contains('app');
+    const blocked = isTurnNeeded({ upright: Boolean(upright?.matches), inGame: inGame(), installed, locked: installed && !cls.contains('no-lock'), visible: document.visibilityState === 'visible' });
     if (blocked && !paused) {
       paused = true;
       stopSpeech();

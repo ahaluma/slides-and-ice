@@ -18,23 +18,8 @@ import { wantsShell } from './services/shell.js';
 const params = new URLSearchParams(location.search);
 
 const mm = (q) => Boolean(globalThis.matchMedia?.(q).matches);
-const installed = () => mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || navigator.standalone === true;
+const installed = () => navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some((m) => mm(`(display-mode: ${m})`));
 const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-/** Resolves true when the device holds landscape by itself. */
-function canLock() {
-  try {
-    const p = globalThis.screen?.orientation?.lock?.('landscape');
-    if (!p?.then) return Promise.resolve(false);
-    return p.then(
-      () => true,
-      () => false,
-    );
-  } catch {
-    return Promise.resolve(false);
-  }
-}
-
 
 const SHELL_CSS = `
 html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd3f4; }
@@ -71,11 +56,7 @@ function startShell() {
   frame.addEventListener('load', () => frame.focus());
 }
 
-const frame = params.has('frame');
-const shell = params.has('shell');
-const ios = isIos();
-const decide = !frame && !shell && installed() && ios ? canLock() : Promise.resolve(true);
-decide.then((locks) => {
-  if (wantsShell({ frame, shell, installed: installed(), ios, locks })) startShell();
-  else import('./main.js');
-});
+// iOS can't lock landscape at all, so its home-screen app always takes the frame. (Asking for the
+// lock first and waiting for its answer was not reliable on a real iPhone.)
+if (wantsShell({ frame: params.has('frame'), shell: params.has('shell'), installed: installed(), ios: isIos(), locks: false })) startShell();
+else import('./main.js');

@@ -14,6 +14,9 @@
     <meta name="apple-mobile-web-app-title" content="slides&amp;ice" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#93d86f" />
+    <!-- The turn picture is hidden until the page's styles (src/ui/style.css, loaded with the
+         game's script) decide to show it: without this it flashed up at every start. -->
+    <style>.rotate { display: none; }</style>
   </head>
   <body class="mode-page">
     <div id="landing" class="page"></div>

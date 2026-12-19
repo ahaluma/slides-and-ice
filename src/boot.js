@@ -13,7 +13,7 @@
  * Everywhere else (browser tabs, Android, where the lock holds) the game loads directly.
  * `?shell` forces the frame, to try it in a desktop browser.
  */
-import { wantsShell, UPRIGHT_PAGES } from './services/shell.js';
+import { wantsShell, standsUpright } from './services/shell.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -87,7 +87,7 @@ function startShell() {
     } catch {
       // not readable: keep the frame as it is
     }
-    document.body.classList.toggle('upright', UPRIGHT_PAGES.includes(hash));
+    document.body.classList.toggle('upright', standsUpright(hash));
   };
   frame.addEventListener('load', () => {
     sync();
@@ -95,7 +95,7 @@ function startShell() {
     // Taps go to the frame; keep the keyboard there too.
     frame.focus();
   });
-  document.body.classList.toggle('upright', UPRIGHT_PAGES.includes(url.hash));
+  document.body.classList.toggle('upright', standsUpright(url.hash));
   const side = () => document.body.classList.toggle('lies-right', screenAngle() === 270);
   side();
   globalThis.screen?.orientation?.addEventListener?.('change', side);

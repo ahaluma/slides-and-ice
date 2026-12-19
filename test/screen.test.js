@@ -47,6 +47,8 @@ function fakePage({ installed = false, standalone = false, fullscreenApi = true,
     };
   });
   vi.stubGlobal('screen', {
+    width: 390,
+    height: 844,
     orientation: {
       lock: (o) => {
         calls.push(`lock ${o}`);
@@ -136,9 +138,11 @@ describe('the screen service', () => {
     const page = fakePage({ installed: true });
     vi.stubGlobal('location', { search: '', hash: '#eltern' });
     const screen = await load();
-    expect(screen.appOrientation({ hash: '#eltern', inGame: false })).toBe('portrait');
-    expect(screen.appOrientation({ hash: '', inGame: false })).toBe('landscape');
-    expect(screen.appOrientation({ hash: '#eltern', inGame: true })).toBe('landscape');
+    expect(screen.appOrientation({ hash: '#eltern', inGame: false, phone: true })).toBe('portrait');
+    expect(screen.appOrientation({ hash: '', inGame: false, phone: true })).toBe('landscape');
+    expect(screen.appOrientation({ hash: '#eltern', inGame: true, phone: true })).toBe('landscape');
+    // A tablet keeps the parent page sideways too.
+    expect(screen.appOrientation({ hash: '#eltern', inGame: false, phone: false })).toBe('landscape');
     screen.startScreen();
     await settle();
     expect(page.calls).toEqual(['lock portrait']);

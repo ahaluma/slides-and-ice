@@ -129,8 +129,8 @@ const gameShows = () => {
   if (!g || document.body.className !== 'mode-game') return false;
   const keys = g.scene.getScenes(true).map((s) => s.scene.key);
   const box = g.canvas.getBoundingClientRect();
-  // The canvas fills the screen, below the band Safari keeps on a phone held sideways (style.css).
-  return keys.includes('Map') && keys.includes('Hud') && box.width >= innerWidth - 2 && box.bottom >= innerHeight - 2 && box.height >= innerHeight - 50;
+  // The canvas fills the screen, below the band (64 px) Safari keeps on a phone held sideways (style.css).
+  return keys.includes('Map') && keys.includes('Hud') && box.width >= innerWidth - 2 && box.bottom >= innerHeight - 2 && box.height >= innerHeight - 70;
 };
 const pagesShow = () => document.body.className.includes('mode-page') && document.getElementById('game').hidden && !!document.querySelector('.player');
 

@@ -66,9 +66,9 @@ const css = (c, wall, floor) => `
 .${c} .card b{display:block;font-size:56px;line-height:1;font-weight:700}
 .${c} .card i{display:block;width:64px;margin:8px auto 0;line-height:0}
 .${c} .card i span{display:inline-block;width:12px;height:12px;margin:2px;border-radius:50%;background:#5A3A20}
-.${c} .ring{border:7px solid #FF2020;border-radius:34px;box-sizing:border-box;box-shadow:0 0 0 4px rgba(255,255,255,.85);z-index:9;pointer-events:none;animation:pk-circle .3s ease-in-out 3,pk-gone .25s .9s forwards}
+.${c} .ring{border:7px solid #FF2020;border-radius:34px;box-sizing:border-box;box-shadow:0 0 0 4px rgba(255,255,255,.85);z-index:9;pointer-events:none;opacity:0;transition:opacity .25s}
+.${c}.talking .ring{opacity:1;animation:pk-circle .5s ease-in-out infinite}
 @keyframes pk-circle{50%{opacity:.05;transform:scale(1.06)}}
-@keyframes pk-gone{to{opacity:0}}
 .${c} .laser{width:16px;height:16px;border-radius:50%;background:#FF2020;box-shadow:0 0 0 8px rgba(255,40,40,.3);z-index:10;transition:left .7s ease,top .7s ease,opacity .3s;opacity:0;pointer-events:none}
 .${c} .tap-hint{left:610px;top:120px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.9);z-index:11;pointer-events:none;display:none}
 .${c} .tap-hint.on{display:block;animation:pk-tap 1.2s infinite}
@@ -136,10 +136,20 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   resize.observe(root);
   fit();
 
+  let talking = 0; // lines running now
   const say = (text) => {
     if (stopped) return hang();
     caption.textContent = voice.captions ? text : '';
-    return voice.speak('game', text);
+    // The red ring shows and blinks as long as a line runs (.talking in the CSS), then it goes.
+    talking += 1;
+    S.classList.add('talking');
+    const end = () => {
+      talking -= 1;
+      if (!talking) S.classList.remove('talking');
+    };
+    const line = voice.speak('game', text);
+    Promise.resolve(line).then(end, end);
+    return line;
   };
   voice.wake();
 

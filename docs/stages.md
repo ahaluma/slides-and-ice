@@ -128,6 +128,8 @@ what is missing. The game's own lines are in `src/data/lang/` ([architecture.md]
 
 What each stage asks and what it shows after an answer. A question is one sentence in each language.
 
+Where a question is about a place ("the plate circled"), a red ring shows it on the cookie tray, the workbench and the stages built with `practice/kit.js`. The ring blinks as long as the question is being spoken and goes when it ends. On the cookie tray, when the child waits about twice as long as usual, it comes back for three quick blinks together with the pulsing buttons.
+
 ### The cookie tray (`cookies`, `src/stages/src/practice/`)
 
 It has **no story and no characters**, but a living stage: a tray of cookies, a red plate and a blue plate. The game's own voice asks; the stage shows what every answer does, then the cookies are counted and the result is said. Nobody says "wrong", and there is no extra correction: the consequence on the stage and the result said aloud are the correction.

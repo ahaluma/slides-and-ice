@@ -8,7 +8,7 @@ too inviting to resist. In the code the friend is called `piko`.
 ## The game
 
 In a round the child and the friend walk on the map from the signpost to the ice-cream shop. At
-the start nothing is said: the shop blinks gently three times, so the child sees the goal. On the way:
+the start nothing is said: the shop blinks three times, quickly and brightly, so the child sees the goal. On the way:
 
 - **Villages:** each holds one automat in front of its door. The child throws as many balls into
   the automatic door as its display shows, strikes a bell as often as the hammer did, plugs each

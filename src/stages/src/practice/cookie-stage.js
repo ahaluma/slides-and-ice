@@ -123,7 +123,8 @@ ${buttonCss('ck-stage')}
 .ck-stage .tile i{display:block;width:64px;margin:8px auto 0;line-height:0}
 .ck-stage .tile i span{display:inline-block;width:12px;height:12px;margin:2px;border-radius:50%;background:#5A3A20}
 .ck-stage .ui.on button.nudge{animation:ck-nudge 1.1s ease-in-out infinite}
-.ck-stage .ring.nudge{animation:ck-circle .3s ease-in-out 3,ck-gone .25s .9s forwards}
+.ck-stage .ring.nudge{animation:ck-again .3s ease-in-out 3}
+@keyframes ck-again{0%,100%{opacity:1}50%{opacity:.05;transform:scale(1.06)}}
 @keyframes ck-nudge{50%{transform:scale(1.08)}}
 .ck-stage .ui.on .pulse{animation:ck-pop .35s ease-out,ck-pulse 1.4s .35s infinite}
 .ck-stage .tap-hint{left:610px;top:60px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.9);z-index:11;pointer-events:none;display:none}
@@ -132,9 +133,9 @@ ${buttonCss('ck-stage')}
 @keyframes ck-tap{0%,100%{transform:scale(1)}40%{transform:scale(.8)}}
 @keyframes ck-ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
 .ck-stage .zone.flash{box-shadow:0 0 0 10px rgba(255,236,120,.95)}
-.ck-stage .ring{border:7px solid #FF2020;border-radius:34px;box-sizing:border-box;box-shadow:0 0 0 4px rgba(255,255,255,.85);z-index:9;pointer-events:none;animation:ck-circle .3s ease-in-out 3,ck-gone .25s .9s forwards}
+.ck-stage .ring{border:7px solid #FF2020;border-radius:34px;box-sizing:border-box;box-shadow:0 0 0 4px rgba(255,255,255,.85);z-index:9;pointer-events:none;opacity:0;transition:opacity .25s}
+.ck-stage.talking .ring{opacity:1;animation:ck-circle .5s ease-in-out infinite}
 @keyframes ck-circle{50%{opacity:.05;transform:scale(1.06)}}
-@keyframes ck-gone{to{opacity:0}}
 .ck-stage .zone.chosen{box-shadow:0 0 0 10px #fff,0 0 0 16px #3B2A1A}
 .ck-stage .slot{width:${COOKIE}px;height:${COOKIE}px;border-radius:50%;border:4px dashed #5A3A20;box-sizing:border-box;z-index:2}
 .ck-stage .card{left:40px;top:16px;width:100px;height:136px;border-radius:22px;background:#fff;color:#3B2A1A;border:5px solid #3B2A1A;box-shadow:0 8px 0 #3B2A1A;text-align:center;padding-top:8px;box-sizing:border-box;z-index:8;display:none}
@@ -212,10 +213,20 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   resize.observe(root);
   fit();
 
+  let talking = 0; // lines running now
   const say = (text) => {
     if (stopped) return new Promise(() => {});
     caption.textContent = voice.captions ? text : '';
-    return voice.speak('game', text);
+    // The red ring shows and blinks as long as a line runs (.talking in the CSS), then it goes.
+    talking += 1;
+    S.classList.add('talking');
+    const end = () => {
+      talking -= 1;
+      if (!talking) S.classList.remove('talking');
+    };
+    const line = voice.speak('game', text);
+    Promise.resolve(line).then(end, end);
+    return line;
   };
   voice.wake();
 

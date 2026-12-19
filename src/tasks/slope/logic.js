@@ -7,17 +7,17 @@ import forest from '../../data/regions/forest.json';
 const ITEMS = [meadow.source.item, forest.source.item];
 
 /**
- * The ladder bridge (Leiterbrücke, in the code `slope`): a seesaw that becomes a bridge only when one side is heavier,
- * by exactly as much as the ladder on the far bank asks. The far basket holds `count` things; the
- * flag on the ladder hangs `target` rungs over the level rung (more) or under it (fewer). Every
- * thing of difference moves the board's far end by one rung, so the child puts `count + target`
- * things into the near basket.
+ * The ladder bridge (Leiterbrücke, in the code `slope`): a drawbridge that meets the far path
+ * only when one side is heavier, by exactly as many as the far path lies higher (more) or lower
+ * (fewer) than the near path. The far basket holds `count` things; the far path lies `target`
+ * steps over the near path. Every thing of difference moves the board's far end by one step, so
+ * the child puts `count + target` things into the near basket.
  *
  * params: { far: { [kind]: n }, count, target, answer, pin, dots, item, items, pile }
  *   target: +1 one more, -1 one less, +2 two more, ... never 0
  *   pin:    a pin holds the board level while the child fills; the board tilts only when the
  *           child pulls it (so filling one by one until it clicks does not work)
- *   dots:   the rungs between "the same" and the flag carry a dot each; without, the flag shows the digit
+ *   dots:   each stone (or missing stone) of the far bank carries a dot; without, a sign shows the digit
  *
  * Eased: the lower half of the level's numbers, and the nearest targets only.
  */
@@ -39,7 +39,7 @@ function slopeTask(id, skill, config) {
       // At least one thing goes into the near basket: "two fewer than two" would ask for nothing.
       const count = rng.int(Math.max(lvl.min, 1 - target), Math.max(max, 1 - target));
       const answer = count + target;
-      // Enough to go one past the flag: one too many, or as many as on the far side.
+      // Enough to go one past the far path: one too many, or as many as on the far side.
       const pile = Array(Math.max(answer + lvl.extra, count + 1)).fill(item.id);
       return { far: { [item.id]: count }, count, target, answer, pin: lvl.pin, dots: lvl.dots, item, items: Object.fromEntries(ITEMS.map((i) => [i.id, i])), pile };
     },

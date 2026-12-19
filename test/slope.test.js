@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
 import { createSlope, putIn, takeOut, rungOf, shownRung, judge, pull, pinBack, missing, pikoFills, rescueFills } from '../src/obstacles/slope/logic.js';
-import { AT, BOARD, RUNG, RUNGS, angleAt, rungY, farEnd } from '../src/obstacles/slope/layout.js';
-import { STAGE } from '../src/obstacles/stage.js';
+import { AT, BOARD, RUNG, RUNGS, angleAt, farGround, slideAt, farEnd, backEnd } from '../src/obstacles/slope/layout.js';
 
 const one = content.catalog.taskType('slope-one');
 const diff = content.catalog.taskType('slope-diff');
@@ -108,14 +107,25 @@ describe('the slope bridge: the generated tasks', () => {
 });
 
 describe('the slope bridge: where things are', () => {
-  it('every rung the far end can stand at is above the far bank and under the top of the ladder', () => {
-    for (let k = -RUNGS; k <= RUNGS; k++) {
-      const end = farEnd(angleAt(k));
-      expect(end.y).toBeCloseTo(rungY(k), 5);
-      expect(end.y + BOARD.thick).toBeLessThan(STAGE.ground - 12);
-      expect(end.y).toBeGreaterThan(AT.ladder.top);
-      expect(end.x).toBeLessThan(AT.ladder.x);
+  it('with the right load the far end meets the far path; every far path lies over the water and under the sky', () => {
+    for (let t = -3; t <= 3; t++) {
+      if (!t) continue;
+      const end = farEnd(angleAt(t));
+      expect(end.y).toBeCloseTo(farGround(t), 5);
+      expect(end.x).toBeLessThanOrEqual(AT.far);
+      expect(end.x).toBeGreaterThan(AT.far - 40);
+      expect(farGround(t) + BOARD.thick).toBeLessThan(AT.water);
+      expect(slideAt(t).y).toBeGreaterThan(0);
     }
-    expect(rungY(1) - rungY(2)).toBe(RUNG);
+    expect(farGround(1) - farGround(2)).toBe(RUNG);
+  });
+
+  it('the short arm stays in its pit, and the far end never goes under the water', () => {
+    for (let k = -RUNGS; k <= RUNGS; k++) {
+      const back = backEnd(angleAt(k));
+      expect(back.x).toBeGreaterThan(AT.pit.left);
+      expect(back.y + BOARD.thick).toBeLessThan(AT.pit.bottom);
+      expect(farEnd(angleAt(k)).y).toBeLessThanOrEqual(AT.water);
+    }
   });
 });

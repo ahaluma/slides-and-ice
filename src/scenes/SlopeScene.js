@@ -3,12 +3,13 @@ import { content } from '../content.js';
 import { sfx } from '../core/sfx.js';
 import { speakNumber } from '../core/i18n.js';
 import { createSlope, putIn, takeOut, emptyOut, judge, shownRung, pull, pinBack, missing, pikoFills, rescueFills } from '../obstacles/slope/logic.js';
-import { AT, BOARD, BASKET, ITEM, PILE, RUNG, RUNGS, angleAt, rungY, onBoard, farEnd, nearEnd, basketSpots, pileLayout, pileCounts } from '../obstacles/slope/layout.js';
+import { AT, NEAR, BOARD, BASKET, ITEM, PILE, RUNG, angleAt, farGround, slideAt, onBoard, farEnd, basketSpots, pileLayout, pileCounts } from '../obstacles/slope/layout.js';
 import { nearest } from '../core/drop.js';
 import { STAGE } from '../obstacles/stage.js';
 import { seesawSheet, itemKey, ITEM_ORIGIN } from '../view/seesawart.js';
 import { FINE } from '../view/svg.js';
 import * as paint from '../view/paint.js';
+import { drawPlace } from '../view/place.js';
 import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size
@@ -17,29 +18,30 @@ const ON_PILE = (HALF * PILE.r) / 17; // on the pile they are bigger, for small 
 const HELD = ON_PILE * 1.15;
 const BASKET_WIDE = (BASKET.width + 8) / 200; // the basket is drawn 200 wide
 const STILL = 1300; // so long the board stands still before it is judged (without the pin)
-const SWING = 800; // how long the board swings to its rung
+const SWING = 800; // how long the board swings to its step
 const PIN = { r: 34 }; // how far from the pin's head a finger may touch it
-const GREEN = 0x3fae5a;
 
 /**
- * The close-up of the ladder bridge (Leiterbrücke; in the code `slope`). The seesaw of the seesaw bridge, with a
- * ladder on the far bank. Its light rung is "the same"; one green rung carries a flag, and only
- * there the board's far end catches. Every apple of difference moves the far end one rung, so
- * the flag over the light rung asks for one more (two more, ...), under it for fewer. When the
- * far end has caught, the board is a bridge with a slope; both walk over it, down the ladder,
- * and slide.
+ * The close-up of the ladder bridge (Leiterbrücke; in the code `slope`). A drawbridge: the
+ * child's path ends at a hinge on the edge of the near bank. The board's long arm reaches over
+ * the river with a basket of apples at its end that stay there; its short arm lies behind the
+ * hinge over a pit, with the basket the child fills from the fruit stand. On the far bank the path
+ * goes on, but higher (a step of stones for each apple more) or lower (the stones are missing,
+ * an empty place for each apple fewer) than the near path; the white dashed line on the far bank
+ * is the height of the near path, "as many". Every apple of difference moves the far end one
+ * step, so only the right load brings it exactly to the far path. Then both walk over and slide.
  *
- * On the first level the board tilts with every apple and is judged when it stands still, as the
- * seesaw. From the second level a red pin through the rock holds the board level while the child
- * fills; the child pulls the pin when done, and only then it tilts. So the child has to think
- * "three over there, one more: four" instead of adding until it clicks.
+ * On the first level the board tilts with every apple and is judged when it stands still. From
+ * the second level a red pin through the hinge holds the board level while the child fills; the
+ * child pulls the pin when done, so it has to think "three over there, one more: four" instead of
+ * adding until it fits.
  *
- * Not at the flag yet is no mistake while the board tilts live; past the flag is one, and after
- * the pin is pulled every miss is one (the board swings back and the pin goes in again). What is
+ * Not at the path yet is no mistake while the board tilts live; past it is one, and after the
+ * pin is pulled every miss is one (the board swings back and the pin goes in again). What is
  * right is decided by obstacles/slope/logic.js, where things lie by obstacles/slope/layout.js.
- * Help: the hand points at the far basket and climbs the rungs from "the same" to the flag (never
- * how many apples), then Piko fills the basket and counts aloud (right about every second time),
- * and at the end the right apples go in by themselves or Piko offers another way.
+ * Help: the hand points at the far basket and climbs the steps from the dashed line to the far
+ * path (never how many apples), then Piko fills the basket and counts aloud (right about every
+ * second time), and at the end the right apples go in by themselves or Piko offers another way.
  */
 export class SlopeScene extends CloseUp {
   constructor() {
@@ -50,7 +52,7 @@ export class SlopeScene extends CloseUp {
     const p = this.task.params;
     this.setStage();
     this.see = createSlope(p, content.catalog.taskType(this.task.type));
-    this.slideAt = AT.slide;
+    this.slideAt = slideAt(p.target);
     this.figuresAt = AT;
     this.angle = angleAt(shownRung(this.see));
     this.onBoard = []; // what tilts with the board: images with a place `at` on it
@@ -63,7 +65,7 @@ export class SlopeScene extends CloseUp {
     this.cutSheet();
     this.drawBackdrop();
     this.drawSlide();
-    this.drawLadder();
+    this.drawBanks();
     this.drawBoard();
     this.drawPin();
     this.drawPile();
@@ -92,89 +94,87 @@ export class SlopeScene extends CloseUp {
   drawBackdrop() {
     const g = this.drawLandscape();
     const far = 2600;
-    const { left, right } = AT;
-    const top = STAGE.ground - 12;
-    g.fillGradientStyle(0x86d060, 0x86d060, 0x4ea84b, 0x4ea84b, 1);
-    g.fillRect(-far, 540, 2 * far + STAGE.width, top + 30 - 540);
+    const { hinge, pit, water } = AT;
+    const edge = hinge.x + 10;
+    const top = farGround(this.task.params.target);
+    // The river in its gorge.
     g.fillGradientStyle(0x7fd4f7, 0x7fd4f7, 0x2f8fe0, 0x2f8fe0, 1);
-    g.fillRect(left - 30, top + 10, right - left + 60, 420);
+    g.fillRect(edge - 20, water, AT.far - edge + 40, 300);
     g.fillStyle(0x2f8fe0, 1);
-    g.fillRect(left - 30, top + 430, right - left + 60, 1500);
-    for (const [from, to] of [[-far, left], [right, far + STAGE.width]]) {
-      g.fillStyle(0x5fb552, 1);
-      g.fillRect(from, top, to - from, 34);
-      g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
-      g.fillRect(from, top + 30, to - from, 240);
-      g.fillStyle(0x8a5a2f, 1);
-      g.fillRect(from, top + 270, to - from, 1500);
-    }
-    g.fillStyle(0x5fb552, 1);
-    g.fillCircle(left - 4, top + 17, 17);
-    g.fillCircle(right + 4, top + 17, 17);
+    g.fillRect(edge - 20, water + 300, AT.far - edge + 40, 1500);
     g.lineStyle(4, 0xffffff, 0.7);
-    for (const [x, y] of [[left + 60, 692], [left + 190, 706], [left + 380, 690], [left + 490, 704]]) g.strokePoints(paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10), false);
+    for (const [x, y] of [[edge + 50, water + 30], [edge + 170, water + 44], [edge + 260, water + 26]]) g.strokePoints(paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10), false);
+    // The banks: grass on top, earth under it.
+    for (const [from, to, y] of [[-far, edge, NEAR], [AT.far, far + STAGE.width, top]]) {
+      g.fillStyle(0x5fb552, 1);
+      g.fillRect(from, y, to - from, 30);
+      g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
+      g.fillRect(from, y + 26, to - from, 260);
+      g.fillStyle(0x8a5a2f, 1);
+      g.fillRect(from, y + 286, to - from, 1500);
+    }
+    // The pit behind the hinge, where the short arm swings.
+    g.fillStyle(0x5e4126, 1);
+    g.fillRoundedRect(pit.left, NEAR + 2, pit.right - pit.left, pit.bottom - NEAR, 10);
+    g.fillStyle(0x4a321c, 1);
+    g.fillRect(pit.left + 8, NEAR + 2, pit.right - pit.left - 16, 18);
+    // The paths: on the near bank up to the pit, a plank walk over the pit to the hinge, and on the far bank on.
     g.fillStyle(0xf2d7a0, 1);
-    g.fillRoundedRect(-far, STAGE.ground - 22, far + left - 22, 44, 20);
-    g.fillRoundedRect(right + 60, STAGE.ground - 22, 150, 44, 20);
+    g.fillRoundedRect(-far, NEAR - 6, far + pit.left + 4, 20, 9);
+    g.fillRoundedRect(AT.far + 6, top - 6, far, 20, 9);
     g.fillStyle(0xf9e7bd, 0.8);
-    g.fillRoundedRect(-far, STAGE.ground - 18, far + left - 30, 10, 5);
+    g.fillRoundedRect(-far, NEAR - 3, far + pit.left - 4, 7, 4);
+    g.fillRoundedRect(AT.far + 12, top - 3, far, 7, 4);
+    const walk = this.add.graphics().setDepth(Z.inside);
+    walk.fillStyle(0x8a5a2f, 1);
+    walk.fillRect(pit.left - 4, NEAR - 6, AT.hinge.x - pit.left + 4, 12);
+    walk.fillStyle(0xc98a4c, 1);
+    for (let x = pit.left; x < AT.hinge.x - 10; x += 26) walk.fillRoundedRect(x, NEAR - 6, 22, 9, 3);
   }
 
-  /** The top of rung `k`'s bar: the board's underside lies on it when the far end is there. */
-  rungTop(k) {
-    return rungY(k) + BOARD.thick - 3;
-  }
+
 
   /**
-   * The ladder on the far bank: two rails and a rung for every place the far end can stand. The
-   * level rung is light and has "=" beside it; the flag's rung is green; with `dots`, each rung
-   * from "the same" to the flag carries a dot, so the distance is an amount; without, the flag
-   * shows the digit.
+   * The far bank's steps. The white dashed line is the height of the near path: "as many". For
+   * more, the far path lies on stones over it, one stone for each apple more; for fewer, the
+   * stones are missing, an empty place for each. With `dots` each stone carries a dot, so the
+   * difference is an amount too; without, a sign on the far path shows the digit.
    */
-  drawLadder() {
-    const { x, width, top } = AT.ladder;
+  drawBanks() {
     const { target, dots } = this.task.params;
-    const l = x - width / 2;
-    const r = x + width / 2;
-    const ground = STAGE.ground - 10;
+    const x = AT.far;
+    const w = 70;
     const g = this.add.graphics().setDepth(Z.inside);
-    g.fillStyle(0x000000, 0.13);
-    g.fillEllipse(x, ground + 4, width + 40, 16);
-    for (let k = -RUNGS; k <= RUNGS; k++) {
-      const y = this.rungTop(k);
-      const goal = k === target;
-      const same = k === 0;
-      g.fillStyle(goal ? 0x1f7a35 : 0x8a5a2f, 1);
-      g.fillRoundedRect(l - 16, y + 1, width + 22, 12, 5);
-      g.fillStyle(goal ? GREEN : same ? 0xf3ead8 : 0xd9a86a, 1);
-      g.fillRoundedRect(l - 16, y, width + 22, 9, 4);
+    for (let k = 1; k <= Math.abs(target); k++) {
+      const y = target > 0 ? NEAR - k * RUNG : NEAR + (k - 1) * RUNG;
+      if (target > 0) {
+        g.fillStyle(0x9aa3ad, 1);
+        g.fillRoundedRect(x, y + 2, w, RUNG - 3, 6);
+        g.fillStyle(0xb9c1c9, 1);
+        g.fillRoundedRect(x + 3, y + 4, w - 6, 8, 4);
+      } else {
+        // A stone that is missing: an empty place, as everywhere in the game (view/place.js).
+        drawPlace(g, x, y + 2, w, RUNG - 3, 6);
+      }
+      if (dots) {
+        g.fillStyle(0x1f7a35, 1);
+        g.fillCircle(x + w / 2, y + RUNG / 2 + 1, 7);
+      }
     }
-    for (const rx of [l, r]) {
-      g.fillStyle(0x8a5a2f, 1);
-      g.fillRoundedRect(rx - 6, top, 12, ground - top, 5);
-      g.fillStyle(0xc98a4c, 1);
-      g.fillRoundedRect(rx - 6, top, 7, ground - top, 4);
-    }
-    // "The same": two white bars beside the level rung.
-    const y0 = this.rungTop(0) + 4;
+    // "As many": the height of the near path, dashed across the gorge to the far bank.
+    g.lineStyle(4, 0xffffff, 0.9);
+    for (let d = AT.far - 90; d < AT.far + w; d += 18) g.lineBetween(d, NEAR, d + 10, NEAR);
     g.fillStyle(0xffffff, 1);
-    g.fillRoundedRect(r + 12, y0 - 7, 22, 5, 2);
-    g.fillRoundedRect(r + 12, y0 + 3, 22, 5, 2);
-    // The flag, on the right rail over the green rung.
-    const yt = this.rungTop(target);
-    g.fillStyle(0x555555, 1);
-    g.fillRect(r + 8, yt - 50, 4, 52);
-    g.fillStyle(0xffcf3a, 1);
-    g.fillTriangle(r + 12, yt - 50, r + 12, yt - 18, r + 48, yt - 34);
-    g.lineStyle(2, 0xc99a12, 1);
-    g.strokeTriangle(r + 12, yt - 50, r + 12, yt - 18, r + 48, yt - 34);
-    if (dots) {
-      g.fillStyle(0x1f7a35, 1);
-      for (let k = 1; k <= Math.abs(target); k++) g.fillCircle(r + 22, this.rungTop(Math.sign(target) * k) + 5, 6);
-    } else {
-      this.add.text(r + 24, yt - 34, String(Math.abs(target)), { fontFamily: 'sans-serif', fontSize: '22px', fontStyle: 'bold', color: '#1f5130' }).setOrigin(0.5).setDepth(Z.inside + 1);
+    g.fillRoundedRect(AT.far - 124, NEAR - 9, 22, 5, 2);
+    g.fillRoundedRect(AT.far - 124, NEAR + 3, 22, 5, 2);
+    if (!dots) {
+      const y = farGround(target);
+      g.fillStyle(0x8a5a2f, 1);
+      g.fillRect(x + 40, y - 70, 6, 70);
+      g.fillStyle(0xf3ead8, 1);
+      g.fillRoundedRect(x + 18, y - 104, 50, 40, 8);
+      this.add.text(x + 43, y - 84, String(Math.abs(target)), { fontFamily: 'sans-serif', fontSize: '26px', fontStyle: 'bold', color: '#1f5130' }).setOrigin(0.5).setDepth(Z.inside + 1);
     }
-    this.flagAt = { x: r + 28, y: yt - 30 };
   }
 
   /** A picture that tilts with the board; `at` is its place on the board. */
@@ -186,8 +186,16 @@ export class SlopeScene extends CloseUp {
   }
 
   drawBoard() {
-    this.add.image(AT.pivot.x, AT.pivot.y + BOARD.thick - 6, this.sheet, 'seesaw-rock').setOrigin(0.5, 0).setScale(HALF * 1.5, HALF * 2.3).setDepth(Z.inside);
-    this.boardPart('seesaw-board', { x: 0, y: 0 }, { x: 0.5, y: 2 / 32 }, Z.leaf).setScale((HALF * 2 * BOARD.half) / 544, HALF); // drawn 544 wide
+    const { hinge } = AT;
+    const long = BOARD.arm + BOARD.back;
+    const g = this.add.graphics().setDepth(Z.inside);
+    g.fillStyle(0x7c8792, 1);
+    g.fillRoundedRect(hinge.x - 12, hinge.y + 8, 24, 140, 6);
+    // The board is drawn 544 wide; it turns about the hinge.
+    this.boardPart('seesaw-board', { x: 0, y: 0 }, { x: BOARD.back / long, y: 2 / 32 }, Z.leaf).setScale((HALF * long) / 544, HALF);
+    const axle = this.add.graphics().setDepth(Z.leaf + 1);
+    axle.fillStyle(0x3b3b3b, 1);
+    axle.fillCircle(hinge.x, hinge.y + 10, 9);
     for (const side of ['near', 'far']) this.boardPart('seesaw-basket', { x: BASKET[side], y: BASKET.rim }, { x: 0.5, y: 2 / 46 }, Z.basket).setScale(HALF * BASKET_WIDE, HALF);
     const far = Array(this.task.params.count).fill(this.task.params.item.id);
     const spots = basketSpots('far', far.length);
@@ -203,7 +211,7 @@ export class SlopeScene extends CloseUp {
   /** The red pin through the board over the rock, from the second level. Tapped, it comes out. */
   drawPin() {
     if (!this.task.params.pin) return;
-    const c = this.add.container(AT.pivot.x, AT.pivot.y).setDepth(Z.basket + 2);
+    const c = this.add.container(AT.hinge.x, AT.hinge.y).setDepth(Z.basket + 2);
     const g = this.add.graphics();
     g.fillStyle(0x7b1f16, 1);
     g.fillRoundedRect(-9, -14, 18, 60, 6);
@@ -223,7 +231,7 @@ export class SlopeScene extends CloseUp {
   pinIn() {
     if (!this.pin) return;
     this.pin.setVisible(true).setAlpha(1);
-    this.tweens.add({ targets: this.pin, x: AT.pivot.x, y: AT.pivot.y, angle: 0, duration: 300, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: this.pin, x: AT.hinge.x, y: AT.hinge.y, angle: 0, duration: 300, ease: 'Back.easeOut' });
   }
 
   /** The fruit stand, as on the seesaw bridge: a shelf for every three. */
@@ -235,9 +243,9 @@ export class SlopeScene extends CloseUp {
     const top = shelves.at(-1);
     const g = this.add.graphics().setDepth(Z.ball - 1);
     g.fillStyle(0x000000, 0.13);
-    g.fillEllipse(AT.pile.x, STAGE.ground + 4, 2 * half + 30, 22);
+    g.fillEllipse(AT.pile.x, AT.pile.y + 4, 2 * half + 30, 22);
     g.fillStyle(0xb07a43, 1);
-    for (const x of [AT.pile.x - half + 4, AT.pile.x + half - 4]) g.fillRoundedRect(x - 5, top - 2 * PILE.r - 10, 10, STAGE.ground - top + 2 * PILE.r + 14, 4);
+    for (const x of [AT.pile.x - half + 4, AT.pile.x + half - 4]) g.fillRoundedRect(x - 5, top - 2 * PILE.r - 10, 10, AT.pile.y - top + 2 * PILE.r + 14, 4);
     for (const y of shelves) {
       g.fillStyle(0x8a5a2f, 1);
       g.fillRoundedRect(AT.pile.x - half, y, 2 * half, 10, 4);
@@ -274,19 +282,19 @@ export class SlopeScene extends CloseUp {
 
   // ---------- the question shows itself ----------
 
-  /** The far basket, the ladder with its flag, the pile, the near basket and the pin light up; then the arrow. */
+  /** The far basket, the far bank's steps, the pile, the near basket and the pin light up; then the arrow. */
   intro() {
     const far = this.basketAt('far');
     const near = this.basketAt();
-    const ladder = (this.rungTop(0) + this.rungTop(this.task.params.target)) / 2;
+    const step = (NEAR + farGround(this.task.params.target)) / 2;
     director.play([
       this.wait(450),
       ...this.lightUp([
         [far.x, far.y - 6, 112],
-        [AT.ladder.x + 10, ladder, Math.abs(this.task.params.target) * RUNG / 2 + 60],
+        [AT.far + 70, step, (Math.abs(this.task.params.target) * RUNG) / 2 + 70],
         [AT.pile.x, (AT.pile.y + this.pileTop) / 2 - 20, Math.max(100, (AT.pile.y - this.pileTop) / 2 + 40)],
         [near.x, near.y - 6, 112],
-        ...(this.pin ? [[AT.pivot.x, AT.pivot.y - 10, 50]] : []),
+        ...(this.pin ? [[AT.hinge.x, AT.hinge.y - 10, 50]] : []),
       ]),
       () => {
         this.pointArrow();
@@ -295,13 +303,13 @@ export class SlopeScene extends CloseUp {
     ]);
   }
 
-  /** The arrow: over the near basket while it is empty (or, live, while the far end is short of the flag); at the pin once something is in. */
+  /** The arrow: over the near basket while it is empty (or, live, while the far end is short of the far path); at the pin once something is in. */
   pointArrow() {
     this.arrow?.destroy();
     this.arrow = null;
     if (!this.guide || this.won) return;
     let p;
-    if (this.see.pinned && this.near.length) p = { x: AT.pivot.x, y: AT.pivot.y - 50 };
+    if (this.see.pinned && this.near.length) p = { x: AT.hinge.x, y: AT.hinge.y - 50 };
     else if (!this.near.length || (!this.see.pinned && missing(this.see) < 0)) p = { ...this.basketAt(), y: this.basketAt().y - 48 };
     if (!p) return;
     this.arrow = this.add.image(p.x, p.y, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(HALF).setDepth(Z.sign);
@@ -313,7 +321,7 @@ export class SlopeScene extends CloseUp {
   /** A finger touches the stage: the pin, or the thing of the pile or the near basket nearest to it. */
   grab(pointer) {
     if (this.held || this.busy || this.won) return;
-    if (this.see.pinned && Math.hypot(pointer.worldX - AT.pivot.x, pointer.worldY - (AT.pivot.y - 14)) < PIN.r) return this.pullPin();
+    if (this.see.pinned && Math.hypot(pointer.worldX - AT.hinge.x, pointer.worldY - (AT.hinge.y - 14)) < PIN.r) return this.pullPin();
     const free = [...this.pile, ...this.near].filter((t) => !t.flying);
     const thing = nearest(free, pointer.worldX, pointer.worldY, PILE.reach);
     if (!thing) return;
@@ -378,7 +386,7 @@ export class SlopeScene extends CloseUp {
     this.still = this.time.delayedCall(this.stillMs, () => this.settle());
   }
 
-  /** The pin comes out: the board swings to its rung and is judged. */
+  /** The pin comes out: the board swings to its step and is judged. */
   pullPin(byHelper = false) {
     if (!this.see.pinned) return;
     this.busy = true;
@@ -387,7 +395,7 @@ export class SlopeScene extends CloseUp {
     this.still?.remove();
     pull(this.see);
     sfx.tap();
-    this.tweens.add({ targets: this.pin, y: AT.pivot.y - 70, angle: -30, alpha: 0, duration: 320, ease: 'Quad.easeOut' });
+    this.tweens.add({ targets: this.pin, y: AT.hinge.y - 70, angle: -30, alpha: 0, duration: 320, ease: 'Quad.easeOut' });
     this.tiltBoard();
     this.time.delayedCall(SWING + 250, () => this.settle(byHelper, true));
   }
@@ -442,7 +450,7 @@ export class SlopeScene extends CloseUp {
     }
   }
 
-  /** The board swings to the rung of its load (level while the pin holds it). */
+  /** The board swings to the step of its load (level while the pin holds it). */
   tiltBoard() {
     const to = angleAt(shownRung(this.see));
     this.tweens.killTweensOf(this);
@@ -494,19 +502,19 @@ export class SlopeScene extends CloseUp {
           const end = farEnd(this.angle);
           const ring = this.add.graphics().setDepth(Z.sign);
           ring.lineStyle(5, 0xffcf3a, 1);
-          ring.strokeCircle(AT.ladder.x - 6, this.rungTop(this.task.params.target) + 4, 26);
+          ring.strokeCircle(AT.far + 6, farGround(this.task.params.target), 26);
           this.tweens.add({ targets: ring, alpha: 0.2, duration: 220, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
           const extra = state === 'past' ? this.near.slice(-Math.max(0, missing(this.see))) : [];
           if (extra.length) this.tweens.add({ targets: extra, scale: THING * 1.3, duration: 170, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => extra.forEach((t) => t.setScale(THING)) });
           const from = this.angle;
-          this.tweens.add({ targets: this, angle: from + (end.y < this.rungTop(this.task.params.target) ? 1.2 : -1.2), duration: 120, yoyo: true, repeat: 3, onUpdate: () => this.place(), onComplete: () => ((this.angle = from), this.place(), resolve()) });
+          this.tweens.add({ targets: this, angle: from + (end.y < farGround(this.task.params.target) ? 1.2 : -1.2), duration: 120, yoyo: true, repeat: 3, onUpdate: () => this.place(), onComplete: () => ((this.angle = from), this.place(), resolve()) });
         }),
     };
   }
 
   // ---------- help, one level at a time ----------
 
-  /** Level 1: the hand points at the far basket, then climbs the ladder from "the same" to the flag, rung by rung, and taps the pin. Never how many apples. */
+  /** Level 1: the hand points at the far basket, then climbs the far bank from the dashed line to the far path, step by step, and taps the pin. Never how many apples. */
   showSteps() {
     return [
       {
@@ -517,9 +525,9 @@ export class SlopeScene extends CloseUp {
             const far = this.basketAt('far');
             const t = this.task.params.target;
             const hand = this.hand(far.x + 6, far.y - 44);
-            const x = AT.ladder.x - 14;
-            const climb = Array.from({ length: Math.abs(t) + 1 }, (_, k) => ({ x, y: this.rungTop(Math.sign(t) * k) + 10, duration: k ? 420 : 800, ease: 'Sine.easeInOut', onComplete: () => sfx.tap() }));
-            const pin = this.see.pinned ? [{ x: AT.pivot.x + 6, y: AT.pivot.y - 10, duration: 900, ease: 'Sine.easeInOut' }, { y: '-=18', duration: 200, yoyo: true, repeat: 1 }] : [];
+            const x = AT.far + 60;
+            const climb = Array.from({ length: Math.abs(t) + 1 }, (_, k) => ({ x, y: NEAR - Math.sign(t) * k * RUNG + 6, duration: k ? 420 : 800, ease: 'Sine.easeInOut', onComplete: () => sfx.tap() }));
+            const pin = this.see.pinned ? [{ x: AT.hinge.x + 6, y: AT.hinge.y - 10, duration: 900, ease: 'Sine.easeInOut' }, { y: '-=18', duration: 200, yoyo: true, repeat: 1 }] : [];
             this.tweens.chain({
               targets: hand,
               tweens: [{ y: '-=22', duration: 200, yoyo: true, repeat: 2 }, ...climb, { y: '-=14', duration: 200, yoyo: true, repeat: 1 }, ...pin],
@@ -611,7 +619,7 @@ export class SlopeScene extends CloseUp {
     return [...super.otherWay(), () => this.pointArrow()];
   }
 
-  // ---------- the far end has caught: over the board, down the ladder, and down the slide ----------
+  // ---------- the far end meets the far path: over the board and down the slide ----------
 
   walkThrough(figure, points, lift, delay) {
     return new Promise((resolve) => {
@@ -626,17 +634,14 @@ export class SlopeScene extends CloseUp {
   }
 
   crossAndSlide() {
-    const base = { x: AT.slide.x + this.use.climb.x, y: AT.slide.y + this.use.climb.base };
-    const from = nearEnd(this.angle);
+    const base = { x: this.slideAt.x + this.use.climb.x, y: this.slideAt.y + this.use.climb.base };
     const to = farEnd(this.angle);
-    const ground = STAGE.ground + 3;
+    const top = farGround(this.task.params.target);
     const way = [
-      { x: AT.left - 10, y: ground, ms: 400 },
-      { x: from.x + 30, y: from.y + 6, ms: 500 },
-      { x: to.x - 30, y: to.y + 6, ms: 2000 },
-      { x: AT.ladder.x, y: to.y + 6, ms: 300 },
-      { x: AT.ladder.x, y: ground, ms: Math.max(300, (ground - to.y) * 6) },
-      { x: AT.ladder.x + 50, y: ground, ms: 300 },
+      { x: AT.pit.left, y: NEAR + 3, ms: 700 },
+      { x: AT.hinge.x, y: NEAR + 3, ms: 600 },
+      { x: to.x - 20, y: to.y + 3, ms: 2000 },
+      { x: AT.far + 60, y: top + 3, ms: 400 },
     ];
     return [
       () => {
@@ -645,15 +650,15 @@ export class SlopeScene extends CloseUp {
         this.still?.remove();
         this.back?.setVisible(false);
         sfx.chime();
-        const ring = this.add.graphics().setDepth(Z.sign);
+        const ring = this.add.graphics({ x: AT.far + 4, y: top }).setDepth(Z.sign);
         ring.lineStyle(6, 0xffcf3a, 1);
-        ring.strokeCircle(AT.ladder.x - 12, this.rungTop(this.task.params.target) + 4, 26);
+        ring.strokeCircle(0, 0, 26);
         this.tweens.add({ targets: ring, scale: 1.3, alpha: 0, duration: 900, onComplete: () => ring.destroy() });
         this.child.setDepth(Z.leaf + 2);
         this.piko.setDepth(Z.leaf + 1);
       },
       this.wait(450),
-      { name: 'over the slope', limit: 18000, run: () => Promise.all([this.walkThrough(this.child, way, 0, 0), this.walkThrough(this.piko, way.map((p) => ({ ...p, x: p.x - 20 })), 54 * PIKO, 420)]) },
+      { name: 'over the drawbridge', limit: 18000, run: () => Promise.all([this.walkThrough(this.child, way, 0, 0), this.walkThrough(this.piko, way.map((p) => ({ ...p, x: p.x - 20 })), 54 * PIKO, 420)]) },
       {
         name: 'to the slide',
         limit: 6000,
@@ -679,7 +684,7 @@ export class SlopeScene extends CloseUp {
     if (what === 'thing') return this.onScreen(this.pile.find((t) => !t.flying));
     if (what === 'inside') return this.onScreen(this.near.at(-1));
     if (what === 'basket') return this.onScreen(this.basketAt());
-    if (what === 'pin') return this.onScreen(this.see.pinned ? { x: AT.pivot.x, y: AT.pivot.y - 14 } : null);
+    if (what === 'pin') return this.onScreen(this.see.pinned ? { x: AT.hinge.x, y: AT.hinge.y - 14 } : null);
     if (what === 'pile') return this.onScreen({ x: AT.pile.x, y: AT.pile.y - 150 });
     return this.onScreen(what === 'back' ? this.back : null);
   }

@@ -198,6 +198,18 @@ section > .card + .card { margin-top: 12px; }
 /* The installed app turns itself to landscape: no picture there, ever. */
 body.app #rotate { display: none !important; }
 /*
+ * Safari on a phone held sideways does not pass on touches that start near the top of the page:
+ * they bring back its bars instead (WebKit bug 209470). A ball, a plank or a button up there
+ * could not be taken. So in a browser tab, on a low touch screen and without fullscreen (the
+ * iPhone has none), the game starts a band lower; the band shows the sky. Android in fullscreen
+ * and the installed app keep the whole screen.
+ */
+:root { --top-guard: 44px; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  html:not(:fullscreen) body.mode-game:not(.app) { background: #8fd3f4; }
+  html:not(:fullscreen) body.mode-game:not(.app) #game { top: var(--top-guard); }
+}
+/*
  * The pages are made for portrait, but a phone that is still sideways after a game gets a
  * compact layout instead of a "turn the phone" picture: the child lands on the start page.
  */

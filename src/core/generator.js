@@ -40,7 +40,7 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   shortest way home always passes the first village, the island and the last village: three
  *   tasks. How big a round may be is measured in play (stamina.js)
  *   and capped by the age; at size 4 (`RING_MAX`) the short way holds a second task (a bridge to
- *   the island, or two automats on the island); at size 3 a bridge to the island may come, and
+ *   the island, or two automats on the island); at a smaller size a bridge to the island comes in three rounds of four, and
  *   then the island stands open, so a round is never bigger than planned. The first rounds
  *   (`choiceFrom`) have size 3 and no bridge.
  * - **Size = tasks on the shortest way.** How big a round is, is the least number of tasks the
@@ -135,6 +135,12 @@ export const RING = {
 };
 /** The largest round the ring holds: the first and the last village, and two tasks on the short way. */
 export const RING_MAX = 4;
+/**
+ * How often a round smaller than `RING_MAX` has a bridge on the short way, when a bridge fits the
+ * child (the other rounds have the island's automat there instead). Bridges are the big pieces
+ * of the map, and children want to see them often.
+ */
+export const BRIDGE_CHANCE = 0.75;
 
 function build({ size, first, template, region, regionId, learner, catalog, skills, rng, seed, day, focus: focusSize }) {
   const nodes = [];
@@ -383,13 +389,14 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // The short way's stretch task is in the island's village or on a bridge to the island. In
   // the largest round the bridge comes whenever one fits the child, and the island's village
   // holds a task at the child's level besides (four tasks); where no bridge fits, two automats
-  // stand on the island. In a round of 3 a bridge may come by chance: then the island stands
-  // open (the bridge is its gate), so the round keeps its three tasks. The first rounds have no bridge.
+  // stand on the island. In a smaller round a bridge comes by chance (`BRIDGE_CHANCE`, three
+  // rounds in four): then the island stands open (the bridge is its gate), so the round keeps its
+  // three tasks. The first rounds have no bridge.
   const big = size >= RING_MAX && !first;
   const kinds = [];
   if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
   if (skillsFor('node', 'stretch').length) kinds.push('village');
-  const withBridge = kinds.includes('bridge') && !first && (big || rng.pick(kinds) === 'bridge');
+  const withBridge = kinds.includes('bridge') && !first && (big || !kinds.includes('village') || rng.next() < BRIDGE_CHANCE);
   const short = withBridge ? 'bridge' : 'h';
   give('r0', 'village');
   // A bridge on the right spoke lies between the island and the fork, clear of the playground.

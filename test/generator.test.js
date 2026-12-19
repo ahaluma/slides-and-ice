@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMission, validateMission, minTasks, easedFor, RING_MAX, RING } from '../src/core/generator.js';
+import { generateMission, validateMission, minTasks, easedFor, RING_MAX, RING, BRIDGE_CHANCE } from '../src/core/generator.js';
 import { maxSize } from '../src/core/stamina.js';
 import { createLearner } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
@@ -72,6 +72,21 @@ describe('mission generator', () => {
     many((seed) => expect(gen(learnerAt(1, {}, 4), seed, 6).size).toBe(3), 10);
     // Every round splits: over the island, or round either side of the ring.
     expect(gen(learnerAt(2)).choices).toHaveLength(2);
+  });
+
+  it('shows a bridge in most rounds below the largest size, and in every largest round', () => {
+    // The whole game's catalog, and a child who has learned sorting: bridges then fit the child.
+    const sorted = (size) => {
+      const l = learnerAt(5, {}, size);
+      Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+      return l;
+    };
+    const full = (learner, seed, age) => generateMission({ template, regions, learner, catalog: content.catalog, skills, seed, age, day: DAY });
+    const withBridge = (size, age) => Array.from({ length: 200 }, (_, seed) => full(sorted(size), seed, age)).filter((m) => m.edges.some((e) => e.type === 'bridge')).length;
+    const small = withBridge(3, 5);
+    expect(small).toBeGreaterThan(200 * (BRIDGE_CHANCE - 0.1));
+    expect(small).toBeLessThan(200); // the island's automat still comes now and then
+    expect(withBridge(4, 6)).toBe(200);
   });
 
   it('makes an eased task easier for every task type', () => {

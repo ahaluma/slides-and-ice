@@ -16,9 +16,9 @@ function colorsIn(node, out = new Set(), key = null) {
 }
 const named = (c) => (typeof c === 'number' ? colorName(c) ?? `#${c.toString(16)}` : c);
 
-// The seesaw's things are fruit in their own colours (an apple, a berry): they differ by what
+// The things of the seesaw and the slope bridge are fruit in their own colours (an apple, a berry): they differ by what
 // they are, the colour asks nothing.
-const PICTURES = new Set(['balance']);
+const PICTURES = new Set(['balance', 'slope-one', 'slope-diff']);
 
 /** All tasks of the types that show colours, for all levels, with and without the magic machine. */
 function* coloured() {

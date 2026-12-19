@@ -20,6 +20,7 @@ import { EggsScene } from './scenes/EggsScene.js';
 import { JarsScene } from './scenes/JarsScene.js';
 import { PlanksScene } from './scenes/PlanksScene.js';
 import { SeesawScene } from './scenes/SeesawScene.js';
+import { SlopeScene } from './scenes/SlopeScene.js';
 import { StonesScene } from './scenes/StonesScene.js';
 import { PlanScene } from './scenes/PlanScene.js';
 import { WingsScene } from './scenes/WingsScene.js';
@@ -41,7 +42,7 @@ import { director } from './game.js';
 import { watchScreen } from './services/screen.js';
 
 /** The class of every close-up scene, by the key that scenes/closeups.js names for its obstacle. */
-const SCENES = { Door: DoorScene, Flash: FlashScene, Funnels: FunnelsScene, Sorter: SorterScene, Scale: ScaleScene, Lockers: LockersScene, Change: ChangeScene, Gate: GateScene, Knock: KnockScene, Plugs: PlugsScene, Train: TrainScene, Lift: LiftScene, Eggs: EggsScene, Jars: JarsScene, Planks: PlanksScene, Seesaw: SeesawScene, Stones: StonesScene, Plan: PlanScene, Wings: WingsScene, Balls: BallsScene, Stairs: StairsScene, Board: BoardScene, Pier: PierScene };
+const SCENES = { Door: DoorScene, Flash: FlashScene, Funnels: FunnelsScene, Sorter: SorterScene, Scale: ScaleScene, Lockers: LockersScene, Change: ChangeScene, Gate: GateScene, Knock: KnockScene, Plugs: PlugsScene, Train: TrainScene, Lift: LiftScene, Eggs: EggsScene, Jars: JarsScene, Planks: PlanksScene, Seesaw: SeesawScene, Slope: SlopeScene, Stones: StonesScene, Plan: PlanScene, Wings: WingsScene, Balls: BallsScene, Stairs: StairsScene, Board: BoardScene, Pier: PierScene };
 for (const { scene } of Object.values(CLOSE_UPS)) if (!SCENES[scene]) throw new Error(`No scene class for the close-up ${scene}`);
 
 let game = null;

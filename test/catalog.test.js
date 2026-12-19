@@ -15,8 +15,8 @@ describe('the catalog of building blocks', () => {
     expect(checkCatalog(aged, skills)).toContain('obstacle funnels: no fromAge; the age sets only the size of a round');
   });
 
-  it('the game has the automatic door, the flash window, the two-funnel automat, the sorting automat, the balance automat, the locker wall, the change automat, the egg automat, the jar automat, the question gate, the knocking and plug automats, the parcel train, the lift, the plank bridge, the seesaw bridge, the stone bridge, the building-plan bridge, the ball bridge, the stairs bridge, the board bridge, the pier bridge and the butterfly bridge', () => {
-    expect(Object.keys(catalog.obstacles).sort()).toEqual(['balls', 'board', 'change', 'door', 'eggs', 'flash', 'funnels', 'gate', 'jars', 'knock', 'lift', 'lockers', 'pier', 'plan', 'planks', 'plugs', 'scale', 'seesaw', 'sorter', 'stairs', 'stones', 'train', 'wings']);
+  it('the game has the automatic door, the flash window, the two-funnel automat, the sorting automat, the balance automat, the locker wall, the change automat, the egg automat, the jar automat, the question gate, the knocking and plug automats, the parcel train, the lift, the plank bridge, the seesaw bridge, the slope bridge, the stone bridge, the building-plan bridge, the ball bridge, the stairs bridge, the board bridge, the pier bridge and the butterfly bridge', () => {
+    expect(Object.keys(catalog.obstacles).sort()).toEqual(['balls', 'board', 'change', 'door', 'eggs', 'flash', 'funnels', 'gate', 'jars', 'knock', 'lift', 'lockers', 'pier', 'plan', 'planks', 'plugs', 'scale', 'seesaw', 'slope', 'sorter', 'stairs', 'stones', 'train', 'wings']);
     for (const kind of ['gate', 'knock']) expect(catalog.obstacles[kind]).toMatchObject({ at: 'node', checks: 'button', reward: 'slide' });
     for (const kind of ['plugs', 'train', 'lift', 'eggs', 'jars']) expect(catalog.obstacles[kind]).toMatchObject({ at: 'node', checks: 'piece', reward: 'slide' });
     expect(catalog.obstacles.change).toMatchObject({ at: 'node', checks: 'button', reward: 'slide' });
@@ -36,12 +36,12 @@ describe('the catalog of building blocks', () => {
     expect(catalog.obstacles.pier).toMatchObject({ at: 'bridge', checks: 'piece', reward: 'slide' });
   });
 
-  it('amounts are asked in the nodes, comparing amounts also there; rows and comparing on the bridges', () => {
+  it('amounts are asked in the nodes, comparing amounts also there; rows, comparing and more-or-less on the bridges', () => {
     const at = (where) => Object.keys(skills).filter((s) => catalog.taskTypesFor(s, where).length).sort();
     // The stations' own skills come at the question gate, in a node.
     const own = ['capacity', 'clock', 'difference', 'estimate', 'first-then', 'money', 'pattern-copy', 'pattern-transfer', 'solids', 'weight'];
     expect(at('node')).toEqual([...own, 'compare-sets', 'complete', 'conserve', 'count', 'count-back', 'double', 'five-frame', 'five-friends', 'match-sets', 'numeral-set', 'numerals', 'one-more', 'one-to-one', 'ordinal', 'pattern-error', 'share', 'sort', 'split', 'subitize', 'take-away', 'ten-friends'].sort());
-    expect(at('bridge')).toEqual(['chance', 'compare-sets', 'length', 'number-sequence', 'order-size', 'pattern', 'position', 'shapes', 'split', 'symmetry']);
+    expect(at('bridge')).toEqual(['chance', 'compare-sets', 'difference', 'length', 'number-sequence', 'one-more', 'order-size', 'pattern', 'position', 'shapes', 'split', 'symmetry']);
   });
 
   it('a task whose obstacle is not built yet is known but never chosen', () => {

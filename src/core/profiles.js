@@ -1,7 +1,7 @@
 /**
  * Child profiles. Everything stays on this device (localStorage), nothing goes to a server.
  *
- * Profile: { id, name, age, gender, avatar, friend, dailyMinutes, lang, createdAt }
+ * Profile: { id, name, age, avatar, friend, dailyMinutes, lang, createdAt }
  * age:     4 to 6; it sets only how big a round may get (see stamina.js), never a skill or a level
  * lang:    the language the child plays in (a code from src/data/lang, such as 'de', 'en', 'ne')
  * avatar:  { type: 'animal', id } or { type: 'photo', data: 'data:image/jpeg;base64,...' }
@@ -11,7 +11,6 @@
 import { createLearner } from './learner.js';
 import { languageCodes, defaultLanguage } from '../data/lang/index.js';
 
-export const GENDERS = ['girl', 'boy', 'diverse', 'none'];
 // The first six are drawn in code; the others are pictures from Kenney's Animal Pack (CC0).
 // The dino is drawn in code too, last of them.
 export const ANIMALS = ['sheep', 'monkey', 'fox', 'rabbit', 'hedgehog', 'bear', 'dino', 'panda', 'pig', 'penguin', 'elephant', 'giraffe', 'hippo', 'parrot', 'snake'];
@@ -20,7 +19,7 @@ export const DEFAULT_FRIEND = { animal: 'sheep', name: '' };
 export const LIMITS = { age: [4, 6], dailyMinutes: [5, 120] };
 
 export function newProfile(id = randomId(), lang = defaultLanguage) {
-  return { id, name: '', age: 4, gender: 'none', avatar: { type: 'animal', id: 'fox' }, friend: { animal: 'sheep', name: '' }, dailyMinutes: 20, lang, createdAt: Date.now() };
+  return { id, name: '', age: 4, avatar: { type: 'animal', id: 'fox' }, friend: { animal: 'sheep', name: '' }, dailyMinutes: 20, lang, createdAt: Date.now() };
 }
 
 /** Returns a list of problems (language keys); empty when the profile is valid. */
@@ -31,7 +30,6 @@ export function validateProfile(p) {
   const inRange = (v, [a, b]) => Number.isInteger(v) && v >= a && v <= b;
   if (!inRange(p.age, LIMITS.age)) errors.push('parent.error.age');
   if (!inRange(p.dailyMinutes, LIMITS.dailyMinutes)) errors.push('parent.error.minutes');
-  if (!GENDERS.includes(p.gender)) errors.push('parent.error.gender');
   if (!p.friend || !ANIMALS.includes(p.friend.animal)) errors.push('parent.error.friendAnimal');
   if (!p.friend?.name?.trim() || p.friend.name.length > 30) errors.push('parent.error.friendName');
   if (p.lang != null && !languageCodes.includes(p.lang)) errors.push('parent.error.lang');

@@ -76,7 +76,7 @@ directly does not work, because the browser cannot run the unbuilt source.
   of the game and one big round picture per child. Tapping a picture starts the game; that tap also
   unlocks sound, speech and fullscreen.
 - **Parent page** (`#eltern`, behind a multiplication question): child profiles (name, age 4 to 6,
-  gender, picture, the friend's animal and name, language, play minutes per day), a learning
+  picture, the friend's animal and name, language, play minutes per day), a learning
   report per child, "play yourself" (a guest round that saves nothing), one obstacle on its own at
   any level, the questions of the gate ("Fragen ausprobieren"), save and load progress, install as
   an app, technical notes.

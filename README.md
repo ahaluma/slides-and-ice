@@ -49,6 +49,7 @@ which builds the next round. After a pause or a mistake the friend helps, one st
 | [docs/stages.md](docs/stages.md) | the eight stages and the sheets the question gate plays |
 | [docs/skills.md](docs/skills.md) | the skill map: what is built, what comes later, the skill tree |
 | [docs/architecture.md](docs/architecture.md) | where the code lives, how a round is built, checklists for adding to the game, tests |
+| [docs/technical.md](docs/technical.md) | the technical reference: start-up, the generator and the mission format, the round's state machine, scenes, stations, storage keys, offline support, build, CI, tests, debugging hooks, tuning constants |
 | [ASSETS.md](ASSETS.md) | third-party assets and their licences |
 
 If a document disagrees with the code, one of them is out of date: fix it in the same pull request.

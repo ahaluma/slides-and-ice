@@ -1,5 +1,5 @@
 import { stopSpeech } from '../core/i18n.js';
-import { inFrame } from './shell.js';
+import { inFrame, UPRIGHT_PAGES } from './shell.js';
 
 /**
  * The screen service: fullscreen, landscape, the "turn the phone" picture, pausing, and the size
@@ -76,11 +76,20 @@ function lock(orientation) {
   }
 }
 
-/** The installed app: lock landscape, and mark the page when the lock doesn't hold (iPhone). */
+/** The orientation the installed app wants now: upright for the parent page, else landscape. */
+export function appOrientation({ hash, inGame }) {
+  return !inGame && UPRIGHT_PAGES.includes(hash) ? 'portrait' : 'landscape';
+}
+
+/**
+ * The installed app: lock its orientation, and mark the page when landscape can't be held
+ * (then the turn picture shows). Inside the turned frame the frame does the turning (src/boot.js).
+ */
 function lockApp() {
-  return lock('landscape').then((ok) => {
+  const want = appOrientation({ hash: globalThis.location?.hash ?? '', inGame: inGame() });
+  return lock(want).then((ok) => {
     const list = document.body.classList;
-    if (ok) list.remove?.('no-lock');
+    if (ok || want !== 'landscape' || inFrame()) list.remove?.('no-lock');
     else list.add('no-lock');
   });
 }
@@ -130,7 +139,7 @@ export function ensureFullscreen() {
 /**
  * Once at page start. In a browser tab it holds the game in landscape whenever it becomes
  * fullscreen. The installed app is landscape from the start and again whenever it comes back to
- * the foreground.
+ * the foreground; only the parent page stands upright (`appOrientation`).
  */
 export function startScreen() {
   document.addEventListener('fullscreenchange', () => {
@@ -140,6 +149,7 @@ export function startScreen() {
   document.body.classList.add('app');
   lockApp();
   const again = () => lockApp();
+  globalThis.addEventListener('hashchange', again);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && again());
   globalThis.addEventListener('resize', again);
   globalThis.screen?.orientation?.addEventListener?.('change', again);

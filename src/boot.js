@@ -13,7 +13,7 @@
  * Everywhere else (browser tabs, Android, where the lock holds) the game loads directly.
  * `?shell` forces the frame, to try it in a desktop browser.
  */
-import { wantsShell } from './services/shell.js';
+import { wantsShell, UPRIGHT_PAGES } from './services/shell.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -37,7 +37,34 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd3f4; }
     transform-origin: 0 0;
     transform: translate(calc(100vw - var(--r)), var(--t)) rotate(90deg);
   }
+}
+/* The parent page (#eltern) is made for upright: there the frame is upright-shaped instead. */
+body.upright #frame {
+  width: calc(100vw - var(--l) - var(--r)); height: calc(100vh - var(--t) - var(--b));
+  transform-origin: 0 0; transform: translate(var(--l), var(--t));
+}
+/*
+ * Sideways: the upright frame is as high as the screen is wide, and turned so that its top points
+ * to the side that goes up when the device is turned back upright: to the left when the device
+ * lies turned to the left (angle 90), to the right when it lies turned to the right (angle 270).
+ * Turned the other way, the page would stand on its head once the device is upright.
+ */
+@media (orientation: landscape) {
+  body.upright #frame {
+    width: calc(100vh - var(--t) - var(--b)); height: calc(100vw - var(--l) - var(--r));
+    transform: translate(var(--l), calc(100vh - var(--b))) rotate(-90deg);
+  }
+  body.upright.lies-right #frame {
+    transform: translate(calc(100vw - var(--r)), var(--t)) rotate(90deg);
+  }
 }`;
+
+/** The angle by which the screen is turned: 90 lying turned to the left, 270 to the right. */
+function screenAngle() {
+  const a = globalThis.screen?.orientation?.angle ?? globalThis.orientation ?? 0;
+  return ((Number(a) % 360) + 360) % 360;
+}
+
 
 function startShell() {
   document.body.className = 'shell';
@@ -52,8 +79,27 @@ function startShell() {
   url.searchParams.set('frame', '');
   frame.src = url.href;
   document.body.append(frame);
-  // Taps go to the frame; keep the keyboard there too.
-  frame.addEventListener('load', () => frame.focus());
+  // The parent page stands upright: follow the frame's address.
+  const sync = () => {
+    let hash = '';
+    try {
+      hash = frame.contentWindow.location.hash;
+    } catch {
+      // not readable: keep the frame as it is
+    }
+    document.body.classList.toggle('upright', UPRIGHT_PAGES.includes(hash));
+  };
+  frame.addEventListener('load', () => {
+    sync();
+    frame.contentWindow?.addEventListener('hashchange', sync);
+    // Taps go to the frame; keep the keyboard there too.
+    frame.focus();
+  });
+  document.body.classList.toggle('upright', UPRIGHT_PAGES.includes(url.hash));
+  const side = () => document.body.classList.toggle('lies-right', screenAngle() === 270);
+  side();
+  globalThis.screen?.orientation?.addEventListener?.('change', side);
+  for (const ev of ['orientationchange', 'resize']) globalThis.addEventListener(ev, side);
 }
 
 // iOS can't lock landscape at all, so its home-screen app always takes the frame. (Asking for the

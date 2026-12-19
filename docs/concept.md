@@ -209,31 +209,40 @@ tasks: memory and "find the pair", with shapes and digits, alone
 or with the friend. Nothing there counts for the learner model; see [Playground](#playground).
 
 **Every village is closed**: each holds a task, generated for every round from the learner model.
-Only the ice-cream shop and the playground stand open. A village is a gate: every way to or from
+Only the ice-cream shop and the playground stand open, and the island in a round of 3 whose
+bridge to it is the short way's task. A village is a gate: every way to or from
 it is closed until its automat is solved, so no way leads past it (the child can always walk back
 out the way it came).
 
-- **First and last village:** an automat at the child's level.
+- **First and last village:** an automat at the child's level. One learned level that is due
+  again comes back in one of them, so a child who never takes a detour meets it too.
 - **The island, the short way:** one task that stretches the child: a little harder than their
   level, or a skill they have not met yet, in the island's village or on a bridge to the island;
   failing it is allowed.
 - **Round the sides, the detours:** more places and more tasks, each easier, preferably skills
   the child already knows. Every way round the short task costs more tasks than the short way.
 
+The short way shows an automat at most once: where the skills the child works on would bring one
+that stands there already (many skills have only the question gate), another open skill takes the
+place. Villages and bridges each have their own few skills in focus, so a skill that has only
+bridges never takes a village's place.
+
 So the short way home always holds three tasks: the first village, the island and the last
-village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island); in a
-smaller round a bridge may come by chance. The first two rounds have no bridge.
+village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island). In
+a round of 3 a bridge to the island may come too: then the island stands open (the bridge is its
+gate), so the round keeps three tasks and a child of 5 meets bridges and the magic machine. The
+first two rounds have size 3 and no bridge.
 
 **Size of a round = the least number of tasks on the way home.** It is measured in play
-(`src/core/stamina.js`): every child starts with 1. One round says little (one hard task, a parent
+(`src/core/stamina.js`): the ring has two sizes, 3 and 4, and every child starts with 3. One round says little (one hard task, a parent
 who calls the child away), so the size looks at the last three rounds at this size. A round is
 *tired* when its second half had more trouble than the first, or took more than twice as long
 per task, or the child left it early after playing a task of it. Time is measured against the
 child's own usual time on that kind of obstacle (a ball bridge takes several times as long as a
-locker wall); a kind the child has played less than twice before is left out. The size shrinks by one when two
+locker wall); a kind the child has played less than twice before is left out. The size shrinks from 4 to 3 when two
 of the last three rounds were tired, and grows by one after a round without trouble when none of
 them was tired. The first tasks on a new kind of obstacle are neither trouble nor time: they
-teach how it is played. The age only sets the upper limit (`maxByAge`: at 4 two tasks, at 5 three, at 6 four). Every
+teach how it is played. The age only sets the upper limit (`maxByAge`: the game is for children from 5; at 5 three tasks, at 6 four). Every
 round is checked (the short route has fewer places and fewer tasks, every way round its task costs
 more, its task is not easier than the detour's, places keep their distance, ways do not cross,
 rivers only cross their own bridge); a round that fails is generated again.

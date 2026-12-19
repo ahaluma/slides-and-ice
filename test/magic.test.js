@@ -207,11 +207,12 @@ describe('the magic machine in the learner model', () => {
     const { Round } = await import('../src/core/round.js');
     const learner = createLearner(content.skills);
     learner.missionsCompleted = 12;
+    learner.stamina.size = 4; // a bridge stands on the short way only in the largest round
     learner.skills.count.level = 2;
     Object.assign(learner.skills.shapes, { level: 2, attempts: 8, review: { level: 1, step: 0, due: 1e9 } });
     let mission = null;
     for (let seed = 0; !mission && seed < 500; seed++) {
-      const m = generateMission({ template: content.template, regions: content.regions, learner, catalog: content.catalog, skills: content.skills, seed, age: 5 });
+      const m = generateMission({ template: content.template, regions: content.regions, learner, catalog: content.catalog, skills: content.skills, seed, age: 6 });
       if (Object.values(m.tasks).some((t) => t.machine)) mission = m;
     }
     expect(mission).not.toBe(null);

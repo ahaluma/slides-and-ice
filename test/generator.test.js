@@ -22,7 +22,7 @@ const DAY = dayNumber(new Date(2026, 0, 10));
 const gen = (learner, seed = 1, age, day = DAY) => generateMission({ template, regions, learner, catalog, skills, seed, age, day });
 
 // The round size is measured in play (stamina.js); here it is set as a child of that experience would have it.
-const learnerAt = (missions, levels = {}, size = missions >= 10 ? 3 : missions >= 4 ? 2 : 1) => {
+const learnerAt = (missions, levels = {}, size = missions >= 10 ? 4 : 3) => {
   const l = createLearner(skills);
   l.missionsCompleted = missions;
   l.stamina.size = size;
@@ -31,9 +31,9 @@ const learnerAt = (missions, levels = {}, size = missions >= 10 ? 3 : missions >
 };
 /**
  * Every village is closed, so the short way always holds the first village, the island and the
- * last village: three tasks; four with a bridge to the island, or in the largest round.
+ * last village: three tasks; four in the largest round (a bridge to the island, or two automats on it).
  */
-const expectedSize = (m, planned) => (planned >= RING_MAX || m.edges.some((e) => e.type === 'bridge') ? 4 : 3);
+const expectedSize = (m, planned) => (planned >= RING_MAX ? 4 : 3);
 const many = (fn, n = 200) => {
   for (let seed = 0; seed < n; seed++) fn(seed);
 };
@@ -57,9 +57,15 @@ describe('mission generator', () => {
       for (const age of [4, 5, 6, undefined])
         many((seed) => {
           const m = gen(learnerAt(5, {}, size), seed, age);
-          expect(m.size, `size ${size}, age ${age}`).toBe(expectedSize(m, Math.min(size, maxSize(template, age))));
+          const planned = Math.max(3, Math.min(size, maxSize(template, age)));
+          expect(m.size, `size ${size}, age ${age}`).toBe(expectedSize(m, planned));
+          // A round is never bigger than planned: below the largest size, a bridge to the island
+          // leaves the island open.
+          const island = m.nodes.find((n) => n.id === m.choices[0].short.nodes[1]);
+          if (planned < RING_MAX && m.edges.some((e) => e.type === 'bridge')) expect(island.obstacles).toEqual([]);
         }, 10);
-    expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([2, 3, 4]);
+    // The game is for children from 5: the smallest round (3) for them, the largest (4) from 6.
+    expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([3, 3, 4]);
     // The first rounds are the smallest, whatever the size.
     many((seed) => expect(gen(learnerAt(1, {}, 4), seed, 6).size).toBe(3), 10);
     // Every round splits: over the island, or round either side of the ring.
@@ -119,7 +125,7 @@ describe('mission generator', () => {
   it('every round is valid when one skill is at its top level and another is new', () => {
     for (const age of [4, 6])
       many((seed) => {
-        const l = learnerAt(10, { count: 5 });
+        const l = learnerAt(10, { count: 5 }, 3);
         l.skills.count.attempts = 5;
         const m = gen(l, seed, age);
         expect(m.size).toBe(expectedSize(m, Math.min(3, maxSize(template, age))));
@@ -326,22 +332,30 @@ describe('learned things come back, and struggling makes the numbers smaller', (
     return l;
   };
 
-  it('a level that is due again is asked on the easy detour', () => {
-    let rounds = 0;
+  it('a level that is due again is asked in the first or the last village, on the short way', () => {
+    const where = new Set();
     many((seed) => {
       const m = gen(learned(), seed);
       const reviews = Object.values(m.tasks).filter((t) => t.review);
-      expect(reviews.length).toBeLessThanOrEqual(1); // once per round
-      for (const t of reviews) {
-        expect(t.skill).toBe('count');
-        expect(t.difficulty).toBe(1);
-      }
-      if (m.choices.length) {
-        rounds += 1;
-        expect(reviews.map((t) => t.role)).toEqual(['easy']);
-      }
+      expect(reviews).toHaveLength(1); // once per round
+      const [t] = reviews;
+      expect(t).toMatchObject({ skill: 'count', difficulty: 1, role: 'village' });
+      // On the only way in or out: next to the start, or next to the goal.
+      const ends = m.edges.filter((e) => e.from === m.start || e.to === m.goal).flatMap((e) => [e.from, e.to]);
+      expect(ends).toContain(t.at);
+      where.add(m.edges.some((e) => e.from === m.start && e.to === t.at) ? 'first' : 'last');
     }, 100);
-    expect(rounds).toBeGreaterThan(50);
+    expect([...where].sort()).toEqual(['first', 'last']);
+  });
+
+  it('a second level that is due waits on an easy detour', () => {
+    const l = learned();
+    Object.assign(l.skills.subitize, { level: 2, attempts: 6, review: { level: 1, step: 0, due: DAY } });
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, day: DAY });
+      const roles = Object.values(m.tasks).filter((t) => t.review).map((t) => t.role).sort();
+      expect(roles).toEqual(['easy', 'village']);
+    }, 50);
   });
 
   it('nothing comes back before it is due', () => {
@@ -351,13 +365,13 @@ describe('learned things come back, and struggling makes the numbers smaller', (
     }, 50);
   });
 
-  it('the first rounds have detours too, and bring it back there', () => {
+  it('the first rounds have detours too, and bring it back on the short way', () => {
     const l = learned();
     l.missionsCompleted = 0;
     many((seed) => {
       const m = gen(l, seed);
       expect(m.choices).toHaveLength(2);
-      expect(Object.values(m.tasks).filter((t) => t.review).map((t) => t.role)).toEqual(['easy']);
+      expect(Object.values(m.tasks).filter((t) => t.review).map((t) => t.role)).toEqual(['village']);
     }, 50);
   });
 
@@ -406,7 +420,7 @@ describe('the magic machine on the stone bridge', () => {
   });
 
   it('comes at a level of the stone bridge the child has learned, as the short, harder way', () => {
-    const found = machineTasks(withShapes(2, { level: 1, step: 0, due: DAY + 2 }), 5);
+    const found = machineTasks(withShapes(2, { level: 1, step: 0, due: DAY + 2 }), 6);
     expect(found.length).toBeGreaterThan(0);
     for (const t of found) {
       expect(t).toMatchObject({ obstacle: 'stones', skill: 'shapes', difficulty: 1, role: 'stretch', machine: { kind: 'magic', level: 1 } });
@@ -417,7 +431,8 @@ describe('the magic machine on the stone bridge', () => {
   it('two machines one behind the other at level 3 of the machine, whatever the age', () => {
     const l = withShapes(3, { level: 2, step: 0, due: DAY + 2 });
     l.skills.transform.level = 3;
-    for (const age of [4, 6]) {
+    // Bridges stand on the short way only in the largest round (from age 6); the age plays no other part.
+    for (const age of [6, undefined]) {
       const found = machineTasks(l, age);
       expect(found.length).toBeGreaterThan(0);
       expect(found.every((t) => t.machine.level === 3 && t.params.machine.rules.length === 2)).toBe(true);
@@ -427,9 +442,9 @@ describe('the magic machine on the stone bridge', () => {
   it('after the machine failed twice today, the bridge comes without it for the rest of the day', () => {
     const l = withShapes(2, { level: 1, step: 0, due: DAY + 2 });
     l.history.push(...[1, 2].map(() => ({ skill: 'transform', solved: false, maxHelp: 4, day: DAY })));
-    expect(machineTasks(l, 5)).toEqual([]);
+    expect(machineTasks(l, 6)).toEqual([]);
     for (const r of l.history) r.day = DAY - 1;
-    expect(machineTasks(l, 5).length).toBeGreaterThan(0);
+    expect(machineTasks(l, 6).length).toBeGreaterThan(0);
   });
 });
 
@@ -451,11 +466,98 @@ describe('the minus-1 machine at the stairs and the lift', () => {
   };
 
   it('comes at a level of the stairs the child has learned, always as one machine, whatever the age', () => {
-    const found = minusTasks(withStairs(), 4);
+    const found = minusTasks(withStairs(), 6);
     expect(found.length).toBeGreaterThan(0);
     for (const t of found) {
       expect(t).toMatchObject({ obstacle: 'stairs', skill: 'order-size', difficulty: 1, role: 'stretch', machine: { kind: 'minus', level: 1 } });
       expect(t.params.machine.rules).toEqual([{ feature: 'len', add: -1, min: 1 }]);
     }
+  });
+});
+
+describe('a varied short way', () => {
+  // A child with many skills open, whose focus skills have only the question gate in a village.
+  const wide = (size) => {
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    l.stamina.size = size;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    for (const id of Object.keys(skills).slice(1, 13)) Object.assign(l.skills[id], { level: 2, attempts: 8, cleanTasks: 5 });
+    return l;
+  };
+  const shortWay = (m) => Object.values(m.tasks).filter((t) => t.role !== 'easy');
+
+  it('shows an automat at most once on the short way while other open skills bring another', () => {
+    for (const [size, age] of [[3, 5], [4, 6]])
+      many((seed) => {
+        const m = generateMission({ template, regions, learner: wide(size), catalog: content.catalog, skills, seed, age, day: DAY });
+        expect(validateMission(m)).toEqual([]);
+        const kinds = shortWay(m).map((t) => t.obstacle);
+        expect(new Set(kinds).size, kinds.join(',')).toBe(kinds.length);
+      }, 60);
+  });
+
+  it('keeps the focus where it brings a new automat', () => {
+    // Only the question gate for one-to-one, one of the focus skills: it stands once on the short way.
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    let rounds = 0;
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 5, day: DAY });
+      const gates = shortWay(m).filter((t) => t.obstacle === 'gate');
+      expect(gates.length).toBeLessThanOrEqual(1);
+      if (gates.length) rounds += 1;
+    }, 40);
+    expect(rounds).toBeGreaterThan(20);
+  });
+});
+
+describe('the focus of villages and bridges', () => {
+  it('a skill with only bridges takes no village its place in the focus', () => {
+    // Sort learned: one-to-one, subitize (villages) and pattern, order-size, shapes (bridges) open.
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    // The first village is made first: before, its focus was one-to-one alone (the other two focus
+    // skills have only bridges); now the villages' own focus brings it more than one skill.
+    const first = new Set();
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 5, day: DAY });
+      const village = m.edges.find((e) => e.from === m.start).to;
+      first.add(Object.values(m.tasks).find((t) => t.at === village).skill);
+      const villages = Object.values(m.tasks).filter((t) => t.role !== 'easy');
+      expect(new Set(villages.map((t) => t.skill)).size, villages.map((t) => t.skill).join(',')).toBe(villages.length);
+    }, 40);
+    expect(first.size).toBeGreaterThan(1);
+    // In the largest round the bridge takes a skill of the bridges' focus.
+    l.stamina.size = 4;
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 6, day: DAY });
+      const bridge = m.edges.find((e) => e.type === 'bridge');
+      expect(['pattern', 'order-size', 'shapes']).toContain(m.tasks[bridge.obstacle.taskId].skill);
+    }, 40);
+  });
+});
+
+describe('a bridge in a round of three', () => {
+  it('leaves the island open, so a child of 5 meets bridges in rounds of three tasks', () => {
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+    let bridges = 0;
+    many((seed) => {
+      const m = generateMission({ template, regions, learner: structuredClone(l), catalog: content.catalog, skills, seed, age: 5, day: DAY });
+      expect(validateMission(m)).toEqual([]);
+      expect(m.size).toBe(3);
+      const bridge = m.edges.find((e) => e.type === 'bridge');
+      const island = m.nodes.find((n) => n.id === m.choices[0].short.nodes[1]);
+      if (!bridge) return expect(island.obstacles).toHaveLength(1);
+      bridges += 1;
+      expect(island.obstacles).toEqual([]);
+      expect(m.tasks[bridge.obstacle.taskId].role).toBe('stretch');
+      expect(m.choices[0].short.taskId).toBe(bridge.obstacle.taskId);
+    }, 60);
+    expect(bridges).toBeGreaterThan(10);
   });
 });

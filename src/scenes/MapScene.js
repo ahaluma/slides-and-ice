@@ -152,6 +152,8 @@ export class MapScene extends Phaser.Scene {
         const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
         // The door opens when all automats of the village are solved.
         for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))) };
+        // The island stands open in a round whose bridge to it is the short way's task.
+        if (!n.obstacles.length) marker.setOpen(true);
       } else if (n.type === 'playground') this.stand(paint.playground(this, p.x, p.y - 6));
       else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);

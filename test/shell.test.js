@@ -33,7 +33,10 @@ describe('the turned frame', () => {
   });
 
   it('the page starts with the boot script, which turns the frame while the device is upright', () => {
-    expect(readFileSync(new URL('../index.html', import.meta.url), 'utf8')).toContain('src="/src/boot.js"');
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(html).toContain('src="/src/boot.js"');
+    // The turn picture stays hidden until the styles arrive (it flashed up at every start).
+    expect(html).toContain('<style>.rotate { display: none; }</style>');
     const boot = readFileSync(new URL('../src/boot.js', import.meta.url), 'utf8');
     expect(boot).toContain('@media (orientation: portrait)');
     expect(boot).toContain('rotate(90deg)');

@@ -224,7 +224,7 @@ export const app = {
       // The play tests (e2e) work on every open skill at once, so a seed can bring any obstacle.
       ...(globalThis.__focusAll ? { focus: Infinity } : {}),
     });
-    playing(this.learner, mission.size);
+    playing(this.learner, mission.step);
     return mission;
   },
 };

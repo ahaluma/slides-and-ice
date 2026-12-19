@@ -4,9 +4,10 @@ import { isHasty } from './traps.js';
 /**
  * How big a round is: measured in play, like everything the child can do.
  *
- * The size is the number of tasks on the shortest way home (see generator.js): the ring has two
- * sizes, 3 (`MIN_SIZE`: the first village, the island, the last village) and 4 (a bridge to the
- * island, or two automats on it). Every child starts with 3. Each round leaves one sign:
+ * The size is the step of the map the child has grown into (generator.js, `MAP_STEPS`): 1 the
+ * ring with one side (6 villages), 2 both sides (9), 3 the outer villages too (11), 4 a fourth
+ * task on the short way (a bridge to the island, or two automats on it). The short way always
+ * holds at least three tasks; the map around it grows. Every child starts with 1. Each round leaves one sign:
  * - **good:** the round went well to the end, no task with trouble.
  * - **tired:** the second half of the round had more trouble than the first, or took more than
  *   twice as long per task; or the child left the round before arriving home after playing at
@@ -27,7 +28,7 @@ import { isHasty } from './traps.js';
  * obstacle teach how it is played (learner.js, `learning`), so neither counts as trouble or time.
  *
  * State on the learner: stamina = { size, round, log } - round is { since, size } while a round is
- * played; its size is the one it really has (the first rounds have no bridge, 3 tasks, whatever the size),
+ * played; its size is the one it really has (the first rounds are step 1 whatever the size),
  * and growing or shrinking starts from there. log: the signs of the last rounds at this size.
  */
 export const LOOK_BACK = 3;
@@ -36,13 +37,13 @@ export const TROUBLE = { help: HELP.TRY, mistakes: 2 };
 export const SLOWER = 2;
 /** So many earlier plays on a kind of obstacle give the child's usual time on it. */
 export const USUAL_FROM = 2;
-/** The smallest round the ring holds: the first village, the island and the last village. */
-export const MIN_SIZE = 3;
+/** The first step of the map: the ring with one side (generator.js, `MAP_STEPS`). */
+export const MIN_SIZE = 1;
 
 const state = (learner) => {
   const st = (learner.stamina ??= { size: MIN_SIZE, round: null });
   st.log ??= [];
-  // Learners from before the ring had only two sizes: a smaller size is the smallest round.
+  // A damaged or missing size is the first step.
   if (!(st.size >= MIN_SIZE)) st.size = MIN_SIZE;
   return st;
 };
@@ -78,7 +79,7 @@ export function beginRound(learner, template, age, now = Date.now()) {
   st.round = { since: now };
 }
 
-/** The round that is played has this size (generator.js: mission.size). */
+/** The round that is played has this step (generator.js: mission.step). */
 export function playing(learner, size) {
   const st = state(learner);
   if (st.round) st.round.size = size;

@@ -43,12 +43,14 @@ describe('mission generator', () => {
     many((seed) => {
       const m = gen(learnerAt(0), seed);
       const villages = m.nodes.filter((n) => n.type === 'village');
-      expect(villages).toHaveLength(11);
+      // The first rounds are the first step of the map: the ring with one side, 6 villages.
+      expect(villages).toHaveLength(6);
       for (const n of villages) expect(n.obstacles.length, n.id).toBeGreaterThanOrEqual(1);
-      // The first rounds are the smallest: no bridge, three tasks on the short way.
+      // No bridge, three tasks on the short way, one detour.
       expect(m.edges.some((e) => e.type === 'bridge')).toBe(false);
       expect(m.size).toBe(3);
-      expect(m.choices).toHaveLength(2);
+      expect(m.step).toBe(1);
+      expect(m.choices).toHaveLength(1);
     }, 30);
   });
 
@@ -198,10 +200,10 @@ describe('mission generator', () => {
 });
 
 describe('the ring', () => {
-  it('has eleven villages round an island; the first and the last lie on the only way in and out', () => {
+  it('has up to eleven villages round an island; the first and the last lie on the only way in and out', () => {
     many((seed) => {
       const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
-      expect(m.nodes.filter((n) => n.type === 'village')).toHaveLength(11);
+      expect(m.nodes.filter((n) => n.type === 'village')).toHaveLength(seed % 12 < template.choiceFrom ? 6 : 11);
       const ways = (id) => m.edges.filter((e) => e.from === id || e.to === id).map((e) => (e.from === id ? e.to : e.from));
       const playground = m.nodes.find((n) => n.type === 'playground');
       expect(ways(m.start).filter((id) => id !== playground.id)).toHaveLength(1);
@@ -370,7 +372,7 @@ describe('learned things come back, and struggling makes the numbers smaller', (
     l.missionsCompleted = 0;
     many((seed) => {
       const m = gen(l, seed);
-      expect(m.choices).toHaveLength(2);
+      expect(m.choices).toHaveLength(1);
       expect(Object.values(m.tasks).filter((t) => t.review).map((t) => t.role)).toEqual(['village']);
     }, 50);
   });
@@ -559,5 +561,28 @@ describe('a bridge in a round of three', () => {
       expect(m.choices[0].short.taskId).toBe(bridge.obstacle.taskId);
     }, 60);
     expect(bridges).toBeGreaterThan(10);
+  });
+});
+
+describe('the map grows with the child', () => {
+  it('step 1 shows one side of the ring, step 2 both, step 3 the outer villages too', () => {
+    for (const [step, villages, choices] of [[1, 6, 1], [2, 9, 2], [3, 11, 2], [4, 11, 2]])
+      many((seed) => {
+        const m = gen(learnerAt(5, { count: 2, pattern: 2 }, step), seed, 6);
+        expect(validateMission(m)).toEqual([]);
+        expect(m.step).toBe(step);
+        expect(m.nodes.filter((n) => n.type === 'village')).toHaveLength(villages);
+        expect(m.choices).toHaveLength(choices);
+        // Every way leads between places that are on the map.
+        const ids = new Set(m.nodes.map((n) => n.id));
+        for (const e of m.edges) expect(ids.has(e.from) && ids.has(e.to)).toBe(true);
+        // The short way keeps its three tasks (four at step 4); the map around it grows.
+        expect(m.size).toBe(step >= RING_MAX ? 4 : 3);
+      }, 30);
+  });
+
+  it('a child of 5 grows into the whole ring, but not into the fourth task', () => {
+    expect(maxSize(template, 5)).toBe(3);
+    expect(maxSize(template, 6)).toBe(4);
   });
 });

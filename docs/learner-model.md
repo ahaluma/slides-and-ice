@@ -104,10 +104,11 @@ that stands there already, another open skill at the child's level takes the pla
 
 ### Size of a round (`src/core/stamina.js`)
 
-The size is the least number of tasks on the way home. Every village is closed, so a round has at
-least three (the first village, the island, the last village); the size measured here, 3 or 4,
-decides only whether the short way holds a fourth. Every child starts with 3; the first two
-rounds have no bridge. In a round of 3 a bridge to the island may come: then the island stands
+The size is the step of the map the child has grown into: 1 the ring with one side (6 villages),
+2 both sides (9), 3 the outer villages too (11), 4 a fourth task on the short way. Every village
+is closed, so the short way always holds at least three tasks (the first village, the island, the
+last village); the map around it grows. Every child starts with 1; the first two rounds are step 1
+and have no bridge. In a round of 3 a bridge to the island may come: then the island stands
 open, and the round keeps three tasks.
 
 - Each round leaves a sign. **Tired:** the second half had more trouble than the first, or took more
@@ -117,9 +118,9 @@ open, and the round keeps three tasks.
 - Time is measured against the child's own usual time on that kind of obstacle (a ball bridge takes
   several times as long as a locker wall); a kind played less than twice before is left out.
 - The size looks at the last three rounds at this size: it **grows** by one after a good round when
-  none of them was tired, and **shrinks** by one when two of them were tired, never below 3.
+  none of them was tired, and **shrinks** by one when two of them were tired, never below 1.
 - The age sets only the upper limit (`maxByAge` in `src/data/missions/piko-lost.json`: the game is
-  for children from 5; 5 years three tasks, 6 four). Which villages of the ring hold a task at each size is in
+  for children from 5; 5 years up to step 3, 6 step 4). Which villages of the ring hold a task at each size is in
   [concept.md](concept.md), section 5.
 
 ## 5. Traps: learning from the wrong answer (`src/core/traps.js`)

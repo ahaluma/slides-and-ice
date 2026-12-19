@@ -2,6 +2,9 @@ import { createRng } from './random.js';
 import { levelOf, isEased, dueReviews, dayNumber } from './learner.js';
 import { openSkills, isSkillOpen, focusSkills, depthOf, FOCUS, hasReached, SHOWN } from './skills.js';
 import { roundSize, MIN_SIZE } from './stamina.js';
+
+/** The steps of the map, as the child grows into it (stamina.js: the size of a round). */
+export const MAP_STEPS = { line: 1, ring: 2, full: 3 };
 import { magicLevel, machineOpen, machineLevels } from '../machines/magic/logic.js';
 import { HELP } from './help.js';
 import { solvableTask } from './witness.js';
@@ -31,8 +34,11 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   way to or from it needs its obstacles solved, so no way leads past it from any side. A
  *   `bridge` is an edge that is one obstacle. Every obstacle carries one task and has a slide
  *   behind it.
- * - **Size.** The shortest way home always passes the first village, the island and the last
- *   village: three tasks (`MIN_SIZE`). How big a round may be is measured in play (stamina.js)
+ * - **Size and steps.** The map grows with the child, one step at a time, measured in play
+ *   (stamina.js, the round's step): step 1 shows the ring with one side (6 villages), step 2 both
+ *   sides (9), step 3 the outer villages too (11), step 4 adds a task on the short way. The
+ *   shortest way home always passes the first village, the island and the last village: three
+ *   tasks. How big a round may be is measured in play (stamina.js)
  *   and capped by the age; at size 4 (`RING_MAX`) the short way holds a second task (a bridge to
  *   the island, or two automats on the island); at size 3 a bridge to the island may come, and
  *   then the island stands open, so a round is never bigger than planned. The first rounds
@@ -347,7 +353,15 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   const jitter = () => rng.range(-0.15, 0.15);
   const at = {};
   at.start = addNode('start', 0, 0);
+  // The map grows with the child (step = the round's size, stamina.js): at step 1 the ring has
+  // one side (6 villages), at 2 both sides without their outer villages (9), from 3 the whole
+  // ring (11). Which side comes first is the top or the bottom: the flip decides.
+  const shown = new Set(['r0', 'h', 'r4', ...RING.sides[0].way]);
+  if (size >= MAP_STEPS.ring) for (const k of RING.sides[1].way) shown.add(k);
+  if (size >= MAP_STEPS.full) for (const side of RING.sides) shown.add(side.outer);
+  const sides = RING.sides.filter((side) => shown.has(side.way[0]));
   for (const [key, [x, y]] of Object.entries(RING.places)) {
+    if (!shown.has(key)) continue;
     const keep = key === 'r0' || key === 'r4' || key === 'h'; // the straight way through the middle
     at[key] = addNode('village', x * stretchX + (keep ? 0 : jitter()), y * flip + (keep ? 0 : jitter()), { obstacles: [] });
   }
@@ -386,7 +400,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   else if (big) give('h', 'village'); // else the island stands open behind its bridge
   if (big && !withBridge) give('h', 'village');
   // The detours round the top and the bottom are easy: every village of a side, the outer one too.
-  for (const side of RING.sides) for (const key of [side.way[0], side.outer, side.way[1], side.way[2]]) give(key, 'easy');
+  for (const side of sides) for (const key of [side.way[0], side.outer, side.way[1], side.way[2]]) if (at[key]) give(key, 'easy');
   give('r4', 'village');
   const goal = addNode('goal', RING.goal[0] * stretchX, RING.goal[1]);
   at.goal = goal;
@@ -395,6 +409,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
 
   // ----- the ways -----
   for (const [a, b] of RING.ways) {
+    if (!at[a] || !at[b]) continue; // a part of the ring the child has not grown into yet
     const isBridge = bridge && ((bridge[0] === a && bridge[1] === b) || (bridge[0] === b && bridge[1] === a));
     const e = addEdge(at[a], at[b], isBridge ? 'bridge' : 'path');
     if (isBridge) {
@@ -412,14 +427,14 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // ----- the choices: the short way over the island, and a detour round each side -----
   {
     const shortTask = short === 'h' ? at.h.obstacles[0].taskId : bridge.edge.obstacle.taskId;
-    for (const side of RING.sides) {
+    for (const side of sides) {
       const way = [at.r0, ...side.way.map((k) => at[k]), at.r4];
-      const taskIds = [...side.way, side.outer].flatMap((k) => at[k].obstacles.map((o) => o.taskId));
+      const taskIds = [...side.way, side.outer].filter((k) => at[k]).flatMap((k) => at[k].obstacles.map((o) => o.taskId));
       choices.push({ crossing: at.r0.id, join: at.r4.id, short: { nodes: [at.r0.id, at.h.id, at.j.id, at.r4.id], taskId: shortTask }, detour: { nodes: way.map((n) => n.id), taskIds } });
     }
   }
 
-  const mission = { templateId: template.id, seed, day, regionId, start: 'start', goal: 'goal', nodes, edges, tasks, choices };
+  const mission = { templateId: template.id, seed, day, regionId, start: 'start', goal: 'goal', nodes, edges, tasks, choices, step: size };
   mission.minTasks = minTasks(mission);
   mission.size = mission.minTasks; // the round's size: the least number of tasks on the way home
   return mission;

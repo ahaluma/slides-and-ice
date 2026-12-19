@@ -227,22 +227,29 @@ that stands there already (many skills have only the question gate), another ope
 place. Villages and bridges each have their own few skills in focus, so a skill that has only
 bridges never takes a village's place.
 
+**The map grows with the child.** The first rounds show the ring with one side only: the first
+village, the island, the last village and the three villages of one detour (6 villages). The next
+step adds the other side (9), the next the two outer villages (11), and the last a fourth task on
+the short way. A child grows into the map one step at a time, after good rounds, and a tired child
+gets a smaller map again.
+
 So the short way home always holds three tasks: the first village, the island and the last
-village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island). In
+village. At step 4 it holds a fourth (a bridge to the island, or two automats on the island). In
 a round of 3 a bridge to the island may come too: then the island stands open (the bridge is its
 gate), so the round keeps three tasks and a child of 5 meets bridges and the magic machine. The
-first two rounds have size 3 and no bridge.
+first two rounds are step 1 and have no bridge.
 
-**Size of a round = the least number of tasks on the way home.** It is measured in play
-(`src/core/stamina.js`): the ring has two sizes, 3 and 4, and every child starts with 3. One round says little (one hard task, a parent
+**Size of a round = the step of the map.** It is measured in play (`src/core/stamina.js`): step 1
+one side of the ring, 2 both sides, 3 the outer villages too, 4 a fourth task on the short way;
+every child starts with 1. One round says little (one hard task, a parent
 who calls the child away), so the size looks at the last three rounds at this size. A round is
 *tired* when its second half had more trouble than the first, or took more than twice as long
 per task, or the child left it early after playing a task of it. Time is measured against the
 child's own usual time on that kind of obstacle (a ball bridge takes several times as long as a
-locker wall); a kind the child has played less than twice before is left out. The size shrinks from 4 to 3 when two
+locker wall); a kind the child has played less than twice before is left out. The size shrinks by one step when two
 of the last three rounds were tired, and grows by one after a round without trouble when none of
 them was tired. The first tasks on a new kind of obstacle are neither trouble nor time: they
-teach how it is played. The age only sets the upper limit (`maxByAge`: the game is for children from 5; at 5 three tasks, at 6 four). Every
+teach how it is played. The age only sets the upper limit (`maxByAge`: the game is for children from 5; at 5 up to step 3, the whole ring, at 6 step 4). Every
 round is checked (the short route has fewer places and fewer tasks, every way round its task costs
 more, its task is not easier than the detour's, places keep their distance, ways do not cross,
 rivers only cross their own bridge); a round that fails is generated again.

@@ -95,7 +95,9 @@ describe('the background of a close-up', () => {
       expect(sceneryOf(m, last.id, corners)).toBe('ice');
       expect(sceneryOf(m, null, corners)).toBe(MEADOW);
       const seen = new Set(villages.map((v) => sceneryOf(m, v.id, corners)));
-      expect([...seen].sort()).toEqual(['dino', 'ice', MEADOW, 'orchard', 'outback']);
+      // From the second step the villages reach every corner; at the first the ring has one side.
+      if (m.step >= 2) expect([...seen].sort()).toEqual(['dino', 'ice', MEADOW, 'orchard', 'outback']);
+      else expect(['orchard', 'ice', MEADOW].every((k) => seen.has(k))).toBe(true);
       for (const v of villages) {
         const kind = sceneryOf(m, v.id, corners);
         if (kind === MEADOW) continue;

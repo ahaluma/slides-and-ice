@@ -270,7 +270,7 @@ describe('the record', () => {
       const l = migrateLearner(bad, skills);
       expect(l.skills.pattern.level).toBe(1);
       expect(l.missionsCompleted).toBe(0);
-      expect(l.stamina.size).toBe(3);
+      expect(l.stamina.size).toBe(1);
       clean(l, 1);
       expect(l.history).toHaveLength(1);
     }

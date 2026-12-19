@@ -38,6 +38,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd3f4; }
     transform: translate(calc(100vw - var(--r)), var(--t)) rotate(90deg);
   }
 }
+/*
+ * Sideways the screen's top edge is where iOS pulls down its notification centre, and a drag
+ * that starts near it opens the centre instead of moving the thing. Held upright, the status
+ * bar's strip keeps the game away from that edge; sideways, a band of sky does the same.
+ */
+@media (orientation: landscape) {
+  body:not(.upright) #frame { --t: max(env(safe-area-inset-top, 0px), 44px); }
+}
 /* The parent page (#eltern) is made for upright: there the frame is upright-shaped instead. */
 body.upright #frame {
   width: calc(100vw - var(--l) - var(--r)); height: calc(100vh - var(--t) - var(--b));

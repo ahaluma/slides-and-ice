@@ -35,8 +35,10 @@ if (!existsSync('dist/index.html')) throw new Error('Build first: npm run build'
 
 const PROFILE = { id: 'x', name: 'Mia', age: 4, avatar: { type: 'animal', id: 'fox' }, friend: { animal: 'dino', name: 'Grunosaurus' }, dailyMinutes: 60, lang: 'de', createdAt: 1 };
 
-async function openPage(browser, url, { viewport = { width: 1280, height: 720 }, phone = false, rounds = 0, skills = {}, age = PROFILE.age } = {}) {
-  const page = await browser.newPage({ viewport, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+async function openPage(browser, url, { viewport = { width: 1280, height: 720 }, phone = false, iphone = false, rounds = 0, skills = {}, age = PROFILE.age } = {}) {
+  const page = await browser.newPage({ viewport, ...(phone || iphone ? { hasTouch: true, isMobile: true } : {}) });
+  // An iPhone's Safari has no fullscreen: the page stays a tab with its bars.
+  if (iphone) await page.addInitScript(() => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; });
   // SLOW=6 makes the page's processor six times slower, like a weak phone or a busy test machine.
   if (process.env.SLOW) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) });
   // FPS=3 lets the game draw only three frames a second, as on a GitHub machine at its busiest.
@@ -84,7 +86,7 @@ async function openPage(browser, url, { viewport = { width: 1280, height: 720 },
     await page.evaluate(([n, s, st]) => localStorage.setItem('piko.learner.x', JSON.stringify({ version: 3, missionsCompleted: n, skills: s, history: [], stamina: st })), [rounds, all, stamina]);
   }
   await page.reload();
-  const tap = (selector) => (phone ? page.tap(selector) : page.click(selector));
+  const tap = (selector) => (phone || iphone ? page.tap(selector) : page.click(selector));
   return { page, errors, tap };
 }
 
@@ -127,7 +129,8 @@ const gameShows = () => {
   if (!g || document.body.className !== 'mode-game') return false;
   const keys = g.scene.getScenes(true).map((s) => s.scene.key);
   const box = g.canvas.getBoundingClientRect();
-  return keys.includes('Map') && keys.includes('Hud') && box.width >= innerWidth - 2 && box.height >= innerHeight - 2;
+  // The canvas fills the screen, below the band Safari keeps on a phone held sideways (style.css).
+  return keys.includes('Map') && keys.includes('Hud') && box.width >= innerWidth - 2 && box.bottom >= innerHeight - 2 && box.height >= innerHeight - 50;
 };
 const pagesShow = () => document.body.className.includes('mode-page') && document.getElementById('game').hidden && !!document.querySelector('.player');
 
@@ -2154,6 +2157,23 @@ async function funnelsBoard(browser, url) {
   await finish(page, errors);
 }
 
+/**
+ * On an iPhone held sideways, Safari does not pass on touches near the top of the page (WebKit
+ * bug 209470), and the iPhone has no fullscreen. So the game starts a band lower there, and the
+ * balls on the hanging board can still be taken.
+ */
+async function funnelsOnIphone(browser, url) {
+  const { page, errors, tap } = await openPage(browser, url, { viewport: { width: 844, height: 390 }, iphone: true, age: 5, rounds: 3, skills: { count: level(2), split: level(1) } });
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  const top = await page.evaluate(() => globalThis.__piko.game.canvas.getBoundingClientRect().top);
+  check(top >= 40, `the game starts a band below the top of the page (${top})`);
+  await walkToFunnels(page, 1);
+  await shot(page, 'funnels-iphone');
+  await playFunnels(page);
+  await finish(page, errors);
+}
+
 // ---------- the sorting automat ----------
 
 const sorterReady = () => {
@@ -3579,7 +3599,7 @@ const SECONDS = {
   gateQuestions: 100, knockMachine: 45, plugsMachine: 35, plugsTen: 35, trainMachine: 30, trainFromTheRight: 30, liftMachine: 40, liftFromTen: 40, eggsTen: 40, eggsFive: 35, eggsLook: 35, jarsMoreFewer: 45, jarsThree: 40, handMovesA: 90, handMovesB: 90, splitTen: 137, funnelsFive: 30,
   plankBridge: 108, numberBridge: 68, seesawBridge: 77, slopeBridge: 70, stoneBridge: 103, planBridge: 69, wingsBridge: 69, wingsHarder: 60, ballBridge: 62, stairBridge: 45, boardBridge: 39, pierBridge: 45, magicMachine: 60, magicForm: 60, magicTwoMachines: 60, minusLift: 60, minusStairs: 70, plusPlanks: 70,
 };
-const scenarios = { animalCorners, sunSets, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, slopeBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
+const scenarios = { animalCorners, sunSets, playground, cookieStation, fiveFriendsHint, oneMoreTwoSteps, friendsTwoSteps, otherStages, stationProbes, offlineAfterFirstVisit, startAndComeBack, homeNeedsTwoTaps, homeFromACloseUp, backIsQuick, turnThePhone, parentsTryTheGame, parentsPractiseOne, firstRoundOnTheMap, bigRoundOnTheMap, pikoHelpsAtTheDoor, pikoHelpsAfterAPause, ballsAlreadyInside, anotherWay, flashWindow, flashHarder, funnelsTogether, funnelsBoard, funnelsOnIphone, sorterMachine, sorterBySize, sorterByShape, scaleMachine, scaleDigits, scaleTwoWeights, lockersWall, lockersSixDoors, lockersSilent, changeMachine, changeDigits, gateQuestions, gateOwnSkills, knockMachine, plugsMachine, plugsTen, trainMachine, trainFromTheRight, liftMachine, liftFromTen, eggsTen, eggsFive, eggsLook, jarsMoreFewer, jarsThree, handMovesA, handMovesB, splitTen, funnelsFive, plankBridge, numberBridge, seesawBridge, slopeBridge, stoneBridge, planBridge, wingsBridge, wingsHarder, ballBridge, stairBridge, boardBridge, pierBridge, magicMachine, magicForm, magicTwoMachines, minusLift, minusStairs, plusPlanks };
 // `node e2e/play.mjs <name> ...` plays only the scenarios named.
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !scenarios[name]);

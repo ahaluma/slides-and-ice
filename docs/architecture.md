@@ -1,7 +1,8 @@
 # slides&ice: Architecture
 
 Where the code lives, how a round comes together, and checklists for adding to the game. The
-rules every addition follows are in [ux-guide.md](ux-guide.md); the reasons in [concept.md](concept.md).
+rules every addition follows are in [ux-guide.md](ux-guide.md); the reasons in [concept.md](concept.md);
+the full technical reference (start-up, data formats, storage, build, debugging) in [technical.md](technical.md).
 
 ## 1. Principles
 

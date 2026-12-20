@@ -149,6 +149,7 @@ function renderList() {
       languageSwitch(() => renderParents()),
       rotateHintSection(),
       failedSave() ? h('section', { class: 'card danger' }, h('p', { class: 'warn' }, t('parent.saveFailed'))) : null,
+      h('section', { class: 'card word-first' }, h('h2', {}, t('parent.wordTitle')), h('p', {}, t('parent.wordText'))),
       h('section', {}, h('h2', {}, t('parent.profiles')), cards, h('button', { class: 'btn primary wide', onclick: () => renderParents({ name: 'edit', profile: null }) }, '+ ', t('parent.add'))),
       h('section', { class: 'card' }, h('h2', {}, t('parent.startTitle')), h('p', {}, t('parent.startText')), h('ul', { class: 'notes' }, ['together', 'lights', 'wait', 'home'].map((k) => h('li', {}, t(`parent.start.${k}`))))),
       h('section', { class: 'card' }, h('h2', {}, t('parent.tryTitle')), h('p', {}, t('parent.tryText')), h('button', { class: 'btn primary', onclick: () => startGame(null, { guest: true, onExit: () => renderParents() }) }, '▶ ', t('parent.tryButton'))),
@@ -157,6 +158,7 @@ function renderList() {
       stationSection(),
       installSection(),
       backupSection(),
+      h('section', { class: 'card' }, h('h2', {}, t('parent.aboutTitle')), h('p', {}, t('parent.aboutText')), h('p', {}, t('parent.aboutAi'))),
       h('section', { class: 'card' }, h('h2', {}, t('parent.techTitle')), h('ul', { class: 'notes' }, ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) => h('li', {}, t(`parent.tech.${k}`)))), legalLinks(), h('p', { class: 'muted version' }, t('parent.version', { v: `${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · ${displayMode()} · ${globalThis.screen?.orientation?.type ?? '-'}` }))),
     ),
   );

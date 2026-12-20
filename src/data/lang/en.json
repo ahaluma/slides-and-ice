@@ -281,5 +281,10 @@
   "parent.tips.tip.stairs": "Let your child line up pencils, spoons or the family's shoes by size. Then hand over one more piece: \"Where does this one go?\"",
   "parent.tips.tip.board": "Ask before trying: \"Does the stick reach over the puddle? Does the book fit on this shelf?\" Guess first, then check. A piece of string helps to compare two lengths that are not side by side.",
   "parent.tips.tip.pier": "Stick six blocks together into a rod and break it in two: \"How many are here, how many there?\" Or hide six marbles in two hands, open one and let your child guess how many are in the other.",
-  "parent.tips.tip.machine": "Be the machine yourself. Your child gives you three stones, you give back four; it gives five, you give six. \"What does my machine do?\" Then swap roles, and your child makes up a rule."
+  "parent.tips.tip.machine": "Be the machine yourself. Your child gives you three stones, you give back four; it gives five, you give six. \"What does my machine do?\" Then swap roles, and your child makes up a rule.",
+  "parent.wordTitle": "A word first",
+  "parent.wordText": "I do not advise anyone to give young children a smartphone or tablet. If you do, please read this page first and decide for yourself whether this game is right for your child before you create a profile.",
+  "parent.aboutTitle": "About this game",
+  "parent.aboutText": "slides&ice is a private hobby project with no commercial interest.",
+  "parent.aboutAi": "For the sake of openness: the game is developed with the help of AI tools. Most of the program code, graphics and translations are made with AI. The learning concept and the tasks are the developer's own, and he checks everything before it is published."
 }

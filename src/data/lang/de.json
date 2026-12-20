@@ -281,5 +281,10 @@
   "parent.tips.tip.stairs": "Lassen Sie Ihr Kind Stifte, Löffel oder die Schuhe der Familie der Größe nach aufreihen. Geben Sie dann ein weiteres Teil dazu: „Wo gehört das hin?“",
   "parent.tips.tip.board": "Fragen Sie vor dem Ausprobieren: „Reicht der Stock über die Pfütze? Passt das Buch in dieses Fach?“ Erst schätzen, dann prüfen. Eine Schnur hilft, zwei Längen zu vergleichen, die nicht nebeneinander liegen.",
   "parent.tips.tip.pier": "Stecken Sie eine Stange aus sechs Bausteinen und brechen Sie sie in zwei Teile: „Wie viele sind hier, wie viele dort?“ Oder verstecken Sie sechs Murmeln in zwei Händen, öffnen Sie eine und lassen Sie raten, wie viele in der anderen sind.",
-  "parent.tips.tip.machine": "Spielen Sie selbst die Maschine. Ihr Kind gibt Ihnen drei Steine, Sie geben vier zurück; es gibt fünf, Sie geben sechs. „Was macht meine Maschine?“ Danach tauschen Sie die Rollen, und Ihr Kind denkt sich eine Regel aus."
+  "parent.tips.tip.machine": "Spielen Sie selbst die Maschine. Ihr Kind gibt Ihnen drei Steine, Sie geben vier zurück; es gibt fünf, Sie geben sechs. „Was macht meine Maschine?“ Danach tauschen Sie die Rollen, und Ihr Kind denkt sich eine Regel aus.",
+  "parent.wordTitle": "Ein Wort vorab",
+  "parent.wordText": "Ich empfehle niemandem, kleinen Kindern ein Smartphone oder Tablet zu geben. Wenn Sie es trotzdem tun, lesen Sie zuerst diese Seite und entscheiden Sie selbst, ob dieses Spiel für Ihr Kind das Richtige ist, bevor Sie ein Profil anlegen.",
+  "parent.aboutTitle": "Über dieses Spiel",
+  "parent.aboutText": "slides&ice ist ein privates Hobbyprojekt ohne kommerzielles Interesse.",
+  "parent.aboutAi": "Zur Offenheit gehört auch: Das Spiel wird mit Hilfe von KI-Werkzeugen entwickelt. Programmcode, Grafiken und Übersetzungen entstehen zu großen Teilen mit KI. Das Lernkonzept und die Aufgaben stammen vom Entwickler, der alles prüft, bevor es veröffentlicht wird."
 }

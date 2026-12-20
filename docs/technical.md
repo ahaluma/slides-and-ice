@@ -910,6 +910,9 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
   "try the questions" (`#probe`), save and load progress (`exportData`/`importData`), install
   (`install.js`: the Android prompt, the iOS hint), technical notes (`displayMode`, the build stamp
   `__BUILD__`), and "play once more" (`app.allowExtraRound`).
+- **A word first and about this game**: the page opens with a short note to parents before the
+  profiles (`parent.wordTitle`, `parent.wordText`) and has a card that says the game is a hobby
+  project and is developed with AI tools (`parent.aboutTitle`, `parent.aboutText`, `parent.aboutAi`).
 - **What the child learns** (`tipsSection`, `src/core/tips.js`): one fold-out entry per automat and
   bridge and one for the magic machine: what the child does there (`parent.tips.what.<kind>`), the
   skills its task types train (`obstacleSkills`, from the catalog) and a tip for everyday life

@@ -80,9 +80,8 @@ async function openPage(browser, url, { viewport = { width: 1280, height: 720 },
   // is open except the harder skills behind a level-3 arrow, and a seed can bring any obstacle.
   {
     const all = Object.fromEntries(Object.keys(SKILLS).map((id) => [id, skills[id] ?? { level: 1, attempts: 0, cleanTasks: 3 }]));
-    // A child who has played a few rounds has grown its rounds to the largest, four tasks (at most
-    // what its age allows: a bridge stands on the short way only there, from age 6).
-    const stamina = { size: rounds >= 2 ? 4 : 3, round: null };
+    // A child who has played a few rounds has grown its rounds to three tasks (at most what its age allows).
+    const stamina = { size: rounds >= 2 ? 3 : 1, round: null };
     await page.evaluate(([n, s, st]) => localStorage.setItem('piko.learner.x', JSON.stringify({ version: 3, missionsCompleted: n, skills: s, history: [], stamina: st })), [rounds, all, stamina]);
   }
   await page.reload();
@@ -477,21 +476,6 @@ const phaseIs = (page, phase) => page.evaluate((p) => globalThis.__piko.game.sce
 /** Taps a place of the map, or the middle of a bridge. */
 async function tapPlace(page, id) {
   const p = await page.evaluate((x) => globalThis.__piko.game.scene.getScene('Map').screenOf(x), id);
-  const { width, height } = page.viewportSize();
-  if (!(p.x > 0 && p.x < width && p.y > 0 && p.y < height) && (await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').follows))) {
-    // The braid is longer than a wide screen, and the camera follows the child: a place far
-    // ahead is not on the screen yet. The finger taps it where it lies in the world, as if the
-    // child had walked close enough to see it.
-    await page.evaluate((x) => {
-      const map = globalThis.__piko.game.scene.getScene('Map');
-      const s = map.screenOf(x);
-      const cam = map.cameras.main;
-      const box = map.game.canvas.getBoundingClientRect();
-      const k = box.width / map.scale.width;
-      map.tap((s.x - box.left) / (cam.zoom * k) + cam.worldView.x, (s.y - box.top) / (cam.zoom * k) + cam.worldView.y + 30);
-    }, id);
-    return;
-  }
   check(p.x > 0 && p.x < page.viewportSize().width && p.y > 0 && p.y < page.viewportSize().height, `place ${id} is on the screen (${Math.round(p.x)}, ${Math.round(p.y)})`);
   await page.mouse.click(p.x, p.y);
 }
@@ -824,19 +808,17 @@ async function playOnTheWay(page) {
 }
 
 /** Starts a round that has a bridge of `kind` with a task of `type`, and walks to the bridge (doors on the way are played). */
-async function walkToBridge(page, kind, type, machine = false, param = null) {
+async function walkToBridge(page, kind, type, machine = false) {
   const scene = { planks: 'Planks', seesaw: 'Seesaw', slope: 'Slope', stones: 'Stones', plan: 'Plan', wings: 'Wings', balls: 'Balls', stairs: 'Stairs', board: 'Board', pier: 'Pier' }[kind];
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map', 'the first greeting ends', 30000);
-  // `param`: the task must have this parameter set (bridges stand on detours too, at easier levels).
-  const seed = await page.evaluate(([kind, want, machine, param]) => {
+  const seed = await page.evaluate(([kind, want, machine]) => {
     const { app } = globalThis.__piko;
-    const fits = (m, e) => e.obstacle?.kind === kind && m.tasks[e.obstacle.taskId].type === want && !!m.tasks[e.obstacle.taskId].machine === machine && (!param || m.tasks[e.obstacle.taskId].params?.[param]);
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
-      if (m.edges.some((e) => fits(m, e))) return s;
+      if (m.edges.some((e) => e.obstacle?.kind === kind && m.tasks[e.obstacle.taskId].type === want && !!m.tasks[e.obstacle.taskId].machine === machine)) return s;
     }
     return null;
-  }, [kind, type, machine, param]);
+  }, [kind, type, machine]);
   check(seed !== null, `some round has a ${kind} bridge with ${type}`);
   await page.evaluate((seed) => {
     globalThis.__piko.director.clear();
@@ -844,20 +826,14 @@ async function walkToBridge(page, kind, type, machine = false, param = null) {
   }, seed);
   await page.waitForTimeout(300);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map', 'the greeting ends', 40000);
-  const bridge = await page.evaluate(([kind, want, machine, param]) => {
+  const bridge = await page.evaluate(([kind, want, machine]) => {
     const m = globalThis.__piko.game.scene.getScene('Map');
-    const t = (e) => m.mission.tasks[e.obstacle.taskId];
-    return m.mission.edges.find((e) => e.obstacle?.kind === kind && t(e).type === want && !!t(e).machine === machine && (!param || t(e).params?.[param])).id;
-  }, [kind, type, machine, param]);
+    return m.mission.edges.find((e) => e.obstacle?.kind === kind && m.mission.tasks[e.obstacle.taskId].type === want && !!m.mission.tasks[e.obstacle.taskId].machine === machine).id;
+  }, [kind, type, machine]);
   for (let i = 0; i < 8; i++) {
     await walkTowards(page, bridge);
     await waitFor(page, () => ['Door', 'Flash', 'Funnels', 'Sorter', 'Scale', 'Lockers', 'Change', 'Gate', 'Knock', 'Plugs', 'Train', 'Lift', 'Eggs', 'Jars', 'Planks', 'Seesaw', 'Slope', 'Stones', 'Plan', 'Wings', 'Balls', 'Stairs', 'Board', 'Pier'].some((k) => globalThis.__piko.game.scene.isActive(k)) || globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the walk ends', 40000);
-    // The bridge itself: bridges are many now, and another one of the same kind may come first.
-    // (The close-up of the place before may still be closing while the bridge's opens.)
-    if (await page.evaluate((id) => globalThis.__piko.game.scene.getScene('Map').round.active?.edge === id, bridge)) {
-      await waitFor(page, `() => globalThis.__piko.game.scene.isActive(${JSON.stringify(scene)})`, `the ${kind} bridge opens`, 40000);
-      return bridge;
-    }
+    if (await page.evaluate((k) => globalThis.__piko.game.scene.isActive(k), scene)) return bridge;
     // Another place on the way (a door, another bridge) is played first.
     await playOnTheWay(page);
   }
@@ -1041,7 +1017,7 @@ const magicState = (page) =>
  * through as often as the child likes: no mistake. A raw stone dropped into a hole is a mistake;
  * through the machine it comes out right and fits. The machine counts for its own skill.
  */
-async function magicMachine(browser, url, { level = 1, age = 6, shots = 'magic' } = {}) {
+async function magicMachine(browser, url, { level = 1, age = 5, shots = 'magic' } = {}) {
   const skills = { count: { level: 2, attempts: 6 }, shapes: { level: 2, attempts: 8, review: { level: 1, step: 0, due: 99999 } }, transform: { level, attempts: 6 } };
   const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age });
   await tap('.player');
@@ -1157,7 +1133,7 @@ async function minusChecks(page, scene, shots) {
  */
 async function plusPlanks(browser, url) {
   const skills = { count: { level: 2, attempts: 6 }, 'number-sequence': { level: 2, attempts: 8, review: { level: 1, step: 0, due: 99999 } }, transform: { level: 1, attempts: 6 } };
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 6 });
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 5 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   await walkToBridge(page, 'planks', 'number-row', true);
@@ -1219,7 +1195,7 @@ async function minusLift(browser, url) {
 
 async function minusStairs(browser, url) {
   const skills = { count: { level: 2, attempts: 6 }, 'order-size': { level: 2, attempts: 8, review: { level: 1, step: 0, due: 99999 } }, transform: { level: 1, attempts: 6 } };
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 6 });
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills, age: 5 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   await walkToBridge(page, 'stairs', 'order-size', true);
@@ -1372,7 +1348,7 @@ async function playBalls(page) {
  */
 async function ballBridge(browser, url) {
   const skill = (level) => ({ level, attempts: 6, successes: 6, recent: [], fails: 0, eased: false, review: null });
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 6, skills: { count: skill(2), 'compare-sets': skill(3) } }); // chance needs comparing at level 3
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 5, skills: { count: skill(2), 'compare-sets': skill(3) } }); // chance needs comparing at level 3
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const bridge = await walkToBridge(page, 'balls', 'chance');
@@ -1631,7 +1607,7 @@ async function slopeBridge(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills: { count: skill(2), 'one-more': skill(2) } });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
-  const bridge = await walkToBridge(page, 'slope', 'slope-one', false, 'pin');
+  const bridge = await walkToBridge(page, 'slope', 'slope-one');
   const saidBefore = (await page.evaluate(() => window.__said)).length;
   await waitFor(page, slopeReady, 'the slope is ready for the child', 40000);
   const start = await slopeState(page);
@@ -1665,24 +1641,22 @@ async function slopeBridge(browser, url) {
 
 /** A big round with detours and a bridge: every tap leads on, the camera keeps the child in view. */
 async function bigRoundOnTheMap(browser, url) {
-  // Age 6: the largest round, four tasks, with a bridge where one fits the child.
-  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 6 });
+  // Age 5: a round of three tasks, which always has at least 8 places. At 4 the age allows only
+  // two tasks, and a round of two has 7 places in about one round of five.
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 5 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const { size, places } = await page.evaluate(() => { const m = globalThis.__piko.game.scene.getScene('Map').mission; return { size: m.size, places: m.nodes.length }; });
-  // Every village is closed: the largest round has four tasks on the short way.
-  check(size === 4 && places >= 8, `a child of 6 with 12 rounds gets the largest round (${size} tasks, ${places} places)`);
+  // Every village is closed: three tasks on the short way, four with a bridge.
+  check((size === 3 || size === 4) && places >= 8, `a child of 5 with 12 rounds gets a big round (${size} tasks, ${places} places)`);
   const taps = await playHome(page, 'big round');
   check(taps >= 2, `a big round needs several taps (${taps})`);
   const seen = await page.evaluate(() => {
     const m = globalThis.__piko.game.scene.getScene('Map');
     const v = m.cameras.main.worldView;
-    return { child: v.contains(m.child.x, m.child.y), all: m.round.solved.size, zoom: m.cameras.main.zoom, slides: m.slides ?? 0 };
+    return { child: v.contains(m.child.x, m.child.y), all: m.round.solved.size, zoom: m.cameras.main.zoom };
   });
   check(seen.child, 'the child is on the screen at the end');
-  // The map shows a village only where there is a task, so the way home need not pass an open
-  // one; a ride down a village's small slide happens only at a village solved earlier.
-  check(seen.slides >= 0, `rides down small slides on the way (${seen.slides})`);
   check(seen.zoom >= 0.5, `the map is never shrunk below finger size (zoom ${seen.zoom})`);
   await finish(page, errors);
 }
@@ -3504,10 +3478,9 @@ async function tapIn(page, name) {
 }
 
 /**
- * The playground after the island: the child taps it, the walk stops at the first village's
- * automat and then at the island's, and once those are open the child walks on to the playground, plays memory with the
- * friend (the friend takes its turns by itself) and "find the pair" alone, and goes back to the
- * map, where the round goes on as before.
+ * The playground off the start: the child walks there, plays memory with the friend (the friend
+ * takes its turns by itself) and "find the pair" alone, and goes back to the map, where the round
+ * goes on as before.
  */
 async function playground(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { rounds: 3 });
@@ -3516,20 +3489,9 @@ async function playground(browser, url) {
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
   const id = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.nodes.find((n) => n.type === 'playground').id);
   await shot(page, 'playground-0-map');
-  // The first village and the island stand before the playground: each walk there stops at an automat.
-  let stops = 0;
-  for (; stops < 6; stops++) {
-    // The close-up of the last automat may still be closing while the map already goes on.
-    await waitFor(page, `() => !${JSON.stringify(CLOSE_UPS)}.some((k) => globalThis.__piko.game.scene.isActive(k))`, 'the automat is closed', 20000);
-    await frames(page);
-    await tapPlace(page, id);
-    await waitFor(page, `() => globalThis.__piko.game.scene.isActive('Playground') || ${JSON.stringify(CLOSE_UPS)}.some((k) => globalThis.__piko.game.scene.isActive(k))`, 'the walk ends at an automat or at the playground', 40000);
-    if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Playground'))) break;
-    await playOnTheWay(page);
-  }
-  check(stops >= 2, `the first village and the island come before the playground (${stops} automats)`);
-  const solved = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'games', 'the round knows the child is at the games', 10000);
+  await tapPlace(page, id);
+  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Playground'), 'the playground opens', 30000);
+  check(await phaseIs(page, 'games'), 'the round knows the child is at the games');
   await page.waitForTimeout(400);
   await shot(page, 'playground-1-games');
   // Memory with the friend, level 1: the child turns pairs it knows; the friend plays its turns.
@@ -3621,7 +3583,7 @@ async function playground(browser, url) {
     await page.waitForTimeout(400);
   }
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map', 20000);
-  check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === solved, 'the games are not counted for the learner model');
+  check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === 0, 'the games are not counted for the learner model');
   // A second visit: the way back leads out again (it once stayed shut after the first visit).
   await page.waitForTimeout(400);
   await tapPlace(page, id);
@@ -3635,7 +3597,7 @@ async function playground(browser, url) {
   });
   await page.mouse.click(back.x, back.y);
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map after a second visit', 20000);
-  // The round goes on: the child walks from the playground on towards the last village.
+  // The round goes on: the child walks from the playground to the first village.
   const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
   await tapPlace(page, next);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map', 'the child walks on');

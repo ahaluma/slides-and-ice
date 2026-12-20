@@ -24,7 +24,7 @@ const SHOW_MS = 1100;
 const LEFT_DISC = 424; // the middle of the left round card; the right one is its mirror // how long two different cards stay face up
 
 /**
- * The playground: a dead end off the fork before the last village (generator.js, `BRAID.playground`), where the
+ * The playground: a dead end off the start of the ring (generator.js, `RING.playground`), where the
  * child plays for fun. Nothing here is measured for the learner model, and nothing is said: the
  * screens are pictures only.
  *

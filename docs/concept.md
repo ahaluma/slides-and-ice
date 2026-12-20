@@ -194,67 +194,52 @@ and its fruit (apples on the meadow, berries in the forest), which the seesaw us
 A mission is one round (`src/data/missions/piko-lost.json`): a region, a generated path network,
 a start (the child and the friend) and a goal (the ice-cream shop), and its state.
 
-Every round is played on the **braid** (`BRAID` in `src/core/generator.js`): a narrow, long map
-of two rows of villages with a village between each pair of columns that joins both rows. From
-the signpost one way leads to the **first village**, and from the **last village** one way leads
-to the ice-cream shop; neither has a way around. Between them every place has a way on along its
-row and across, so the child can switch rows almost anywhere. Villages and bridges are small
-signs on the map (a gate with its automat and a little slide; a little bridge over a short
-stream), so a bridge fits on any way. Which row is the top, the length of the braid and the
-places off their lines change a little every round.
+Every round is played on the **ring** (`RING` in `src/core/generator.js`): 11 villages round an
+island. From the signpost one way leads to the **first village**, and from the **last village** one
+way leads to the ice-cream shop; neither has a way around. Between them the way splits: straight
+over the island in the middle, or round the top or the bottom of the ring, each side with an outer
+village and a way across to the island. Which side is the top, the width of the ring and the
+places off the middle line change a little every round.
 
-Before the last village, at a fork (`BRAID.fork`), a short way leads to a dead end, the
-**playground** (a striped tent, `BRAID.playground`), always just below the fork. The child
-reaches it once a way through the rows is open; the way to it has no task of its own. There the
-child may play for fun, between or instead of the tasks: memory and "find the pair", with shapes
-and digits, alone or with the friend. Nothing there counts for the learner model; see
-[Playground](#playground).
+Off the signpost a short way leads to a dead end, the **playground** (a striped tent, `RING.playground`),
+always at the same place below the start and always open. There the child may play for fun,
+before, between or instead of the tasks: memory and "find the pair", with shapes and digits, alone
+or with the friend. Nothing there counts for the learner model; see [Playground](#playground).
 
-**A village with a task is closed**: its task is generated for every round from the learner
-model. A village is a gate: every way to or from it is closed until its automat is solved, so no
-way leads past it (the child can always walk back out the way it came). Villages that the round
-does not need stand open, so a round keeps its length however long the map is.
+**Every village is closed**: each holds a task, generated for every round from the learner model.
+Only the ice-cream shop and the playground stand open. A village is a gate: every way to or from
+it is closed until its automat is solved, so no way leads past it (the child can always walk back
+out the way it came).
 
 - **First and last village:** an automat at the child's level. One learned level that is due
   again comes back in one of them, so a child who never takes a detour meets it too.
-- **The a row, the short way:** one task that stretches the child: a little harder than their
-  level, or a skill they have not met yet, in a village of the row or on a bridge at either end
-  of it; failing it is allowed.
-- **The b row, the detour:** an easy village beside the stretch, and an easy guard (a village or
-  a bridge) on each way into it, preferably skills the child already knows. Every way round the
-  short task costs more tasks than the short way. A guard is a bridge half the time, so the child
-  meets bridges often, but only with a skill the child has already played: an extra bridge
-  whose topic does not fit what the child learns would make no sense.
+- **The island, the short way:** one task that stretches the child: a little harder than their
+  level, or a skill they have not met yet, in the island's village or on a bridge to the island;
+  failing it is allowed.
+- **Round the sides, the detours:** more places and more tasks, each easier, preferably skills
+  the child already knows. Every way round the short task costs more tasks than the short way.
 
 The short way shows an automat at most once: where the skills the child works on would bring one
 that stands there already (many skills have only the question gate), another open skill takes the
 place. Villages and bridges each have their own few skills in focus, so a skill that has only
 bridges never takes a village's place.
 
-**The map grows with the child.** It starts small and grows longer, never wider. The first
-rounds are one way with three villages, each with a task: nothing to choose yet. Then the way
-forks into a short way and a detour over two columns of places, the next step has three, the next
-four, and the last a fourth task on the short way. The map shows a village only where there is a
-task; a place of the braid without one is a plain crossing of ways, so a small round is a small
-map. A child grows into the map one step at a time, after good rounds, and a tired child
-gets a smaller map again.
+So the short way home always holds three tasks: the first village, the island and the last
+village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island); a
+smaller round has no bridge on the short way, so a round is never bigger than planned. The first
+two rounds have size 3.
 
-So the short way home always holds three tasks: the first village, one task in the a row and the
-last village. At step 4 it holds a fourth (a second automat at the child's level in the a row,
-with an easy one beside it in the b row). The first two rounds are step 1 and have no bridge.
-
-**Size of a round = the step of the map.** It is measured in play (`src/core/stamina.js`): step 1
-a braid of two columns, 2 three, 3 four, 4 a fourth task on the short way;
-every child starts with 1. One round says little (one hard task, a parent
+**Size of a round = the least number of tasks on the way home.** It is measured in play
+(`src/core/stamina.js`): the ring has two sizes, 3 and 4, and every child starts with 3. One round says little (one hard task, a parent
 who calls the child away), so the size looks at the last three rounds at this size. A round is
 *tired* when its second half had more trouble than the first, or took more than twice as long
 per task, or the child left it early after playing a task of it. Time is measured against the
 child's own usual time on that kind of obstacle (a ball bridge takes several times as long as a
-locker wall); a kind the child has played less than twice before is left out. The size shrinks by one step when two
+locker wall); a kind the child has played less than twice before is left out. The size shrinks from 4 to 3 when two
 of the last three rounds were tired, and grows by one after a round without trouble when none of
 them was tired. The first tasks on a new kind of obstacle are neither trouble nor time: they
-teach how it is played. The age only sets the upper limit (`maxByAge`: the game is for children from 5; at 5 up to step 3, the whole braid, at 6 step 4). Every
-round is checked (every way round the short task costs
+teach how it is played. The age only sets the upper limit (`maxByAge`: the game is for children from 5; at 5 three tasks, at 6 four). Every
+round is checked (the short route has fewer places and fewer tasks, every way round its task costs
 more, its task is not easier than the detour's, places keep their distance, ways do not cross,
 rivers only cross their own bridge); a round that fails is generated again.
 
@@ -262,7 +247,7 @@ rivers only cross their own bridge); a round that fails is generated again.
 
 - **Nodes:** start (a signpost), goal (the ice-cream shop), village (with a task, or open).
 - **Edges:** a path (free) or a bridge (one obstacle). Edges work in both directions and stay
-  open once solved. "Short" means fewer tasks, not a path that looks shorter.
+  open once solved. "Short" means fewer places and fewer tasks, not a path that looks shorter.
 
 ### Task
 

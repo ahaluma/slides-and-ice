@@ -19,19 +19,12 @@ import { sunOf, SUN } from '../core/daylight.js';
 
 const WALK = 300; // pixels per second on the map
 const RUN = 430;
-// The ride down an open village's small slide (paint.village draws it): the ladder from its
-// foot to the top, the chute, and where the ride ends on the meadow; in the village's own units.
-// How long the climb and the ride take (ms).
-const RIDE = { ladder: [[50, 22], [56, -11]], chute: [[67, -8], [84, -6], [80, 10], [96, 14]], out: [128, 24], climb: 320, ride: 650, lift: 40 };
-// lift: how high the child is lifted at the top, so the climb and the ride show beside the small slide.
 const PAST = 120; // how far past a place both stand after the slide
 const FOLLOW = 78; // how far Piko stays behind (or runs ahead on the way home)
 const MARGIN_X = 500; // how far the scenery reaches beyond the network
 const MARGIN_Y = 300;
 // Things that stand are drawn back to front by their y, which can be far below zero.
 const GROUND = -1e6;
-const VILLAGE_SCALE = 0.65; // a village on the map is a sign: a small gate with a small slide
-const BRIDGE_SCALE = 0.6; // bridges on the map are small, so a bridge fits on any way
 const TAP = 96; // tap radius of a place, in world pixels
 const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
 const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size (see makeTextures)
@@ -120,7 +113,7 @@ export class MapScene extends Phaser.Scene {
       flat.fillStyle(i % 2 ? 0xc6ec98 : 0x5fb552, i % 2 ? 0.4 : 0.22);
       flat.fillEllipse(rng.range(frame.x, frame.x + frame.width), rng.range(frame.y, frame.y + frame.height), rng.range(420, 700), rng.range(180, 300), 40);
     }
-    // The animal corners: each a quiet area of its own ground outside the braid (core/corners.js).
+    // The animal corners: each a quiet area of its own ground outside the ring (core/corners.js).
     this.corners = cornersOf(m, app.friend().animal);
     for (const c of this.corners) paint.cornerGround(flat, c.kind, c.x, c.y, CORNER.rx, CORNER.ry);
     const bridges = m.edges.filter((e) => e.type === 'bridge');
@@ -146,21 +139,19 @@ export class MapScene extends Phaser.Scene {
 
     for (const e of bridges) {
       const r = riverOf(m, e);
-      const marker = paint.bridge(this, r.x, r.y, { length: (r.width + 70) / BRIDGE_SCALE, scale: BRIDGE_SCALE }).setRotation(r.angle).setDepth(r.y - 40);
+      const marker = paint.bridge(this, r.x, r.y, { length: r.width + 96 }).setRotation(r.angle).setDepth(r.y - 40);
       this.markers[e.obstacle.taskId] = { open: (v) => marker.setWhole(v) };
       const far = placeOf(this.byId[e.to]);
-      this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 30, e.id.length).setScale(0.4));
+      this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 52, e.id.length));
     }
     this.drawCorners();
     let look = 0;
     for (const n of m.nodes) {
       const p = placeOf(n);
       if (n.type === 'village') {
-        const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }).setScale(VILLAGE_SCALE));
+        const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
         // The door opens when all automats of the village are solved.
         for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))) };
-        // A village always holds a task (the generator makes other places crossings); this keeps a hand-made map safe.
-        if (!n.obstacles.length) marker.setOpen(true);
       } else if (n.type === 'playground') this.stand(paint.playground(this, p.x, p.y - 6));
       else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
@@ -472,111 +463,7 @@ export class MapScene extends Phaser.Scene {
     if (!route) return;
     sfx.tap();
     this.clearSigns();
-    director.play([...this.travel(route.path, WALK, { then: route.then }), () => this.arrived()]);
-  }
-
-  /**
-   * The open villages on a route where both ride down the village's small slide: every village
-   * the child passes or reaches with nothing left to solve there. Not the place it stands at,
-   * and not the end of the route when an obstacle waits there. Indexes into `path`.
-   */
-  slidesOn(path, then = null) {
-    const open = (id) => this.byId[id].type === 'village' && !this.round.graph.openObstacle(id, this.round.solved);
-    return path.map((id, i) => i).filter((i) => i > 0 && !(then && i === path.length - 1) && open(path[i]));
-  }
-
-  /**
-   * The steps that bring both along a route: walking, and at every open village on it a short
-   * ride down its small slide (`rideDown`). `trim` points are left off the end of the way.
-   */
-  travel(path, speed, { then = null, pikoAhead = false, trim = 0 } = {}) {
-    const stops = this.slidesOn(path, then);
-    const cuts = [...new Set([0, ...stops, path.length - 1])];
-    const steps = [];
-    for (let k = 1; k < cuts.length; k++) {
-      const part = path.slice(cuts[k - 1], cuts[k] + 1);
-      const last = k === cuts.length - 1;
-      const length = lengthOf(routePoints(this.mission, part)) + 300;
-      steps.push({
-        name: 'walk',
-        limit: (length / speed) * 3000 + 5000,
-        run: (signal) => {
-          // A part starts where the child stands, or at the foot of the slide it just rode down.
-          const way = routePoints(this.mission, part);
-          let points = k === 1 && this.rodeAt !== part[0] ? this.fromHere(way, part) : this.fromSlide(way);
-          this.rodeAt = null;
-          if (last && trim) points = points.slice(0, Math.max(2, points.length - trim));
-          return this.walk(points, speed, pikoAhead).run(signal);
-        },
-      });
-      if (stops.includes(cuts[k])) steps.push(this.rideDown(path[cuts[k]], pikoAhead));
-    }
-    return steps;
-  }
-
-  /** A way on from the foot of a slide: from where the child stands to the nearest point of the way, and on. */
-  fromSlide(points) {
-    const here = { x: this.child.x, y: this.child.y };
-    let k = 0;
-    for (let i = 1; i < points.length / 2; i++) if (Math.hypot(points[i].x - here.x, points[i].y - here.y) < Math.hypot(points[k].x - here.x, points[k].y - here.y)) k = i;
-    return [here, ...points.slice(k + 1)];
-  }
-
-  /**
-   * At an open village: the child steps to the small slide beside the gate, climbs its ladder
-   * and rides down, a little way out onto the meadow; the friend follows in its footsteps (or
-   * waits ahead on the way home). Short, so a long way does not get slow.
-   */
-  rideDown(id, pikoAhead = false) {
-    const p = placeOf(this.byId[id]);
-    // The slide as paint.village draws it, on the map.
-    const at = ([x, y]) => ({ x: p.x + x * VILLAGE_SCALE, y: p.y - 6 + y * VILLAGE_SCALE });
-    const foot = at(RIDE.ladder[0]);
-    const top = at(RIDE.ladder[1]);
-    const curve = new Phaser.Curves.CubicBezier(...RIDE.chute.map((q) => new Phaser.Math.Vector2(at(q).x, at(q).y)));
-    const chute = [top, ...curve.getPoints(16).map((v) => ({ x: v.x, y: v.y })), at(RIDE.out)];
-    const follow = (q) => {
-      this.moveTo(this.child, q);
-      if (pikoAhead) return;
-      this.trail.push({ x: q.x, y: q.y });
-      const f = pointAt(this.trail, lengthOf(this.trail) - FOLLOW);
-      this.moveTo(this.piko, { x: f.x, y: f.y + 6 }, 1);
-    };
-    // `lift` goes from `from` to `to` along the way: up the ladder, and down the chute to the ground.
-    const along = (points, duration, ease, [from, to], onStart) =>
-      new Promise((resolve) => {
-        const total = lengthOf(points);
-        const state = { s: 0 };
-        onStart?.();
-        this.tweens.add({
-          targets: state,
-          s: total,
-          duration,
-          ease,
-          onUpdate: () => {
-            follow(pointAt(points, state.s));
-            this.child.body.y = -202 - RIDE.lift * (from + (to - from) * Math.min(1, state.s / total));
-          },
-          onComplete: () => {
-            this.child.body.y = -202 - RIDE.lift * to;
-            resolve();
-          },
-        });
-      });
-    return {
-      name: 'ride down',
-      limit: 15000,
-      run: async () => {
-        await this.walk([{ x: this.child.x, y: this.child.y }, foot], WALK, pikoAhead).run();
-        if (this.closing) return;
-        sfx.step();
-        await along([foot, top], RIDE.climb, 'Sine.easeOut', [0, 1]);
-        if (this.closing) return;
-        await along(chute, RIDE.ride, 'Quad.easeIn', [1, 0], () => sfx.whee());
-        this.rodeAt = id;
-        this.slides = (this.slides ?? 0) + 1; // for the play tests
-      },
-    };
+    director.play([this.walk(this.fromHere(routePoints(this.mission, route.path), route.path), WALK), () => this.arrived()]);
   }
 
   arrived() {
@@ -586,7 +473,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * At the playground, a dead end before the last village: the games open (scenes/PlaygroundScene.js). The
+   * At the playground, a dead end off the start: the games open (scenes/PlaygroundScene.js). The
    * map sleeps meanwhile and wakes where it was; nothing on the way changes.
    */
   openPlayground() {
@@ -706,7 +593,8 @@ export class MapScene extends Phaser.Scene {
   goHomeIfFree() {
     const path = this.round.runHome();
     if (!path) return;
-    director.play([this.wait(300), ...this.travel(path, RUN, { pikoAhead: true, trim: 12 }), () => this.atHome()]);
+    const points = this.fromHere(routePoints(this.mission, path), path);
+    director.play([this.wait(300), this.walk(points.slice(0, Math.max(2, points.length - 12)), RUN, true), () => this.atHome()]);
   }
 
   /** At the shop: the round is counted, and both go in for their ice cream. */

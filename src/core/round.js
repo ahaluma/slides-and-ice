@@ -13,7 +13,7 @@ import { trapOf, FAST_MS, TRAPS_PER_TASK } from './traps.js';
  *   map       the child chooses where to go
  *   walking   the figures are on their way along `route`
  *   obstacle  the close-up view of one obstacle (`active`)
- *   games     at the playground, a dead end after the island: games for fun, nothing is measured
+ *   games     at the playground, a dead end before the last village: games for fun, nothing is measured
  *   reward    the obstacle is solved: through the door or over the bridge, and down the slide
  *   home      the rest of the way is free; they walk home by themselves
  *   end       arrived; only "next" is left
@@ -155,7 +155,7 @@ export class Round {
     return this.phase;
   }
 
-  /** Is the child at the playground (a dead end with games, generator.js `RING.playground`)? */
+  /** Is the child at the playground (a dead end with games, generator.js `BRAID.playground`)? */
   atPlayground() {
     return this.graph.node(this.at)?.type === 'playground';
   }

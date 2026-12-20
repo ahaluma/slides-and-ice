@@ -14,6 +14,8 @@ export class Graph {
   constructor({ nodes, edges }) {
     this.nodes = new Map(nodes.map((n) => [n.id, n]));
     this.edges = edges;
+    // Tasks that stand in a place: each way in or out of the place requires them.
+    this.placeTasks = new Set(nodes.flatMap((n) => (n.obstacles ?? []).map((o) => o.taskId)));
   }
 
   node(id) {
@@ -37,13 +39,21 @@ export class Graph {
     return path.slice(1).reduce((sum, id, i) => sum + this.edgeBetween(path[i], id).length, 0);
   }
 
+  /** What the unsolved tasks on a way cost a route: half for a task of a place, whole for a bridge. */
+  lockedCost(edge, solved, cost = 1000) {
+    return (edge.requires ?? []).reduce((sum, t) => sum + (solved.has(t) ? 0 : this.placeTasks.has(t) ? cost / 2 : cost), 0);
+  }
+
   isOpen(edge, solved) {
     return (edge.requires ?? []).every((t) => solved.has(t));
   }
 
   /**
    * Shortest route from `from` to `to`.
-   * Locked edges are allowed but cost a lot, so an open route is preferred.
+   * Locked edges are allowed but cost a lot, so an open route is preferred: each unsolved task
+   * on a way costs `lockedCost`, a task of a place half of it on the way in and half on the way
+   * out. So a route through a closed place costs as much as one bridge, and the cheapest route
+   * is the one with the fewest tasks.
    * `avoidTask` makes every edge that requires that task impassable.
    * `open` is a set of edge ids that are open whatever they require (the way the child came
    * into a village it has not solved yet: it can always go back out).
@@ -62,7 +72,7 @@ export class Graph {
         const free = open?.has(e.id);
         if (avoidTask && !free && (e.requires ?? []).includes(avoidTask)) continue;
         const nxt = this.other(e, cur);
-        const cost = dist.get(cur) + e.length + (free || this.isOpen(e, solved) ? 0 : lockedCost);
+        const cost = dist.get(cur) + e.length + (free ? 0 : this.lockedCost(e, solved, lockedCost));
         if (!dist.has(nxt) || cost < dist.get(nxt)) {
           dist.set(nxt, cost);
           prev.set(nxt, cur);

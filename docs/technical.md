@@ -293,47 +293,46 @@ generateMission({ template, regions, learner, catalog, skills, seed, age, day, s
 | `sound` | `canSpeak()`; when false the catalog is `quiet()` |
 | `focus` | how many skills a round works on (`FOCUS = 3`); the browser tests set `Infinity` |
 
-### 5.1 The ring
+### 5.1 The braid
 
-Every round is played on the same map, the ring (`RING` in `generator.js`). Coordinates are grid
-units; the map multiplies them by `UNIT = 170` world pixels (`core/maplayout.js`).
+Every round is played on the same kind of map, the braid (`BRAID` in `generator.js`). Coordinates
+are grid units; the map multiplies them by `UNIT = 170` world pixels (`core/maplayout.js`).
 
 ```
-            r1 ───────── o1 ───────── r3        (top side; which side is the top is random)
-             │ \                     / │
-             │   r2 ─────────────── ┘  │      r2 links r1, r3 and the island
-             │        \                │
- start ──── r0 ─────── h ───── j ──── r4 ──── goal (ice-cream shop)
-             │        /        │       │
-             │   r6 ─┘     playground  │      r6 links r7, r5 and the island
-             │ /                     \ │
-            r7 ───────── o2 ───────── r5        (bottom side)
+              a1 ──── a2 ──── a3 ──── a4          (a row; which row is the top is random)
+            /  │ \  / │ \  / │ \  /  │ \
+ start ── r0   │  c1  │  c2  │  c3   │  j ── r4 ── goal (ice-cream shop)
+            \  │ /  \ │ /  \ │ /  \  │ /  │
+              b1 ──── b2 ──── b3 ──── b4    playground
 ```
 
 - `r0` (first village) and `r4` (last village) lie on the only way in and out.
-- `h` is the island: the **short way** `r0 → h → j → r4`.
-- The two **detours** go round the top and the bottom: `r1, o1, r2, r3` and `r7, o2, r6, r5`.
-  Their tasks are easier (`role: 'easy'`).
-- `j` is the fork; the playground hangs off it, so it is reached after the island.
-- Each round flips the top and bottom, stretches the width by 0.96 to 1.06 and moves the side
-  villages a little (`jitter`). The straight way `r0, h, r4` never moves.
+- `a1..aK` and `b1..bK` are the two rows; `c1..c(K-1)` join them between the columns. K is
+  `BRAID_COLUMNS[step - 1]`: 2, 3, 4 (step 4 keeps 4).
+- The **short way** runs along the a row: `r0, a1..aK, j, r4`. The **detour** runs along the b row.
+- `j` is the fork; the playground hangs off it, just before the last village.
+- Each round flips the rows, stretches the length by 0.97 to 1.04 and moves the places a little
+  (`jitter`). Streams under bridges are short (`RIVER`), so a bridge fits on any way.
 
 ### 5.2 Steps of `build()`
 
-1. **Size.** `planSize` = `min(roundSize(template, learner, age), RING_MAX)`. The first rounds
-   (`missionsCompleted < choiceFrom`) are `MIN_SIZE` (3) and have no bridge.
+1. **Size.** `planSize` = `min(roundSize(template, learner, age), BRAID_MAX)`. The first rounds
+   (`missionsCompleted < choiceFrom`) are `MIN_SIZE` and have no bridge.
 2. **Open and focus skills.** `openSkills` (skills whose `needs` the child has reached) and
    `focusSkills` for villages and bridges separately.
-3. **Due reviews.** One due level comes back in `r0` or `r4`; more wait on the detours.
+3. **Due reviews.** One due level comes back in `r0` or `r4`; more wait on the detour.
 4. **Trap plan.** At most one village per round is made for the child's most-seen active trap,
    unless the child plays hastily (`hastyNow`).
-5. **Places.** Every village gets an obstacle (`give`). The short way's stretch task is either in
-   the island or on a bridge (`r0–h` or `h–j`). In a round of 4 the island also gets a village
-   task; in a round of 3 with a bridge the island stands open.
-6. **Ways.** Every `RING.ways` pair becomes an edge. An edge `requires` the tasks of the villages
+5. **Places.** `r0` and `r4` get a task at the child's level (`give`). The stretch is either a
+   village `a_s` (then `b_s` is easy, and the ways `b(s-1)–b_s` and `c(s-1)–b_s` are guarded) or
+   a bridge `r0–a1` or `aK–j` (then the b village at that end is easy and its other ways are
+   guarded). A guard is an easy village or, half the time, an easy bridge on that way; a guard bridge
+   only comes with a bridge skill the child has already played, else the guard is a village. In a round
+   of 4 another column `u` gets `a_u` at the child's level and `b_u` easy. Every other village
+   stands open.
+6. **Ways.** Every way of the braid becomes an edge. An edge `requires` the tasks of the villages
    at both ends; a bridge edge also requires its own task.
-7. **Choices.** One record per side: the short way's nodes and task, and the detour's nodes and
-   tasks.
+7. **Choice.** One record: the a row with the stretch task, and the b row with the detour's tasks.
 8. **Size check.** `mission.size = minTasks(mission)`: the least number of tasks from start to goal.
 
 Choosing an obstacle for a place (`record`) goes **skill → task type → obstacle kind**:
@@ -347,7 +346,7 @@ task in the same village; `t-<edgeId>` for a bridge).
 `validateMission(m)` returns a list of problems. `generateMission` tries up to 60 times until the
 list is empty, then falls back to the smallest round. It checks:
 
-- for each choice: the short way has fewer places, is shorter, costs fewer tasks, its task is not
+- for each choice: the short way costs fewer tasks, its task is not
   below the child's level, and no detour task is above it;
 - no way round the short task is as cheap as the short way;
 - `minTasks(m) === m.size`;
@@ -497,7 +496,7 @@ machine also sends a second result for the skill `transform` (with `count: false
 
 | Method | Returns |
 | --- | --- |
-| `findPath(from, to, { solved, avoidTask, lockedCost = 1000, open })` | node ids of the shortest route (Dijkstra). Locked edges cost `lockedCost` extra, so an open route is preferred; `avoidTask` makes edges that need it impassable |
+| `findPath(from, to, { solved, avoidTask, lockedCost = 1000, open })` | node ids of the shortest route (Dijkstra). Each unsolved task on an edge costs `lockedCost` extra (a village's task half on the way in and half on the way out), so the route with the fewest tasks is preferred; `avoidTask` makes edges that need it impassable |
 | `freePath(from, to, solved)` | a path on which every edge is open and no place has an open task, or `null` |
 | `walkable(path, solved, open)` | `{ walk, blockedBy }`: the path split at the first locked edge |
 | `openObstacle(nodeId, solved)` | the first unsolved obstacle of a node |
@@ -728,7 +727,7 @@ skill where one fits.
 
 ## 11. The playground
 
-A dead end off the fork after the island (`RING.playground`). `MapScene.openPlayground()` calls
+A dead end off the fork before the last village (`BRAID.playground`). `MapScene.openPlayground()` calls
 `round.play()` and launches `Playground`; `onDone` calls `round.played()`. Nothing there is
 recorded in the learner model, and nothing is said.
 
@@ -1038,7 +1037,7 @@ The numbers that shape the game, each in one place:
 
 | Constant | Value | File | Meaning |
 | --- | --- | --- | --- |
-| `MIN_SIZE`, `RING_MAX` | 3, 4 | `stamina.js`, `generator.js` | smallest and largest round (tasks on the shortest way) |
+| `MIN_SIZE`, `BRAID_MAX` | 1, 4 | `stamina.js`, `generator.js` | smallest and largest round (tasks on the shortest way) |
 | `maxByAge` | `{ 5: 3, 6: 4 }` | `missions/piko-lost.json` | largest round by age |
 | `choiceFrom` | 2 | `missions/piko-lost.json` | rounds before the first bridge |
 | `difficulty` | village 0, stretch +1, easy −1 | `missions/piko-lost.json` | level offsets by role |
@@ -1076,7 +1075,7 @@ Change a rule's number in its file and in the document that explains it
 | A sequence hangs, then goes on with a `[piko] A step took too long` warning | a step's promise never settled (destroyed tween, a voice without `onend`) | the step named in the warning; give it a `limit` |
 | Two lines spoken at once | speech started outside `speak()` | always use `core/i18n.js` |
 | An obstacle never appears in rounds | its skill is not open or not in focus, it needs sound on a silent device, or `fromLevel` is not reached | `skills.json`, `obstacles.json` (`sound`), the task type's `fromLevel`; try with `__focusAll = true` |
-| `validateMission` keeps failing in a test | a change to the ring broke a rule (crossing paths, river over a place) | the problem list it returns |
+| `validateMission` keeps failing in a test | a change to the braid broke a rule (crossing paths, river over a place) | the problem list it returns |
 | A generated task cannot be solved | the witness for that kind is missing or the model judges by a stored answer | `core/witness.js`, `test/witness.test.js` |
 | Old version keeps showing after a deploy | the worker updates on the next foreground visit and reloads only outside a game | `main.js`, `public/sw.js`; close and reopen the app |
 | Progress gone on iPhone | Safari removes site data after days without a visit unless persisted or installed | `keepData()`; ask parents to add the game to the home screen and use "Save progress" |

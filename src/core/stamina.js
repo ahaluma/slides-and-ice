@@ -4,9 +4,9 @@ import { isHasty } from './traps.js';
 /**
  * How big a round is: measured in play, like everything the child can do.
  *
- * The size is the step of the map the child has grown into (generator.js, `MAP_STEPS`): 1 the
- * ring with one side (6 villages), 2 both sides (9), 3 the outer villages too (11), 4 a fourth
- * task on the short way (a bridge to the island, or two automats on it). The short way always
+ * The size is the step of the map the child has grown into (generator.js, `BRAID_COLUMNS`): the
+ * braid grows longer, 1 with two columns (7 villages), 2 three (10), 3 four (13), 4 a fourth
+ * task on the short way (a second automat, or a bridge). The short way always
  * holds at least three tasks; the map around it grows. Every child starts with 1. Each round leaves one sign:
  * - **good:** the round went well to the end, no task with trouble.
  * - **tired:** the second half of the round had more trouble than the first, or took more than
@@ -37,7 +37,7 @@ export const TROUBLE = { help: HELP.TRY, mistakes: 2 };
 export const SLOWER = 2;
 /** So many earlier plays on a kind of obstacle give the child's usual time on it. */
 export const USUAL_FROM = 2;
-/** The first step of the map: the ring with one side (generator.js, `MAP_STEPS`). */
+/** The first step of the map: the shortest braid (generator.js, `BRAID_COLUMNS`). */
 export const MIN_SIZE = 1;
 
 const state = (learner) => {

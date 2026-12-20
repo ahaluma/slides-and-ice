@@ -828,9 +828,11 @@ All of it is in `src/services/screen.js`.
   frame stands straight. Inside the frame the screen is landscape, so the pages, media queries,
   Phaser and touches work unchanged; the frame counts as the installed app and never asks for
   fullscreen (that would undo the turn). Elsewhere `boot.js` loads `main.js` directly.
-  Sideways (iOS auto-rotate on), the frame starts 44 px lower: a band of sky keeps the game away
+  Sideways (iOS auto-rotate on), the frame starts `SKY_BAND` (64 px) lower: a band of sky keeps the game away
   from the top edge, where a drag would open the notification centre. Held upright, the status
-  bar strip does that.
+  bar strip does that. The shell then also notes `piko.autoRotateSeen`; the parent page shows a
+  card (`showsRotateHint`) asking the parents to turn on the orientation lock or Guided Access,
+  until "Got it" (`piko.autoRotateHintDismissed`; back after 7 days if it lay sideways again).
   `?shell` forces the frame in any browser, to try it.
 - **Parent page in the installed app on a phone** (`#eltern`, `UPRIGHT_PAGES` and `isPhone` in `services/shell.js`; tablets, from 600 CSS pixels on the short side, keep it sideways): it
   stands upright. Android locks `portrait` there (`appOrientation`); in the iPhone frame the

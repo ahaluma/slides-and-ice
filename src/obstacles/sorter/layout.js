@@ -15,7 +15,7 @@ export const AT = {
   // The pieces lie on a board that hangs high over the machine, as the planks over a bridge: every
   // piece is taken down into its funnel, and no funnel lies on the way to another one.
   // `top` is the top of the board.
-  board: { x: 656, top: 104 }, // left of it stay the way back and the help button
+  board: { x: 656, top: 110 }, // left of it stay the way back and the help button
   machine: { x: 340, y: 300, width: 500, height: 340 },
   slots: [{ x: 420 }, { x: 590 }, { x: 760 }], // the middle of each slot and its compartment, far apart
   funnel: { y: 266, scale: 0.5 }, // the mouth of the funnel over each slot (the door's funnel picture)

@@ -13,7 +13,7 @@
  * Everywhere else (browser tabs, Android, where the lock holds) the game loads directly.
  * `?shell` forces the frame, to try it in a desktop browser.
  */
-import { wantsShell, standsUpright } from './services/shell.js';
+import { wantsShell, standsUpright, SKY_BAND, AUTO_ROTATE_SEEN } from './services/shell.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -44,7 +44,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd3f4; }
  * bar's strip keeps the game away from that edge; sideways, a band of sky does the same.
  */
 @media (orientation: landscape) {
-  body:not(.upright) #frame { --t: max(env(safe-area-inset-top, 0px), 44px); }
+  body:not(.upright) #frame { --t: max(env(safe-area-inset-top, 0px), ${SKY_BAND}px); }
 }
 /* The parent page (#eltern) is made for upright: there the frame is upright-shaped instead. */
 body.upright #frame {
@@ -73,6 +73,20 @@ function screenAngle() {
   return ((Number(a) % 360) + 360) % 360;
 }
 
+
+/**
+ * iOS turned the page to landscape outside the parent page: auto-rotate is on. The parent page
+ * then shows a hint to turn on the orientation lock (ui/parents.js). The frame shares this
+ * page's origin and so its localStorage.
+ */
+function noteAutoRotate() {
+  if (!mm('(orientation: landscape)') || document.body.classList.contains('upright')) return;
+  try {
+    localStorage.setItem(AUTO_ROTATE_SEEN, String(Date.now()));
+  } catch {
+    // no storage here: no hint
+  }
+}
 
 function startShell() {
   document.body.className = 'shell';
@@ -104,7 +118,10 @@ function startShell() {
     frame.focus();
   });
   document.body.classList.toggle('upright', standsUpright(url.hash));
-  const side = () => document.body.classList.toggle('lies-right', screenAngle() === 270);
+  const side = () => {
+    document.body.classList.toggle('lies-right', screenAngle() === 270);
+    noteAutoRotate();
+  };
   side();
   globalThis.screen?.orientation?.addEventListener?.('change', side);
   for (const ev of ['orientationchange', 'resize']) globalThis.addEventListener(ev, side);

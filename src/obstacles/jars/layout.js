@@ -14,7 +14,7 @@ export const AT = {
   piko: { x: 96, y: 650 },
   child: { x: 222, y: 648 },
   // The hanging board with the bowls: its middle, over the middle of the machine, and its top.
-  board: { x: 564, top: 110 },
+  board: { x: 564, top: 178 },
   machine: { x: 340, y: 250, width: 448, height: 390 },
   jarFloor: 590, // where the jars stand inside the machine (their bottom)
   floor: { x: 700, y: STAGE.ground + 8 },

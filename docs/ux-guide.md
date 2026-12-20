@@ -143,6 +143,8 @@ map shows the day's play time as a sun (`src/core/daylight.js`):
 - **Tap to move:** the child taps a place and the figure walks there by itself.
 - **Walking by itself:** through an opened door, over a mended bridge, after the slide, and the
   last stretch home need no tap.
+- **Open villages on the way:** where nothing is left to solve, both climb the village's small
+  slide on the map and ride down it, then walk on. A short ride, no task and no close-up.
 - **Large targets** with generous hit areas; a ball let go anywhere on the machine goes in.
 - **Error tolerant:** a piece let go somewhere else goes back without a mistake.
 - **No menus for the child,** only a Home button; the edge buttons answer only real taps

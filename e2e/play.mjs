@@ -1677,9 +1677,11 @@ async function bigRoundOnTheMap(browser, url) {
   const seen = await page.evaluate(() => {
     const m = globalThis.__piko.game.scene.getScene('Map');
     const v = m.cameras.main.worldView;
-    return { child: v.contains(m.child.x, m.child.y), all: m.round.solved.size, zoom: m.cameras.main.zoom };
+    return { child: v.contains(m.child.x, m.child.y), all: m.round.solved.size, zoom: m.cameras.main.zoom, slides: m.slides ?? 0 };
   });
   check(seen.child, 'the child is on the screen at the end');
+  // The short way passes villages a round does not need: they stand open, and both ride down their small slide.
+  check(seen.slides >= 1, `at an open village both ride down its small slide (${seen.slides} rides)`);
   check(seen.zoom >= 0.5, `the map is never shrunk below finger size (zoom ${seen.zoom})`);
   await finish(page, errors);
 }

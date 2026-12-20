@@ -72,7 +72,7 @@ export function dayNumber(date = new Date()) {
 const newSkill = () => ({ level: 1, attempts: 0, successes: 0, cleanTasks: 0, recent: [], tries: [], fails: 0, eased: false, review: null, done: false, traps: {} });
 
 export function createLearner(skills) {
-  const learner = { version: LEARNER_VERSION, missionsCompleted: 0, skills: {}, history: [], stamina: { size: 1, round: null, log: [] }, kinds: {} };
+  const learner = { version: LEARNER_VERSION, missionsCompleted: 0, skills: {}, history: [], stamina: { size: 2, round: null, log: [] }, kinds: {} };
   for (const id of Object.keys(skills)) learner.skills[id] = newSkill();
   return learner;
 }
@@ -104,7 +104,7 @@ export function migrateLearner(learner, skills) {
   // Learners from before version 4 did not count tasks per obstacle kind: the history that has it.
   learner.kinds ??= countKinds(learner.history);
   // Learners from before rounds were sized in play (stamina.js): about the size they had reached.
-  learner.stamina ??= { size: learner.missionsCompleted >= 7 ? 3 : learner.missionsCompleted >= 4 ? 2 : 1, round: null };
+  learner.stamina ??= { size: learner.missionsCompleted >= 7 ? 4 : learner.missionsCompleted >= 4 ? 3 : 2, round: null };
   learner.version = LEARNER_VERSION;
   return learner;
 }

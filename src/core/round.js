@@ -155,7 +155,7 @@ export class Round {
     return this.phase;
   }
 
-  /** Is the child at the playground (a dead end with games, generator.js `RING.playground`)? */
+  /** Is the child at the playground (a dead end with games, generator.js `WAY.playground`)? */
   atPlayground() {
     return this.graph.node(this.at)?.type === 'playground';
   }

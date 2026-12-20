@@ -19,21 +19,21 @@ const play = (learner, tasks, age = 6) => {
 };
 
 describe('round size, measured in play', () => {
-  it('every child starts with one task; the age only sets the upper limit', () => {
-    for (const age of [4, 5, 6]) expect(roundSize(template, createLearner(skills), age)).toBe(1);
-    expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([2, 3, 4]);
-    expect(maxSize(template, undefined)).toBe(4);
+  it('every child starts with two tasks; the age only sets the upper limit', () => {
+    for (const age of [4, 5, 6]) expect(roundSize(template, createLearner(skills), age)).toBe(2);
+    expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([5, 6, 7]);
+    expect(maxSize(template, undefined)).toBe(7);
   });
 
   it('grows by one after a round without trouble, up to the age limit', () => {
     const l = createLearner(skills);
-    expect(play(l, [{}], 4)).toBe('grow');
-    expect(l.stamina.size).toBe(2);
     expect(play(l, [{}, {}], 4)).toBe('grow');
-    expect(l.stamina.size).toBe(2); // four-year-olds: at most 2
+    expect(l.stamina.size).toBe(3);
+    for (let i = 0; i < 5; i++) play(l, Array(l.stamina.size).fill({}), 4);
+    expect(l.stamina.size).toBe(5); // four-year-olds: at most 5
     const six = createLearner(skills);
-    for (let i = 0; i < 5; i++) play(six, Array(six.stamina.size).fill({}));
-    expect(six.stamina.size).toBe(4);
+    for (let i = 0; i < 9; i++) play(six, Array(six.stamina.size).fill({}));
+    expect(six.stamina.size).toBe(7);
   });
 
   it('grows from the size the round really had: the first rounds of one village do not count up', () => {
@@ -136,7 +136,7 @@ describe('round size, measured in play', () => {
     expect(play(l, [{}, { role: 'stretch', trouble: true }])).toBe('grow');
   });
 
-  it('leaving a round after a task is a tired sign; twice shrinks, never below 1', () => {
+  it('leaving a round after a task is a tired sign; twice shrinks, never below 2', () => {
     const l = createLearner(skills);
     l.stamina.size = 3;
     beginRound(l, template, 6, T0);
@@ -148,12 +148,12 @@ describe('round size, measured in play', () => {
     recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0 }, new Date(T0 + 180e3));
     beginRound(l, template, 6, T0 + 240e3); // twice: tired
     expect(l.stamina.size).toBe(2);
-    l.stamina.size = 1;
+    l.stamina.size = 2;
     for (const t of [300e3, 420e3]) {
       recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0 }, new Date(T0 + t));
       beginRound(l, template, 6, T0 + t + 60e3);
     }
-    expect(l.stamina.size).toBe(1);
+    expect(l.stamina.size).toBe(2);
   });
 
   it('the magic machine is not a task of its own here', () => {
@@ -170,6 +170,6 @@ describe('round size, measured in play', () => {
     const old = createLearner(skills);
     delete old.stamina;
     old.missionsCompleted = 8;
-    expect(migrateLearner(old, skills).stamina.size).toBe(3);
+    expect(migrateLearner(old, skills).stamina.size).toBe(4);
   });
 });

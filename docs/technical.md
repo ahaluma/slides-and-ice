@@ -293,51 +293,45 @@ generateMission({ template, regions, learner, catalog, skills, seed, age, day, s
 | `sound` | `canSpeak()`; when false the catalog is `quiet()` |
 | `focus` | how many skills a round works on (`FOCUS = 3`); the browser tests set `Infinity` |
 
-### 5.1 The ring
+### 5.1 The way
 
-Every round is played on the same map, the ring (`RING` in `generator.js`). Coordinates are grid
-units; the map multiplies them by `UNIT = 170` world pixels (`core/maplayout.js`).
+Every round is played on one way (`WAY` in `generator.js`). Coordinates are grid units; the map
+multiplies them by `UNIT = 170` world pixels (`core/maplayout.js`).
 
 ```
-                         o1                    (outer village of the top side)
-                       /    \
-            r1 ────── r2 ────── r3             (top side; which side is the top is random)
-           /           │           \
- start ── r0 ───────── h ───────── r4 ── goal (ice-cream shop)
-   │       \           │           /
- playground r7 ────── r6 ────── r5             (bottom side)
-                       \    /
-                         o2                    (outer village of the bottom side)
+                     d1 ────── d2                 (detour: only round a stretch, on one side)
+                    /            \
+ start ── v1 ── v2 ─── stretch ─── v4 ── fork ── v5 ── goal (ice-cream shop)
+                                          │
+                                      playground   (on the other side than the detour)
 ```
 
-- `r0` (first village) and `r4` (last village) lie on the only way in and out.
-- `h` is the island: the **short way** `r0 → h → r4`. `r2` and `r6` each have a way to the island.
-- The two **detours** go round the top and the bottom: `r1, r2, r3` with the outer village `o1`
-  (ways `r1–o1`, `o1–r3`), and `r7, r6, r5` with `o2`. Their tasks are easier (`role: 'easy'`).
-- **Every village holds a task in every round**: eleven villages, every door closed. Only the
-  shop and the playground stand open.
-- The playground is a dead end off the start (`RING.playground`), always below the signpost.
-- Each round flips the top and bottom, stretches the width by 0.96 to 1.06 and moves the side
-  villages a little (`jitter`). The straight way `r0, h, r4` never moves.
+- The way holds `size` tasks, 2 (`WAY_MIN`) to 7 (`WAY_MAX`); every village holds one.
+- The fork (a `junction`) stands after the second last task and before the last village; the
+  playground hangs off it.
+- From three tasks on, and not in the first rounds, one task that is neither the first nor the
+  last may be the **stretch**: a village with `role: 'stretch'`, or a bridge (then the way between
+  its two neighbours is the bridge and no village stands there). Only then two easy villages form
+  the **detour** from the place before the stretch to the place after it.
+- Villages are `WAY.step` apart, a bridge is `WAY.bridge` long, the detour lies `WAY.detour` off
+  the way. Each round picks the detour's side and moves the places a little.
 
 ### 5.2 Steps of `build()`
 
-1. **Size.** `planSize` = `min(roundSize(template, learner, age), RING_MAX)`. The first rounds
-   (`missionsCompleted < choiceFrom`) have no bridge: three tasks on the short way.
+1. **Size.** `planSize` = `roundSize(template, learner, age)` within `WAY_MIN` and `WAY_MAX`. The
+   first rounds (`missionsCompleted < choiceFrom`) are `WAY_MIN`: two villages, no stretch.
 2. **Open and focus skills.** `openSkills` (skills whose `needs` the child has reached) and
    `focusSkills` for villages and bridges separately.
 3. **Due reviews.** One due level comes back in `r0` or `r4`; more wait on the detours.
 4. **Trap plan.** At most one village per round is made for the child's most-seen active trap,
    unless the child plays hastily (`hastyNow`).
-5. **Places.** Every village gets an obstacle (`give`). The short way's stretch task is either in
-   the island or on a bridge to it (`r0–h` or `h–r4`); with a bridge the island's village is at
-   the child's level, and the short way holds four tasks. The largest round (`RING_MAX`) always
-   has two tasks there: the bridge and the island, or two automats in the island's village. Every
-   village of both sides, the outer ones too, gets an easy task.
-6. **Ways.** Every `RING.ways` pair becomes an edge. An edge `requires` the tasks of the villages
-   at both ends; a bridge edge also requires its own task.
-7. **Choices.** One record per side: the short way's nodes and task, and the detour's nodes and
-   tasks.
+5. **Places.** The villages are made in walking order, each with its obstacle (`village`): role
+   `village` on the way, `stretch` for the one stretch, `easy` for the detour's two.
+6. **Ways.** Consecutive places of the way become edges; the stretch's way is a `bridge` edge when
+   the stretch is a bridge. An edge `requires` the tasks of the villages at both ends; a bridge
+   edge also requires its own task. The fork gets its way to the playground.
+7. **Choice.** At most one record: the way over the stretch (`short`) and the detour's nodes and
+   tasks. A round without a stretch has no `choices`.
 8. **Size check.** `mission.size = minTasks(mission)`: the least number of tasks from start to goal.
 
 Choosing an obstacle for a place (`record`) goes **skill → task type → obstacle kind**:
@@ -733,7 +727,7 @@ skill where one fits.
 
 ## 11. The playground
 
-A dead end off the start (`RING.playground`), reachable from the first moment. `MapScene.openPlayground()` calls
+A dead end off the fork after the second last task (`WAY.playground`). `MapScene.openPlayground()` calls
 `round.play()` and launches `Playground`; `onDone` calls `round.played()`. Nothing there is
 recorded in the learner model, and nothing is said.
 
@@ -1064,9 +1058,9 @@ The numbers that shape the game, each in one place:
 
 | Constant | Value | File | Meaning |
 | --- | --- | --- | --- |
-| `RING_MAX` | 4 | `generator.js` | the largest round (tasks on the shortest way); the smallest has 3 |
+| `WAY_MIN`, `WAY_MAX` | 2, 7 | `generator.js` | smallest and largest round (tasks on the way) |
 | `maxByAge` | `{ 5: 3, 6: 4 }` | `missions/piko-lost.json` | largest round by age |
-| `choiceFrom` | 2 | `missions/piko-lost.json` | rounds before the first bridge |
+| `choiceFrom` | 2 | `missions/piko-lost.json` | rounds of two tasks before the way may grow and hold a stretch |
 | `difficulty` | village 0, stretch +1, easy −1 | `missions/piko-lost.json` | level offsets by role |
 | `FOCUS` | 3 | `skills.js` | skills a round works on |
 | `SHOWN`, `CLEAN_TO_OPEN` | 2, 3 | `skills.js` | when the next branch opens |
@@ -1102,7 +1096,7 @@ Change a rule's number in its file and in the document that explains it
 | A sequence hangs, then goes on with a `[piko] A step took too long` warning | a step's promise never settled (destroyed tween, a voice without `onend`) | the step named in the warning; give it a `limit` |
 | Two lines spoken at once | speech started outside `speak()` | always use `core/i18n.js` |
 | An obstacle never appears in rounds | its skill is not open or not in focus, it needs sound on a silent device, or `fromLevel` is not reached | `skills.json`, `obstacles.json` (`sound`), the task type's `fromLevel`; try with `__focusAll = true` |
-| `validateMission` keeps failing in a test | a change to the ring broke a rule (crossing paths, river over a place) | the problem list it returns |
+| `validateMission` keeps failing in a test | a change to the way broke a rule (crossing paths, river over a place) | the problem list it returns |
 | A generated task cannot be solved | the witness for that kind is missing or the model judges by a stored answer | `core/witness.js`, `test/witness.test.js` |
 | Old version keeps showing after a deploy | the worker updates on the next foreground visit and reloads only outside a game | `main.js`, `public/sw.js`; close and reopen the app |
 | Progress gone on iPhone | Safari removes site data after days without a visit unless persisted or installed | `keepData()`; ask parents to add the game to the home screen and use "Save progress" |

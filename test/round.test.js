@@ -11,21 +11,23 @@ const learnerAt = (missions) => {
   const l = createLearner(skills);
   l.missionsCompleted = missions;
   l.skills.count.level = 2;
+  // After the first rounds: a way of four tasks, long enough for a stretch with its detour.
+  l.stamina = { size: missions < 2 ? 2 : 4, round: null, log: [] };
   return l;
 };
 const mission = (missions, seed, want = () => true) => {
   for (let s = seed; s < seed + 500; s++) {
-    const m = generateMission({ template, regions, learner: learnerAt(missions), catalog, skills, seed: s, age: 4, day: DAY });
+    const m = generateMission({ template, regions, learner: learnerAt(missions), catalog, skills, seed: s, age: 6, day: DAY });
     if (want(m)) return m;
   }
   throw new Error('no such mission');
 };
-/** A first round: every village closed, three tasks on the short way, no bridge. */
+/** A first round: two villages on the way, both closed, no bridge and no detour. */
 const small = () => mission(0, 1);
 /** The first village: on the only way in, next to the start. */
 const firstVillage = (m) => m.nodes.find((n) => n.id === m.edges.find((e) => e.from === m.start || e.to === m.start)[m.edges.find((e) => e.from === m.start).from === m.start ? 'to' : 'from']);
-/** One choice whose short route is a bridge, from the first village to the island. */
-const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge' && e.from === firstVillage(m).id));
+/** A round whose stretch is a bridge, with the detour round it. */
+const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge'));
 /** Plays the obstacle the round is at: solve it and take the slide. */
 const solveHere = (round) => {
   expect(round.phase).toBe('obstacle');
@@ -38,6 +40,14 @@ const go = (round, target) => {
   expect(route, `walk to ${target}`).not.toBeNull();
   round.arrive();
   return route;
+};
+/** Walks to a place, solving every obstacle that stands before it. */
+const reach = (round, id) => {
+  for (let k = 0; k < 12 && round.at !== id; k++) {
+    if (round.walkTo(id)) round.arrive();
+    if (round.phase === 'obstacle') solveHere(round);
+  }
+  expect(round.at).toBe(id);
 };
 /** Opens the first village, which stands before everything else. */
 const openFirst = (round) => {
@@ -75,7 +85,13 @@ describe('a round has one state', () => {
       const round = new Round(m);
       round.begin();
       const playground = m.nodes.find((n) => n.type === 'playground').id;
+      const way = m.edges.find((e) => e.from === playground || e.to === playground);
+      const fork = way.from === playground ? way.to : way.from;
       expect(round.play()).toBe(false); // not there yet
+      // The playground hangs off the fork after the second last task: everything before it is solved first.
+      reach(round, fork);
+      const solved = round.results.length;
+      expect(Object.keys(m.tasks).length - solved).toBeGreaterThanOrEqual(1);
       const route = go(round, playground);
       expect(route.then).toBeNull();
       expect(round.phase).toBe('map');
@@ -85,12 +101,12 @@ describe('a round has one state', () => {
       expect(round.walkTo(m.goal)).toBeNull(); // no walking while the games are open
       expect(round.played()).toBe(true);
       expect(round.played()).toBe(false);
-      expect(round.wayHome()).toBeNull(); // the way home still needs its tasks
-      // On to the first village: the way leads back past the start.
+      expect(round.wayHome()).toBeNull(); // the way home still needs the last task
+      // On to the last village: the way leads back past the fork.
       const on = go(round, m.goal);
-      expect(on.path.slice(0, 2)).toEqual([playground, m.start]);
+      expect(on.path.slice(0, 2)).toEqual([playground, fork]);
       expect(round.phase).toBe('obstacle');
-      expect(round.results).toEqual([]);
+      expect(round.results).toHaveLength(solved); // the games count for nothing
     }
   });
 
@@ -113,8 +129,8 @@ describe('a round has one state', () => {
     expect(round.active.task).toBe(m.tasks[village.obstacles[0].taskId]);
     step(() => round.solve());
     step(() => round.rewarded());
-    // Every village is closed: the island and the last village come on the short way.
-    for (let k = 0; k < 2; k++) {
+    // Every village is closed: the last village comes next.
+    for (let k = 0; k < 1; k++) {
       step(() => round.walkTo(m.goal));
       step(() => round.arrive());
       step(() => round.solve());
@@ -124,9 +140,9 @@ describe('a round has one state', () => {
     expect(home.at(-1)).toBe(m.goal);
     step(() => round.arriveHome());
     const play = ['walking', 'obstacle', 'reward', 'map'];
-    expect(seen).toEqual(['intro', 'map', ...play, ...play, ...play, 'home', 'end']);
+    expect(seen).toEqual(['intro', 'map', ...play, ...play, 'home', 'end']);
     expect(round.at).toBe(m.goal);
-    expect(round.results).toHaveLength(3);
+    expect(round.results).toHaveLength(2);
   });
 
   it('a step that does not fit the phase changes nothing', () => {
@@ -168,7 +184,7 @@ describe('a round has one state', () => {
     nothingHappens(except('arriveHome'));
     round.arriveHome();
     nothingHappens(Object.values(all)); // the end is the end
-    expect(round.results).toHaveLength(3);
+    expect(round.results).toHaveLength(2);
   });
 });
 
@@ -203,7 +219,7 @@ describe('walking', () => {
     const bridge = m.edges.find((e) => e.type === 'bridge');
     const round = new Round(m);
     round.begin();
-    openFirst(round);
+    reach(round, bridge.from);
     const route = go(round, bridge.to);
     expect(route.path.at(-1)).toBe(bridge.from);
     expect(route.then).toMatchObject({ obstacle: bridge.obstacle, edge: bridge.id, to: bridge.to });
@@ -217,14 +233,8 @@ describe('walking', () => {
     const bridge = m.edges.find((e) => e.type === 'bridge');
     const round = new Round(m);
     round.begin();
-    // Round over the top or the bottom to the island, the far bank; the bridge stays closed.
-    const [crossing, side, middle] = m.choices[0].detour.nodes;
-    for (const id of [crossing, side, middle, bridge.to]) {
-      for (let k = 0; k < 3 && round.at !== id; k++) {
-        if (round.walkTo(id)) round.arrive();
-        if (round.phase === 'obstacle') solveHere(round);
-      }
-    }
+    // Round over the detour to the far bank; the bridge stays closed.
+    for (const id of m.choices[0].detour.nodes) reach(round, id);
     expect(round.at).toBe(bridge.to);
     expect(round.solved.has(bridge.obstacle.taskId)).toBe(false);
     const route = round.walkToBridge(bridge.id);
@@ -241,7 +251,7 @@ describe('walking', () => {
     const bridge = m.edges.find((e) => e.type === 'bridge');
     const round = new Round(m);
     round.begin();
-    openFirst(round);
+    reach(round, bridge.from);
     const route = round.walkToBridge(bridge.id);
     expect(route.path.at(-1)).toBe(bridge.from);
     expect(route.then.to).toBe(bridge.to);
@@ -249,7 +259,7 @@ describe('walking', () => {
   });
 
   it('a closed village can be left the way the child came, and no other way', () => {
-    // A round of the ring where the child walks into a village it may go round.
+    // A round where the child walks into a village it may go round.
     const m = mission(5, 1, (x) => x.choices.length && x.nodes.some((n) => n.id === x.choices[0].detour.nodes[1] && n.obstacles.length));
     const ch = m.choices[0];
     const round = new Round(m);
@@ -434,7 +444,7 @@ describe('each task is passed on right away', () => {
     // The short way first: tried, left, then the detour.
     const round = new Round(m);
     round.begin();
-    openFirst(round);
+    reach(round, choice.crossing);
     const bridge = m.edges.find((e) => e.obstacle?.taskId === choice.short.taskId);
     round.walkToBridge(bridge.id);
     round.arrive();
@@ -447,7 +457,7 @@ describe('each task is passed on right away', () => {
     // The detour first.
     const other = new Round(m);
     other.begin();
-    openFirst(other);
+    reach(other, choice.crossing);
     for (const id of choice.detour.nodes) {
       if (other.walkTo(id)) other.arrive();
       if (other.phase === 'obstacle') break;

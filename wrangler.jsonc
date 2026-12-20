@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers, static assets only: no Worker script, no logging.
+  // Build command: npm run build. Deploy command: npx wrangler deploy.
+  "name": "slides-and-ice",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./dist"
+  }
+}

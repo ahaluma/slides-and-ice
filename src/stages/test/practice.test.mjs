@@ -92,7 +92,7 @@ test('for a change the tray holds apples, strawberries or grapes: the same lines
 
 test('every question is a question by its words: it starts with a question word or a verb', () => {
   const first = {
-    de: ['Wie', 'Wo', 'Sind', 'Liegen', 'Können', 'Bekommen'],
+    de: ['Wie', 'Wo', 'Sind', 'Liegen', 'Können', 'Kannst', 'Bekommen'],
     en: ['How', 'Where', 'Which', 'Are', 'Do', 'Can'],
   };
   for (const code of CODES) {

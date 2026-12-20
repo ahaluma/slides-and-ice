@@ -3277,6 +3277,8 @@ async function handMovesB(browser, url) {
 /** Every station sheet at every level opens from the parent page's address, and takes its right answer. */
 async function stationProbes(browser, url) {
   const { page, errors } = await openPage(browser, url);
+  // The page may still be starting (or reloading once for a new service worker): wait for the hook.
+  await page.waitForFunction(() => globalThis.__station?.types, null, { timeout: 20000 });
   const types = await page.evaluate(() => globalThis.__station.types);
   for (const type of types) {
     for (const level of [1, type.maxLevel]) {

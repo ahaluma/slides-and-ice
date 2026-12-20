@@ -651,7 +651,7 @@ explaining.
 | `one-to-one` | cookie tray | as many on blue as on red (`match`) |
 | `take-away` | cookie tray | a bird takes one (`take`), how many are left on the tray (`left`) |
 | `one-more` | cookie tray | one rolls under the cover (`add`), a bird takes one (`take`) |
-| `share` | cookie tray | can we share them fairly (`share`) |
+| `share` | cookie tray | can both plates get the same number (`share`) |
 | `conserve` | button box | still the same after one row spreads out (`keep`) |
 | `double` | sheets | the views of the doubling sheets (say, apply, ...) |
 | `match-sets` | sheets | the views of the matching sheets |

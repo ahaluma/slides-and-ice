@@ -76,6 +76,8 @@ directly does not work, because the browser cannot run the unbuilt source.
 `wrangler.jsonc` serves `dist/` as static assets, with no Worker script. In the Cloudflare
 dashboard, connect the repository under Workers (Workers Builds) with build command
 `npm run build` and deploy command `npx wrangler deploy`, then give the Worker its domain.
+Cloudflare builds every push to `main` without waiting for the tests, so merge a pull request only
+when its tests are green.
 
 ## Pages and profiles
 

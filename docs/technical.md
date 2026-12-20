@@ -59,7 +59,7 @@ If this document disagrees with the code, the code wins: fix the document in the
 | Language | Plain JavaScript, ES modules (`"type": "module"`) | no TypeScript, no framework |
 
 There is no server, no account, no database and no network call at run time. The build is a
-folder of static files (`dist/`) served by GitHub Pages. Everything a child does stays in the
+folder of static files (`dist/`) served by GitHub Pages and by Cloudflare Workers (section 17.3). Everything a child does stays in the
 browser's `localStorage`.
 
 **Target devices:** phones and tablets in landscape (Android Chrome, iPhone and iPad Safari), and
@@ -936,7 +936,8 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 
 ### 17.1 The build (`vite.config.js`)
 
-- `base: './'`: the build works from any folder (GitHub Pages serves it under the repository name).
+- `base: './'`: the build works from any folder (GitHub Pages serves it under the repository
+  name, Cloudflare at the root of its own domain).
 - `define: { __BUILD__ }`: a stamp `YYYY-MM-DD HH:MM UTC · <short commit>` shown on the parent page.
 - Plugin `piko-precache-list`: after the bundle is written, lists every file of `dist/` (except
   `sw.js` and `index.html`; the page is listed as `./`) and writes the list into `dist/sw.js` in
@@ -970,6 +971,14 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 | `test.yml` | every pull request | `unit` (`npm ci`, `npm test`) and `e2e` (8 shards, `PARALLEL=2`) |
 | `pages.yml` | every push to `main`, or by hand | `build` (`npm test`, `npm run build`, upload `dist`), `e2e` (8 shards), then `deploy` to GitHub Pages once both pass |
 
+**Cloudflare Workers** deploys too, outside these workflows: Workers Builds is connected to the
+repository (build command `npm run build`, deploy command `npx wrangler deploy`) and
+`wrangler.jsonc` serves `dist/` as static assets with no Worker script. It builds every push to
+`main` **without waiting for the tests**, so a failing `main` is live there within minutes while
+GitHub Pages keeps the last good build. Merge a pull request only when `unit` and every `e2e`
+shard are green; a branch rule on `main` that requires them enforces this. The check "Workers
+Builds" on a pull request is Cloudflare's preview build, not a test of the game.
+
 All jobs use Node 22 on `ubuntu-latest`. In the repository settings, Pages must use
 **Source: GitHub Actions**: serving the branch directly does not work, because the unbuilt source
 cannot run in a browser.
@@ -994,6 +1003,7 @@ cannot run in a browser.
 | `closeups.test.js` | every obstacle has a close-up |
 | `colors.test.js` | the colour sets stay apart for every kind of vision |
 | `languages.test.js`, `i18n.test.js` | every language has every key |
+| `tips.test.js` | every obstacle has its skills, a description and an everyday tip for the parent page |
 | `storage.test.js` | export, import, damaged data |
 | `director.test.js` | order, limits, pause, clear |
 

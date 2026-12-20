@@ -44,7 +44,7 @@ and how many cookies. The stage lays the cookies out itself before each question
 | `one-to-one` | as many on blue as on red (`match`) | 2–3, 3–5, 4–5 on red |
 | `take-away` | a bird takes one (`take`), how many are left on the tray (`left`) | 3–5, 4–7, 5–10 |
 | `one-more` | first how many, then one rolls under the cover (`add`) or a bird takes one (`take`), then how many now | 2–4, 3–6, 4–9 |
-| `share` | can we share them fairly (`share`) | 3–6, 4–8, 6–10 |
+| `share` | can both plates get the same number (`share`) | 3–6, 4–8, 6–10 |
 | `complete` | how many more fit on the plate of five (`fill5`); level 4 of ten (`fill10`) | 5; 10 |
 | `five-friends` | how many more fit (`fill5`), how many under the cover (`hidden5`) | 5 |
 | `ten-friends` | the same with ten (`fill10`, `hidden10`) | 10 |
@@ -147,7 +147,7 @@ It has **no story and no characters**, but a living stage: a tray of cookies, a 
 | take | `take` | How many cookies are on the red plate now? / Wie viele Kekse liegen jetzt auf dem roten Teller? (the plate circled, after the bird is seen taking one) | Two steps, as with `add`: first how many lie on the red plate, then a bird flies off with one cookie ("Ein Vogel hat einen weggenommen."), then the question; then counted. |
 | fill5, fill10 | `fill5`, `fill10` | How many more cookies fit on the red plate? / Wie viele Kekse passen noch auf den roten Teller? (the red plate circled) | Two steps: first how many lie on the red plate (as with `add`, this answer does not count), then how many more fit. Fives and tens: some cookies lie on the red plate, a frame of 5 (or 10) numbered places. The stage lays as many as the child said: too few leaves numbered places free, which it then fills; too many, and the cookie that has no place left glows and rolls back. Result: "Drei und zwei sind fünf." |
 | hidden5, hidden10 | `hidden5`, `hidden10` | How many are still under the cover? / Wie viele sind noch unter der Glocke? (the cover circled) | Two steps: first how many lie on the red plate, then the question. The red plate is full (5 or 10), the cover comes down, and some cookies come out onto the blue plate. The cover lifts and the cookies under it are counted. |
-| share | `share` | Can we share all the cookies fairly between the two plates? / Können wir alle Kekse gerecht auf beide Teller verteilen? | Yes: the child shares, then the stage lays them out pair by pair. No: the stage tries silently, one on red, one on blue, the laser dot on each cookie. An odd number leaves one cookie glowing on the tray. |
+| share | `share` | Can you put the same number of cookies on both plates? / Kannst du auf beide Teller gleich viele Kekse verteilen? (plain words: not "fairly" / "gerecht") | Yes: the child shares, then the stage lays them out pair by pair. No: the stage tries silently, one on red, one on blue, the laser dot on each cookie. An odd number leaves one cookie glowing on the tray. |
 
 Each question is one sentence per language (`src/stages/src/practice/lines/<code>.js`). The words stay those of a preschool child: short sentences, no words like "partner" or "fair"; where no simple sentence exists, the stage shows it instead of saying it.
 

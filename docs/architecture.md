@@ -45,6 +45,7 @@ src/
     stages.js          which stage plays which skill at the question gate
     takeover.js        takes the former practice app's progress into the learner model once
     practice.js        a parent's practice round: one obstacle, chosen by hand
+    tips.js            the skills each obstacle trains, for the parent page's everyday tips
     director.js        plays steps strictly one after another
     i18n.js            language files and speech; voices.js picks the device voice
     amounts.js, colors.js, drop.js, tap.js, icechoice.js, backpack.js, profiles.js,
@@ -146,6 +147,9 @@ activity with `help.activity()`, and the solution with `this.result = round.solv
 - [ ] One line in `src/scenes/closeups.js` and the class in `SCENES` in `src/game.js`.
 - [ ] A browser scenario in `e2e/play.mjs` that plays it wrong, then right.
 - [ ] A section in [obstacles.md](obstacles.md): what happens, skill, levels, help, code.
+- [ ] For the parent page: its name `parent.practice.kind.<k>`, what the child does there
+      `parent.tips.what.<k>` and a tip for everyday life `parent.tips.tip.<k>`, in every language
+      file (`test/tips.test.js`).
 
 ### 4.2a The magic machine at another obstacle
 

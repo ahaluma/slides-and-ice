@@ -104,9 +104,10 @@ that stands there already, another open skill at the child's level takes the pla
 ### Size of a round (`src/core/stamina.js`)
 
 The size is the step of the map the child has grown into: the braid grows longer, 1 with two
-columns (7 villages), 2 three (10), 3 four (13), 4 a fourth task on the short way. The short way
+columns (7 places), 2 three (10), 3 four (13), 4 a fourth task on the short way. The short way
 always holds at least three tasks (the first village, one task in the a row, the last village);
-villages the round does not need stand open, so the map grows around it. Every child starts with
+a place the round does not need is a crossing, not a village, so the map grows around it. The
+first rounds (`choiceFrom`) are a line of three villages with no detour. Every child starts with
 1; the first two rounds are step 1 and have no bridge.
 
 - Each round leaves a sign. **Tired:** the second half had more trouble than the first, or took more

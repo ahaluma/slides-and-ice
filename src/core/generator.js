@@ -27,15 +27,17 @@ export const RIVER = { half: 0.42, width: 0.32, pad: 0.2 }; // a short stream: a
  *
  * - **Nodes and edges.** A `village` is a node that may hold obstacles (one automat). A village
  *   with a task is a gate: every way to or from it needs its obstacles solved, so no way leads
- *   past it from any side. A village without a task stands open. A `bridge` is an edge that is
+ *   past it from any side. A place of the braid without a task is no village but a `crossing`,
+ *   where ways meet: the map shows a village only where there is a task. A `bridge` is an edge that is
  *   one obstacle; a bridge fits on any way. Every obstacle carries one task and has a slide
  *   behind it.
  * - **Size and steps.** The map grows longer with the child, one step at a time, measured in
- *   play (stamina.js, the round's step): the rows have 2 columns at step 1 (7 villages), 3 at
+ *   play (stamina.js, the round's step): the rows have 2 columns at step 1 (7 places), 3 at
  *   step 2 (10), 4 at step 3 (13); step 4 adds a task on the short way. The shortest way home
  *   always passes the first village, one task in the rows and the last village: three tasks;
  *   four at size 4 (`BRAID_MAX`). How big a round may be is measured in play and capped by the
- *   age. The first rounds (`choiceFrom`) have size 3 and no bridge.
+ *   age. The first rounds (`choiceFrom`) are a line: the first village, one in the middle and
+ *   the last, each with a task at the child's level, no detour and no bridge.
  * - **Size = tasks on the shortest way.** How big a round is, is the least number of tasks the
  *   child must solve on the way to the goal (`minTasks`), not the number of paths.
  * - **Short is a stretch, long is easy.** The short way along the a row has one task that is a
@@ -345,7 +347,9 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // ----- the places: the braid, a little different every round -----
   // The map grows longer with the child (step = the round's size, stamina.js): two, three, then
   // four columns. Which row holds the short way, top or bottom, the flip decides.
-  const columns = BRAID_COLUMNS[Math.min(size, BRAID_COLUMNS.length) - 1];
+  // The first rounds are a line: one way, one village between the first and the last, no detour.
+  const line = first;
+  const columns = line ? 1 : BRAID_COLUMNS[Math.min(size, BRAID_COLUMNS.length) - 1];
   const flip = rng.next() < 0.5 ? -1 : 1;
   const stretchX = rng.range(0.97, 1.04);
   const jitter = () => rng.range(-0.1, 0.1);
@@ -356,18 +360,21 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   at.r0 = addNode('village', B.start * stretchX, 0, { obstacles: [] });
   for (let k = 1; k <= columns; k++) {
     at[`a${k}`] = addNode('village', colX(k) + jitter(), -B.row * flip + jitter(), { obstacles: [] });
+    if (line) continue;
     at[`b${k}`] = addNode('village', colX(k) + jitter(), B.row * flip + jitter(), { obstacles: [] });
     if (k < columns) at[`c${k}`] = addNode('village', colX(k) + B.column / 2 + jitter(), jitter(), { obstacles: [] });
   }
   const end = colX(columns);
   at.j = addNode('junction', end + B.fork * stretchX, 0);
   at.r4 = addNode('village', end + B.last * stretchX, 0, { obstacles: [] });
-  const ways = [['start', 'r0'], ['r0', 'a1'], ['r0', 'b1']];
+  const ways = [['start', 'r0'], ['r0', 'a1']];
+  if (!line) ways.push(['r0', 'b1']);
   for (let k = 1; k < columns; k++) {
     const [a, b, c, a2, b2] = [`a${k}`, `b${k}`, `c${k}`, `a${k + 1}`, `b${k + 1}`];
     ways.push([a, a2], [b, b2], [a, c], [b, c], [c, a2], [c, b2]);
   }
-  ways.push([`a${columns}`, 'j'], [`b${columns}`, 'j'], ['j', 'r4'], ['r4', 'goal'], ['j', 'playground']);
+  ways.push([`a${columns}`, 'j'], ['j', 'r4'], ['r4', 'goal'], ['j', 'playground']);
+  if (!line) ways.push([`b${columns}`, 'j']);
 
   // ----- which places hold a task -----
   // The short way runs along the a row: the first village, one stretch task in the row (column
@@ -376,7 +383,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // are guarded by an easy task, a village or a bridge on that way. So every way round the
   // stretch task costs two tasks where the short way costs one. In the largest round the a row
   // holds a second task at the child's level (column u), and its b village an easy one.
-  // Every other village stands open.
+  // Every other place holds no task and becomes a crossing (below).
   // One learned level that is due comes back in the first or the last village (at the learned
   // level, never above the child's): a child who never takes a detour still meets it. Further
   // due levels wait on the detour.
@@ -398,10 +405,12 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     else give(village, 'easy');
   };
   const big = size >= BRAID_MAX && !first && columns >= 3;
-  const s = 2 + rng.int(0, columns - 2); // column of a stretch village: 2..columns
+  const s = line ? 1 : 2 + rng.int(0, columns - 2); // column of a stretch village: 2..columns
   give('r0', 'village');
   let shortTask = null; // where the stretch task is: a village key, or a way that is a bridge
-  {
+  // The line has no way round, so its middle village is at the child's level, not a stretch.
+  if (line) give('a1', 'village');
+  else {
     const kinds = [];
     if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
     if (skillsFor('node', 'stretch').length) kinds.push('village');
@@ -447,6 +456,14 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // A dead end with no task: the way to it is always open, and it leads nowhere else.
   at.playground = addNode('playground', end + B.fork * stretchX, B.playground);
 
+  // A village without a task is no village: only a place where ways meet (a crossing). The map
+  // shows a village only where there is something to do, so a small round is a small map.
+  for (const n of nodes) {
+    if (n.type !== 'village' || n.obstacles.length) continue;
+    n.type = 'crossing';
+    delete n.obstacles;
+  }
+
   // ----- the ways -----
   for (const [x, y] of ways) {
     const o = bridges.get(wayKey(x, y));
@@ -462,7 +479,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   }
 
   // ----- the choice: the short way along the a row, the detour along the b row -----
-  {
+  if (!line) {
     const row = (r) => [at.r0, ...Array.from({ length: columns }, (_, i) => at[`${r}${i + 1}`]), at.j, at.r4].map((n) => n.id);
     const detourTasks = [...nodes.filter((n) => n.obstacles?.some((o) => tasks[o.taskId].role === 'easy')).flatMap((n) => n.obstacles.map((o) => o.taskId)), ...edges.filter((e) => e.obstacle).map((e) => e.obstacle.taskId)];
     const shortId = typeof shortTask === 'string' ? at[shortTask].obstacles[0].taskId : edges.find((e) => wayKey(e.from, e.to) === wayKey(at[shortTask[0]].id, at[shortTask[1]].id)).obstacle.taskId;

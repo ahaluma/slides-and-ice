@@ -68,8 +68,9 @@ export const MEADOW = 'meadow';
  */
 export function cornersOf(mission, friendAnimal = null) {
   const villages = mission.nodes.filter((n) => n.type === 'village');
-  // A parent practising one obstacle walks a short way with no braid and no corners.
-  if (mission.practice || villages.length < 4) return [];
+  // A parent practising one obstacle walks a short way with no corners. A round has at least
+  // three villages: the line of the first rounds (first village, one in the middle, last).
+  if (mission.practice || villages.length < 3) return [];
   const xs = villages.map((n) => n.x);
   const left = Math.min(...xs) - CORNER.out;
   const right = Math.max(...xs) + CORNER.out;

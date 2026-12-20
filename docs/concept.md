@@ -231,9 +231,12 @@ that stands there already (many skills have only the question gate), another ope
 place. Villages and bridges each have their own few skills in focus, so a skill that has only
 bridges never takes a village's place.
 
-**The map grows with the child.** It grows longer, never wider. The first rounds show two
-columns (7 villages), the next step three (10), the next four (13), and the last a fourth task on
-the short way. A child grows into the map one step at a time, after good rounds, and a tired child
+**The map grows with the child.** It starts small and grows longer, never wider. The first
+rounds are one way with three villages, each with a task: nothing to choose yet. Then the way
+forks into a short way and a detour over two columns of places, the next step has three, the next
+four, and the last a fourth task on the short way. The map shows a village only where there is a
+task; a place of the braid without one is a plain crossing of ways, so a small round is a small
+map. A child grows into the map one step at a time, after good rounds, and a tired child
 gets a smaller map again.
 
 So the short way home always holds three tasks: the first village, one task in the a row and the

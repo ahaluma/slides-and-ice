@@ -5,7 +5,7 @@ import { isHasty } from './traps.js';
  * How big a round is: measured in play, like everything the child can do.
  *
  * The size is the step of the map the child has grown into (generator.js, `BRAID_COLUMNS`): the
- * braid grows longer, 1 with two columns (7 villages), 2 three (10), 3 four (13), 4 a fourth
+ * braid grows longer, 1 with two columns (7 places), 2 three (10), 3 four (13), 4 a fourth
  * task on the short way (a second automat, or a bridge). The short way always
  * holds at least three tasks; the map around it grows. Every child starts with 1. Each round leaves one sign:
  * - **good:** the round went well to the end, no task with trouble.

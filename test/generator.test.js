@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMission, validateMission, minTasks, easedFor, BRAID_MAX, BRAID } from '../src/core/generator.js';
+import { generateMission, validateMission, minTasks, easedFor, BRAID_MAX, BRAID, BRIDGE_CHANCE } from '../src/core/generator.js';
 import { maxSize } from '../src/core/stamina.js';
 import { createLearner } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
@@ -39,6 +39,26 @@ const many = (fn, n = 200) => {
 };
 
 describe('mission generator', () => {
+  it('makes the short way a bridge in most smaller rounds and in every largest round, when a bridge fits the child', () => {
+    // The whole game's catalog, and a child who has learned sorting: bridges then fit the child.
+    const sorted = (size) => {
+      const l = learnerAt(5, {}, size);
+      Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+      return l;
+    };
+    const shortOnBridge = (size, age) =>
+      Array.from({ length: 200 }, (_, seed) => generateMission({ template, regions, learner: sorted(size), catalog: content.catalog, skills, seed, age, day: DAY })).filter((m) =>
+        m.edges.some((e) => e.obstacle?.taskId === m.choices[0].short.taskId),
+      ).length;
+    const small = shortOnBridge(3, 5);
+    expect(small).toBeGreaterThan(200 * (BRIDGE_CHANCE - 0.1));
+    expect(small).toBeLessThan(200); // a village still holds the stretch now and then
+    expect(shortOnBridge(4, 6)).toBe(200);
+    // A fresh child has played no bridge skill yet: the short way is a village.
+    const fresh = Array.from({ length: 50 }, (_, seed) => generateMission({ template, regions, learner: learnerAt(5, {}, 3), catalog: content.catalog, skills, seed, age: 5, day: DAY }));
+    expect(fresh.every((m) => !m.edges.some((e) => e.obstacle?.taskId === m.choices[0].short.taskId))).toBe(true);
+  });
+
   it('the first rounds: the shortest braid, three tasks, one detour and no bridge', () => {
     many((seed) => {
       const m = gen(learnerAt(0), seed);

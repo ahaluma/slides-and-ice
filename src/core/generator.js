@@ -122,6 +122,12 @@ export const BRAID = {
 export const BRAID_COLUMNS = [2, 3, 4];
 /** The largest round: the short way holds a second task. */
 export const BRAID_MAX = 4;
+/**
+ * How often the stretch of a round smaller than `BRAID_MAX` is a bridge, when a bridge fits the
+ * child's level (the other rounds have a village there). Bridges are the big pieces of the map,
+ * and children want to see them often.
+ */
+export const BRIDGE_CHANCE = 0.75;
 
 function build({ size, first, template, region, regionId, learner, catalog, skills, rng, seed, day, focus: focusSize }) {
   const nodes = [];
@@ -399,9 +405,9 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     const kinds = [];
     if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
     if (skillsFor('node', 'stretch').length) kinds.push('village');
-    // In the largest round the stretch is a bridge whenever one fits the child. The first
-    // rounds have no bridge.
-    const kind = first || !kinds.includes('bridge') ? 'village' : big ? 'bridge' : rng.pick(kinds);
+    // In the largest round the stretch is a bridge whenever one fits the child, in a smaller
+    // round three times in four (`BRIDGE_CHANCE`). The first rounds have no bridge.
+    const kind = first || !kinds.includes('bridge') ? 'village' : big || !kinds.includes('village') || rng.next() < BRIDGE_CHANCE ? 'bridge' : 'village';
     let busy; // columns taken by the stretch and its detour
     if (kind === 'bridge') {
       // A bridge at either end of the a row: from the first village into it, or out of it to

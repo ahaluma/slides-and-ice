@@ -212,10 +212,8 @@ and digits, alone or with the friend. Nothing there counts for the learner model
 
 **A village with a task is closed**: its task is generated for every round from the learner
 model. A village is a gate: every way to or from it is closed until its automat is solved, so no
-way leads past it (the child can always walk back out the way it came). A place of the braid
-that the round does not need is no village but a plain crossing of ways, so a round keeps its
-length however long the map is, and the map shows a village only where there is a task. The
-first rounds have no rows at all: they are one way with three villages (below).
+way leads past it (the child can always walk back out the way it came). Villages that the round
+does not need stand open, so a round keeps its length however long the map is.
 
 - **First and last village:** an automat at the child's level. One learned level that is due
   again comes back in one of them, so a child who never takes a detour meets it too.

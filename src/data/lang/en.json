@@ -24,6 +24,8 @@
   "ui.whoPlays": "Who is playing?",
   "ui.noProfiles": "No child profile yet. Parents create one in the parent area.",
   "ui.forParents": "For parents",
+  "ui.imprint": "Legal notice",
+  "ui.privacy": "Privacy",
   "ui.install": "Install as an app",
   "ui.installIos": "To install: in Safari tap Share, then “Add to Home Screen”.",
   "ui.sleeping": "That's all for today",

@@ -24,6 +24,8 @@
   "ui.whoPlays": "को खेल्दैछ?",
   "ui.noProfiles": "अहिलेसम्म कुनै बच्चाको प्रोफाइल छैन। अभिभावकले अभिभावक खण्डमा बनाउनुहुन्छ।",
   "ui.forParents": "अभिभावकका लागि",
+  "ui.imprint": "कानुनी जानकारी",
+  "ui.privacy": "गोपनीयता",
   "ui.install": "एपको रूपमा इन्स्टल गर्नुहोस्",
   "ui.installIos": "इन्स्टल गर्न: Safari मा Share थिच्नुहोस्, अनि “Add to Home Screen”।",
   "ui.sleeping": "आजलाई यत्ति",

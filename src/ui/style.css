@@ -245,3 +245,4 @@ body.app:not(.no-lock) #rotate { display: none !important; }
 .tip { border-top: 2px solid var(--sand-dark); }
 .tip summary { cursor: pointer; font-weight: 700; padding: 12px 0; min-height: 44px; }
 .tip p { margin: 0 0 10px; line-height: 1.45; }
+#parents .word-first { border: 3px solid var(--wood-dark); }

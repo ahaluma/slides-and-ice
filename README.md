@@ -92,6 +92,8 @@ dashboard, connect the repository under Workers (Workers Builds) with build comm
   parent page allows one more round today.
 - **Privacy:** everything stays in the browser's localStorage on this device. There is no account
   and no server. "Save progress" saves a copy as a file and loads it back, also on another device.
+- **Openness:** the parent page opens with a word to parents (no advice to give young children a
+  smartphone; read first, then decide) and says that the game is developed with AI tools.
 - **What the child learns:** the parent page lists every automat and bridge with what the child
   does there, the skills it trains and a tip for practising the same skill in everyday life, in
   all three languages.

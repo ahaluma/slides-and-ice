@@ -86,10 +86,10 @@ directly does not work, because the browser cannot run the unbuilt source.
   parent page allows one more round today.
 - **Privacy:** everything stays in the browser's localStorage on this device. There is no account
   and no server. "Save progress" saves a copy as a file and loads it back, also on another device.
-- **Imprint and privacy policy:** `public/impressum.html` and `public/datenschutz.html` (German),
-  linked small at the foot of the landing page and on the parent page. Name, address, e-mail and
-  phone in both are placeholders (Erika Musterfrau, kontakt@example.com): replace them in both
-  files and remove the yellow note (`class="placeholder"`) before the game is announced.
+- **Imprint and privacy policy:** not part of the game. They live on the main site,
+  `https://ahaluma.org/impressum.html` and `https://ahaluma.org/datenschutz.html` (German), one
+  copy for all games, linked small at the foot of the landing page and on the parent page
+  (`src/ui/legal.js`). The links need the internet.
 - **Android and iOS:** landscape only in the game. Android gets fullscreen and an install button;
   on iPhone and iPad the game runs without browser bars when added to the home screen. Where the
   device is held upright, a picture asks to turn it, and the game and its speech wait. The

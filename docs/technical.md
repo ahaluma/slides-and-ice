@@ -910,8 +910,9 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
   "try the questions" (`#probe`), save and load progress (`exportData`/`importData`), install
   (`install.js`: the Android prompt, the iOS hint), technical notes (`displayMode`, the build stamp
   `__BUILD__`), and "play once more" (`app.allowExtraRound`).
-- **Imprint and privacy** (`legal.js`): small links on both pages to `public/impressum.html` and
-  `public/datenschutz.html`, plain HTML with `public/legal.css`, precached like every file of `dist/`.
+- **Imprint and privacy** (`legal.js`): small links on both pages to the main site,
+  `https://ahaluma.org/impressum.html` and `https://ahaluma.org/datenschutz.html`. The pages are
+  not in this repository and not precached: they open only with the internet.
 - **Avatars** (`avatars.js`): animals drawn in code or from the Kenney pack, or a photo made
   smaller in the browser (`photoFromFile`).
 

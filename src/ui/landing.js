@@ -4,6 +4,7 @@ import { unlockAudio } from '../core/sfx.js';
 import { startGame } from '../game.js';
 import { h, mount, showPage } from './dom.js';
 import { avatarHtml } from './avatars.js';
+import { legalLinks } from './legal.js';
 import { iceConeSvg, PLAZA, LOCK, MOON } from './scenery.js';
 import { languageSwitch, useLanguage, useUiLanguage } from './language.js';
 import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
@@ -80,7 +81,7 @@ export function renderLanding() {
       hero,
       tagline,
       h('div', { class: 'choose' }, profiles.length ? h('h2', { class: 'who' }, t('ui.whoPlays')) : null, players),
-      h('footer', { class: 'foot' }, install, h('div', { class: 'row' }, parents, languageSwitch(renderLanding))),
+      h('footer', { class: 'foot' }, install, h('div', { class: 'row' }, parents, languageSwitch(renderLanding)), legalLinks()),
     ),
   );
 }

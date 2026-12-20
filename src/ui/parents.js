@@ -15,6 +15,7 @@ import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from '.
 import { displayMode } from '../services/screen.js';
 import { showsRotateHint, AUTO_ROTATE_SEEN, AUTO_ROTATE_HINT_DISMISSED } from '../services/shell.js';
 import { BACK } from './scenery.js';
+import { legalLinks } from './legal.js';
 import { practiceOptions } from '../core/practice.js';
 import { failedSave, keepData, exportData, importData, isBackup } from '../core/storage.js';
 import { TYPES } from '../sheets/types/index.js';
@@ -154,7 +155,7 @@ function renderList() {
       stationSection(),
       installSection(),
       backupSection(),
-      h('section', { class: 'card' }, h('h2', {}, t('parent.techTitle')), h('ul', { class: 'notes' }, ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) => h('li', {}, t(`parent.tech.${k}`)))), h('p', { class: 'muted version' }, t('parent.version', { v: `${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · ${displayMode()} · ${globalThis.screen?.orientation?.type ?? '-'}` }))),
+      h('section', { class: 'card' }, h('h2', {}, t('parent.techTitle')), h('ul', { class: 'notes' }, ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) => h('li', {}, t(`parent.tech.${k}`)))), legalLinks(), h('p', { class: 'muted version' }, t('parent.version', { v: `${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · ${displayMode()} · ${globalThis.screen?.orientation?.type ?? '-'}` }))),
     ),
   );
 }

@@ -71,6 +71,12 @@ Every push to `main` runs the tests, builds the game and deploys `dist/` to GitH
 In the repository settings, Pages must use **Source: GitHub Actions**: serving the branch
 directly does not work, because the browser cannot run the unbuilt source.
 
+### Cloudflare Workers
+
+`wrangler.jsonc` serves `dist/` as static assets, with no Worker script. In the Cloudflare
+dashboard, connect the repository under Workers (Workers Builds) with build command
+`npm run build` and deploy command `npx wrangler deploy`, then give the Worker its domain.
+
 ## Pages and profiles
 
 - **Landing page:** on the meadow of the map, a big ice cream next to a wooden sign with the name

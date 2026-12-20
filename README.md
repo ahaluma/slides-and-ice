@@ -85,7 +85,7 @@ dashboard, connect the repository under Workers (Workers Builds) with build comm
 - **Parent page** (`#eltern`, behind a multiplication question): child profiles (name, age 4 to 6,
   picture, the friend's animal and name, language, play minutes per day), a learning
   report per child, "play yourself" (a guest round that saves nothing), one obstacle on its own at
-  any level, the questions of the gate ("Fragen ausprobieren"), save and load progress, install as
+  any level, save and load progress, install as
   an app, technical notes.
 - **Play time** is counted per child and day and checked at the end of a round: when it is used
   up, the friend says it is very sleepy and a good-night picture shows. "Play once more" on the

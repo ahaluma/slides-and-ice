@@ -15,7 +15,7 @@
   "uebung.double.ask": "How many balls must you put in front of the mirror?",
   "uebung.double.hint": "The mirror shows every ball twice.",
   "uebung.patternError.find": "Which card does not fit the pattern?",
-  "uebung.patternError.findHint": "At the top you see how the pattern goes. Compare card by card.",
+  "uebung.patternError.findHint": "At the top you see how the pattern goes. Look at each card.",
   "uebung.patternError.mend": "Which colour goes where the question mark is?",
   "uebung.patternError.mendHint": "Look at the cards before it and after it.",
   "uebung.split.join": "How many balls are there together?",

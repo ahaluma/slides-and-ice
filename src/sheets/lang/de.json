@@ -15,7 +15,7 @@
   "uebung.double.ask": "Wie viele Kugeln musst du vor den Spiegel legen?",
   "uebung.double.hint": "Der Spiegel zeigt jede Kugel zweimal.",
   "uebung.patternError.find": "Welche Karte passt nicht ins Muster?",
-  "uebung.patternError.findHint": "Oben siehst du, wie das Muster geht. Vergleiche Karte für Karte.",
+  "uebung.patternError.findHint": "Oben siehst du, wie das Muster geht. Schau dir jede Karte an.",
   "uebung.patternError.mend": "Welche Farbe gehört an das Fragezeichen?",
   "uebung.patternError.mendHint": "Schau auf die Karten davor und danach.",
   "uebung.split.join": "Wie viele Kugeln sind es zusammen?",

@@ -36,7 +36,7 @@ export default (thing = 'cookie') => {
     fill: `How many more ${K} fit on the red plate?`,
     hidden: `How many ${K} are still under the cover?`,
     bond: (a, b, t) => `${W(a)} and ${w(b)} make ${w(t)}.`,
-    share: `Can we share all the ${K} fairly between the two plates?`,
+    share: `Can you put the same number of ${K} on both plates?`,
     shareYourself: 'Share them out.',
     shareResult: (each, over) => `${W(each)} and ${w(each)}. ${over ? 'One is left over.' : 'The same.'}`,
     yes: 'Yes', no: 'No', done: 'Done',

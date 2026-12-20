@@ -719,8 +719,9 @@ run with `node --test` (`npm run test:stages`), and are excluded from Vitest in 
 ### 10.4 `#probe`
 
 `#probe/<skill>/<level>[/<scene>]` opens a station with four questions of one skill at one level,
-without a profile and without storing anything. It is used by parents ("try the questions") and by
-the browser tests. With a scene, the sheets show that scene; without one, a stage plays the
+without a profile and without storing anything. It is used by the browser tests and for
+debugging; the parent page has no entry for it: parents try questions at the question gate, which
+"one obstacle on its own" offers like every other automat. With a scene, the sheets show that scene; without one, a stage plays the
 skill where one fits.
 
 ---
@@ -907,7 +908,7 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
   (`lockParents()` locks it again on every other address). It has profiles (`validateProfile`
   returns language keys for errors), the learning report (`skillProgress`, `answerReport`,
   `routeChoices`), "play yourself" (a guest round), one obstacle on its own (`practiceOptions`),
-  "try the questions" (`#probe`), save and load progress (`exportData`/`importData`), install
+  save and load progress (`exportData`/`importData`), install
   (`install.js`: the Android prompt, the iOS hint), technical notes (`displayMode`, the build stamp
   `__BUILD__`), and "play once more" (`app.allowExtraRound`).
 - **A word first and about this game**: the page opens with a short note to parents before the

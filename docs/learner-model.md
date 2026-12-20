@@ -94,22 +94,20 @@ learner model:
    obstacle's own model before the child sees it (`src/core/witness.js`, rule 31 in
    [ux-guide.md](ux-guide.md)).
 
-A **choice** splits the way: the **short route** over the island of the ring has fewer places and
-one task that stretches the child (a little harder, or a skill it has not met yet); the **detours**
-round the sides of the ring have at least two places more and more tasks, each easier, preferably
-skills the child knows. The **first and the last village** have no way around and hold an automat
+A **choice** splits the way: the **short route** along the a row of the braid has one task that
+stretches the child (a little harder, or a skill it has not met yet); the **detour** along the b
+row costs more tasks, each easier, preferably skills the child knows. The **first and the last village** have no way around and hold an automat
 at the child's level; one of them brings back one learned level that is due (further ones wait on
-the detours). The short way shows an automat at most once: where every focus skill would bring one
+the detour). The short way shows an automat at most once: where every focus skill would bring one
 that stands there already, another open skill at the child's level takes the place.
 
 ### Size of a round (`src/core/stamina.js`)
 
-The size is the step of the map the child has grown into: 1 the ring with one side (6 villages),
-2 both sides (9), 3 the outer villages too (11), 4 a fourth task on the short way. Every village
-is closed, so the short way always holds at least three tasks (the first village, the island, the
-last village); the map around it grows. Every child starts with 1; the first two rounds are step 1
-and have no bridge. In a round of 3 a bridge to the island may come: then the island stands
-open, and the round keeps three tasks.
+The size is the step of the map the child has grown into: the braid grows longer, 1 with two
+columns (7 villages), 2 three (10), 3 four (13), 4 a fourth task on the short way. The short way
+always holds at least three tasks (the first village, one task in the a row, the last village);
+villages the round does not need stand open, so the map grows around it. Every child starts with
+1; the first two rounds are step 1 and have no bridge.
 
 - Each round leaves a sign. **Tired:** the second half had more trouble than the first, or took more
   than twice as long per task, or the child left before arriving home after playing a task of it.
@@ -120,7 +118,7 @@ open, and the round keeps three tasks.
 - The size looks at the last three rounds at this size: it **grows** by one after a good round when
   none of them was tired, and **shrinks** by one when two of them were tired, never below 1.
 - The age sets only the upper limit (`maxByAge` in `src/data/missions/piko-lost.json`: the game is
-  for children from 5; 5 years up to step 3, 6 step 4). Which villages of the ring hold a task at each size is in
+  for children from 5; 5 years up to step 3, 6 step 4). Which villages of the braid hold a task at each size is in
   [concept.md](concept.md), section 5.
 
 ## 5. Traps: learning from the wrong answer (`src/core/traps.js`)

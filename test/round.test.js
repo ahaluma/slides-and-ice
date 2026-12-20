@@ -26,9 +26,11 @@ const mission = (missions, seed, want = () => true) => {
 const small = () => mission(0, 1);
 /** The first village: on the only way in, next to the start. */
 const firstVillage = (m) => m.nodes.find((n) => n.id === m.edges.find((e) => e.from === m.start || e.to === m.start)[m.edges.find((e) => e.from === m.start).from === m.start ? 'to' : 'from']);
-/** The fork on the way from the island to the last village, where the way to the playground branches off. */
+/** The last village: on the only way out, next to the goal. */
+const lastVillage = (m) => m.nodes.find((n) => n.type === 'village' && m.edges.some((e) => (e.from === n.id && e.to === m.goal) || (e.to === n.id && e.from === m.goal)));
+/** The fork before the last village, where the way to the playground branches off. */
 const fork = (m) => m.nodes.find((n) => n.type === 'junction');
-/** One choice whose short route is a bridge, from the first village to the island. */
+/** One choice whose short route is a bridge, from the first village into the a row. */
 const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge' && e.from === firstVillage(m).id));
 /** Plays the obstacle the round is at: solve it and take the slide. */
 const solveHere = (round) => {
@@ -74,7 +76,7 @@ describe('a round has one state', () => {
     expect(new Round(m).phase).toBe('intro');
   });
 
-  it('the playground is a dead end after the island: once the way there is open, the child walks there and back any time, and nothing is counted', () => {
+  it('the playground is a dead end before the last village: once the way there is open, the child walks there and back any time, and nothing is counted', () => {
     for (const m of [small(), withBridge()]) {
       const round = new Round(m);
       round.begin();
@@ -270,7 +272,7 @@ describe('walking', () => {
   });
 
   it('a closed village can be left the way the child came, and no other way', () => {
-    // A round of the ring where the child walks into a village it may go round.
+    // A round of the braid where the child walks into a village it may go round.
     const m = mission(5, 1, (x) => x.choices.length && x.nodes.some((n) => n.id === x.choices[0].detour.nodes[1] && n.obstacles.length));
     const ch = m.choices[0];
     const round = new Round(m);
@@ -288,14 +290,17 @@ describe('walking', () => {
     expect(round.at).toBe(side);
     expect(round.canAvoid()).toBe(true);
     round.leave();
-    // On past the village: its obstacle comes again.
-    const on = round.walkTo(ch.detour.nodes[2]);
-    expect(on.path).toEqual([side]);
-    expect(on.then.to).toBe(side);
-    round.arrive();
-    round.leave();
     // Back out the way it came in.
     expect(round.walkTo(crossing)).toEqual({ path: [side, crossing], then: null });
+    round.arrive();
+    // On past the village from inside it: no way but the one it came by leads out while its
+    // task stands. The child either meets the obstacle again or goes back and round.
+    go(round, side);
+    round.leave();
+    const on = round.walkTo(ch.detour.nodes[2]);
+    const steps = on.path.slice(1).map((id, i) => [on.path[i], id]);
+    expect(steps.filter(([a, b]) => a === side && b !== crossing)).toEqual([]);
+    if (on.path.length === 1) expect(on.then.to).toBe(side);
   });
 
   it('what is open stays open, in both directions', () => {
@@ -500,8 +505,10 @@ describe('another way', () => {
         go(round, next);
       }
       if (round.phase === 'obstacle') {
+        // Every task can be gone round, but those of the first and the last village.
         const choice = m.choices.find((c) => c.short.taskId === round.active.task.id || c.detour.taskIds.includes(round.active.task.id));
-        expect(round.canAvoid()).toBe(Boolean(choice));
+        const ends = [firstVillage(m).id, lastVillage(m).id];
+        expect(round.canAvoid()).toBe(!ends.includes(round.at) || Boolean(round.active.edge));
         if (choice) seen += 1;
         solveHere(round);
       }

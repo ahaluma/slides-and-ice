@@ -25,6 +25,8 @@ const MARGIN_X = 500; // how far the scenery reaches beyond the network
 const MARGIN_Y = 300;
 // Things that stand are drawn back to front by their y, which can be far below zero.
 const GROUND = -1e6;
+const VILLAGE_SCALE = 0.65; // a village on the map is a sign: a small gate with a small slide
+const BRIDGE_SCALE = 0.6; // bridges on the map are small, so a bridge fits on any way
 const TAP = 96; // tap radius of a place, in world pixels
 const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
 const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size (see makeTextures)
@@ -113,7 +115,7 @@ export class MapScene extends Phaser.Scene {
       flat.fillStyle(i % 2 ? 0xc6ec98 : 0x5fb552, i % 2 ? 0.4 : 0.22);
       flat.fillEllipse(rng.range(frame.x, frame.x + frame.width), rng.range(frame.y, frame.y + frame.height), rng.range(420, 700), rng.range(180, 300), 40);
     }
-    // The animal corners: each a quiet area of its own ground outside the ring (core/corners.js).
+    // The animal corners: each a quiet area of its own ground outside the braid (core/corners.js).
     this.corners = cornersOf(m, app.friend().animal);
     for (const c of this.corners) paint.cornerGround(flat, c.kind, c.x, c.y, CORNER.rx, CORNER.ry);
     const bridges = m.edges.filter((e) => e.type === 'bridge');
@@ -139,20 +141,20 @@ export class MapScene extends Phaser.Scene {
 
     for (const e of bridges) {
       const r = riverOf(m, e);
-      const marker = paint.bridge(this, r.x, r.y, { length: r.width + 96 }).setRotation(r.angle).setDepth(r.y - 40);
+      const marker = paint.bridge(this, r.x, r.y, { length: (r.width + 70) / BRIDGE_SCALE, scale: BRIDGE_SCALE }).setRotation(r.angle).setDepth(r.y - 40);
       this.markers[e.obstacle.taskId] = { open: (v) => marker.setWhole(v) };
       const far = placeOf(this.byId[e.to]);
-      this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 52, e.id.length));
+      this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 30, e.id.length).setScale(0.4));
     }
     this.drawCorners();
     let look = 0;
     for (const n of m.nodes) {
       const p = placeOf(n);
       if (n.type === 'village') {
-        const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
+        const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }).setScale(VILLAGE_SCALE));
         // The door opens when all automats of the village are solved.
         for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))) };
-        // The island stands open in a round whose bridge to it is the short way's task.
+        // A village without a task stands open.
         if (!n.obstacles.length) marker.setOpen(true);
       } else if (n.type === 'playground') this.stand(paint.playground(this, p.x, p.y - 6));
       else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
@@ -475,7 +477,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * At the playground, a dead end after the island: the games open (scenes/PlaygroundScene.js). The
+   * At the playground, a dead end before the last village: the games open (scenes/PlaygroundScene.js). The
    * map sleeps meanwhile and wakes where it was; nothing on the way changes.
    */
   openPlayground() {

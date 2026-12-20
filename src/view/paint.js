@@ -235,31 +235,21 @@ export function river(g, from, to, width) {
  * in front the door with its lamp. `setOpen(true)` opens the door and turns the lamp green.
  */
 export function village(scene, x, y, { open = false, look = 0 } = {}) {
+  // Small, so the map has room for many: a sand place, the automat's gate and its slide.
   const back = scene.add.graphics();
-  shade(back, 0, 26, 118, 30);
+  shade(back, 0, 30, 92, 22);
   back.fillStyle(C.hedgeDark, 1);
-  back.fillEllipse(0, -6, 216, 92, 40);
+  back.fillEllipse(14, 22, 130, 40, 40);
   back.fillStyle(C.sand, 1);
-  back.fillEllipse(0, -14, 200, 80, 40);
-  // a little house
-  back.fillStyle(C.cream, 1);
-  back.fillRoundedRect(-86, -62, 48, 40, 8);
-  triangleRoof(back, -62, -58, 34, 32, C.roofs[(look + 1) % C.roofs.length]);
-  back.fillStyle(0xb9783f, 1);
-  back.fillRoundedRect(-69, -44, 14, 22, 5);
-  // the slide tower
+  back.fillEllipse(14, 18, 118, 32, 40);
+  // a small slide beside the gate
   back.fillStyle(C.wood, 1);
-  back.fillRoundedRect(28, -90, 8, 72, 4);
-  back.fillRoundedRect(64, -90, 8, 72, 4);
-  back.fillRoundedRect(24, -76, 52, 9, 4);
-  triangleRoof(back, 50, -92, 30, 30, C.roofs[look % C.roofs.length]);
-  slideRibbon(back, [...curve([74, -72], [112, -74], [112, -48], [86, -42], 14), ...curve([86, -42], [64, -36], [80, -18], [112, -16], 14)], 17);
-  // the hedge in front
+  back.fillRoundedRect(44, -18, 5, 34, 2);
+  back.fillRoundedRect(62, -18, 5, 34, 2);
+  back.fillRoundedRect(41, -11, 29, 5, 2);
+  triangleRoof(back, 55, -20, 16, 15, C.roofs[look % C.roofs.length]);
+  slideRibbon(back, curve([67, -8], [84, -6], [80, 10], [96, 14], 10), 9);
   const front = scene.add.graphics();
-  front.fillStyle(C.hedge, 1);
-  for (const [bx, by, r] of [[-98, 6, 20], [-74, 18, 21], [-50, 24, 20], [50, 24, 20], [74, 18, 21], [98, 6, 20]]) front.fillCircle(bx, by, r);
-  front.fillStyle(0x62c36b, 1);
-  for (const [bx, by] of [[-80, 10], [-54, 16], [48, 16], [72, 10]]) front.fillCircle(bx, by, 9);
   const door = scene.add.graphics();
   const c = scene.add.container(x, y, [back, front, door]);
   c.setOpen = (isOpen) => {
@@ -300,9 +290,9 @@ export function village(scene, x, y, { open = false, look = 0 } = {}) {
  * A bridge as it shows on the map, lying along the x axis (the scene turns it). Broken, the
  * planks in the middle are missing; `setWhole(true)` lays them.
  */
-export function bridge(scene, x, y, { whole = false, length = 180 } = {}) {
+export function bridge(scene, x, y, { whole = false, length = 180, scale = 1 } = {}) {
   const g = scene.add.graphics();
-  const c = scene.add.container(x, y, [g]);
+  const c = scene.add.container(x, y, [g]).setScale(scale);
   const half = length / 2;
   c.setWhole = (isWhole) => {
     g.clear();
@@ -380,7 +370,7 @@ export function home(scene, x, y) {
 }
 
 /**
- * The playground, a dead end off the way from the island to the last village: a striped tent with a pennant, and in front of it a
+ * The playground, a dead end off the fork before the last village: a striped tent with a pennant, and in front of it a
  * round card and a square card with shapes, so it looks like a place for games, not for a task.
  * It has no door and no lamp: it is always open.
  */

@@ -222,8 +222,9 @@ does not need stand open, so a round keeps its length however long the map is.
   of it; failing it is allowed.
 - **The b row, the detour:** an easy village beside the stretch, and an easy guard (a village or
   a bridge) on each way into it, preferably skills the child already knows. Every way round the
-  short task costs more tasks than the short way. Bridges stand on the detours as often as in
-  villages, so the child meets them often.
+  short task costs more tasks than the short way. A guard is a bridge half the time, so the child
+  meets bridges often, but only with a skill the child has already played: an extra bridge
+  whose topic does not fit what the child learns would make no sense.
 
 The short way shows an automat at most once: where the skills the child works on would bring one
 that stands there already (many skills have only the question gate), another open skill takes the

@@ -326,7 +326,8 @@ are grid units; the map multiplies them by `UNIT = 170` world pixels (`core/mapl
 5. **Places.** `r0` and `r4` get a task at the child's level (`give`). The stretch is either a
    village `a_s` (then `b_s` is easy, and the ways `b(s-1)–b_s` and `c(s-1)–b_s` are guarded) or
    a bridge `r0–a1` or `aK–j` (then the b village at that end is easy and its other ways are
-   guarded). A guard is an easy village or, half the time, an easy bridge on that way. In a round
+   guarded). A guard is an easy village or, half the time, an easy bridge on that way; a guard bridge
+   only comes with a bridge skill the child has already played, else the guard is a village. In a round
    of 4 another column `u` gets `a_u` at the child's level and `b_u` easy. Every other village
    stands open.
 6. **Ways.** Every way of the braid becomes an edge. An edge `requires` the tasks of the villages

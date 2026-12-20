@@ -556,8 +556,35 @@ describe('bridges come often', () => {
       const ends = [m.choices[0].short.nodes.slice(0, 2), m.choices[0].short.nodes.slice(-3, -1)];
       expect(ends).toContainEqual([stretch.from, stretch.to]);
     }, 60);
-    expect(rounds).toBeGreaterThan(40);
+    // The bridge skills are still new for this child: they come as the stretch on the short way
+    // (a new skill is allowed there), not on the detour.
+    expect(rounds).toBeGreaterThan(25);
     expect(short).toBeGreaterThan(10);
+  });
+});
+
+describe('a bridge on the detour fits what the child learns', () => {
+  it('an easy bridge takes only a skill the child has played; with none, the guard is a village', () => {
+    let bridges = 0;
+    for (const played of [false, true])
+      many((seed) => {
+        const l = createLearner(skills);
+        l.missionsCompleted = 10;
+        l.stamina.size = 3;
+        // Sort opens the bridge skills (patterns, sizes, shapes); played or not yet.
+        Object.assign(l.skills.sort, { level: 3, attempts: 20 });
+        if (played) Object.assign(l.skills.pattern, { level: 2, attempts: 10 });
+        const m = generateMission({ template, regions, learner: l, catalog: content.catalog, skills, seed, age: 6, day: DAY });
+        expect(validateMission(m)).toEqual([]);
+        for (const e of m.edges.filter((x) => x.obstacle && m.tasks[x.obstacle.taskId].role === 'easy')) {
+          const t = m.tasks[e.obstacle.taskId];
+          expect(t.fresh, `seed ${seed}: ${t.skill}`).toBe(false);
+          expect(l.skills[t.skill].attempts).toBeGreaterThan(0);
+          if (!played) throw new Error(`seed ${seed}: an easy bridge of a skill never played`);
+          bridges += 1;
+        }
+      }, 60);
+    expect(bridges).toBeGreaterThan(10);
   });
 });
 

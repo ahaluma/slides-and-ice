@@ -315,9 +315,11 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     const offset = role === 'easy' ? offsets.easy : offsets.village;
     const at1 = (sk) => clamp(levelOf(learner, sk) + offset, 1, skills[sk]?.maxLevel ?? 3);
     // A detour prefers skills already played, unless they would only repeat an automat that
-    // stands in this round already while another skill brings a new one.
+    // stands in this round already while another skill brings a new one. An easy bridge always
+    // takes a skill the child has played: it stands there only because bridges come often, so
+    // its topic must fit what the child already learns.
     let known = role === 'easy' ? pool.filter((sk) => !isNew(sk)) : [];
-    if (known.length && varied(pool, at, at1).every((sk) => !known.includes(sk)) && leastSeen(known, at, at1) > leastSeen(pool, at, at1)) known = [];
+    if (known.length && !(at === 'bridge' && role === 'easy') && varied(pool, at, at1).every((sk) => !known.includes(sk)) && leastSeen(known, at, at1) > leastSeen(pool, at, at1)) known = [];
     const withTrap = role === 'village' && trapPlan && !trapPlan.used && pool.includes(trapPlan.skill);
     const skill = withTrap ? trapPlan.skill : rng.pick(varied(known.length ? known : pool, at, at1));
     const maxLevel = skills[skill]?.maxLevel ?? 3;
@@ -382,7 +384,8 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     at[key].obstacles.push(review?.key === key && role === 'village' ? record('node', at[key].id, review.skill, review.level, role, true) : makeObstacle('node', at[key].id, role));
   const bridges = new Map(); // "x|y" of a way -> its obstacle
   const wayKey = (x, y) => [x, y].sort().join('|');
-  const bridgeOk = skillsFor('bridge', 'easy').length > 0;
+  // A guard is a bridge only when a bridge skill the child has already played fits it.
+  const bridgeOk = skillsFor('bridge', 'easy').some((sk) => !isNew(sk));
   const guard = (village, way) => {
     // A village or, as often as not, a bridge on the way into the detour's village.
     if (bridgeOk && !first && rng.next() < 0.5) bridges.set(wayKey(...way), makeObstacle('bridge', `b-${at[way[0]].id}-${at[way[1]].id}`, 'easy'));

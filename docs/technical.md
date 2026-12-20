@@ -307,6 +307,8 @@ are grid units; the map multiplies them by `UNIT = 170` world pixels (`core/mapl
 ```
 
 - `r0` (first village) and `r4` (last village) lie on the only way in and out.
+- A place of the rows is a village only when it holds a task; else it is a crossing. The first
+  rounds use none of this: they are a line (5.2, step 1).
 - `a1..aK` and `b1..bK` are the two rows; `c1..c(K-1)` join them between the columns. K is
   `BRAID_COLUMNS[step - 1]`: 2, 3, 4 (step 4 keeps 4).
 - The **short way** runs along the a row: `r0, a1..aK, j, r4`. The **detour** runs along the b row.
@@ -317,7 +319,9 @@ are grid units; the map multiplies them by `UNIT = 170` world pixels (`core/mapl
 ### 5.2 Steps of `build()`
 
 1. **Size.** `planSize` = `min(roundSize(template, learner, age), BRAID_MAX)`. The first rounds
-   (`missionsCompleted < choiceFrom`) are `MIN_SIZE` and have no bridge.
+   (`missionsCompleted < choiceFrom`) are `MIN_SIZE` and a **line**: `start, r0, a1, j, r4, goal`
+   with the playground off `j`. Each of the three villages holds a task at the child's level;
+   there is no b row, no detour, no bridge and no `choices` record.
 2. **Open and focus skills.** `openSkills` (skills whose `needs` the child has reached) and
    `focusSkills` for villages and bridges separately.
 3. **Due reviews.** One due level comes back in `r0` or `r4`; more wait on the detour.
@@ -328,8 +332,9 @@ are grid units; the map multiplies them by `UNIT = 170` world pixels (`core/mapl
    a bridge `r0–a1` or `aK–j` (then the b village at that end is easy and its other ways are
    guarded). A guard is an easy village or, half the time, an easy bridge on that way; a guard bridge
    only comes with a bridge skill the child has already played, else the guard is a village. In a round
-   of 4 another column `u` gets `a_u` at the child's level and `b_u` easy. Every other village
-   stands open.
+   of 4 another column `u` gets `a_u` at the child's level and `b_u` easy. Every other place
+   holds no task and becomes a `crossing` (a node without `obstacles`): the map shows a village
+   only where there is a task.
 6. **Ways.** Every way of the braid becomes an edge. An edge `requires` the tasks of the villages
    at both ends; a bridge edge also requires its own task.
 7. **Choice.** One record: the a row with the stretch task, and the b row with the detour's tasks.
@@ -1050,7 +1055,7 @@ The numbers that shape the game, each in one place:
 | --- | --- | --- | --- |
 | `MIN_SIZE`, `BRAID_MAX` | 1, 4 | `stamina.js`, `generator.js` | smallest and largest round (tasks on the shortest way) |
 | `maxByAge` | `{ 5: 3, 6: 4 }` | `missions/piko-lost.json` | largest round by age |
-| `choiceFrom` | 2 | `missions/piko-lost.json` | rounds before the first bridge |
+| `choiceFrom` | 2 | `missions/piko-lost.json` | rounds played as a line of three villages, before the first fork and the first bridge |
 | `difficulty` | village 0, stretch +1, easy −1 | `missions/piko-lost.json` | level offsets by role |
 | `FOCUS` | 3 | `skills.js` | skills a round works on |
 | `SHOWN`, `CLEAN_TO_OPEN` | 2, 3 | `skills.js` | when the next branch opens |

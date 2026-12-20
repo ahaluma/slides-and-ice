@@ -95,9 +95,11 @@ describe('the background of a close-up', () => {
       expect(sceneryOf(m, last.id, corners)).toBe('ice');
       expect(sceneryOf(m, null, corners)).toBe(MEADOW);
       const seen = new Set(villages.map((v) => sceneryOf(m, v.id, corners)));
-      // From the second step the villages reach every corner; at the first the braid is short.
-      if (m.step >= 2) expect([...seen].sort()).toEqual(['dino', 'ice', MEADOW, 'orchard', 'outback']);
-      else expect(['orchard', 'ice', MEADOW].every((k) => seen.has(k))).toBe(true);
+      // Only places with a task are villages, so a round need not reach every corner: the first
+      // village shows the orchard, the last the ice corner, and no village shows anything else
+      // than a corner or the meadow.
+      expect(['orchard', 'ice'].every((k) => seen.has(k))).toBe(true);
+      for (const k of seen) expect(['dino', 'ice', MEADOW, 'orchard', 'outback']).toContain(k);
       for (const v of villages) {
         const kind = sceneryOf(m, v.id, corners);
         if (kind === MEADOW) continue;

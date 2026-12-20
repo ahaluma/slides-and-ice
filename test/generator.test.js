@@ -59,19 +59,31 @@ describe('mission generator', () => {
     expect(fresh.every((m) => !m.edges.some((e) => e.obstacle?.taskId === m.choices[0].short.taskId))).toBe(true);
   });
 
-  it('the first rounds: the shortest braid, three tasks, one detour and no bridge', () => {
+  it('the first rounds: a line of three villages, each with a task, no detour and no bridge', () => {
     many((seed) => {
       const m = gen(learnerAt(0), seed);
       const villages = m.nodes.filter((n) => n.type === 'village');
-      // The first step of the map: two columns, 7 villages; the first, the last, the stretch,
-      // the easy village beside it and its two guards hold a task.
-      expect(villages).toHaveLength(7);
-      expect(villages.filter((n) => n.obstacles.length)).toHaveLength(6);
+      // One way from the signpost to the shop: the first village, one in the middle, the last.
+      expect(villages).toHaveLength(3);
+      expect(villages.every((n) => n.obstacles.length === 1)).toBe(true);
+      expect(m.nodes.some((n) => n.type === 'crossing')).toBe(false);
       expect(m.edges.some((e) => e.type === 'bridge')).toBe(false);
+      // No task above the child's level: the line has no way round.
+      expect(Object.values(m.tasks).some((t) => t.role === 'stretch')).toBe(false);
       expect(m.size).toBe(3);
       expect(m.step).toBe(1);
-      expect(m.choices).toHaveLength(1);
+      expect(m.choices).toHaveLength(0);
+      // Start, three villages, the fork, the shop in a row; only the playground hangs off it.
+      expect(m.edges).toHaveLength(6);
     }, 30);
+  });
+
+  it('shows a village only where there is a task: a place without one is a crossing', () => {
+    many((seed) => {
+      const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }, 1 + (seed % 4)), seed, 6);
+      for (const n of m.nodes.filter((x) => x.type === 'village')) expect(n.obstacles.length, n.id).toBeGreaterThan(0);
+      for (const n of m.nodes.filter((x) => x.type === 'crossing')) expect(n.obstacles, n.id).toBeUndefined();
+    }, 120);
   });
 
   it('has the size measured in play, at most what the age allows', () => {
@@ -87,7 +99,7 @@ describe('mission generator', () => {
     expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([3, 3, 4]);
     // The first rounds are the smallest, whatever the size.
     many((seed) => expect(gen(learnerAt(1, {}, 4), seed, 6).size).toBe(3), 10);
-    // Every round splits: along the a row, or round along the b row.
+    // After the first rounds every round splits: along the a row, or round along the b row.
     expect(gen(learnerAt(2)).choices).toHaveLength(1);
   });
 
@@ -211,10 +223,13 @@ describe('mission generator', () => {
 });
 
 describe('the braid', () => {
-  it('has two rows of villages and a village between each pair of columns; the first and the last lie on the only way in and out', () => {
+  it('has two rows of places and a place between each pair of columns; the first and the last village lie on the only way in and out', () => {
     many((seed) => {
       const m = gen(learnerAt(seed % 12, { count: 2, pattern: 2 }), seed, 6);
-      expect(m.nodes.filter((n) => n.type === 'village')).toHaveLength(seed % 12 < template.choiceFrom ? 7 : 13);
+      const line = seed % 12 < template.choiceFrom;
+      // A place of the braid is a village where it holds a task, else a crossing; the first rounds are a line.
+      const places = m.nodes.filter((n) => n.type === 'village' || n.type === 'crossing');
+      expect(places).toHaveLength(line ? 3 : 13);
       const ways = (id) => m.edges.filter((e) => e.from === id || e.to === id).map((e) => (e.from === id ? e.to : e.from));
       expect(ways(m.start)).toHaveLength(1);
       expect(ways(m.goal)).toHaveLength(1);
@@ -222,10 +237,10 @@ describe('the braid', () => {
       const [last] = ways(m.goal);
       expect(m.nodes.find((n) => n.id === first).type).toBe('village');
       expect(m.nodes.find((n) => n.id === last).type).toBe('village');
-      // Every other village has at least three ways: the network is dense.
-      for (const n of m.nodes.filter((x) => x.type === 'village' && x.id !== first && x.id !== last)) expect(ways(n.id).length).toBeGreaterThanOrEqual(3);
+      // Every other place of the braid has at least three ways: the network is dense. The line has two.
+      for (const n of places.filter((x) => x.id !== first && x.id !== last)) expect(ways(n.id).length).toBeGreaterThanOrEqual(line ? 2 : 3);
       // Narrow: every place lies within the two rows.
-      for (const n of m.nodes.filter((x) => x.type === 'village')) expect(Math.abs(n.y)).toBeLessThanOrEqual(BRAID.row + 0.2);
+      for (const n of places) expect(Math.abs(n.y)).toBeLessThanOrEqual(BRAID.row + 0.2);
     }, 60);
   });
 
@@ -243,6 +258,12 @@ describe('the braid', () => {
       expect(ways[0].type).toBe('path');
       // The fork lies just before the last village, on the short way and on the detour.
       const ch = m.choices[0];
+      if (!ch) {
+        // The line of the first rounds: the fork is the last place before the last village.
+        const last = m.edges.find((e) => e.to === m.goal).from;
+        expect(m.edges.some((e) => (e.from === fork.id && e.to === last) || (e.to === fork.id && e.from === last))).toBe(true);
+        return;
+      }
       expect(ch.short.nodes.slice(-2)).toEqual([fork.id, ch.join]);
       expect(ch.detour.nodes.slice(-2)).toEqual([fork.id, ch.join]);
       const g = new Graph(m);
@@ -293,7 +314,7 @@ describe('nodes, obstacles and playthings', () => {
       const m = gen(learnerAt(10, { count: 2, pattern: 2 }), seed);
       const found = [];
       for (const n of m.nodes) {
-        // Only a village holds a task; one without stands open.
+        // Only a village holds a task, and every village holds one.
         if (n.type !== 'village') expect(n.obstacles).toBeUndefined();
         for (const o of n.obstacles ?? []) found.push(['node', o, n.id]);
       }
@@ -380,12 +401,12 @@ describe('learned things come back, and struggling makes the numbers smaller', (
     }, 50);
   });
 
-  it('the first rounds have detours too, and bring it back on the short way', () => {
+  it('the first rounds have no detour, and bring it back in the first or the last village', () => {
     const l = learned();
     l.missionsCompleted = 0;
     many((seed) => {
       const m = gen(l, seed);
-      expect(m.choices).toHaveLength(1);
+      expect(m.choices).toHaveLength(0);
       expect(Object.values(m.tasks).filter((t) => t.review).map((t) => t.role)).toEqual(['village']);
     }, 50);
   });
@@ -609,13 +630,13 @@ describe('a bridge on the detour fits what the child learns', () => {
 });
 
 describe('the map grows with the child', () => {
-  it('the braid grows longer: two columns at step 1, three at step 2, four from step 3', () => {
+  it('the braid grows longer: two columns at step 1, three at step 2, four from step 3 (places: villages and crossings)', () => {
     for (const [step, villages, choices] of [[1, 7, 1], [2, 10, 1], [3, 13, 1], [4, 13, 1]])
       many((seed) => {
         const m = gen(learnerAt(5, { count: 2, pattern: 2 }, step), seed, 6);
         expect(validateMission(m)).toEqual([]);
         expect(m.step).toBe(step);
-        expect(m.nodes.filter((n) => n.type === 'village')).toHaveLength(villages);
+        expect(m.nodes.filter((n) => n.type === 'village' || n.type === 'crossing')).toHaveLength(villages);
         expect(m.choices).toHaveLength(choices);
         // Every way leads between places that are on the map.
         const ids = new Set(m.nodes.map((n) => n.id));

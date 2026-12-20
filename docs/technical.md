@@ -910,6 +910,11 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
   "try the questions" (`#probe`), save and load progress (`exportData`/`importData`), install
   (`install.js`: the Android prompt, the iOS hint), technical notes (`displayMode`, the build stamp
   `__BUILD__`), and "play once more" (`app.allowExtraRound`).
+- **What the child learns** (`tipsSection`, `src/core/tips.js`): one fold-out entry per automat and
+  bridge and one for the magic machine: what the child does there (`parent.tips.what.<kind>`), the
+  skills its task types train (`obstacleSkills`, from the catalog) and a tip for everyday life
+  (`parent.tips.tip.<kind>`). A new obstacle needs both texts in every language file
+  (`test/tips.test.js`).
 - **Imprint and privacy** (`legal.js`): small links on both pages to the main site,
   `https://ahaluma.org/impressum.html` and `https://ahaluma.org/datenschutz.html`. The pages are
   not in this repository and not precached: they open only with the internet.

@@ -17,6 +17,7 @@ import { showsRotateHint, AUTO_ROTATE_SEEN, AUTO_ROTATE_HINT_DISMISSED } from '.
 import { BACK } from './scenery.js';
 import { legalLinks } from './legal.js';
 import { practiceOptions } from '../core/practice.js';
+import { obstacleSkills } from '../core/tips.js';
 import { failedSave, keepData, exportData, importData, isBackup } from '../core/storage.js';
 import { TYPES } from '../sheets/types/index.js';
 import { STAGE_MAP } from '../core/stages.js';
@@ -151,6 +152,7 @@ function renderList() {
       h('section', {}, h('h2', {}, t('parent.profiles')), cards, h('button', { class: 'btn primary wide', onclick: () => renderParents({ name: 'edit', profile: null }) }, '+ ', t('parent.add'))),
       h('section', { class: 'card' }, h('h2', {}, t('parent.startTitle')), h('p', {}, t('parent.startText')), h('ul', { class: 'notes' }, ['together', 'lights', 'wait', 'home'].map((k) => h('li', {}, t(`parent.start.${k}`))))),
       h('section', { class: 'card' }, h('h2', {}, t('parent.tryTitle')), h('p', {}, t('parent.tryText')), h('button', { class: 'btn primary', onclick: () => startGame(null, { guest: true, onExit: () => renderParents() }) }, '▶ ', t('parent.tryButton'))),
+      tipsSection(),
       practiceSection(),
       stationSection(),
       installSection(),
@@ -158,6 +160,33 @@ function renderList() {
       h('section', { class: 'card' }, h('h2', {}, t('parent.techTitle')), h('ul', { class: 'notes' }, ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) => h('li', {}, t(`parent.tech.${k}`)))), legalLinks(), h('p', { class: 'muted version' }, t('parent.version', { v: `${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · ${displayMode()} · ${globalThis.screen?.orientation?.type ?? '-'}` }))),
     ),
   );
+}
+
+// ---------- what the child learns, and tips for everyday life ----------
+
+/**
+ * One fold-out entry per automat and bridge: what the child does there, the skills it trains
+ * (from the catalog) and a tip for practising the same skill in everyday life. An obstacle
+ * without texts in the language files yet shows its name and skills only.
+ */
+function tipsSection() {
+  const line = (labelKey, text) => h('p', {}, h('strong', {}, t(labelKey), ': '), text);
+  const entry = (id, name, skills) =>
+    h(
+      'details',
+      { class: 'tip', 'data-tip': id },
+      h('summary', {}, name),
+      hasKey(`parent.tips.what.${id}`) ? h('p', {}, t(`parent.tips.what.${id}`)) : null,
+      skills.length ? line('parent.skills', skills.map((s) => t(app.skills[s].nameKey)).join(', ')) : null,
+      hasKey(`parent.tips.tip.${id}`) ? line('parent.tips.everyday', t(`parent.tips.tip.${id}`)) : null,
+    );
+  const list = obstacleSkills(app.catalog, app.skills);
+  const group = (at, key) => [
+    h('h3', {}, t(key)),
+    ...list.filter((o) => o.at === at).map((o) => entry(o.kind, hasKey(`parent.practice.kind.${o.kind}`) ? t(`parent.practice.kind.${o.kind}`) : o.kind, o.skills)),
+  ];
+  const machine = Object.keys(app.skills).filter((id) => app.skills[id].tool);
+  return h('section', { class: 'card' }, h('h2', {}, t('parent.tipsTitle')), h('p', {}, t('parent.tipsText')), group('node', 'parent.practice.automats'), group('bridge', 'parent.practice.bridges'), entry('machine', t('parent.practice.machine'), machine));
 }
 
 // ---------- try a practice station ----------

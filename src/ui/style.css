@@ -240,3 +240,8 @@ body.app:not(.no-lock) #rotate { display: none !important; }
 .lang-switch { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; background: var(--cream); border-radius: 999px; padding: 6px 8px 6px 14px; box-shadow: 0 4px 0 var(--shadow); min-height: 48px; }
 .lang-switch select { font: inherit; font-weight: 600; padding: 0.35rem 0.6rem; border-radius: 999px; border: 2px solid var(--sand); background: #fff; color: var(--ink); }
 #parents .lang-switch { align-self: center; }
+/* Parent area: what the child learns at each obstacle, one fold-out entry each. */
+#parents .card h3 { margin: 16px 0 6px; font-size: 1.02rem; color: var(--wood-dark); }
+.tip { border-top: 2px solid var(--sand-dark); }
+.tip summary { cursor: pointer; font-weight: 700; padding: 12px 0; min-height: 44px; }
+.tip p { margin: 0 0 10px; line-height: 1.45; }

@@ -87,7 +87,7 @@ same (`makeSheet` in `src/sheets/session.js`). `test/visits.test.js` checks it f
 
 ### Trying it
 
-The parent page's "Fragen ausprobieren" opens `#probe/<skill>/<level>`: the stage for that skill, or
+The address `#probe/<skill>/<level>` opens the stage for that skill, or
 with `#probe/<skill>/<level>/<scene>` the sheets of that scene. The browser test `cookieStation`
 plays a counting question on the cookie tray; `stationProbes` plays every sheet.
 

@@ -19,8 +19,6 @@ import { legalLinks } from './legal.js';
 import { practiceOptions } from '../core/practice.js';
 import { obstacleSkills } from '../core/tips.js';
 import { failedSave, keepData, exportData, importData, isBackup } from '../core/storage.js';
-import { TYPES } from '../sheets/types/index.js';
-import { STAGE_MAP } from '../core/stages.js';
 
 /**
  * Parent page (portrait): profiles, how to help in the first rounds, learning report, "play yourself", one obstacle on its own, install, technical notes.
@@ -155,7 +153,6 @@ function renderList() {
       h('section', { class: 'card' }, h('h2', {}, t('parent.tryTitle')), h('p', {}, t('parent.tryText')), h('button', { class: 'btn primary', onclick: () => startGame(null, { guest: true, onExit: () => renderParents() }) }, '▶ ', t('parent.tryButton'))),
       tipsSection(),
       practiceSection(),
-      stationSection(),
       installSection(),
       backupSection(),
       h('section', { class: 'card' }, h('h2', {}, t('parent.aboutTitle')), h('p', {}, t('parent.aboutText')), h('p', {}, t('parent.aboutAi'))),
@@ -189,36 +186,6 @@ function tipsSection() {
   ];
   const machine = Object.keys(app.skills).filter((id) => app.skills[id].tool);
   return h('section', { class: 'card' }, h('h2', {}, t('parent.tipsTitle')), h('p', {}, t('parent.tipsText')), group('node', 'parent.practice.automats'), group('bridge', 'parent.practice.bridges'), entry('machine', t('parent.practice.machine'), machine));
-}
-
-// ---------- try a practice station ----------
-
-const stationPick = { skill: 'sort', level: 1 };
-
-/**
- * A practice station with one skill at one level, as a guest: nothing is kept. Opens through the
- * address (`#probe/<skill>/<level>`, main.js), and its way back leads to the landing page.
- */
-function stationSection() {
-  // Every skill a station plays: on sheets, or on a stage (also the practice skills).
-  const skills = Object.keys(app.skills).filter((id) => !app.skills[id].tool && (TYPES[id] || STAGE_MAP[id]));
-  const field = (labelKey, control) => h('label', { class: 'field' }, h('span', { class: 'label' }, t(labelKey)), control);
-  const levelSlot = h('div');
-  const renderLevels = () => {
-    const max = app.skills[stationPick.skill].maxLevel;
-    if (stationPick.level > max) stationPick.level = 1;
-    levelSlot.replaceChildren(field('parent.practice.level', h('select', { 'data-station': 'level', onchange: (e) => (stationPick.level = Number(e.target.value)) }, Array.from({ length: max }, (_, i) => i + 1).map((l) => h('option', { value: String(l), selected: l === stationPick.level }, t('parent.practice.levelOf', { level: l, max }))))));
-  };
-  renderLevels();
-  return h(
-    'section',
-    { class: 'card form' },
-    h('h2', {}, t('parent.stationTitle')),
-    h('p', {}, t('parent.stationText')),
-    field('parent.stationSkill', h('select', { 'data-station': 'skill', onchange: (e) => ((stationPick.skill = e.target.value), renderLevels()) }, skills.map((id) => h('option', { value: id, selected: id === stationPick.skill }, t(app.skills[id].nameKey))))),
-    levelSlot,
-    h('button', { class: 'btn primary', 'data-station': 'open', onclick: () => (location.hash = `#probe/${stationPick.skill}/${stationPick.level}`) }, '▶ ', t('parent.stationButton')),
-  );
 }
 
 // ---------- practise one obstacle ----------

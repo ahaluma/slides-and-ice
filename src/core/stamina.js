@@ -4,10 +4,8 @@ import { isHasty } from './traps.js';
 /**
  * How big a round is: measured in play, like everything the child can do.
  *
- * The size is the step of the map the child has grown into (generator.js, `BRAID_COLUMNS`): the
- * braid grows longer, 1 with two columns (7 places), 2 three (10), 3 four (13), 4 a fourth
- * task on the short way (a second automat, or a bridge). The short way always
- * holds at least three tasks; the map around it grows. Every child starts with 1. Each round leaves one sign:
+ * The size is the number of tasks on the shortest way home (each village or choice adds one, see
+ * generator.js). Every child starts with 1. Each round leaves one sign:
  * - **good:** the round went well to the end, no task with trouble.
  * - **tired:** the second half of the round had more trouble than the first, or took more than
  *   twice as long per task; or the child left the round before arriving home after playing at
@@ -28,7 +26,7 @@ import { isHasty } from './traps.js';
  * obstacle teach how it is played (learner.js, `learning`), so neither counts as trouble or time.
  *
  * State on the learner: stamina = { size, round, log } - round is { since, size } while a round is
- * played; its size is the one it really has (the first rounds are step 1 whatever the size),
+ * played; its size is the one it really has (the first rounds are one village whatever the size),
  * and growing or shrinking starts from there. log: the signs of the last rounds at this size.
  */
 export const LOOK_BACK = 3;
@@ -37,30 +35,26 @@ export const TROUBLE = { help: HELP.TRY, mistakes: 2 };
 export const SLOWER = 2;
 /** So many earlier plays on a kind of obstacle give the child's usual time on it. */
 export const USUAL_FROM = 2;
-/** The first step of the map: the shortest braid (generator.js, `BRAID_COLUMNS`). */
-export const MIN_SIZE = 1;
 
 const state = (learner) => {
-  const st = (learner.stamina ??= { size: MIN_SIZE, round: null });
+  const st = (learner.stamina ??= { size: 1, round: null });
   st.log ??= [];
-  // A damaged or missing size is the first step.
-  if (!(st.size >= MIN_SIZE)) st.size = MIN_SIZE;
   return st;
 };
 
 /** The largest round for a child of this age (the largest of the table when the age is unknown). */
 export function maxSize(template, age) {
   const table = Object.entries(template.maxByAge ?? {}).map(([a, n]) => [Number(a), n]).sort((a, b) => a[0] - b[0]);
-  if (!table.length) return MIN_SIZE;
+  if (!table.length) return 1;
   if (age == null) return Math.max(...table.map(([, n]) => n));
   let size = table[0][1];
   for (const [from, n] of table) if (age >= from) size = n;
-  return Math.max(MIN_SIZE, size);
+  return size;
 }
 
 /** The size of the next round for this child. */
 export function roundSize(template, learner, age) {
-  return Math.max(MIN_SIZE, Math.min(state(learner).size, maxSize(template, age)));
+  return Math.max(1, Math.min(state(learner).size, maxSize(template, age)));
 }
 
 /** A task that was hard for the child (see above). */
@@ -79,7 +73,7 @@ export function beginRound(learner, template, age, now = Date.now()) {
   st.round = { since: now };
 }
 
-/** The round that is played has this step (generator.js: mission.step). */
+/** The round that is played has this size (generator.js: mission.size). */
 export function playing(learner, size) {
   const st = state(learner);
   if (st.round) st.round.size = size;
@@ -108,7 +102,7 @@ export function endRound(learner, template, age) {
   const time = pace(learner.history.filter((r) => r.at < since), measured);
   if (half > 0 && (trouble(last) > trouble(first) || (time(first) > 0 && time(last) > SLOWER * time(first)))) sign = 'tired';
   else if (!tasks.some(hadTrouble)) sign = 'good';
-  return apply(st, sign, Math.max(MIN_SIZE, Math.min(played, max)), max);
+  return apply(st, sign, Math.min(played, max), max);
 }
 
 /** Adds a round's sign and changes the size from the last signs. Returns 'grow', 'shrink' or 'stay'. */
@@ -118,7 +112,7 @@ function apply(st, sign, size, max) {
   let change = 'stay';
   if (tired >= SHRINK_AFTER) change = 'shrink';
   else if (sign === 'good' && tired === 0) change = 'grow';
-  const next = change === 'shrink' ? Math.max(MIN_SIZE, size - 1) : change === 'grow' ? Math.min(max, size + 1) : size;
+  const next = change === 'shrink' ? Math.max(1, size - 1) : change === 'grow' ? Math.min(max, size + 1) : size;
   if (change !== 'stay') st.log = [];
   st.size = next;
   return change;

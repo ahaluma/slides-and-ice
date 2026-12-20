@@ -31,7 +31,7 @@ src/
   content.js         lists every task type
   core/              logic without pictures, unit tested
     catalog.js         building blocks by id: obstacles, task types, playthings; checkCatalog()
-    generator.js       builds a round on the braid map from the template, learner model and catalog
+    generator.js       builds a round on the ring map from the template, learner model and catalog
     graph.js           path network: nodes, edges, locks, routes
     round.js           the one state of a round: phase, place, what is solved
     maplayout.js       where everything is on the map: places, ways, rivers, frame, camera

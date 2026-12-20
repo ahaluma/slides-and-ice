@@ -103,9 +103,8 @@ export function migrateLearner(learner, skills) {
   learner.missionsCompleted ??= 0;
   // Learners from before version 4 did not count tasks per obstacle kind: the history that has it.
   learner.kinds ??= countKinds(learner.history);
-  // Learners from before rounds were sized in play (stamina.js): about the step they had reached.
+  // Learners from before rounds were sized in play (stamina.js): about the size they had reached.
   learner.stamina ??= { size: learner.missionsCompleted >= 7 ? 3 : learner.missionsCompleted >= 4 ? 2 : 1, round: null };
-  if (!(learner.stamina.size >= 1)) learner.stamina.size = 1;
   learner.version = LEARNER_VERSION;
   return learner;
 }

@@ -86,9 +86,8 @@ goes live on Cloudflare either. It needs two repository secrets (Settings > Secr
 
 Cloudflare's own Git connection must stay off: in the Worker's Settings > Build, disconnect the
 repository, or it builds every push to `main` again without waiting for the tests. The Worker
-need not exist beforehand: the first deploy creates it. `wrangler.jsonc` puts it on the custom
-domain `slides-and-ice.ahaluma.org` on every deploy; `ahaluma.org` must be a zone in the same
-Cloudflare account, and that subdomain must not have another DNS record.
+need not exist beforehand: the first deploy creates it. The custom domain `slides-and-ice.ahaluma.org` is set in the Cloudflare dashboard
+(Worker > Settings > Domains & Routes); `wrangler.jsonc` has no routes, so deploys leave it as it is.
 
 ## Pages and profiles
 

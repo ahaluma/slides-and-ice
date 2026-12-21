@@ -51,7 +51,10 @@ export const app = {
   },
 
   deleteProfile(id) {
-    device.save('profiles', this.profiles().filter((p) => p.id !== id));
+    device.save(
+      'profiles',
+      this.profiles().filter((p) => p.id !== id),
+    );
     for (const k of CHILD_KEYS) device.remove(`${k}.${id}`);
   },
 
@@ -211,7 +214,14 @@ export const app = {
 
   /** Every round is a new mission, made for this child today. */
   newMission(seed = randomSeed()) {
-    if (this.practice) return practiceMission({ ...this.practice, catalog: this.catalog, regions: this.regions, template: this.template, seed });
+    if (this.practice)
+      return practiceMission({
+        ...this.practice,
+        catalog: this.catalog,
+        regions: this.regions,
+        template: this.template,
+        seed,
+      });
     const mission = generateMission({
       template: this.template,
       regions: this.regions,

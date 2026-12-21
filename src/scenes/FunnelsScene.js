@@ -2,7 +2,23 @@ import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
 import { speakNumber } from '../core/i18n.js';
 import { createFunnels, dropIn, press, emptyOut, pikoDrops, rescueDrops, total } from '../obstacles/funnels/logic.js';
-import { AT, STAGE, BALL, BOX_BALL, boxSpots, boxPlace, tubeWay, catchSide, MOUTH, boardSpots, boardOf, displayLayout, rowDots, gridDots, compareSpots } from '../obstacles/funnels/layout.js';
+import {
+  AT,
+  STAGE,
+  BALL,
+  BOX_BALL,
+  boxSpots,
+  boxPlace,
+  tubeWay,
+  catchSide,
+  MOUTH,
+  boardSpots,
+  boardOf,
+  displayLayout,
+  rowDots,
+  gridDots,
+  compareSpots,
+} from '../obstacles/funnels/layout.js';
 import { Basket } from '../view/basket.js';
 import { drawHangingBoard } from '../view/hanging.js';
 import { CloseUp, Z } from './CloseUp.js';
@@ -60,7 +76,10 @@ export class FunnelsScene extends CloseUp {
   // ---------- drawing ----------
 
   ball(x, y, r, depth) {
-    return this.add.image(x, y, 'funnels-ball').setDisplaySize(r * 2, r * 2).setDepth(depth);
+    return this.add
+      .image(x, y, 'funnels-ball')
+      .setDisplaySize(r * 2, r * 2)
+      .setDepth(depth);
   }
 
   drawMachine() {
@@ -68,13 +87,25 @@ export class FunnelsScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, STAGE.ground + 4, m.width + 80, 30);
-    this.add.image(m.x - 10, m.y - 10, 'funnels-machine').setOrigin(0).setScale(0.5).setDepth(Z.machine);
-    for (const s of boxSpots()) this.add.image(s.x, s.y, 'funnels-place').setScale(0.5).setDepth(Z.tube - 0.5);
+    this.add
+      .image(m.x - 10, m.y - 10, 'funnels-machine')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
+    for (const s of boxSpots())
+      this.add
+        .image(s.x, s.y, 'funnels-place')
+        .setScale(0.5)
+        .setDepth(Z.tube - 0.5);
     this.add.image(AT.box.x, AT.box.y, 'funnels-glass').setOrigin(0).setScale(0.5).setDepth(Z.glass);
     this.funnelImages = {};
     for (const side of SIDES) {
       const f = AT.funnels[side];
-      this.funnelImages[side] = this.add.image(f.x, f.y, 'door-funnel').setOrigin(0.5, 16 / 60).setScale(AT.funnelScale).setDepth(Z.slot);
+      this.funnelImages[side] = this.add
+        .image(f.x, f.y, 'door-funnel')
+        .setOrigin(0.5, 16 / 60)
+        .setScale(AT.funnelScale)
+        .setDepth(Z.slot);
     }
     this.button = this.add.image(AT.button.x, AT.button.y, 'door-button').setScale(0.5).setDepth(Z.slot);
     this.add
@@ -88,7 +119,15 @@ export class FunnelsScene extends CloseUp {
     const p = this.task.params;
     this.show = displayLayout(p);
     this.shown = this.show.balls.map((b) => this.ball(b.x, b.y, b.r, Z.shown));
-    this.digit = this.add.text(this.show.digit.x, this.show.digit.y, this.show.digit.text, { fontFamily: FONT, fontSize: `${this.show.digit.size}px`, fontStyle: 'bold', color: '#12343b' }).setOrigin(0.5).setDepth(Z.shown);
+    this.digit = this.add
+      .text(this.show.digit.x, this.show.digit.y, this.show.digit.text, {
+        fontFamily: FONT,
+        fontSize: `${this.show.digit.size}px`,
+        fontStyle: 'bold',
+        color: '#12343b',
+      })
+      .setOrigin(0.5)
+      .setDepth(Z.shown);
     // Put together: the whole is what comes out. The display stays empty until the door opens.
     this.hiddenWhole = Boolean(p.parts);
     if (this.hiddenWhole) [this.digit, ...this.shown].forEach((o) => o.setAlpha(0));
@@ -102,8 +141,16 @@ export class FunnelsScene extends CloseUp {
     if (parts) {
       SIDES.forEach((side, i) => {
         const s = AT.signs[side];
-        const board = this.add.image(s.x, s.y, 'funnels-sign').setOrigin(0.5, 44 / 120).setScale(0.5).setDepth(Z.slot);
-        const dots = p.parts ? rowDots(parts[i], s.x, s.y, parts[i] > 3 ? 24 : 36).map((d) => this.ball(d.x, d.y, parts[i] > 3 ? 11 : 16, Z.slot + 0.5)) : gridDots(parts[i], s.x, s.y, 24).map((d) => this.ball(d.x, d.y, 10.5, Z.slot + 0.5));
+        const board = this.add
+          .image(s.x, s.y, 'funnels-sign')
+          .setOrigin(0.5, 44 / 120)
+          .setScale(0.5)
+          .setDepth(Z.slot);
+        const dots = p.parts
+          ? rowDots(parts[i], s.x, s.y, parts[i] > 3 ? 24 : 36).map((d) =>
+              this.ball(d.x, d.y, parts[i] > 3 ? 11 : 16, Z.slot + 0.5),
+            )
+          : gridDots(parts[i], s.x, s.y, 24).map((d) => this.ball(d.x, d.y, 10.5, Z.slot + 0.5));
         this.signs[side] = [board, ...dots];
       });
     }
@@ -114,7 +161,15 @@ export class FunnelsScene extends CloseUp {
   drawBasket() {
     const { x, width, top } = boardOf();
     drawHangingBoard(this, { x, width, top }, Z.ball - 1);
-    this.basket = new Basket(this, { texture: 'funnels-ball', r: BALL, spots: boardSpots(), depth: { ball: Z.ball, drag: Z.drag, fall: Z.compare }, ground: STAGE.ground, rollFrom: AT.machine.x - 50, settle: false });
+    this.basket = new Basket(this, {
+      texture: 'funnels-ball',
+      r: BALL,
+      spots: boardSpots(),
+      depth: { ball: Z.ball, drag: Z.drag, fall: Z.compare },
+      ground: STAGE.ground,
+      rollFrom: AT.machine.x - 50,
+      settle: false,
+    });
     this.free = this.basket.free; // the balls on the board
     this.basket.fill(this.funnels.basket);
   }
@@ -125,8 +180,16 @@ export class FunnelsScene extends CloseUp {
   intro() {
     const p = this.task.params;
     const d = AT.display;
-    const what = p.parts ? SIDES.map((side) => [AT.signs[side].x, AT.signs[side].y, 66]) : [[d.x + d.width / 2, d.y + d.height / 2, 70]];
-    const lights = [...what, ...(p.given ? SIDES.map((side) => [AT.signs[side].x, AT.signs[side].y, 66]) : []), [AT.board.x, AT.board.top - 20, 130], ...SIDES.map((side) => [AT.funnels[side].x, AT.funnels[side].y, 80]), [AT.button.x, AT.button.y, 70]];
+    const what = p.parts
+      ? SIDES.map((side) => [AT.signs[side].x, AT.signs[side].y, 66])
+      : [[d.x + d.width / 2, d.y + d.height / 2, 70]];
+    const lights = [
+      ...what,
+      ...(p.given ? SIDES.map((side) => [AT.signs[side].x, AT.signs[side].y, 66]) : []),
+      [AT.board.x, AT.board.top - 20, 130],
+      ...SIDES.map((side) => [AT.funnels[side].x, AT.funnels[side].y, 80]),
+      [AT.button.x, AT.button.y, 70],
+    ];
     director.play([
       this.wait(450),
       ...this.lightUp(lights),
@@ -140,10 +203,21 @@ export class FunnelsScene extends CloseUp {
     this.arrowAtFunnels();
   }
 
-
   arrowAtFunnels() {
-    this.arrow = this.add.image(AT.funnels.left.x, AT.funnels.left.y - 24, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.funnels.left.x, AT.funnels.left.y - 24, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -181,8 +255,20 @@ export class FunnelsScene extends CloseUp {
     this.tweens.chain({
       targets: ball,
       tweens: [
-        { x: f.x, y: f.y - 6, displayWidth: BOX_BALL * 2, displayHeight: BOX_BALL * 2, duration: 130 + Math.min(220, Math.hypot(ball.x - f.x, ball.y - f.y) * 0.8), onComplete: () => sfx.pop() },
-        ...way.slice(1).map((p, i) => ({ x: p.x, y: p.y, duration: i === way.length - 2 ? 300 : 160, ease: i === way.length - 2 ? 'Bounce.easeOut' : 'Linear' })),
+        {
+          x: f.x,
+          y: f.y - 6,
+          displayWidth: BOX_BALL * 2,
+          displayHeight: BOX_BALL * 2,
+          duration: 130 + Math.min(220, Math.hypot(ball.x - f.x, ball.y - f.y) * 0.8),
+          onComplete: () => sfx.pop(),
+        },
+        ...way.slice(1).map((p, i) => ({
+          x: p.x,
+          y: p.y,
+          duration: i === way.length - 2 ? 300 : 160,
+          ease: i === way.length - 2 ? 'Bounce.easeOut' : 'Linear',
+        })),
       ],
     });
   }
@@ -203,7 +289,14 @@ export class FunnelsScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           sfx.tap();
-          this.tweens.add({ targets: this.button, y: AT.button.y + 5, scale: 0.47, duration: 90, yoyo: true, onComplete: resolve });
+          this.tweens.add({
+            targets: this.button,
+            y: AT.button.y + 5,
+            scale: 0.47,
+            duration: 90,
+            yoyo: true,
+            onComplete: resolve,
+          });
         }),
     };
     if (answer.open) {
@@ -219,8 +312,14 @@ export class FunnelsScene extends CloseUp {
       this.wait(250),
       ...this.showWhatIsWrong(answer, balls, sides),
       this.wait(400),
-      { name: 'fall back', limit: 6000 + balls.length * 300, run: () => new Promise((resolve) => this.rollBack(balls, resolve)) },
-      ...(this.hiddenBalls && answer.reason === 'total' ? [this.together({ targets: this.shown, alpha: 0, duration: 400 })] : []),
+      {
+        name: 'fall back',
+        limit: 6000 + balls.length * 300,
+        run: () => new Promise((resolve) => this.rollBack(balls, resolve)),
+      },
+      ...(this.hiddenBalls && answer.reason === 'total'
+        ? [this.together({ targets: this.shown, alpha: 0, duration: 400 })]
+        : []),
       () => {
         this.busy = false;
         this.help.mistake();
@@ -237,10 +336,20 @@ export class FunnelsScene extends CloseUp {
         new Promise((resolve) => {
           sfx.boing();
           if (!targets.length) return resolve();
-          this.tweens.add({ targets, scale: '*=1.25', angle: { from: -12, to: 12 }, duration: 170, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => (targets.forEach((t) => t.setAngle(0)), resolve()) });
+          this.tweens.add({
+            targets,
+            scale: '*=1.25',
+            angle: { from: -12, to: 12 },
+            duration: 170,
+            yoyo: true,
+            repeat: 3,
+            ease: 'Sine.easeInOut',
+            onComplete: () => (targets.forEach((t) => t.setAngle(0)), resolve()),
+          });
         }),
     });
-    if (answer.reason === 'parts') return [wobble(answer.sides.flatMap((side) => [...this.signs[side], ...sides[side]]))];
+    if (answer.reason === 'parts')
+      return [wobble(answer.sides.flatMap((side) => [...this.signs[side], ...sides[side]]))];
     if (answer.reason === 'empty') return [wobble(answer.sides.map((side) => this.funnelImages[side]))];
     if (answer.reason === 'board') return [wobble([...this.board, ...balls])];
     // The whole is not right: ball for ball against the display.
@@ -256,7 +365,18 @@ export class FunnelsScene extends CloseUp {
             balls.forEach((ball, i) => {
               const to = places[i];
               ball.setDepth(Z.compare);
-              this.tweens.add({ targets: ball, x: to.x, y: to.y, displayWidth: to.r * 2, displayHeight: to.r * 2, delay: i * 170, duration: 320, ease: 'Quad.easeOut', onStart: () => sfx.pop(), onComplete: i === balls.length - 1 ? resolve : undefined });
+              this.tweens.add({
+                targets: ball,
+                x: to.x,
+                y: to.y,
+                displayWidth: to.r * 2,
+                displayHeight: to.r * 2,
+                delay: i * 170,
+                duration: 320,
+                ease: 'Quad.easeOut',
+                onStart: () => sfx.pop(),
+                onComplete: i === balls.length - 1 ? resolve : undefined,
+              });
             });
           }),
       },
@@ -292,13 +412,35 @@ export class FunnelsScene extends CloseUp {
             const hand = this.hand(from.x + 6, from.y - 4);
             const ghost = this.ball(from.x, from.y, BALL, Z.drag).setAlpha(0.6);
             const carry = (f) => [
-              { x: from.x + 6, y: from.y - 4, duration: 500, ease: 'Sine.easeInOut', onStart: () => ghost.setAlpha(0.6).setScale(ghost.scaleX > 0 ? ghost.scaleX : 1) },
-              { x: f.x + 6, y: f.y - 14, duration: 900, ease: 'Sine.easeInOut', onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4) },
-              { y: '+=0', duration: 250, onStart: () => this.tweens.add({ targets: ghost, y: f.y + 10, alpha: 0, duration: 240 }) },
+              {
+                x: from.x + 6,
+                y: from.y - 4,
+                duration: 500,
+                ease: 'Sine.easeInOut',
+                onStart: () => ghost.setAlpha(0.6).setScale(ghost.scaleX > 0 ? ghost.scaleX : 1),
+              },
+              {
+                x: f.x + 6,
+                y: f.y - 14,
+                duration: 900,
+                ease: 'Sine.easeInOut',
+                onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4),
+              },
+              {
+                y: '+=0',
+                duration: 250,
+                onStart: () => this.tweens.add({ targets: ghost, y: f.y + 10, alpha: 0, duration: 240 }),
+              },
             ];
             this.tweens.chain({
               targets: hand,
-              tweens: [{ y: '-=14', duration: 220, yoyo: true, repeat: 1 }, ...carry(AT.funnels.left), ...carry(AT.funnels.right), { x: AT.button.x + 6, y: AT.button.y - 6, duration: 650, ease: 'Sine.easeInOut' }, { y: '-=22', duration: 200, yoyo: true, repeat: 2 }],
+              tweens: [
+                { y: '-=14', duration: 220, yoyo: true, repeat: 1 },
+                ...carry(AT.funnels.left),
+                ...carry(AT.funnels.right),
+                { x: AT.button.x + 6, y: AT.button.y - 6, duration: 650, ease: 'Sine.easeInOut' },
+                { y: '-=22', duration: 200, yoyo: true, repeat: 2 },
+              ],
               onComplete: () => {
                 hand.destroy();
                 ghost.destroy();
@@ -332,7 +474,14 @@ export class FunnelsScene extends CloseUp {
       if (!ball || !dropIn(this.funnels, side)) return resolve();
       ball.setDepth(Z.drag);
       const f = AT.funnels[side];
-      this.tweens.add({ targets: ball, x: f.x, y: f.y - 70, duration: 420, ease: 'Sine.easeOut', onComplete: () => (this.intoFunnel(ball, side), this.time.delayedCall(620, resolve)) });
+      this.tweens.add({
+        targets: ball,
+        x: f.x,
+        y: f.y - 70,
+        duration: 420,
+        ease: 'Sine.easeOut',
+        onComplete: () => (this.intoFunnel(ball, side), this.time.delayedCall(620, resolve)),
+      });
     });
   }
 
@@ -376,7 +525,14 @@ export class FunnelsScene extends CloseUp {
         },
       },
       () => {
-        this.blink = this.tweens.add({ targets: this.button, scale: { from: 0.5, to: 0.6 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: this.button,
+          scale: { from: 0.5, to: 0.6 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

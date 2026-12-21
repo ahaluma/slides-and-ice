@@ -22,7 +22,9 @@ export const isIos = () =>
 
 export const isInstalled = () =>
   inFrame() ||
-  window.matchMedia?.('(display-mode: standalone)').matches || window.matchMedia?.('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  window.matchMedia?.('(display-mode: standalone)').matches ||
+  window.matchMedia?.('(display-mode: fullscreen)').matches ||
+  navigator.standalone === true;
 
 export const canPrompt = () => deferred !== null;
 

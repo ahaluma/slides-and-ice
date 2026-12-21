@@ -2,7 +2,10 @@
 import N from '../../../content/lang/de/numbers.js';
 
 const w = (n) => N[n] ?? String(n);
-const W = (n) => { const s = w(n); return s[0].toUpperCase() + s.slice(1); };
+const W = (n) => {
+  const s = w(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
 // Die Ziffer als Name: "die Drei", "die Sieben".
 const digit = (n) => W(n);
 

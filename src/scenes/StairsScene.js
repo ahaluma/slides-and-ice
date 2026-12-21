@@ -28,7 +28,11 @@ export class StairsScene extends MachineGapScene {
   /** The places are the missing steps, in order from the bottom. */
   createModel(check) {
     const p = this.params;
-    return createSlots(p, { count: p.gaps.length, pieces: p.blocks.map((b) => b.id), check: (params, slot, id) => check(params, params.gaps[slot], id) });
+    return createSlots(p, {
+      count: p.gaps.length,
+      pieces: p.blocks.map((b) => b.id),
+      check: (params, slot, id) => check(params, params.gaps[slot], id),
+    });
   }
 
   placeLayout() {
@@ -161,7 +165,10 @@ export class StairsScene extends MachineGapScene {
     const p = this.params;
     this.stair.steps.forEach((step, i) => {
       if (p.gaps.includes(i)) return;
-      this.add.image(step.x + step.width / 2, step.top + step.height / 2, this.pieceKey({ len: p.lengths[i] }, true)).setScale(HALF).setDepth(Z.ball);
+      this.add
+        .image(step.x + step.width / 2, step.top + step.height / 2, this.pieceKey({ len: p.lengths[i] }, true))
+        .setScale(HALF)
+        .setDepth(Z.ball);
     });
     p.gaps.forEach((gi, slot) => {
       const step = this.stair.steps[gi];
@@ -169,7 +176,12 @@ export class StairsScene extends MachineGapScene {
       // An empty place (view/place.js): opaque plate, dark dashed edge down to the ground.
       m.fillStyle(PLATE, 1);
       m.fillRoundedRect(step.x + 2, step.top, step.width - 4, STAGE.ground - step.top, 8);
-      dashedPath(m, [[step.x + 2, step.top], [step.x + step.width - 2, step.top], [step.x + step.width - 2, STAGE.ground], [step.x + 2, STAGE.ground]]);
+      dashedPath(m, [
+        [step.x + 2, step.top],
+        [step.x + step.width - 2, step.top],
+        [step.x + step.width - 2, STAGE.ground],
+        [step.x + 2, STAGE.ground],
+      ]);
       this.marks[slot] = m;
     });
   }
@@ -192,8 +204,16 @@ export class StairsScene extends MachineGapScene {
         limit: 16000,
         run: () =>
           new Promise((resolve) => {
-            this.tweens.chain({ targets: this.child, tweens: way.map((w) => ({ ...w, onUpdate: () => this.stepSound() })) });
-            this.tweens.chain({ targets: this.piko, delay: 350, tweens: way.map((w) => ({ ...w, x: w.x - 70, y: w.y - lift - foot + 2 })), onComplete: resolve });
+            this.tweens.chain({
+              targets: this.child,
+              tweens: way.map((w) => ({ ...w, onUpdate: () => this.stepSound() })),
+            });
+            this.tweens.chain({
+              targets: this.piko,
+              delay: 350,
+              tweens: way.map((w) => ({ ...w, x: w.x - 70, y: w.y - lift - foot + 2 })),
+              onComplete: resolve,
+            });
           }),
       },
     ];

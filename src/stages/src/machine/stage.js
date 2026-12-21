@@ -10,18 +10,23 @@ import { SOURCE } from '../core/languages.js';
 
 // The things in the machine, drawn in a box of 100.
 const ITEM_SVG = {
-  apple: '<circle cx="50" cy="56" r="38" fill="#D93B3B" stroke="#3B2A1A" stroke-width="5"/><path d="M50 18 V30" stroke="#3B2A1A" stroke-width="5"/><path d="M52 22 Q66 8 78 16 Q66 28 52 22Z" fill="#5DBB4C" stroke="#3B2A1A" stroke-width="2"/>',
-  juice: '<rect x="26" y="20" width="48" height="74" rx="8" fill="#F28C28" stroke="#3B2A1A" stroke-width="5"/><rect x="34" y="40" width="32" height="26" fill="#FFE2A8"/><path d="M56 20 L64 4" stroke="#3B2A1A" stroke-width="5"/>',
+  apple:
+    '<circle cx="50" cy="56" r="38" fill="#D93B3B" stroke="#3B2A1A" stroke-width="5"/><path d="M50 18 V30" stroke="#3B2A1A" stroke-width="5"/><path d="M52 22 Q66 8 78 16 Q66 28 52 22Z" fill="#5DBB4C" stroke="#3B2A1A" stroke-width="2"/>',
+  juice:
+    '<rect x="26" y="20" width="48" height="74" rx="8" fill="#F28C28" stroke="#3B2A1A" stroke-width="5"/><rect x="34" y="40" width="32" height="26" fill="#FFE2A8"/><path d="M56 20 L64 4" stroke="#3B2A1A" stroke-width="5"/>',
   ball: '<circle cx="50" cy="52" r="42" fill="#3D7FD9" stroke="#3B2A1A" stroke-width="5"/><path d="M10 52 Q50 30 90 52" fill="none" stroke="#FFF3D6" stroke-width="7"/>',
   star: '<path d="M50 6 L62 38 L96 38 L68 58 L78 92 L50 72 L22 92 L32 58 L4 38 L38 38 Z" fill="#F2C230" stroke="#3B2A1A" stroke-width="5" stroke-linejoin="round"/>',
   duck: '<ellipse cx="50" cy="66" rx="40" ry="24" fill="#F2C230" stroke="#3B2A1A" stroke-width="5"/><circle cx="66" cy="34" r="18" fill="#F2C230" stroke="#3B2A1A" stroke-width="5"/><path d="M82 34 L98 38 L82 44Z" fill="#F28C28" stroke="#3B2A1A" stroke-width="3"/><circle cx="70" cy="30" r="3" fill="#3B2A1A"/>',
   pear: '<path d="M50 10 Q62 30 66 46 Q88 64 74 86 Q50 100 26 86 Q12 64 34 46 Q38 30 50 10Z" fill="#9BC53D" stroke="#3B2A1A" stroke-width="5"/>',
   car: '<rect x="6" y="40" width="88" height="30" rx="10" fill="#E5534B" stroke="#3B2A1A" stroke-width="5"/><path d="M24 40 L34 22 H66 L78 40Z" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="5"/><circle cx="28" cy="74" r="11" fill="#3B2A1A"/><circle cx="74" cy="74" r="11" fill="#3B2A1A"/>',
-  cookie: '<circle cx="50" cy="50" r="42" fill="#D9A25F" stroke="#3B2A1A" stroke-width="5"/><circle cx="36" cy="38" r="6" fill="#5A3A20"/><circle cx="62" cy="34" r="5" fill="#5A3A20"/><circle cx="56" cy="62" r="6" fill="#5A3A20"/><circle cx="34" cy="64" r="5" fill="#5A3A20"/>',
-  flower: '<g fill="#E86BA8" stroke="#3B2A1A" stroke-width="4"><circle cx="50" cy="24" r="16"/><circle cx="76" cy="44" r="16"/><circle cx="66" cy="74" r="16"/><circle cx="34" cy="74" r="16"/><circle cx="24" cy="44" r="16"/></g><circle cx="50" cy="50" r="14" fill="#F2C230" stroke="#3B2A1A" stroke-width="4"/>',
+  cookie:
+    '<circle cx="50" cy="50" r="42" fill="#D9A25F" stroke="#3B2A1A" stroke-width="5"/><circle cx="36" cy="38" r="6" fill="#5A3A20"/><circle cx="62" cy="34" r="5" fill="#5A3A20"/><circle cx="56" cy="62" r="6" fill="#5A3A20"/><circle cx="34" cy="64" r="5" fill="#5A3A20"/>',
+  flower:
+    '<g fill="#E86BA8" stroke="#3B2A1A" stroke-width="4"><circle cx="50" cy="24" r="16"/><circle cx="76" cy="44" r="16"/><circle cx="66" cy="74" r="16"/><circle cx="34" cy="74" r="16"/><circle cx="24" cy="44" r="16"/></g><circle cx="50" cy="50" r="14" fill="#F2C230" stroke="#3B2A1A" stroke-width="4"/>',
   fish: '<path d="M10 50 Q40 14 76 50 Q40 86 10 50Z" fill="#3FA9C4" stroke="#3B2A1A" stroke-width="5"/><path d="M74 50 L96 30 V70Z" fill="#3FA9C4" stroke="#3B2A1A" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="44" r="4" fill="#3B2A1A"/>',
 };
-const itemSvg = (id, size) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${ITEM_SVG[id]}</svg>`;
+const itemSvg = (id, size) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${ITEM_SVG[id]}</svg>`;
 const dots = (n) => '<span></span>'.repeat(n);
 // A coin: copper, its value written on it; a bigger coin for a bigger value.
 const COIN = { 1: 64, 2: 74, 5: 86 };
@@ -47,9 +52,38 @@ const STYLE = `
 .mc-stage .window{left:400px;top:80px;width:400px;height:220px;border-radius:20px;background:#DDEFF8;border:5px solid ${INK};box-sizing:border-box;display:flex;align-items:center;justify-content:center;z-index:2}
 `;
 
-export async function playMachine({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null }) {
+export async function playMachine({
+  root,
+  lang = SOURCE,
+  mute = false,
+  fast = false,
+  progress = {},
+  random = Math.random,
+  tasks = null,
+  onAnswer,
+  silentRight = false,
+  hints = false,
+  signal = null,
+}) {
   const L = LINES[lang] ?? LINES[SOURCE];
-  const k = createStage({ root, cls: 'mc-stage', style: STYLE, wall: '#3E3A5C', floor: '#D8C9A8', lines: L, mute, fast, progress, lang, levels: { level, secure, record, planRun }, tasks, onAnswer, silentRight, hints, signal });
+  const k = createStage({
+    root,
+    cls: 'mc-stage',
+    style: STYLE,
+    wall: '#3E3A5C',
+    floor: '#D8C9A8',
+    lines: L,
+    mute,
+    fast,
+    progress,
+    lang,
+    levels: { level, secure, record, planRun },
+    tasks,
+    onAnswer,
+    silentRight,
+    hints,
+    signal,
+  });
   const { add, say, sleep, ring, laserOn, laserAt, wait, result, yesMark, answered, quick } = k;
   const close = async (skill, fits, text) => {
     if (quick(skill, fits)) await yesMark();
@@ -65,15 +99,24 @@ export async function playMachine({ root, lang = SOURCE, mute = false, fast = fa
       k.open();
       add('abs body', 330, 30);
       add('abs tray', 450, 540);
-      const rows = task.most > 5 ? 2 : 1, CX = 112;
+      const rows = task.most > 5 ? 2 : 1,
+        CX = 112;
       const x0 = 640 - (5 * CX - 12) / 2;
-      const yC = rows === 1 ? 110 : 60, yK = (r) => yC + r * 230 + 114;
-      const comps = [], keys = [];
+      const yC = rows === 1 ? 110 : 60,
+        yK = (r) => yC + r * 230 + 114;
+      const comps = [],
+        keys = [];
       for (let n = 1; n <= task.most; n++) {
-        const r = Math.floor((n - 1) / 5), c = (n - 1) % 5;
+        const r = Math.floor((n - 1) / 5),
+          c = (n - 1) % 5;
         const x = x0 + c * CX;
         comps.push(add('abs comp', x, yC + r * 230, itemSvg(task.items[n - 1], 76)));
-        const key = add(`abs key${task.dots ? ' dots' : ''}`, x + 4, yK(r), `<b>${n}</b>${task.dots ? `<i>${dots(n)}</i>` : ''}`);
+        const key = add(
+          `abs key${task.dots ? ' dots' : ''}`,
+          x + 4,
+          yK(r),
+          `<b>${n}</b>${task.dots ? `<i>${dots(n)}</i>` : ''}`,
+        );
         key.dataset.pick = String(n);
         keys.push(key);
       }
@@ -85,13 +128,18 @@ export async function playMachine({ root, lang = SOURCE, mute = false, fast = fa
         keys[m - 1].classList.add('down');
         await sleep(250);
         keys[m - 1].classList.remove('down');
-        const c = comps[m - 1], b = { x: parseFloat(c.style.left), y: parseFloat(c.style.top) };
+        const c = comps[m - 1],
+          b = { x: parseFloat(c.style.left), y: parseFloat(c.style.top) };
         c.innerHTML = '';
         const it = add('abs item', b.x + 12, b.y + 12, itemSvg(task.items[m - 1], 76));
         await sleep(50);
         px(it, 600 + (glow ? -90 : 30), 548);
         await sleep(700);
-        if (glow) { it.classList.add('glow', 'wobble'); await sleep(1000); it.classList.remove('wobble'); }
+        if (glow) {
+          it.classList.add('glow', 'wobble');
+          await sleep(1000);
+          it.classList.remove('wobble');
+        }
         return it;
       };
       if (!fits) {
@@ -112,14 +160,21 @@ export async function playMachine({ root, lang = SOURCE, mute = false, fast = fa
       k.open();
       add('abs body', 330, 30);
       add('abs window', 400, 80, itemSvg(task.item, 150));
-      add('abs label', 400, 330, `<span>${task.price}</span><span class="coin" style="position:static;width:54px;height:54px"><b style="font-size:24px">ct</b></span>`);
+      add(
+        'abs label',
+        400,
+        330,
+        `<span>${task.price}</span><span class="coin" style="position:static;width:54px;height:54px"><b style="font-size:24px">ct</b></span>`,
+      );
       add('abs slot', 840, 150);
       const display = add('abs display', 840, 310, '0');
       add('abs tray', 450, 540);
       const slotBox = { x: 820, y: 140, w: 100, h: 160 };
       const xs = task.coins.map((_, i) => 14 + (i % 3) * 100);
       const coins = task.coins.map((v, i) => {
-        const s = COIN[v], x = xs[i] + (90 - s) / 2, y = 300 + Math.floor(i / 3) * 140 + (90 - s) / 2;
+        const s = COIN[v],
+          x = xs[i] + (90 - s) / 2,
+          y = 300 + Math.floor(i / 3) * 140 + (90 - s) / 2;
         const el = add('abs coin', x, y, coinHtml(v), `width:${s}px;height:${s}px`);
         el.dataset.pick = String(i);
         el.dataset.home = `${x},${y}`;
@@ -150,20 +205,34 @@ export async function playMachine({ root, lang = SOURCE, mute = false, fast = fa
       await collect();
       // At the gate, a first payment that is not the price: too much comes back out of the slot; then the
       // price and the display light up in turn, and the child pays again.
-      await k.again(paid, (v) => v === task.price, async () => {
-        if (paid > task.price) {
-          for (const i of inSlot.splice(0)) {
-            const el = coins[i], [hx, hy] = el.dataset.home.split(',').map(Number);
-            el.style.opacity = 1;
-            px(el, hx, hy);
-            el.dataset.pick = String(i);
-          }
-          paid = 0;
-          display.textContent = '0';
-          await sleep(700);
-        }
-        for (let r = 0; r < 2; r++) for (const el of [label, display]) { el.classList.add('glow'); await sleep(600); el.classList.remove('glow'); await sleep(150); }
-      }, null).then(() => (k.hinted ? collect() : null));
+      await k
+        .again(
+          paid,
+          (v) => v === task.price,
+          async () => {
+            if (paid > task.price) {
+              for (const i of inSlot.splice(0)) {
+                const el = coins[i],
+                  [hx, hy] = el.dataset.home.split(',').map(Number);
+                el.style.opacity = 1;
+                px(el, hx, hy);
+                el.dataset.pick = String(i);
+              }
+              paid = 0;
+              display.textContent = '0';
+              await sleep(700);
+            }
+            for (let r = 0; r < 2; r++)
+              for (const el of [label, display]) {
+                el.classList.add('glow');
+                await sleep(600);
+                el.classList.remove('glow');
+                await sleep(150);
+              }
+          },
+          null,
+        )
+        .then(() => (k.hinted ? collect() : null));
       const { enough, back } = pay(task.price, paid);
       const fits = paid === task.price;
       const item = async () => {
@@ -179,7 +248,8 @@ export async function playMachine({ root, lang = SOURCE, mute = false, fast = fa
         display.classList.remove('wobble');
         const missing = coinsFor(task.price - paid);
         for (const v of missing) {
-          const s = COIN[v], c = add('abs coin', 1150, 600, coinHtml(v), `width:${s}px;height:${s}px`);
+          const s = COIN[v],
+            c = add('abs coin', 1150, 600, coinHtml(v), `width:${s}px;height:${s}px`);
           laserOn(c);
           await sleep(500);
           laserAt(null);
@@ -197,7 +267,8 @@ export async function playMachine({ root, lang = SOURCE, mute = false, fast = fa
           // The rest rolls back into the tray, glowing.
           display.textContent = String(task.price);
           for (const v of coinsFor(back)) {
-            const s = COIN[v], c = add('abs coin glow', 760, 470, coinHtml(v), `width:${s}px;height:${s}px`);
+            const s = COIN[v],
+              c = add('abs coin glow', 760, 470, coinHtml(v), `width:${s}px;height:${s}px`);
             await sleep(50);
             px(c, 700 + inSlot.length * 12, 560);
             await sleep(600);

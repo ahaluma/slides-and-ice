@@ -16,7 +16,13 @@ export const REST_MS = 1500;
 
 /** The wagon that is right comes from the rule (counted from the engine) when the task names its place. */
 export function createTrain({ wagons, answer, place, from }) {
-  return { wagons, answer: place !== undefined ? answerOf(wagons, place, from) : answer, mistakes: 0, tried: [], open: false };
+  return {
+    wagons,
+    answer: place !== undefined ? answerOf(wagons, place, from) : answer,
+    mistakes: 0,
+    tried: [],
+    open: false,
+  };
 }
 
 /** The parcel goes into wagon `index`. Returns { open } or null for no wagon. */

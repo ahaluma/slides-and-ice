@@ -1,8 +1,26 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/random.js';
 import { twoFunnels, funnelFive } from '../src/tasks/split/logic.js';
-import { createFunnels, dropIn, press, emptyOut, rightSplit, pikoDrops, rescueDrops, ROOM } from '../src/obstacles/funnels/logic.js';
-import { AT, boxSpots, boxPlace, catchSide, boardSpots, boardOf, BALL, BOX_BALL } from '../src/obstacles/funnels/layout.js';
+import {
+  createFunnels,
+  dropIn,
+  press,
+  emptyOut,
+  rightSplit,
+  pikoDrops,
+  rescueDrops,
+  ROOM,
+} from '../src/obstacles/funnels/logic.js';
+import {
+  AT,
+  boxSpots,
+  boxPlace,
+  catchSide,
+  boardSpots,
+  boardOf,
+  BALL,
+  BOX_BALL,
+} from '../src/obstacles/funnels/layout.js';
 import { crossedWays } from '../src/core/drop.js';
 
 const fill = (f, left, right) => {
@@ -11,7 +29,10 @@ const fill = (f, left, right) => {
   return f;
 };
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3, 4]) for (let seed = 0; seed < 200; seed++) for (const eased of [false, true]) fn(twoFunnels.generate({ difficulty, rng: createRng(seed), eased }), difficulty);
+  for (const difficulty of [1, 2, 3, 4])
+    for (let seed = 0; seed < 200; seed++)
+      for (const eased of [false, true])
+        fn(twoFunnels.generate({ difficulty, rng: createRng(seed), eased }), difficulty);
 };
 
 describe('two funnels: the task', () => {
@@ -47,7 +68,12 @@ describe('two funnels: the machine', () => {
     expect(press(fill(createFunnels(p), 2, 3)).open).toBe(true);
     const swapped = press(fill(createFunnels(p), 3, 2));
     expect(swapped).toMatchObject({ open: false, reason: 'parts', sides: ['left', 'right'] });
-    expect(press(fill(createFunnels(p), 2, 4))).toMatchObject({ open: false, reason: 'parts', sides: ['right'], extra: 1 });
+    expect(press(fill(createFunnels(p), 2, 4))).toMatchObject({
+      open: false,
+      reason: 'parts',
+      sides: ['right'],
+      extra: 1,
+    });
   });
 
   it('split: every split counts, but both funnels need some and the whole must be right', () => {
@@ -97,7 +123,10 @@ describe('two funnels: the machine', () => {
         expect(g.left + g.right).toBeLessThanOrEqual(p.basket);
       }
     });
-    expect(rightSplit(createFunnels({ mode: 'split', target: 6, given: [4, 2], basket: 9 }))).toEqual({ left: 4, right: 2 });
+    expect(rightSplit(createFunnels({ mode: 'split', target: 6, given: [4, 2], basket: 9 }))).toEqual({
+      left: 4,
+      right: 2,
+    });
   });
 });
 
@@ -109,7 +138,9 @@ describe('two funnels: where things are', () => {
       expect(p.x + BOX_BALL).toBeLessThan(AT.box.x + AT.box.width);
       expect(p.y + BOX_BALL).toBeLessThan(AT.box.y + AT.box.height);
     }
-    for (let i = 0; i < s.length; i++) for (let k = i + 1; k < s.length; k++) expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(2 * BOX_BALL + 4);
+    for (let i = 0; i < s.length; i++)
+      for (let k = i + 1; k < s.length; k++)
+        expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(2 * BOX_BALL + 4);
   });
 
   it('the left balls fill from the top left, the right ones from the bottom right', () => {
@@ -127,12 +158,20 @@ describe('two funnels: where things are', () => {
   });
 
   it('no funnel lies on the way from a ball to the other funnel', () => {
-    expect(crossedWays(boardSpots(), [AT.funnels.left, AT.funnels.right], (x, y) => ({ left: 0, right: 1 })[catchSide(x, y)] ?? -1)).toEqual([]);
+    expect(
+      crossedWays(
+        boardSpots(),
+        [AT.funnels.left, AT.funnels.right],
+        (x, y) => ({ left: 0, right: 1 })[catchSide(x, y)] ?? -1,
+      ),
+    ).toEqual([]);
   });
 
   it('the balls on the board do not touch, and the board hangs clear of the way back, the help button and the signs', () => {
     const s = boardSpots();
-    for (let i = 0; i < s.length; i++) for (let k = i + 1; k < s.length; k++) expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(2 * BALL + 8);
+    for (let i = 0; i < s.length; i++)
+      for (let k = i + 1; k < s.length; k++)
+        expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(2 * BALL + 8);
     const b = boardOf();
     expect(b.x - b.width / 2).toBeGreaterThanOrEqual(300);
     for (const p of s) expect(p.y - BALL).toBeGreaterThan(10);

@@ -16,7 +16,7 @@ describe('HelpLadder', () => {
     expect(h.level).toBe(HELP.AVOID);
     expect(levels).toEqual([1, 2, 3, 4, 4]);
   });
-  it('without a way around, the emergency solution comes after Piko\'s try', () => {
+  it("without a way around, the emergency solution comes after Piko's try", () => {
     const levels = [];
     const l = new HelpLadder({ onLevel: (x) => levels.push(x) });
     l.mistake();
@@ -32,7 +32,7 @@ describe('HelpLadder', () => {
     expect(h.level).toBe(HELP.NONE);
   });
 
-  it('with a way around, there is no emergency solution: after Piko\'s try comes avoid', () => {
+  it("with a way around, there is no emergency solution: after Piko's try comes avoid", () => {
     const levels = [];
     const l = new HelpLadder({ canFail: true, onLevel: (x) => levels.push(x) });
     l.mistake();

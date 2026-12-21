@@ -22,7 +22,15 @@ describe('learning progress per skill', () => {
 
   it('the learner keeps enough history for the chart', () => {
     const l = createLearner(skills);
-    for (let i = 0; i < 250; i++) recordTask(l, skills, { skill: 'count', taskType: 'match-amount', difficulty: 1, solved: true, mistakes: 0, maxHelp: 0 });
+    for (let i = 0; i < 250; i++)
+      recordTask(l, skills, {
+        skill: 'count',
+        taskType: 'match-amount',
+        difficulty: 1,
+        solved: true,
+        mistakes: 0,
+        maxHelp: 0,
+      });
     expect(skillProgress(l.history, 'count', 1000).length).toBe(250);
   });
 });

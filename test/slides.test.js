@@ -15,7 +15,11 @@ describe('the slides', () => {
       for (const chute of SLIDES[kind].chutes) {
         expect((chute.path.length - 2) % 6, `${kind}: whole curve pieces`).toBe(0);
         const points = pathPoints(chute.path);
-        for (let i = 1; i < points.length; i++) expect(Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y), `${kind}: no jump`).toBeLessThan(14);
+        for (let i = 1; i < points.length; i++)
+          expect(
+            Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y),
+            `${kind}: no jump`,
+          ).toBeLessThan(14);
         for (const p of points) {
           expect(p.x).toBeGreaterThan(0);
           expect(p.x).toBeLessThan(CELL.width);

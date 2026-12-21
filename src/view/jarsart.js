@@ -38,7 +38,13 @@ function machine(count) {
 }
 
 /** The lamp over a jar: off (dark grey) or on (warm yellow). 32 x 32. */
-const lamp = (on) => svg(32, 32, `<circle cx="16" cy="16" r="13" fill="${on ? 'url(#lamp)' : '#7d8a91'}" stroke="${INK}" stroke-width="3"/>` + (on ? `<circle cx="12" cy="11" r="4" fill="#fff" opacity=".8"/>` : ''));
+const lamp = (on) =>
+  svg(
+    32,
+    32,
+    `<circle cx="16" cy="16" r="13" fill="${on ? 'url(#lamp)' : '#7d8a91'}" stroke="${INK}" stroke-width="3"/>` +
+      (on ? `<circle cx="12" cy="11" r="4" fill="#fff" opacity=".8"/>` : ''),
+  );
 
 /** The picture size of a jar of `size`: the inside, the glass around it and the rim. */
 export const jarPicture = (size) => {
@@ -65,11 +71,19 @@ function jar(size) {
 /** The shine of the glass, over the balls. */
 function shine(size) {
   const p = jarPicture(size);
-  return svg(p.width, p.height, `<rect x="${12}" y="${18}" width="9" height="${p.bottom - 34}" rx="4.5" fill="#fff" opacity=".55"/><rect x="${p.width - 20}" y="${24}" width="5" height="${p.bottom - 50}" rx="2.5" fill="#fff" opacity=".35"/>`);
+  return svg(
+    p.width,
+    p.height,
+    `<rect x="${12}" y="${18}" width="9" height="${p.bottom - 34}" rx="4.5" fill="#fff" opacity=".55"/><rect x="${p.width - 20}" y="${24}" width="5" height="${p.bottom - 50}" rx="2.5" fill="#fff" opacity=".35"/>`,
+  );
 }
 
 /** The picture of a bowl, one of `count`. */
-export const bowlPicture = (count) => ({ width: bowlWidth(count) + 8, height: BOWL.height + 8, bottom: BOWL.height + 4 });
+export const bowlPicture = (count) => ({
+  width: bowlWidth(count) + 8,
+  height: BOWL.height + 8,
+  bottom: BOWL.height + 4,
+});
 export const bowlKey = (count) => `jars-bowl-${count}`;
 
 /** An empty bowl: a low wooden tray, light inside so the red balls stand out. Its bottom middle at bowlPicture(count).bottom. */
@@ -95,8 +109,15 @@ export function jarsTextures(params) {
   const out = {
     [machineKey(count)]: machine(count),
     // A ring that marks a ball while Piko counts: thick yellow with a dark edge, seen on white.
-    'jars-ring': svg(30, 30, `<circle cx="15" cy="15" r="12" fill="none" stroke="${INK}" stroke-width="7"/><circle cx="15" cy="15" r="12" fill="none" stroke="#ffeb3b" stroke-width="4"/>`),
-    [bowlKey(count)]: bowl(count), 'jars-lamp-off': lamp(false), 'jars-lamp-on': lamp(true) };
+    'jars-ring': svg(
+      30,
+      30,
+      `<circle cx="15" cy="15" r="12" fill="none" stroke="${INK}" stroke-width="7"/><circle cx="15" cy="15" r="12" fill="none" stroke="#ffeb3b" stroke-width="4"/>`,
+    ),
+    [bowlKey(count)]: bowl(count),
+    'jars-lamp-off': lamp(false),
+    'jars-lamp-on': lamp(true),
+  };
   for (const size of Object.keys(JAR_SIZES)) {
     out[`jars-jar-${size}`] = jar(size);
     out[`jars-shine-${size}`] = shine(size);

@@ -11,19 +11,48 @@ export const CELL = { width: 400, height: 450, ground: 372 };
 export const SLIDES = {
   spiral: {
     tower: { x: 110, top: 150, roof: '#ff6f61' },
-    chutes: [{ color: 'violet', width: 44, path: [160, 158, 290, 150, 330, 200, 290, 232, 250, 262, 150, 250, 150, 286, 150, 322, 320, 300, 330, 340, 336, 364, 300, 372, 345, 376] }],
+    chutes: [
+      {
+        color: 'violet',
+        width: 44,
+        path: [
+          160, 158, 290, 150, 330, 200, 290, 232, 250, 262, 150, 250, 150, 286, 150, 322, 320, 300, 330, 340, 336, 364,
+          300, 372, 345, 376,
+        ],
+      },
+    ],
     sand: { x: 352, y: 384, rx: 44 },
   },
   wave: {
     tower: { x: 80, top: 170, roof: '#4e8fd9' },
-    chutes: [{ color: 'sea', width: 48, path: [126, 180, 190, 176, 170, 262, 230, 268, 290, 274, 270, 330, 316, 346, 336, 353, 346, 368, 362, 372] }],
+    chutes: [
+      {
+        color: 'sea',
+        width: 48,
+        path: [126, 180, 190, 176, 170, 262, 230, 268, 290, 274, 270, 330, 316, 346, 336, 353, 346, 368, 362, 372],
+      },
+    ],
     sand: { x: 362, y: 384, rx: 40 },
   },
   tunnel: {
     tower: { x: 80, top: 140, roof: '#ffb52e' },
-    chutes: [{ color: 'mint', width: 40, plain: true, path: [126, 150, 230, 150, 230, 290, 300, 330, 320, 342, 340, 362, 362, 372] }],
+    chutes: [
+      {
+        color: 'mint',
+        width: 40,
+        plain: true,
+        path: [126, 150, 230, 150, 230, 290, 300, 330, 320, 342, 340, 362, 362, 372],
+      },
+    ],
     // The closed part of the chute: riders are inside it and cannot be seen.
-    tube: { path: [150, 156, 236, 166, 232, 286, 296, 326], windows: [[212, 205], [238, 268]], mouth: { x: 298, y: 328, angle: 32 } },
+    tube: {
+      path: [150, 156, 236, 166, 232, 286, 296, 326],
+      windows: [
+        [212, 205],
+        [238, 268],
+      ],
+      mouth: { x: 298, y: 328, angle: 32 },
+    },
     sand: { x: 366, y: 384, rx: 38 },
   },
   double: {
@@ -36,12 +65,23 @@ export const SLIDES = {
   },
   steep: {
     tower: { x: 84, top: 92, roof: '#7a5bd0' },
-    chutes: [{ color: 'coral', width: 44, path: [130, 100, 170, 104, 250, 330, 290, 356, 310, 368, 330, 372, 358, 372] }],
+    chutes: [
+      { color: 'coral', width: 44, path: [130, 100, 170, 104, 250, 330, 290, 356, 310, 368, 330, 372, 358, 372] },
+    ],
     sand: { x: 360, y: 384, rx: 40 },
   },
   humps: {
     tower: { x: 70, top: 150, roof: '#58b85a' },
-    chutes: [{ color: 'lime', width: 40, path: [116, 160, 150, 166, 150, 250, 185, 250, 215, 250, 215, 205, 240, 205, 270, 205, 262, 318, 292, 318, 316, 318, 316, 282, 334, 282, 356, 282, 346, 366, 372, 374] }],
+    chutes: [
+      {
+        color: 'lime',
+        width: 40,
+        path: [
+          116, 160, 150, 166, 150, 250, 185, 250, 215, 250, 215, 205, 240, 205, 270, 205, 262, 318, 292, 318, 316, 318,
+          316, 282, 334, 282, 356, 282, 346, 366, 372, 374,
+        ],
+      },
+    ],
     sand: { x: 370, y: 386, rx: 34 },
   },
   curve: {
@@ -94,7 +134,9 @@ export function pathPoints(path, perPiece = 48) {
  */
 export function slideUse(kind) {
   const s = SLIDES[kind];
-  const climb = s.tower ? { x: s.tower.x, base: CELL.ground, top: s.tower.top } : { x: s.tree.ladder, base: CELL.ground, top: s.tree.top };
+  const climb = s.tower
+    ? { x: s.tower.x, base: CELL.ground, top: s.tower.top }
+    : { x: s.tree.ladder, base: CELL.ground, top: s.tree.top };
   const rides = s.chutes.map((c) => pathPoints(c.path));
   let hidden = null;
   if (s.tube) {

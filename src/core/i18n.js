@@ -61,7 +61,11 @@ export function findVoice(lang) {
     const voices = globalThis.speechSynthesis?.getVoices?.() ?? [];
     const norm = (l) => String(l).toLowerCase().replace('_', '-');
     const want = norm(lang);
-    return voices.find((v) => norm(v.lang) === want) ?? voices.find((v) => norm(v.lang).split('-')[0] === want.split('-')[0]) ?? null;
+    return (
+      voices.find((v) => norm(v.lang) === want) ??
+      voices.find((v) => norm(v.lang).split('-')[0] === want.split('-')[0]) ??
+      null
+    );
   } catch {
     return null;
   }
@@ -93,7 +97,7 @@ export function hasVoice(lang, waitMs = 1500) {
  */
 export function t(key, params = {}) {
   const entry = dict[key] ?? key;
-  const s = Array.isArray(entry) ? entry[pick(entry.length)] ?? entry[0] : entry;
+  const s = Array.isArray(entry) ? (entry[pick(entry.length)] ?? entry[0]) : entry;
   return s.replace(/\{(\w+)\}/g, (_, k) => {
     const v = params[k];
     if (v && typeof v === 'object' && v.key) return t(v.key, v.params);
@@ -143,7 +147,16 @@ export function speak(keys, { voice, rate, pitch, onEnd, onStart, flush = false 
     if (onStart) waiting.onStart.push(onStart);
     return;
   }
-  queue.push({ text, file, speaker, rate, pitch, lang: voiceLang, onEnd: onEnd ? [onEnd] : [], onStart: onStart ? [onStart] : [] });
+  queue.push({
+    text,
+    file,
+    speaker,
+    rate,
+    pitch,
+    lang: voiceLang,
+    onEnd: onEnd ? [onEnd] : [],
+    onStart: onStart ? [onStart] : [],
+  });
   if (!current) playNext();
 }
 

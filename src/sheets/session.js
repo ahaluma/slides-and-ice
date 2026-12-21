@@ -114,7 +114,8 @@ export function sheetSolvable(sheet) {
       );
     }
     const cards = step?.cards;
-    if (!Array.isArray(cards) || !Number.isInteger(step.answer) || step.answer < 0 || step.answer >= cards.length) return false;
+    if (!Array.isArray(cards) || !Number.isInteger(step.answer) || step.answer < 0 || step.answer >= cards.length)
+      return false;
     const right = JSON.stringify(cards[step.answer]);
     return cards.filter((c) => JSON.stringify(c) === right).length === 1;
   });
@@ -177,5 +178,12 @@ function trySheet(item, rng) {
   if (scene.fits && !scene.fits(params)) scene = scenesOf(item.skill).find((s) => !s.fits || s.fits(params));
   if (!scene) return null;
   const sheet = scene.sheet(params, rng, args);
-  return { ...sheet, params, kit: scene, view: scene.view, open: trapsOpen(game, params), control: trapsControl(game, params) };
+  return {
+    ...sheet,
+    params,
+    kit: scene,
+    view: scene.view,
+    open: trapsOpen(game, params),
+    control: trapsControl(game, params),
+  };
 }

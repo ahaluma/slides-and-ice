@@ -1,5 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { AT, STAGE, basketSpots, tubeSpots, displayLayout, counterSpots, counterSpots, compareSpots, BASKET_ROOM, BASKET_BALL, TUBE_ROOM } from '../src/obstacles/door/layout.js';
+import {
+  AT,
+  STAGE,
+  basketSpots,
+  tubeSpots,
+  displayLayout,
+  counterSpots,
+  counterSpots,
+  compareSpots,
+  BASKET_ROOM,
+  BASKET_BALL,
+  TUBE_ROOM,
+} from '../src/obstacles/door/layout.js';
 import { matchAmount, matchNumeral, completeAmount } from '../src/tasks/amounts/logic.js';
 import { createRng } from '../src/core/random.js';
 import matchAmountLevels from '../src/data/tasks/match-amount.json';
@@ -16,7 +28,11 @@ const all = () => {
   const list = [];
   for (const [type, table] of TASKS)
     for (const level of Object.keys(table.levels))
-      for (let seed = 1; seed <= 60; seed++) list.push({ id: `${type.id} level ${level} seed ${seed}`, params: type.generate({ difficulty: Number(level), rng: createRng(seed), eased: seed % 5 === 0 }) });
+      for (let seed = 1; seed <= 60; seed++)
+        list.push({
+          id: `${type.id} level ${level} seed ${seed}`,
+          params: type.generate({ difficulty: Number(level), rng: createRng(seed), eased: seed % 5 === 0 }),
+        });
   return list;
 };
 
@@ -42,7 +58,9 @@ describe('the close-up of the automatic door', () => {
     const spots = basketSpots();
     expect(spots).toHaveLength(BASKET_ROOM);
     for (const { id, params } of all()) expect(params.basket, id).toBeLessThanOrEqual(BASKET_ROOM);
-    for (let i = 0; i < spots.length; i++) for (let j = 0; j < i; j++) expect(Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y)).toBeGreaterThan(BASKET_BALL * 1.5);
+    for (let i = 0; i < spots.length; i++)
+      for (let j = 0; j < i; j++)
+        expect(Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y)).toBeGreaterThan(BASKET_BALL * 1.5);
     // Every ball can be grabbed: at least its upper half looks out of the basket.
     for (const s of spots) expect(s.y).toBeLessThanOrEqual(AT.basket.rim);
   });
@@ -65,7 +83,9 @@ describe('the close-up of the automatic door', () => {
   it('balls in the tube can be counted: none hides another', () => {
     for (const room of [1, 4, 5, 8, 9, 14]) {
       const { r, spots } = tubeSpots(room);
-      for (let i = 0; i < room; i++) for (let j = 0; j < i; j++) expect(Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y), `room ${room}`).toBeGreaterThan(r * 1.5);
+      for (let i = 0; i < room; i++)
+        for (let j = 0; j < i; j++)
+          expect(Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y), `room ${room}`).toBeGreaterThan(r * 1.5);
     }
   });
 
@@ -85,7 +105,11 @@ describe('the close-up of the automatic door', () => {
         expect(b.y - b.r, id).toBeGreaterThanOrEqual(AT.display.y);
         expect(b.y + b.r, id).toBeLessThanOrEqual(AT.display.y + AT.display.height);
       }
-      for (let i = 0; i < balls.length; i++) for (let j = 0; j < i; j++) expect(Math.hypot(balls[i].x - balls[j].x, balls[i].y - balls[j].y), id).toBeGreaterThanOrEqual(balls[i].r * 2);
+      for (let i = 0; i < balls.length; i++)
+        for (let j = 0; j < i; j++)
+          expect(Math.hypot(balls[i].x - balls[j].x, balls[i].y - balls[j].y), id).toBeGreaterThanOrEqual(
+            balls[i].r * 2,
+          );
     }
   });
 
@@ -102,7 +126,8 @@ describe('the close-up of the automatic door', () => {
 
   it('the slot catches a ball from well beside it, but never one that is only lifted and put down in the basket', () => {
     expect(AT.slot.reach).toBeGreaterThanOrEqual(105);
-    for (const s of basketSpots()) expect(Math.hypot(s.x - AT.slot.x, s.y - AT.slot.y)).toBeGreaterThan(AT.slot.reach + 8);
+    for (const s of basketSpots())
+      expect(Math.hypot(s.x - AT.slot.x, s.y - AT.slot.y)).toBeGreaterThan(AT.slot.reach + 8);
   });
 
   it('the display is smaller than the machine and leaves room above the slot', () => {
@@ -122,7 +147,8 @@ describe('the close-up of the automatic door', () => {
         expect(lamps[i].x, id).toBeLessThan(AT.machine.x + AT.machine.width - 12);
         expect(lamps[i].y, id).toBeGreaterThan(AT.display.y + AT.display.height + 12);
         expect(lamps[i].y, id).toBeLessThan(AT.button.y - AT.button.r);
-        for (let j = 0; j < i; j++) expect(Math.hypot(lamps[i].x - lamps[j].x, lamps[i].y - lamps[j].y), id).toBeGreaterThanOrEqual(18);
+        for (let j = 0; j < i; j++)
+          expect(Math.hypot(lamps[i].x - lamps[j].x, lamps[i].y - lamps[j].y), id).toBeGreaterThanOrEqual(18);
       }
     }
     expect(counterSpots(4)).toHaveLength(10);

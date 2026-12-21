@@ -55,7 +55,10 @@ export const scene = (task) => {
   const frame = `<rect x="0" y="0" width="${task.period * 36}" height="50" rx="9" fill="#fff8e1" stroke="#f9a825" stroke-width="3"/>`;
   if (task.gap === undefined) {
     // Step 1: the chain is on the cards; the picture shows the loom with the rule above it.
-    const rule = task.row.slice(0, task.period).map((c, i) => tile(c, i * 36)).join('');
+    const rule = task.row
+      .slice(0, task.period)
+      .map((c, i) => tile(c, i * 36))
+      .join('');
     return svg(`-6 -6 ${task.period * 36 + 12} 62`, `<g class="u-focus">${frame}${rule}</g>`);
   }
   const row = task.row.map((c, i) => tile(c, i * 36, { gap: i === task.gap })).join('');

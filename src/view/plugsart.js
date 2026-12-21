@@ -50,8 +50,10 @@ export function card({ n, look, spots }) {
     const step = 22;
     const x0 = w / 2 - 2.5 * step;
     const y0 = h / 2 - step;
-    for (let k = 0; k < 10; k++) s += `<rect x="${x0 + (k % 5) * step}" y="${y0 + Math.floor(k / 5) * step}" width="${step}" height="${step}" fill="#fff" stroke="#9db8c0" stroke-width="2"/>`;
-    for (let k = 0; k < n; k++) s += `<circle cx="${x0 + (k % 5 + 0.5) * step}" cy="${y0 + (Math.floor(k / 5) + 0.5) * step}" r="8.5" fill="${DOT}"/>`;
+    for (let k = 0; k < 10; k++)
+      s += `<rect x="${x0 + (k % 5) * step}" y="${y0 + Math.floor(k / 5) * step}" width="${step}" height="${step}" fill="#fff" stroke="#9db8c0" stroke-width="2"/>`;
+    for (let k = 0; k < n; k++)
+      s += `<circle cx="${x0 + ((k % 5) + 0.5) * step}" cy="${y0 + (Math.floor(k / 5) + 0.5) * step}" r="8.5" fill="${DOT}"/>`;
     return svg(w, h, s);
   }
   // Dots fill the card: the bigger the spread, the smaller the step.
@@ -72,10 +74,22 @@ export function card({ n, look, spots }) {
  * between close-ups (see makeTextures), so a key by place would show the cards of an earlier plug
  * automat with the amounts of this one.
  */
-export const cardKey = ({ n, look, spots }) => `plugs-card-${look}-${look === 'digit' ? digits(n) : n}` + (spots ? '-' + spots.map((p) => `${+p.x.toFixed(2)},${+p.y.toFixed(2)}`).join('_') : '');
+export const cardKey = ({ n, look, spots }) =>
+  `plugs-card-${look}-${look === 'digit' ? digits(n) : n}` +
+  (spots ? '-' + spots.map((p) => `${+p.x.toFixed(2)},${+p.y.toFixed(2)}`).join('_') : '');
 
-const plug = () => svg(PLUG.r * 2 + 8, PLUG.r * 2 + 8, `<circle cx="${PLUG.r + 4}" cy="${PLUG.r + 4}" r="${PLUG.r}" fill="#ffc21a" stroke="#8a5a14" stroke-width="4"/><rect x="${PLUG.r - 4}" y="${PLUG.r - 8}" width="5" height="10" rx="2" fill="#8a5a14"/><rect x="${PLUG.r + 7}" y="${PLUG.r - 8}" width="5" height="10" rx="2" fill="#8a5a14"/>`);
-const socket = () => svg(44, 44, `<circle cx="22" cy="22" r="19" fill="#12343b" stroke="#e3eef2" stroke-width="4"/><circle cx="16" cy="22" r="3.5" fill="#e3eef2"/><circle cx="28" cy="22" r="3.5" fill="#e3eef2"/>`);
+const plug = () =>
+  svg(
+    PLUG.r * 2 + 8,
+    PLUG.r * 2 + 8,
+    `<circle cx="${PLUG.r + 4}" cy="${PLUG.r + 4}" r="${PLUG.r}" fill="#ffc21a" stroke="#8a5a14" stroke-width="4"/><rect x="${PLUG.r - 4}" y="${PLUG.r - 8}" width="5" height="10" rx="2" fill="#8a5a14"/><rect x="${PLUG.r + 7}" y="${PLUG.r - 8}" width="5" height="10" rx="2" fill="#8a5a14"/>`,
+  );
+const socket = () =>
+  svg(
+    44,
+    44,
+    `<circle cx="22" cy="22" r="19" fill="#12343b" stroke="#e3eef2" stroke-width="4"/><circle cx="16" cy="22" r="3.5" fill="#e3eef2"/><circle cx="28" cy="22" r="3.5" fill="#e3eef2"/>`,
+  );
 
 export function plugsTextures(params) {
   const out = {
@@ -83,7 +97,11 @@ export function plugsTextures(params) {
     'plugs-plug': plug(),
     'plugs-socket': socket(),
     'plugs-lamp-off': svg(36, 36, `<circle cx="18" cy="18" r="13" fill="#3d5a63"/>`),
-    'plugs-lamp-on': svg(36, 36, `<circle cx="18" cy="18" r="17" fill="#ffe476" opacity=".4"/><circle cx="18" cy="18" r="13" fill="url(#lamp)"/>`),
+    'plugs-lamp-on': svg(
+      36,
+      36,
+      `<circle cx="18" cy="18" r="17" fill="#ffe476" opacity=".4"/><circle cx="18" cy="18" r="13" fill="url(#lamp)"/>`,
+    ),
   };
   for (const c of [...params.left, ...params.right]) out[cardKey(c)] = card(c);
   return out;

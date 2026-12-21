@@ -1,5 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { UNIT, placeOf, wayPoints, routePoints, lengthOf, pointAt, riverOf, frameOf, viewOf, clearance, MIN_ZOOM } from '../src/core/maplayout.js';
+import {
+  UNIT,
+  placeOf,
+  wayPoints,
+  routePoints,
+  lengthOf,
+  pointAt,
+  riverOf,
+  frameOf,
+  viewOf,
+  clearance,
+  MIN_ZOOM,
+} from '../src/core/maplayout.js';
 import { generateMission } from '../src/core/generator.js';
 import { createLearner, dayNumber } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
@@ -15,7 +27,9 @@ const missionOf = (missions, seed) => {
   return generateMission({ template, regions, learner, catalog, skills, seed, age: 6, day: DAY });
 };
 /** Missions of every size the generator makes, many seeds each. */
-const MISSIONS = [0, 1, 2, 4, 7, 12].flatMap((missions) => Array.from({ length: 40 }, (_, i) => missionOf(missions, i + 1)));
+const MISSIONS = [0, 1, 2, 4, 7, 12].flatMap((missions) =>
+  Array.from({ length: 40 }, (_, i) => missionOf(missions, i + 1)),
+);
 const near = (a, b, room = 0.01) => Math.hypot(a.x - b.x, a.y - b.y) <= room;
 
 describe('ways on the map', () => {
@@ -34,7 +48,8 @@ describe('ways on the map', () => {
     for (const m of MISSIONS) {
       for (const e of m.edges) {
         const way = wayPoints(m, e);
-        for (let i = 1; i < way.length; i++) expect(Math.hypot(way[i].x - way[i - 1].x, way[i].y - way[i - 1].y)).toBeLessThan(20);
+        for (let i = 1; i < way.length; i++)
+          expect(Math.hypot(way[i].x - way[i - 1].x, way[i].y - way[i - 1].y)).toBeLessThan(20);
       }
     }
   });
@@ -56,13 +71,18 @@ describe('ways on the map', () => {
   it('a route runs through its places in order, forwards and backwards, without a jump', () => {
     for (const m of MISSIONS) {
       const byId = Object.fromEntries(m.nodes.map((n) => [n.id, n]));
-      const everything = new Set(m.nodes.flatMap((n) => (n.obstacles ?? []).map((o) => o.taskId)).concat(m.edges.filter((e) => e.obstacle).map((e) => e.obstacle.taskId)));
+      const everything = new Set(
+        m.nodes
+          .flatMap((n) => (n.obstacles ?? []).map((o) => o.taskId))
+          .concat(m.edges.filter((e) => e.obstacle).map((e) => e.obstacle.taskId)),
+      );
       const path = new Graph(m).findPath(m.start, m.goal, { solved: everything });
       for (const route of [path, [...path].reverse()]) {
         const points = routePoints(m, route);
         expect(near(points[0], placeOf(byId[route[0]]))).toBe(true);
         expect(near(points.at(-1), placeOf(byId[route.at(-1)]))).toBe(true);
-        for (let i = 1; i < points.length; i++) expect(Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)).toBeLessThan(20);
+        for (let i = 1; i < points.length; i++)
+          expect(Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)).toBeLessThan(20);
         let from = 0;
         for (const id of route) {
           const at = points.findIndex((p, i) => i >= from && near(p, placeOf(byId[id])));
@@ -128,7 +148,10 @@ describe('rivers and the frame', () => {
           for (const p of wayPoints(m, e)) {
             const t = (p.x - r.from.x) * ux + (p.y - r.from.y) * uy;
             const off = Math.abs((p.x - r.from.x) * uy - (p.y - r.from.y) * ux);
-            expect(t > 0 && t < along && off < r.width / 2, `seed ${m.seed}: way ${e.id} in the river of ${bridge.id}`).toBe(false);
+            expect(
+              t > 0 && t < along && off < r.width / 2,
+              `seed ${m.seed}: way ${e.id} in the river of ${bridge.id}`,
+            ).toBe(false);
           }
         }
       }
@@ -138,9 +161,12 @@ describe('rivers and the frame', () => {
   it('the frame holds every place, way and river end, with room around', () => {
     for (const m of MISSIONS) {
       const f = frameOf(m);
-      const inside = (p, room) => p.x >= f.x + room && p.x <= f.x + f.width - room && p.y >= f.y + room && p.y <= f.y + f.height - room;
+      const inside = (p, room) =>
+        p.x >= f.x + room && p.x <= f.x + f.width - room && p.y >= f.y + room && p.y <= f.y + f.height - room;
       for (const n of m.nodes) expect(inside(placeOf(n), 180)).toBe(true);
-      for (const e of m.edges) for (const p of wayPoints(m, e)) expect(inside(p, 60), `seed ${m.seed}: way ${e.id} leaves the frame`).toBe(true);
+      for (const e of m.edges)
+        for (const p of wayPoints(m, e))
+          expect(inside(p, 60), `seed ${m.seed}: way ${e.id} leaves the frame`).toBe(true);
     }
   });
 
@@ -158,7 +184,11 @@ describe('rivers and the frame', () => {
   it('a place never gets too small for a finger: a big round is followed, not shrunk', () => {
     let followed = 0;
     for (const m of MISSIONS) {
-      for (const [w, h] of [[1280, 720], [1560, 720], [960, 720]]) {
+      for (const [w, h] of [
+        [1280, 720],
+        [1560, 720],
+        [960, 720],
+      ]) {
         const f = frameOf(m);
         const v = viewOf(f, w, h);
         expect(v.zoom).toBeGreaterThanOrEqual(MIN_ZOOM);

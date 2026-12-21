@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const files = (dir) => readdirSync(dir).flatMap((f) => {
-  const p = join(dir, f);
-  return statSync(p).isDirectory() ? files(p) : p.endsWith('.js') ? [p] : [];
-});
+const files = (dir) =>
+  readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? files(p) : p.endsWith('.js') ? [p] : [];
+  });
 
 test('no episode asks for an answer on word cards', () => {
   const found = files('src').filter((p) => /kind:\s*'words'/.test(readFileSync(p, 'utf8')));

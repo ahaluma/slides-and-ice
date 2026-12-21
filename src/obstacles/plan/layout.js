@@ -28,7 +28,8 @@ export function fieldLayout(rows, cols) {
   const first = (AT.left + AT.right) / 2 - ((cols - 1) * pitch) / 2;
   const front = AT.deck - TILE / 2 + 2;
   const spots = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) spots.push({ x: first + c * pitch, y: front - (rows - 1 - r) * (TILE + GAP) });
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) spots.push({ x: first + c * pitch, y: front - (rows - 1 - r) * (TILE + GAP) });
   return { pitch, spots, reach: { x: pitch * 0.55, y: rows > 1 ? (TILE + GAP) * 0.55 : 120 } };
 }
 
@@ -38,7 +39,12 @@ export function planLayout(rows, cols) {
   const width = cols * step + 18;
   const height = rows * step + 18;
   const spots = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) spots.push({ x: AT.lid.x - ((cols - 1) * step) / 2 + c * step, y: AT.lid.y - ((rows - 1) * step) / 2 + r * step });
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      spots.push({
+        x: AT.lid.x - ((cols - 1) * step) / 2 + c * step,
+        y: AT.lid.y - ((rows - 1) * step) / 2 + r * step,
+      });
   return { width, height, spots };
 }
 
@@ -47,5 +53,9 @@ const BOARD_PITCH = 132;
 /** The board with `k` tiles: { width, shelf, spots }. */
 export function boardLayout(k) {
   const first = AT.board.x - ((k - 1) * BOARD_PITCH) / 2;
-  return { width: k * BOARD_PITCH + 60, shelf: AT.board.y + 66, spots: Array.from({ length: k }, (_, i) => ({ x: first + i * BOARD_PITCH, y: AT.board.y + 66 - 4 - TILE / 2 })) };
+  return {
+    width: k * BOARD_PITCH + 60,
+    shelf: AT.board.y + 66,
+    spots: Array.from({ length: k }, (_, i) => ({ x: first + i * BOARD_PITCH, y: AT.board.y + 66 - 4 - TILE / 2 })),
+  };
 }

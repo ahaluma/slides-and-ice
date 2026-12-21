@@ -10,7 +10,8 @@ import { planTextures, tileKey, FIELD_KEY } from '../src/view/planart.js';
 const type = content.catalog.taskType('position');
 const tasks = function* () {
   for (let level = 1; level <= content.skills.position.maxLevel; level++)
-    for (let seed = 0; seed < 80; seed++) yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
+    for (let seed = 0; seed < 80; seed++)
+      yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
 };
 
 describe('the building-plan bridge', () => {
@@ -38,7 +39,11 @@ describe('the building-plan bridge', () => {
   });
 
   it('the fields lie over the river and do not overlap; the plan shows the same grid, not mirrored', () => {
-    for (const [rows, cols] of [[1, 3], [1, 4], [2, 3]]) {
+    for (const [rows, cols] of [
+      [1, 3],
+      [1, 4],
+      [2, 3],
+    ]) {
       const f = fieldLayout(rows, cols);
       expect(f.spots).toHaveLength(rows * cols);
       expect(f.spots[0].x - TILE / 2).toBeGreaterThanOrEqual(AT.left);

@@ -21,7 +21,13 @@ export const position = {
     let kinds;
     if (lvl.kinds === 'colors') kinds = colors.slice(0, lvl.count).map((color) => ({ color, shape: 'square' }));
     else if (lvl.kinds === 'colorsOrShapes')
-      kinds = rng.next() < 0.5 ? colors.slice(0, lvl.count).map((color) => ({ color, shape: 'square' })) : rng.shuffle(SHAPES).slice(0, lvl.count).map((shape) => ({ color: colors[0], shape }));
+      kinds =
+        rng.next() < 0.5
+          ? colors.slice(0, lvl.count).map((color) => ({ color, shape: 'square' }))
+          : rng
+              .shuffle(SHAPES)
+              .slice(0, lvl.count)
+              .map((shape) => ({ color: colors[0], shape }));
     else {
       // Colour and form together: two colours times two forms.
       const forms = rng.shuffle(SHAPES).slice(0, 2);

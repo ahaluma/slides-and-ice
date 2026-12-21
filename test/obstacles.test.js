@@ -34,7 +34,8 @@ import { createJars, pour } from '../src/obstacles/jars/logic.js';
 import { createSlope, putIn as putInSlope, pull, judge as judgeSlope } from '../src/obstacles/slope/logic.js';
 
 const rows = (type) => ({
-  question: (p) => p.gaps.length > 0 && p.sequence.length > p.gaps.length && p.gaps.every((g) => p.choices.includes(p.sequence[g])),
+  question: (p) =>
+    p.gaps.length > 0 && p.sequence.length > p.gaps.length && p.gaps.every((g) => p.choices.includes(p.sequence[g])),
   wrong: (p) => {
     const bad = p.choices.find((c) => c !== p.sequence[p.gaps[0]]);
     return bad !== undefined && type.check(p, p.gaps[0], bad) === false;
@@ -58,7 +59,10 @@ const PLAYERS = {
   }),
   flash: () => ({
     // The window shows the amount, and exactly one cup has as many; the cups all differ.
-    question: (p) => p.window.spots.length === p.target && p.cups.amounts.filter((n) => n === p.target).length === 1 && new Set(p.cups.amounts).size === p.cups.amounts.length,
+    question: (p) =>
+      p.window.spots.length === p.target &&
+      p.cups.amounts.filter((n) => n === p.target).length === 1 &&
+      new Set(p.cups.amounts).size === p.cups.amounts.length,
     wrong: (p) => {
       const f = createFlash(p);
       const bad = p.cups.amounts.findIndex((n) => n !== p.target);
@@ -68,7 +72,10 @@ const PLAYERS = {
   }),
   funnels: () => ({
     // The display shows the whole; on the first level each funnel's sign shows its part.
-    question: (p) => p.display.spots.length === p.target && p.basket > p.target && (p.mode !== 'join' || p.parts[0] + p.parts[1] === p.target),
+    question: (p) =>
+      p.display.spots.length === p.target &&
+      p.basket > p.target &&
+      (p.mode !== 'join' || p.parts[0] + p.parts[1] === p.target),
     wrong: (p) => {
       const f = createFunnels(p);
       for (let i = 0; i < p.target + 1; i++) dropIn(f, 'left');
@@ -78,7 +85,10 @@ const PLAYERS = {
   }),
   sorter: (type) => ({
     // Every slot's mark is a value some piece has; every compartment can be filled; one piece is left over.
-    question: (p) => p.values.length === 3 && p.values.every((v) => p.pieces.filter((x) => x[p.feature] === v).length >= p.per) && p.pieces.length > p.values.length * p.per,
+    question: (p) =>
+      p.values.length === 3 &&
+      p.values.every((v) => p.pieces.filter((x) => x[p.feature] === v).length >= p.per) &&
+      p.pieces.length > p.values.length * p.per,
     wrong: (p) => {
       const s = createSorter(p);
       const piece = p.pieces[0];
@@ -116,11 +126,14 @@ const PLAYERS = {
   }),
   change: (type) => ({
     // The display shows the amount; the shelf holds enough for it, but never enough singles for 6 or more.
-    question: (p) => p.target >= 1 && p.target <= 10 && p.rods * 5 + p.ones >= p.target && (p.target < 6 || p.ones < p.target),
+    question: (p) =>
+      p.target >= 1 && p.target <= 10 && p.rods * 5 + p.ones >= p.target && (p.target < 6 || p.ones < p.target),
     wrong: (p) => {
       const c = createChange(p);
       putInChange(c, 'o0');
-      return pressChange(c).open === (p.target === 1) && (p.target === 1 || (c.mistakes === 1 && type.check(p, 1) === false));
+      return (
+        pressChange(c).open === (p.target === 1) && (p.target === 1 || (c.mistakes === 1 && type.check(p, 1) === false))
+      );
     },
   }),
   knock: (type) => ({
@@ -135,7 +148,14 @@ const PLAYERS = {
   }),
   plugs: (type) => ({
     // Every card of things has exactly one digit with as many on the right.
-    question: (p) => p.left.every((c, i) => c.look !== 'digit' && p.right.filter((r) => r.n === c.n).length === 1 && p.right[p.answer[i]].n === c.n && p.right[p.answer[i]].look === 'digit'),
+    question: (p) =>
+      p.left.every(
+        (c, i) =>
+          c.look !== 'digit' &&
+          p.right.filter((r) => r.n === c.n).length === 1 &&
+          p.right[p.answer[i]].n === c.n &&
+          p.right[p.answer[i]].look === 'digit',
+      ),
     wrong: (p) => {
       const g = createPlugs(p);
       const bad = p.answer[0] === 0 ? 1 : 0;
@@ -144,7 +164,8 @@ const PLAYERS = {
   }),
   train: (type) => ({
     // The board shows the place from the engine; exactly one wagon is it.
-    question: (p) => p.place >= 1 && p.place <= p.wagons && p.answer === (p.from === 'left' ? p.place - 1 : p.wagons - p.place),
+    question: (p) =>
+      p.place >= 1 && p.place <= p.wagons && p.answer === (p.from === 'left' ? p.place - 1 : p.wagons - p.place),
     wrong: (p) => {
       const t = createTrain(p);
       const bad = p.answer === 0 ? 1 : 0;
@@ -153,17 +174,32 @@ const PLAYERS = {
   }),
   eggs: (type) => ({
     // The carton shows its empty places (or, shut, the eggs inside as a digit); exactly one basket fills it.
-    question: (p) => p.inside >= 1 && p.inside < p.whole && (p.look !== 'none' || p.digit) && p.baskets.filter((n) => p.inside + n === p.whole).length === 1 && new Set(p.baskets).size === p.baskets.length,
+    question: (p) =>
+      p.inside >= 1 &&
+      p.inside < p.whole &&
+      (p.look !== 'none' || p.digit) &&
+      p.baskets.filter((n) => p.inside + n === p.whole).length === 1 &&
+      new Set(p.baskets).size === p.baskets.length,
     wrong: (p) => {
       const e = createEggs(p);
       const bad = p.baskets.findIndex((n) => n !== p.missing);
       const r = chooseBasket(e, bad);
-      return r.full === false && r.missing + p.baskets[bad] - r.extra === p.missing && e.mistakes === 1 && !e.full && type.check(p, bad) === false;
+      return (
+        r.full === false &&
+        r.missing + p.baskets[bad] - r.extra === p.missing &&
+        e.mistakes === 1 &&
+        !e.full &&
+        type.check(p, bad) === false
+      );
     },
   }),
   jars: (type) => ({
     // The jars stand from small to large and every bowl holds a different amount: each jar takes exactly one bowl.
-    question: (p) => p.jars.length === p.bowls.length && new Set(p.bowls.map((b) => b.n)).size === p.bowls.length && p.jars.every((n, j) => j === 0 || n > p.jars[j - 1]) && p.jars.every((_, j) => p.bowls.filter((_, i) => type.check(p, i, j)).length === 1),
+    question: (p) =>
+      p.jars.length === p.bowls.length &&
+      new Set(p.bowls.map((b) => b.n)).size === p.bowls.length &&
+      p.jars.every((n, j) => j === 0 || n > p.jars[j - 1]) &&
+      p.jars.every((_, j) => p.bowls.filter((_, i) => type.check(p, i, j)).length === 1),
     wrong: (p) => {
       const g = createJars(p);
       const most = p.bowls.findIndex((b) => b.n === Math.max(...p.bowls.map((x) => x.n)));
@@ -172,13 +208,20 @@ const PLAYERS = {
     },
     right: (p) => {
       const g = createJars(p);
-      p.jars.forEach((n, j) => pour(g, p.bowls.findIndex((b) => b.n === n), j));
+      p.jars.forEach((n, j) =>
+        pour(
+          g,
+          p.bowls.findIndex((b) => b.n === n),
+          j,
+        ),
+      );
       return g.open && g.mistakes === 0;
     },
   }),
   lift: (type) => ({
     // The buttons go down to 1; the top one is there, and every gap's number lies on the shelf.
-    question: (p) => p.numbers.at(-1) === 1 && !p.gaps.includes(0) && p.gaps.every((g) => p.pieces.some((x) => x.n === p.numbers[g])),
+    question: (p) =>
+      p.numbers.at(-1) === 1 && !p.gaps.includes(0) && p.gaps.every((g) => p.pieces.some((x) => x.n === p.numbers[g])),
     wrong: (p) => p.pieces.some((x) => type.check(p, 0, x.id) === false),
   }),
   planks: rows,
@@ -191,7 +234,8 @@ const PLAYERS = {
   }),
   slope: (type) => ({
     // Something lies on the far side, the flag is not on the level rung, and the pile holds the answer and one more.
-    question: (p) => p.count > 0 && p.target !== 0 && p.answer >= 1 && p.pile.length > p.answer && p.pile.length >= p.count + 1,
+    question: (p) =>
+      p.count > 0 && p.target !== 0 && p.answer >= 1 && p.pile.length > p.answer && p.pile.length >= p.count + 1,
     // One past the flag (one too many, or for "fewer" as many as over there) is a mistake.
     wrong: (p) => {
       const s = createSlope(p, type);
@@ -217,13 +261,21 @@ const PLAYERS = {
   }),
   wings: (type) => ({
     // The left wing is whole, the right wing has as many empty fields; every row of the left wing has two different tiles.
-    question: (p) => p.left.length === p.rows * p.side && p.tiles.length >= p.left.length && Array.from({ length: p.rows }, (_, r) => new Set(p.left.slice(r * p.side, (r + 1) * p.side)).size > 1).every(Boolean),
+    question: (p) =>
+      p.left.length === p.rows * p.side &&
+      p.tiles.length >= p.left.length &&
+      Array.from({ length: p.rows }, (_, r) => new Set(p.left.slice(r * p.side, (r + 1) * p.side)).size > 1).every(
+        Boolean,
+      ),
     // The copy: the outer tile of the left wing laid next to the body.
     wrong: (p) => p.tiles.some((t) => type.check(p, 0, t.id) === false),
   }),
   stairs: (type) => ({
     // The stair shows the steps that stand; each gap is one unit higher than the step below it.
-    question: (p) => p.gaps.length > 0 && p.gaps.length < p.lengths.length && p.lengths.every((l, i) => !i || l === p.lengths[i - 1] + 1),
+    question: (p) =>
+      p.gaps.length > 0 &&
+      p.gaps.length < p.lengths.length &&
+      p.lengths.every((l, i) => !i || l === p.lengths[i - 1] + 1),
     wrong: (p) => p.blocks.some((b) => type.check(p, p.gaps[0], b.id) === false) || p.gaps.length === 1,
   }),
   board: (type) => ({
@@ -237,7 +289,9 @@ const PLAYERS = {
     wrong: (p) => p.planks.some((b) => type.check(p, 0, b.id) === false),
   }),
   stones: (type) => ({
-    question: (p) => p.holes.length > 0 && p.holes.every((h, i) => p.stones.some((s) => s.shape === h.shape && s.size === h.size && type.check(p, i, s.id))),
+    question: (p) =>
+      p.holes.length > 0 &&
+      p.holes.every((h, i) => p.stones.some((s) => s.shape === h.shape && s.size === h.size && type.check(p, i, s.id))),
     wrong: (p) => p.stones.some((s) => type.check(p, 0, s.id) === false),
   }),
 };
@@ -258,12 +312,18 @@ describe('every obstacle: the question shows, a mistake is possible, the right a
           for (let seed = 0; seed < 150; seed++)
             for (const eased of [false, true])
               for (const age of [3, 4, 5, 6]) {
-              const p = type.generate({ difficulty: level, rng: createRng(seed), region: regions.meadow, age, eased });
-              const where = `age ${age} level ${level} seed ${seed}${eased ? ' eased' : ''}`;
-              expect(play.question(p), `question, ${where}`).toBe(true);
-              expect(play.wrong(p), `wrong answer, ${where}`).toBe(true);
-              expect(solves(kind, type, p), `right answer, ${where}`).toBe(true);
-            }
+                const p = type.generate({
+                  difficulty: level,
+                  rng: createRng(seed),
+                  region: regions.meadow,
+                  age,
+                  eased,
+                });
+                const where = `age ${age} level ${level} seed ${seed}${eased ? ' eased' : ''}`;
+                expect(play.question(p), `question, ${where}`).toBe(true);
+                expect(play.wrong(p), `wrong answer, ${where}`).toBe(true);
+                expect(solves(kind, type, p), `right answer, ${where}`).toBe(true);
+              }
       });
     }
   }

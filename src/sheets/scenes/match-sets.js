@@ -12,14 +12,16 @@ import { apple, spread } from '../art.js';
 import { thumbs } from './kit.js';
 
 const game = matchPlugs;
-const die = (c) => `<rect x="-50" y="-50" width="100" height="100" rx="14" fill="#fff" stroke="#37474f" stroke-width="4"/>${counted(balls(c.spots, { w: 80, h: 80, color: '#12343b', max: 24 }))}`;
+const die = (c) =>
+  `<rect x="-50" y="-50" width="100" height="100" rx="14" fill="#fff" stroke="#37474f" stroke-width="4"/>${counted(balls(c.spots, { w: 80, h: 80, color: '#12343b', max: 24 }))}`;
 const look = (c) => {
   if (c.look === 'fingers') return hands(c.n);
   if (c.look === 'dice') return die(c);
   if (c.look === 'apples') return counted(spread(c.spots, apple, { w: 110, h: 70, max: 22 }));
   return counted(balls(c.spots, { w: 110, h: 70, color: '#1f3a9e', max: 20 }));
 };
-const what = (c) => (c.look === 'fingers' ? 'fingers' : c.look === 'apples' ? 'apples' : c.look === 'dice' ? 'dots' : 'marbles');
+const what = (c) =>
+  c.look === 'fingers' ? 'fingers' : c.look === 'apples' ? 'apples' : c.look === 'dice' ? 'dots' : 'marbles';
 
 export const say = {
   id: 'match-sets.same',
@@ -59,7 +61,11 @@ export const check = {
       ...thumbs(truth),
     };
   },
-  scene: (step) => svg('-250 -75 500 150', `<g transform="translate(-125 0)">${look(step.left)}</g><text x="0" y="16" font-size="48" font-weight="800" text-anchor="middle" fill="#f57f17">=?</text><g class="u-focus" transform="translate(130 0) scale(${step.other.look === 'fingers' ? 1 : 1.5})">${look(step.other)}</g>`),
+  scene: (step) =>
+    svg(
+      '-250 -75 500 150',
+      `<g transform="translate(-125 0)">${look(step.left)}</g><text x="0" y="16" font-size="48" font-weight="800" text-anchor="middle" fill="#f57f17">=?</text><g class="u-focus" transform="translate(130 0) scale(${step.other.look === 'fingers' ? 1 : 1.5})">${look(step.other)}</g>`,
+    ),
 };
 
 export const scenes = [say, check];

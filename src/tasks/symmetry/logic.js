@@ -23,7 +23,8 @@ const COLORS = colorSet(config.colors).map(colorValue);
  *   tiles: the pieces on the board, [{ id, kind }]
  * The right wing's fields are numbered the same way: field k mirrors left[k].
  */
-export const mirrorOf = (kind) => (kind.shape === 'wedge' ? { ...kind, lean: kind.lean === 'left' ? 'right' : 'left' } : kind);
+export const mirrorOf = (kind) =>
+  kind.shape === 'wedge' ? { ...kind, lean: kind.lean === 'left' ? 'right' : 'left' } : kind;
 const same = (a, b) => a.color === b.color && a.shape === b.shape && (a.lean ?? null) === (b.lean ?? null);
 
 export const symmetry = {
@@ -59,7 +60,9 @@ export const symmetry = {
     const extra = [];
     for (let i = 0; i < lvl.extra; i++) {
       const wedge = left.find((k) => k.shape === 'wedge');
-      extra.push(index(wedge ?? { color: rng.pick(COLORS.filter((c) => !colors.includes(c))), shape: 'square', lean: null }));
+      extra.push(
+        index(wedge ?? { color: rng.pick(COLORS.filter((c) => !colors.includes(c))), shape: 'square', lean: null }),
+      );
     }
     const tiles = rng.shuffle([...needed, ...extra]).map((kind, id) => ({ id, kind }));
     return { rows: lvl.rows, side: lvl.side, kinds, left: left.map(index), tiles };

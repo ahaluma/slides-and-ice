@@ -143,14 +143,17 @@ export function recordTraps(st, { traps = [], open = [], control = [], clean, le
 
 /** A gone trap whose day has come is checked once more. Call with the day of the round. */
 export function wakeTraps(st, day) {
-  for (const tr of Object.values(st.traps ?? {})) if (tr.state === 'gone' && tr.due != null && day >= tr.due) tr.state = 'check';
+  for (const tr of Object.values(st.traps ?? {}))
+    if (tr.state === 'gone' && tr.due != null && day >= tr.due) tr.state = 'check';
   return st;
 }
 
 /** The trap a skill should work on: the active one seen most, else one due for its check, or null. */
 export function activeTrap(st, day) {
   const all = Object.entries(st?.traps ?? {}).filter(([id]) => id !== SLIP);
-  const active = all.filter(([, t]) => t.state === 'active').sort((a, b) => b[1].seen - a[1].seen || a[0].localeCompare(b[0]));
+  const active = all
+    .filter(([, t]) => t.state === 'active')
+    .sort((a, b) => b[1].seen - a[1].seen || a[0].localeCompare(b[0]));
   if (active.length) return { id: active[0][0], seen: active[0][1].seen };
   const check = all.find(([, t]) => t.state === 'check' || (t.state === 'gone' && t.due != null && day >= t.due));
   return check ? { id: check[0], seen: 0 } : null;
@@ -159,7 +162,12 @@ export function activeTrap(st, day) {
 /** The traps a parent should read about: active ones, and those gone for less than two weeks. */
 export function trapsForParents(st, day) {
   return Object.entries(st?.traps ?? {})
-    .filter(([id, t]) => id !== SLIP && (t.state === 'active' || ((t.state === 'gone' || t.state === 'check') && t.due != null && day < t.due - TRAP_CHECK_DAYS + 14)))
+    .filter(
+      ([id, t]) =>
+        id !== SLIP &&
+        (t.state === 'active' ||
+          ((t.state === 'gone' || t.state === 'check') && t.due != null && day < t.due - TRAP_CHECK_DAYS + 14)),
+    )
     .map(([id, t]) => ({ id, state: t.state === 'active' ? 'active' : 'gone' }));
 }
 
@@ -177,7 +185,11 @@ export function median(list) {
  * compared with itself. True when the new middle is at most two thirds of the old one.
  */
 export function fasterNow(history, taskType, { recent = 5, before = 10 } = {}) {
-  const times = history.filter((r) => r.taskType === taskType && r.ms > 0 && !r.learning && (r.mistakes ?? 0) === 0 && (r.maxHelp ?? 0) <= 1).map((r) => r.ms);
+  const times = history
+    .filter(
+      (r) => r.taskType === taskType && r.ms > 0 && !r.learning && (r.mistakes ?? 0) === 0 && (r.maxHelp ?? 0) <= 1,
+    )
+    .map((r) => r.ms);
   if (times.length < 8) return false;
   const now = times.slice(-recent);
   const old = times.slice(-(recent + before), -recent);
@@ -199,6 +211,12 @@ export function hastyWeek(history, day, { days = 7, min = 6, share = 1 / 3 } = {
 export function answerReport(learner, skillIds, day) {
   const traps = skillIds.flatMap((skill) => trapsForParents(learner.skills[skill], day).map((t) => ({ skill, ...t })));
   const types = [...new Set(learner.history.map((r) => r.taskType))];
-  const faster = [...new Set(types.filter((tt) => fasterNow(learner.history, tt)).map((tt) => learner.history.find((r) => r.taskType === tt)?.skill))].filter((s) => s && skillIds.includes(s));
+  const faster = [
+    ...new Set(
+      types
+        .filter((tt) => fasterNow(learner.history, tt))
+        .map((tt) => learner.history.find((r) => r.taskType === tt)?.skill),
+    ),
+  ].filter((s) => s && skillIds.includes(s));
   return { traps, hasty: hastyWeek(learner.history, day), faster };
 }

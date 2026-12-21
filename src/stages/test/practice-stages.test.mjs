@@ -19,20 +19,43 @@ import { LINES as buttonLines } from '../src/buttons/lines.js';
 import { LINES as toyLines } from '../src/toyroom/lines.js';
 import { CODES } from '../src/core/languages.js';
 
-const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
+const seq = (...xs) => {
+  let i = 0;
+  return () => xs[i++ % xs.length];
+};
 const at = (skill, l, fits = 0) => ({ [skill]: { fits, misses: 0, level: l } });
 const secureAll = (skills) => Object.fromEntries(skills.map((s) => [s, { fits: 2, misses: 0, level: LEVELS - 1 }]));
-const rnd = () => { let x = 7; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; };
+const rnd = () => {
+  let x = 7;
+  return () => {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    return x / 2147483648;
+  };
+};
 
 test('levels: two fits move a skill up, secure on the top level, two misses move it down; `after` waits', () => {
-  const L = makeLevels([{ id: 'a', skill: 'a' }, { id: 'b', skill: 'b', after: ['a'] }], 'test');
+  const L = makeLevels(
+    [
+      { id: 'a', skill: 'a' },
+      { id: 'b', skill: 'b', after: ['a'] },
+    ],
+    'test',
+  );
   let s = {};
   for (let i = 0; i < 2 * LEVELS; i++) s = L.record(s, 'a', true);
   assert.equal(L.secure(s, 'a'), true);
   s = L.record(L.record(s, 'a', false), 'a', false);
   assert.equal(L.level(s, 'a'), LEVELS - 2);
-  assert.deepEqual(L.planRun({}, () => 0.9), ['a'], 'b waits until a is secure');
-  assert.deepEqual(L.planRun(secureAll(['a']), () => 0.9), ['b'], 'a secure drops out, b comes');
+  assert.deepEqual(
+    L.planRun({}, () => 0.9),
+    ['a'],
+    'b waits until a is secure',
+  );
+  assert.deepEqual(
+    L.planRun(secureAll(['a']), () => 0.9),
+    ['b'],
+    'a secure drops out, b comes',
+  );
   assert.throws(() => L.record({}, 'zz', true));
 });
 
@@ -43,7 +66,11 @@ test('the stages have their skills, with ids that never change', () => {
   assert.deepEqual(blocks.SKILLS, ['solids', 'mirror', 'chance']);
   assert.deepEqual(machine.SKILLS, ['numeral', 'money']);
   assert.deepEqual(bus.SKILLS, ['path', 'clock']);
-  assert.deepEqual(beads.planRun({}, () => 0.9), ['sort', 'copy', 'next'], 'the first run: sort, copy, what comes next');
+  assert.deepEqual(
+    beads.planRun({}, () => 0.9),
+    ['sort', 'copy', 'next'],
+    'the first run: sort, copy, what comes next',
+  );
 });
 
 test('beads: the next bead and the missing bead come from the pattern; the choices hold the right one', () => {
@@ -66,10 +93,14 @@ test('beads: sorting has every kind; the same pattern in shapes may use any shap
   assert.equal(s.by, 'shape');
   for (const k of s.kinds) assert.ok(s.beads.includes(k));
   assert.deepEqual(beads.patternBreaks(['red', 'blue', 'red', 'blue'], ['square', 'circle', 'square', 'circle']), []);
-  assert.deepEqual(beads.patternBreaks(['red', 'blue', 'red', 'blue'], ['circle', 'circle', 'circle', 'circle']), [1, 3]);
+  assert.deepEqual(
+    beads.patternBreaks(['red', 'blue', 'red', 'blue'], ['circle', 'circle', 'circle', 'circle']),
+    [1, 3],
+  );
   const c = beads.coreTask(at('core', 1), rnd());
   assert.deepEqual(beads.coreBreaks(c.shown, c.cards[c.right]), []);
-  for (const [i, card] of c.cards.entries()) if (i !== c.right) assert.ok(beads.coreBreaks(c.shown, card).length > 0, 'a wrong part breaks');
+  for (const [i, card] of c.cards.entries())
+    if (i !== c.right) assert.ok(beads.coreBreaks(c.shown, card).length > 0, 'a wrong part breaks');
 });
 
 test('blocks: the mirror half fits, the moved half does not; on the slope the roller rolls, on the tower the cube stays', () => {
@@ -135,7 +166,10 @@ test('buttons: a glance fits a dice picture; the difference has fewer blue; a gu
       const r = rnd();
       for (let j = 0; j < i; j++) r();
       const g = buttons.glanceTask(at('glance', l), r);
-      assert.equal(g.groups.reduce((a, b) => a + b, 0), g.n);
+      assert.equal(
+        g.groups.reduce((a, b) => a + b, 0),
+        g.n,
+      );
       for (const n of g.groups) assert.ok(buttons.DICE[n], `a dice picture for ${n}`);
       const f = buttons.fivesTask(at('fives', l), r);
       assert.ok(f.n >= 5 && f.n <= 10);
@@ -178,7 +212,55 @@ test('every language has every line; every question is a question or a request b
   // Nepali puts the verb last: a question asks with a question word anywhere in it, a request ends with "।".
   const NE = (line) => (/\?$/.test(line) ? /(कति|कुन|कहाँ|के |^के )/.test(line) : /।$/.test(line));
   const ok = (code, line) => (code === 'ne' ? NE(line) : asks[code].includes(line.split(' ')[0]));
-  const asks = { de: ['Wie', 'Welche', 'Welcher', 'Welches', 'Wo', 'In', 'Kann', 'Kommt', 'Wohin', 'Drück', 'Wirf', 'Bezahl', 'Stell', 'Dreh', 'Fädle', 'Mach', 'Leg', 'Sind', 'Liegen', 'Was', 'Bring', 'Lade', 'Und'], en: ['How', 'Which', 'Where', 'Can', 'Press', 'Put', 'Pay', 'Set', 'Turn', 'Thread', 'Make', 'Copy', 'Are', 'Do', 'Does', 'What', 'Move', 'Throw', 'Load', 'And'] };
+  const asks = {
+    de: [
+      'Wie',
+      'Welche',
+      'Welcher',
+      'Welches',
+      'Wo',
+      'In',
+      'Kann',
+      'Kommt',
+      'Wohin',
+      'Drück',
+      'Wirf',
+      'Bezahl',
+      'Stell',
+      'Dreh',
+      'Fädle',
+      'Mach',
+      'Leg',
+      'Sind',
+      'Liegen',
+      'Was',
+      'Bring',
+      'Lade',
+      'Und',
+    ],
+    en: [
+      'How',
+      'Which',
+      'Where',
+      'Can',
+      'Press',
+      'Put',
+      'Pay',
+      'Set',
+      'Turn',
+      'Thread',
+      'Make',
+      'Copy',
+      'Are',
+      'Do',
+      'Does',
+      'What',
+      'Move',
+      'Throw',
+      'Load',
+      'And',
+    ],
+  };
   const sets = [
     [beadLines, ['sort', 'copy', 'next', 'gap', 'transfer', 'core']],
     [blockLines, ['mirror', 'slope', 'tower', 'more']],
@@ -190,14 +272,26 @@ test('every language has every line; every question is a question or a request b
     const all = Object.keys(LINES.en).sort();
     for (const code of CODES) {
       assert.deepEqual(Object.keys(LINES[code]).sort(), all, code);
-      for (const key of keys) for (const line of [LINES[code][key]].flat()) assert.ok(ok(code, line), `${code}.${key}: ${line}`);
+      for (const key of keys)
+        for (const line of [LINES[code][key]].flat()) assert.ok(ok(code, line), `${code}.${key}: ${line}`);
     }
   }
   for (const code of CODES) {
-    for (const line of [blockLines[code].can('x'), machineLines[code].press(3), busLines[code].on(2), busLines[code].back(1), busLines[code].clock(4)]) {
+    for (const line of [
+      blockLines[code].can('x'),
+      machineLines[code].press(3),
+      busLines[code].on(2),
+      busLines[code].back(1),
+      busLines[code].clock(4),
+    ]) {
       assert.ok(ok(code, line), `${code}: ${line}`);
     }
-    for (const line of [toyLines[code].where('table.under', true), toyLines[code].where('red.behind', false), toyLines[code].side({ kind: 'of', side: 'left' }), toyLines[code].ordinal(3)]) {
+    for (const line of [
+      toyLines[code].where('table.under', true),
+      toyLines[code].where('red.behind', false),
+      toyLines[code].side({ kind: 'of', side: 'left' }),
+      toyLines[code].ordinal(3),
+    ]) {
       assert.ok(ok(code, line), `${code}: ${line}`);
     }
   }

@@ -12,7 +12,10 @@ import meadow from '../src/data/regions/meadow.json';
 import forest from '../src/data/regions/forest.json';
 
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 200; seed++) for (const eased of [false, true]) fn(lockerNumeral.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 200; seed++)
+      for (const eased of [false, true])
+        fn(lockerNumeral.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
 };
 
 describe('locker wall: the task', () => {
@@ -48,7 +51,8 @@ describe('locker wall: the task', () => {
 
   it('every door can be the right one', () => {
     const seen = new Set();
-    for (let seed = 0; seed < 200; seed++) seen.add(lockerNumeral.generate({ difficulty: 2, rng: createRng(seed) }).answer);
+    for (let seed = 0; seed < 200; seed++)
+      seen.add(lockerNumeral.generate({ difficulty: 2, rng: createRng(seed) }).answer);
     expect([...seen].sort()).toEqual([0, 1, 2, 3]);
     expect(doorNumbers(2, { min: 1, max: 3, doors: 3 }, createRng(1)).sort()).toEqual([1, 2, 3]);
   });
@@ -105,7 +109,11 @@ describe('locker wall: where things stand', () => {
       for (const a of spots)
         for (const b of spots) {
           if (a === b) continue;
-          const apart = a.x + a.width + 16 <= b.x || b.x + b.width + 16 <= a.x || a.y + a.height + 16 <= b.y || b.y + b.height + 16 <= a.y;
+          const apart =
+            a.x + a.width + 16 <= b.x ||
+            b.x + b.width + 16 <= a.x ||
+            a.y + a.height + 16 <= b.y ||
+            b.y + b.height + 16 <= a.y;
           expect(apart).toBe(true);
         }
     });
@@ -133,7 +141,17 @@ describe('locker wall: only where Piko can be heard', () => {
     const seen = new Set();
     const asked = new Set();
     for (let seed = 0; seed < 60; seed++) {
-      const m = generateMission({ template, regions, learner: learner(), catalog: content.catalog, skills, seed, age: 5, day: DAY, sound });
+      const m = generateMission({
+        template,
+        regions,
+        learner: learner(),
+        catalog: content.catalog,
+        skills,
+        seed,
+        age: 5,
+        day: DAY,
+        sound,
+      });
       for (const t of Object.values(m.tasks)) {
         seen.add(t.obstacle);
         asked.add(t.skill);

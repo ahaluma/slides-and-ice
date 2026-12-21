@@ -51,10 +51,12 @@ export const orderSize = {
     // Always a block of its own: the block one longer may be needed for its own step too.
     lens.push(want + 1, ...risky(want));
     const fitsNowhere = (n) => n >= 2 && !wanted.includes(n) && !wanted.includes(n - 1);
-    for (const n of params.lengths) if (lens.length < params.blocks.length && !lens.includes(n) && fitsNowhere(n)) lens.push(n);
+    for (const n of params.lengths)
+      if (lens.length < params.blocks.length && !lens.includes(n) && fitsNowhere(n)) lens.push(n);
     const blocks = rng.shuffle(lens).map((len, id) => ({ id, len }));
     const top = params.lengths.at(-1);
-    const len = Array.from({ length: top - 1 }, (_, i) => i + 2).find((n) => !lens.includes(n) && !wanted.includes(n - 1)) ?? 2;
+    const len =
+      Array.from({ length: top - 1 }, (_, i) => i + 2).find((n) => !lens.includes(n) && !wanted.includes(n - 1)) ?? 2;
     return { ...params, blocks, machine: { kind: 'minus', level: 1, rules: [rule], tester: { id: 'tester', len } } };
   },
   /** Does block `id` fit as step `step`? Exactly the length that step needs. */

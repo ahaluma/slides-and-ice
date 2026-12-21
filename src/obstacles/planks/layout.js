@@ -39,7 +39,12 @@ export const MAGIC_AT = {
 export function deckLayout(n, at = AT) {
   const pitch = (at.right - at.left) / n;
   const scale = Math.min(1, (pitch - 6) / PLANK.width);
-  return { scale, pitch, reach: { x: Math.max(pitch * 0.62, 56), y: 120 }, spots: Array.from({ length: n }, (_, i) => ({ x: at.left + pitch * (i + 0.5), y: at.deck })) };
+  return {
+    scale,
+    pitch,
+    reach: { x: Math.max(pitch * 0.62, 56), y: 120 },
+    spots: Array.from({ length: n }, (_, i) => ({ x: at.left + pitch * (i + 0.5), y: at.deck })),
+  };
 }
 
 export const BOARD_SCALE = 1.15;

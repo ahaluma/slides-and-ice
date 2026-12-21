@@ -36,7 +36,10 @@ export function signs(tester, rules) {
   let p = tester;
   for (const r of rules) {
     const next = transform(p, [r]);
-    const values = r.feature === 'color' ? COLORS.filter((c) => c !== r.to && c !== p.color) : FORMS.filter((f) => f !== r.to && f !== p.shape);
+    const values =
+      r.feature === 'color'
+        ? COLORS.filter((c) => c !== r.to && c !== p.color)
+        : FORMS.filter((f) => f !== r.to && f !== p.shape);
     const before = [p, ...values.slice(0, 2).map((v) => ({ ...p, [r.feature]: v, angle: 0 }))];
     out.push({ before, after: next, rule: r });
     p = next;
@@ -51,7 +54,11 @@ function icon(piece, cx, cy, r) {
 /** Three small stones in a little heap: two above, one below. */
 function heap(stones, cx, cy, r) {
   const d = r * 1.2;
-  const at = [[-d, -d * 0.55], [d, -d * 0.55], [0, d * 0.75]];
+  const at = [
+    [-d, -d * 0.55],
+    [d, -d * 0.55],
+    [0, d * 0.75],
+  ];
   return stones.map((st, i) => icon(st, cx + at[i][0], cy + at[i][1], r)).join('');
 }
 
@@ -68,7 +75,8 @@ export const example = (rule) => {
 };
 
 /** A small red ball, as the balls of the automats. */
-const ball = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ef3b2f" stroke="#7a1a14" stroke-width="${Math.max(1.5, r * 0.22)}"/><circle cx="${cx - r * 0.35}" cy="${cy - r * 0.35}" r="${r * 0.3}" fill="#fff" opacity=".55"/>`;
+const ball = (cx, cy, r) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ef3b2f" stroke="#7a1a14" stroke-width="${Math.max(1.5, r * 0.22)}"/><circle cx="${cx - r * 0.35}" cy="${cy - r * 0.35}" r="${r * 0.3}" fill="#fff" opacity=".55"/>`;
 
 /**
  * The picture of a counting machine: one example in balls, before above and after below, ball
@@ -84,7 +92,8 @@ function countSign(rule, X, Y, sg) {
   const ys = [Y(sg.y) - rowGap / 2, Y(sg.y) + rowGap / 2];
   const arrowX = X(sg.x) - (n * pitch + 22) / 2 + 4;
   const x0 = arrowX + 18 + r;
-  const ring = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="#f5b400" stroke-width="3.5"/>`;
+  const ring = (cx, cy) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="#f5b400" stroke-width="3.5"/>`;
   let s =
     `<path d="M${arrowX} ${ys[0] - r + 2} V${ys[1] + r - 2}" stroke="#12343b" stroke-width="4" stroke-linecap="round"/>` +
     `<path d="M${arrowX - 6} ${ys[1] + r - 8} l6 6 l6 -6" fill="none" stroke="#12343b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -93,7 +102,10 @@ function countSign(rule, X, Y, sg) {
     const x = x0 + i * pitch;
     if (i < Math.min(a, b)) s += ball(x, ys[1], r);
     else if (b > a) s += ball(x, ys[1], r) + ring(x, ys[1]);
-    else s += `<circle cx="${x}" cy="${ys[1]}" r="${r}" fill="#fff" stroke="#12343b" stroke-width="2" stroke-dasharray="4 3"/>` + ring(x, ys[1]);
+    else
+      s +=
+        `<circle cx="${x}" cy="${ys[1]}" r="${r}" fill="#fff" stroke="#12343b" stroke-width="2" stroke-dasharray="4 3"/>` +
+        ring(x, ys[1]);
   }
   return s;
 }
@@ -151,12 +163,24 @@ export function machine(params) {
     // the mouth: an opening low on the face, where a changed piece comes out
     `<rect x="${X(lay.mouth.x - 44)}" y="${Y(lay.mouth.y - 20)}" width="88" height="40" rx="16" fill="#0d1330" stroke="#c7a53a" stroke-width="4"/>`;
   // little stars
-  for (const [dx, dy, r] of [[w - 22, 20, 7], [30, lay.height - 30, 6], [w - 30, lay.height - 52, 5]])
+  for (const [dx, dy, r] of [
+    [w - 22, 20, 7],
+    [30, lay.height - 30, 6],
+    [w - 30, lay.height - 52, 5],
+  ])
     s += `<path d="M${X(lay.x) + dx} ${Y(lay.y) + dy - r * 1.6} l${r * 0.45} ${r * 1.15} l${r * 1.15} ${r * 0.45} l-${r * 1.15} ${r * 0.45} l-${r * 0.45} ${r * 1.15} l-${r * 0.45} -${r * 1.15} l-${r * 1.15} -${r * 0.45} l${r * 1.15} -${r * 0.45}Z" fill="#fff6b0"/>`;
-  if (rules.length > 1) s += `<rect x="${X(lay.x) + 6}" y="${Y(lay.y + lay.height / 2) - 4}" width="${w - 12}" height="8" rx="4" fill="${EDGE}" opacity=".7"/>`;
-  const board = (sg) => `<rect x="${X(sg.x - sg.width / 2)}" y="${Y(sg.y - sg.height / 2)}" width="${sg.width}" height="${sg.height}" rx="14" fill="#fffaf0" stroke="${EDGE}" stroke-width="5"/>`;
+  if (rules.length > 1)
+    s += `<rect x="${X(lay.x) + 6}" y="${Y(lay.y + lay.height / 2) - 4}" width="${w - 12}" height="8" rx="4" fill="${EDGE}" opacity=".7"/>`;
+  const board = (sg) =>
+    `<rect x="${X(sg.x - sg.width / 2)}" y="${Y(sg.y - sg.height / 2)}" width="${sg.width}" height="${sg.height}" rx="14" fill="#fffaf0" stroke="${EDGE}" stroke-width="5"/>`;
   if (rules.every(counts)) {
-    rules.forEach((rule, i) => (s += board(lay.parts[i].sign) + countSign(rule, X, Y, lay.parts[i].sign) + tool(rule, X(lay.parts[i].tool.x), Y(lay.parts[i].tool.y), lay.parts[i].tool.r)));
+    rules.forEach(
+      (rule, i) =>
+        (s +=
+          board(lay.parts[i].sign) +
+          countSign(rule, X, Y, lay.parts[i].sign) +
+          tool(rule, X(lay.parts[i].tool.x), Y(lay.parts[i].tool.y), lay.parts[i].tool.r)),
+    );
     return svg(w + 12, lay.bottom - f.top + 24, s);
   }
   signs(tester, rules).forEach(({ before, after, rule }, i) => {
@@ -175,7 +199,9 @@ export function machine(params) {
 }
 
 export const machineKey = (params) =>
-  params.machine.rules.every(counts) ? `magic-machine-count-${params.machine.rules.map((r) => `${r.add ?? ''}p${r.partner ?? ''}`).join('-')}` : `magic-machine-${params.machine.rules.map((r) => `${r.feature}-${r.to}`).join('-')}-${params.machine.tester.shape}-${params.machine.tester.color}`;
+  params.machine.rules.every(counts)
+    ? `magic-machine-count-${params.machine.rules.map((r) => `${r.add ?? ''}p${r.partner ?? ''}`).join('-')}`
+    : `magic-machine-${params.machine.rules.map((r) => `${r.feature}-${r.to}`).join('-')}-${params.machine.tester.shape}-${params.machine.tester.color}`;
 
 /** The test stone carries a little star, so it is not taken for a stone of the bridge. */
 export const testerKey = (t) => `magic-tester-${t.shape}-${t.color}`;
@@ -185,7 +211,8 @@ function testStone(t, sizes) {
 
 /** The little star of a test piece, on its own (for pieces the scene builds itself, like the lift's buttons). */
 export const STAR_KEY = 'magic-star';
-const STAR = (cx, cy) => `<path d="M${cx} ${cy - 16} l5 11 l11 5 l-11 5 l-5 11 l-5 -11 l-11 -5 l11 -5Z" fill="#fff6b0" stroke="#8a6a00" stroke-width="2"/>`;
+const STAR = (cx, cy) =>
+  `<path d="M${cx} ${cy - 16} l5 11 l11 5 l-11 5 l-5 11 l-5 -11 l-11 -5 l11 -5Z" fill="#fff6b0" stroke="#8a6a00" stroke-width="2"/>`;
 
 /** A piece's picture with the test star in its middle. */
 export function starred(picture) {

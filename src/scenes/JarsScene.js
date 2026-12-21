@@ -3,7 +3,17 @@ import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
 import { speakNumber } from '../core/i18n.js';
 import { createJars, pour, rescuePair, used, REST_MS } from '../obstacles/jars/logic.js';
-import { AT, BOWL, BALL, jars as jarLayout, jarSpot, bowlSpots, boardOf, jarAt, jarParts } from '../obstacles/jars/layout.js';
+import {
+  AT,
+  BOWL,
+  BALL,
+  jars as jarLayout,
+  jarSpot,
+  bowlSpots,
+  boardOf,
+  jarAt,
+  jarParts,
+} from '../obstacles/jars/layout.js';
 import { drawHangingBoard } from '../view/hanging.js';
 import { machineKey, jarPicture, bowlPicture, bowlKey } from '../view/jarsart.js';
 import { CloseUp, Z } from './CloseUp.js';
@@ -71,13 +81,28 @@ export class JarsScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, AT.jarFloor + 50, m.width + 70, 28);
-    this.add.image(m.x - 10, m.y - 60, machineKey(p.jars.length)).setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(m.x - 10, m.y - 60, machineKey(p.jars.length))
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     this.jarAt = jarLayout(p.jars.length);
     this.jars = this.jarAt.map((j) => {
       const pic = jarPicture(j.size);
-      const back = this.add.image(j.x, j.bottom, `jars-jar-${j.size}`).setOrigin(0.5, pic.bottom / pic.height).setScale(0.5).setDepth(Z.tube - 1);
-      const front = this.add.image(j.x, j.bottom, `jars-shine-${j.size}`).setOrigin(0.5, pic.bottom / pic.height).setScale(0.5).setDepth(Z.glass);
-      const lamp = this.add.image(j.x, j.top - 58, 'jars-lamp-off').setScale(0.5).setDepth(Z.slot);
+      const back = this.add
+        .image(j.x, j.bottom, `jars-jar-${j.size}`)
+        .setOrigin(0.5, pic.bottom / pic.height)
+        .setScale(0.5)
+        .setDepth(Z.tube - 1);
+      const front = this.add
+        .image(j.x, j.bottom, `jars-shine-${j.size}`)
+        .setOrigin(0.5, pic.bottom / pic.height)
+        .setScale(0.5)
+        .setDepth(Z.glass);
+      const lamp = this.add
+        .image(j.x, j.top - 58, 'jars-lamp-off')
+        .setScale(0.5)
+        .setDepth(Z.slot);
       return { ...j, back, front, lamp, balls: [] };
     });
   }
@@ -89,13 +114,27 @@ export class JarsScene extends CloseUp {
     this.bowls = p.bowls.map((data, i) => {
       const s = this.bowlAt[i];
       const pic = bowlPicture(p.bowls.length);
-      const bowl = this.add.image(s.x, s.y, bowlKey(p.bowls.length)).setOrigin(0.5, pic.bottom / pic.height).setScale(BOWL_SCALE).setDepth(Z.basket);
+      const bowl = this.add
+        .image(s.x, s.y, bowlKey(p.bowls.length))
+        .setOrigin(0.5, pic.bottom / pic.height)
+        .setScale(BOWL_SCALE)
+        .setDepth(Z.basket);
       bowl.index = i;
       bowl.amount = data.n;
       bowl.spots = data.balls;
-      bowl.balls = data.balls.map((q) => this.add.image(s.x + q.x, s.y + q.y, 'door-ball').setScale(BALL_IN_BOWL).setDepth(Z.basket + 1));
+      bowl.balls = data.balls.map((q) =>
+        this.add
+          .image(s.x + q.x, s.y + q.y, 'door-ball')
+          .setScale(BALL_IN_BOWL)
+          .setDepth(Z.basket + 1),
+      );
       // The grip is bigger than the bowl, for small fingers.
-      bowl.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Rectangle(-16, -40, bowl.width + 32, bowl.height + 50), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+      bowl.setInteractive({
+        draggable: true,
+        hitArea: new Phaser.Geom.Rectangle(-16, -40, bowl.width + 32, bowl.height + 50),
+        hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+        useHandCursor: true,
+      });
       return bowl;
     });
   }
@@ -103,12 +142,24 @@ export class JarsScene extends CloseUp {
   /** The balls of a bowl go where the bowl is, as big as the bowl is now. */
   follow(bowl) {
     const k = bowl.scale / BOWL_SCALE;
-    bowl.balls.forEach((ball, i) => ball.setPosition(bowl.x + bowl.spots[i].x * k, bowl.y + bowl.spots[i].y * k).setScale(BALL_IN_BOWL * k));
+    bowl.balls.forEach((ball, i) =>
+      ball.setPosition(bowl.x + bowl.spots[i].x * k, bowl.y + bowl.spots[i].y * k).setScale(BALL_IN_BOWL * k),
+    );
   }
 
   /** A tween of a bowl that takes its balls along. */
   moveBowl(bowl, to, more = {}) {
-    return new Promise((resolve) => this.tweens.add({ targets: bowl, ...to, duration: 320, ease: 'Quad.easeOut', ...more, onUpdate: () => this.follow(bowl), onComplete: () => (this.follow(bowl), resolve()) }));
+    return new Promise((resolve) =>
+      this.tweens.add({
+        targets: bowl,
+        ...to,
+        duration: 320,
+        ease: 'Quad.easeOut',
+        ...more,
+        onUpdate: () => this.follow(bowl),
+        onComplete: () => (this.follow(bowl), resolve()),
+      }),
+    );
   }
 
   // ---------- the question shows itself ----------
@@ -129,12 +180,23 @@ export class JarsScene extends CloseUp {
     this.arrowAtBowls();
   }
 
-
   arrowAtBowls() {
     // Down onto the middle of the machine, where the balls are poured, never over one of the bowls on
     // the shelf or over one jar: either would look like the answer (rule 26).
-    this.arrow = this.add.image(AT.machine.x + AT.machine.width / 2, AT.machine.y - 6, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.machine.x + AT.machine.width / 2, AT.machine.y - 6, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -190,7 +252,12 @@ export class JarsScene extends CloseUp {
     const over = {
       name: 'bowl over the jar',
       limit: 3000,
-      run: () => this.moveBowl(bowl, { x: jar.x - 30, y: jar.top - 30, scale: BOWL_SCALE, angle: 18 }, { duration: 360, ease: 'Quad.easeInOut' }),
+      run: () =>
+        this.moveBowl(
+          bowl,
+          { x: jar.x - 30, y: jar.top - 30, scale: BOWL_SCALE, angle: 18 },
+          { duration: 360, ease: 'Quad.easeInOut' },
+        ),
     };
     if (answer.fits) {
       if (answer.open) this.result = this.round.solve();
@@ -241,7 +308,15 @@ export class JarsScene extends CloseUp {
             this.tweens.chain({
               targets: ball,
               tweens: [
-                { x: jar.x, y: jar.top - 14, scale: BALL_IN_JAR, delay: 80 + k * 170, duration: 220, ease: 'Quad.easeOut', onStart: () => sfx.pop() },
+                {
+                  x: jar.x,
+                  y: jar.top - 14,
+                  scale: BALL_IN_JAR,
+                  delay: 80 + k * 170,
+                  duration: 220,
+                  ease: 'Quad.easeOut',
+                  onStart: () => sfx.pop(),
+                },
                 { x: to.x, y: to.y, duration: 260, ease: 'Quad.easeIn' },
               ],
               onComplete: () => k === balls.length - 1 && resolve(),
@@ -353,7 +428,9 @@ export class JarsScene extends CloseUp {
    */
   touchBalls(glide) {
     if (this.round.active?.traps?.at(-1)?.id !== 'longer-row') return [];
-    return this.bowls.filter((bowl) => !used(this.state, bowl.index)).flatMap((bowl) => bowl.balls.map((ball) => glide(ball.x + 4, ball.y + 10, 260)));
+    return this.bowls
+      .filter((bowl) => !used(this.state, bowl.index))
+      .flatMap((bowl) => bowl.balls.map((ball) => glide(ball.x + 4, ball.y + 10, 260)));
   }
 
   /** Level 2: Piko counts the balls of every bowl aloud, a ring on each ball with every number. The child pours. */
@@ -404,14 +481,23 @@ export class JarsScene extends CloseUp {
           const moves = open.flatMap((bowl, r) =>
             bowl.balls.map((ball, i) => {
               const k = bowl.scale / BOWL_SCALE;
-              const to = back ? { x: bowl.x + bowl.spots[i].x * k, y: bowl.y + bowl.spots[i].y * k, scale: BALL_IN_BOWL * k } : { x: ROWS.x + i * (BALL.jar + 2), y: ROWS.y + r * ROWS.step, scale: BALL_IN_JAR };
+              const to = back
+                ? { x: bowl.x + bowl.spots[i].x * k, y: bowl.y + bowl.spots[i].y * k, scale: BALL_IN_BOWL * k }
+                : { x: ROWS.x + i * (BALL.jar + 2), y: ROWS.y + r * ROWS.step, scale: BALL_IN_JAR };
               return { ball, to, delay: i * 40 };
             }),
           );
           if (!moves.length) return resolve();
           moves.forEach(({ ball, to, delay }, n) => {
             ball.setDepth(Z.sign);
-            this.tweens.add({ targets: ball, ...to, delay, duration: 420, ease: 'Quad.easeInOut', onComplete: () => (back && ball.setDepth(Z.basket + 1), n === moves.length - 1 && resolve()) });
+            this.tweens.add({
+              targets: ball,
+              ...to,
+              delay,
+              duration: 420,
+              ease: 'Quad.easeInOut',
+              onComplete: () => (back && ball.setDepth(Z.basket + 1), n === moves.length - 1 && resolve()),
+            });
           });
           sfx.pop();
         }),
@@ -424,7 +510,15 @@ export class JarsScene extends CloseUp {
       this.wait(2600),
       line(true),
       () => {
-        this.blink = this.tweens.add({ targets: bowl, scale: { from: BOWL_SCALE, to: 0.58 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => this.follow(bowl) });
+        this.blink = this.tweens.add({
+          targets: bowl,
+          scale: { from: BOWL_SCALE, to: 0.58 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+          onUpdate: () => this.follow(bowl),
+        });
         this.pointAt(jar.x, jar.top - 20);
       },
     ];
@@ -450,14 +544,22 @@ export class JarsScene extends CloseUp {
     if (what === 'right') return pair && this.onScreen(middle(this.bowlAt[pair.bowl]));
     if (what === 'rightJar') return pair && this.onScreen(inJar(this.jarAt[pair.jar]));
     // High over that jar, at the top of the machine, and to the side: its part of the machine still catches.
-    if (what === 'overRightJar') return pair && this.onScreen({ x: (jarParts(this.jars.length)[pair.jar].left * 3 + this.jarAt[pair.jar].x) / 4, y: AT.machine.y - 40 });
+    if (what === 'overRightJar')
+      return (
+        pair &&
+        this.onScreen({
+          x: (jarParts(this.jars.length)[pair.jar].left * 3 + this.jarAt[pair.jar].x) / 4,
+          y: AT.machine.y - 40,
+        })
+      );
     if (what === 'wrong') {
       const i = this.bowls.findIndex((b) => !used(this.state, b.index) && b.index !== pair?.bowl);
       return i >= 0 ? this.onScreen(middle(this.bowlAt[i])) : null;
     }
     if (what.startsWith('bowl')) return this.onScreen(middle(this.bowlAt[Number(what.slice(4))]));
     if (what.startsWith('jar')) return this.onScreen(inJar(this.jarAt[Number(what.slice(3))]));
-    if (what === 'machine') return this.onScreen({ x: AT.machine.x + AT.machine.width / 2, y: AT.machine.y + AT.machine.height / 2 });
+    if (what === 'machine')
+      return this.onScreen({ x: AT.machine.x + AT.machine.width / 2, y: AT.machine.y + AT.machine.height / 2 });
     if (what === 'back') return this.onScreen(this.back);
     return this.onScreen(AT[what]);
   }

@@ -2,15 +2,32 @@ import { describe, it, expect } from 'vitest';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
 import { createBalls, wanted, whole, turn, better, pikoChooses, rescueChooses } from '../src/obstacles/balls/logic.js';
-import { AT, BALL, SMALL_BALL, MACHINE, placeLayout, machineLayout, globeSpots } from '../src/obstacles/balls/layout.js';
+import {
+  AT,
+  BALL,
+  SMALL_BALL,
+  MACHINE,
+  placeLayout,
+  machineLayout,
+  globeSpots,
+} from '../src/obstacles/balls/layout.js';
 import { ballsTextures, ballKey, ringKey } from '../src/view/ballsart.js';
 
 const type = content.catalog.taskType('chance');
 const tasks = function* () {
-  for (let level = 1; level <= 3; level++) for (let seed = 0; seed < 300; seed++) yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
+  for (let level = 1; level <= 3; level++)
+    for (let seed = 0; seed < 300; seed++)
+      yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
 };
 // Two machines for red (0): the left one mostly red, the right one mostly blue.
-const params = { gaps: [0, 0], machines: [{ 0: 5, 1: 1 }, { 0: 1, 1: 5 }], colors: [1, 2] };
+const params = {
+  gaps: [0, 0],
+  machines: [
+    { 0: 5, 1: 1 },
+    { 0: 1, 1: 5 },
+  ],
+  colors: [1, 2],
+};
 
 describe('the ball bridge: turning machines', () => {
   it('the better machine is no mistake, even when its ball has the wrong colour', () => {
@@ -23,7 +40,14 @@ describe('the ball bridge: turning machines', () => {
   });
 
   it('a ball of a colour that a place further on wants goes back into its machine, not into the tray', () => {
-    const b = createBalls({ gaps: [0, 1], machines: [{ 0: 5, 1: 1 }, { 0: 1, 1: 5 }], colors: [1, 2] });
+    const b = createBalls({
+      gaps: [0, 1],
+      machines: [
+        { 0: 5, 1: 1 },
+        { 0: 1, 1: 5 },
+      ],
+      colors: [1, 2],
+    });
     const r = turn(b, 0, { random: () => 0.99 }); // blue, wanted by the second place
     expect(r).toEqual({ color: 1, fits: false, mistake: false, whole: false, back: true });
     expect(b.machines[0]).toEqual({ 0: 5, 1: 1 });
@@ -38,7 +62,10 @@ describe('the ball bridge: turning machines', () => {
         for (let i = 0; i < 400 && !whole(b); i++) {
           const live = b.machines.map((_, j) => j).filter((j) => Object.values(b.machines[j]).some((n) => n > 0));
           const need = wanted(b);
-          expect(b.machines.some((m) => (m[need] ?? 0) > 0), `level ${level} seed ${seed}: colour ${need} is still there`).toBe(true);
+          expect(
+            b.machines.some((m) => (m[need] ?? 0) > 0),
+            `level ${level} seed ${seed}: colour ${need} is still there`,
+          ).toBe(true);
           turn(b, live[Math.floor(rng.next() * live.length)], { random: () => rng.next() });
         }
         expect(whole(b), `level ${level} seed ${seed} run ${k}`).toBe(true);
@@ -87,7 +114,8 @@ describe('the ball bridge: turning machines', () => {
     for (const { level, seed, params: p } of tasks()) {
       const b = createBalls(p);
       const rng = createRng(seed + 1000);
-      for (let i = 0; i < 80 && !whole(b); i++) expect(turn(b, rescueChooses(b), { random: () => rng.next() }), `level ${level} seed ${seed}`).not.toBe(null);
+      for (let i = 0; i < 80 && !whole(b); i++)
+        expect(turn(b, rescueChooses(b), { random: () => rng.next() }), `level ${level} seed ${seed}`).not.toBe(null);
       expect(whole(b), `level ${level} seed ${seed}`).toBe(true);
       expect(b.mistakes).toBe(0);
     }

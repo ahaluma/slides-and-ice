@@ -7,11 +7,26 @@
 // Choosing a bead: tap it, or drag it to the empty place, which pulls it in from a generous distance. Sorting:
 // drag the bead to a box, or tap the box.
 import { createStage, INK, px, choose } from '../practice/kit.js';
-import { level, secure, record, planRun, sortTask, copyTask, nextTask, longTask, gapTask, transferTask, patternBreaks, coreTask, coreBreaks } from './plan.js';
+import {
+  level,
+  secure,
+  record,
+  planRun,
+  sortTask,
+  copyTask,
+  nextTask,
+  longTask,
+  gapTask,
+  transferTask,
+  patternBreaks,
+  coreTask,
+  coreBreaks,
+} from './plan.js';
 import { LINES } from './lines.js';
 import { SOURCE } from '../core/languages.js';
 
-const BEAD = 76, STEP = 100;
+const BEAD = 76,
+  STEP = 100;
 const FILL = { red: '#E5534B', blue: '#3D7FD9', yellow: '#F2C230', green: '#3FA34D' };
 const SHAPE_FILL = '#8E5CC4';
 const SHAPE = {
@@ -26,7 +41,8 @@ export const beadSvg = (kind, size = BEAD) => {
     : `<circle cx="50" cy="50" r="44" fill="${FILL[kind]}" stroke="${INK}" stroke-width="5"/><ellipse cx="34" cy="32" rx="12" ry="8" fill="rgba(255,255,255,.45)"/>`;
   return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" style="overflow:visible">${body}<circle cx="50" cy="50" r="7" fill="${INK}" opacity=".55"/></svg>`;
 };
-const holeSvg = (kind) => `<svg width="90" height="90" viewBox="0 0 100 100" aria-hidden="true"><g fill="${INK}">${SHAPE[kind]}</g></svg>`;
+const holeSvg = (kind) =>
+  `<svg width="90" height="90" viewBox="0 0 100 100" aria-hidden="true"><g fill="${INK}">${SHAPE[kind]}</g></svg>`;
 
 const STYLE = `
 .bd-stage .bead{width:${BEAD}px;height:${BEAD}px;z-index:4;transition:left .6s ease,top .6s ease,transform .4s ease,opacity .5s}
@@ -37,9 +53,38 @@ const STYLE = `
 .bd-stage .fall{transform:translateY(260px) rotate(40deg);opacity:0}
 `;
 
-export async function playBeads({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null }) {
+export async function playBeads({
+  root,
+  lang = SOURCE,
+  mute = false,
+  fast = false,
+  progress = {},
+  random = Math.random,
+  tasks = null,
+  onAnswer,
+  silentRight = false,
+  hints = false,
+  signal = null,
+}) {
   const L = LINES[lang] ?? LINES[SOURCE];
-  const k = createStage({ root, cls: 'bd-stage', style: STYLE, wall: '#3A3355', floor: '#EAC98F', lines: L, mute, fast, progress, lang, levels: { level, secure, record, planRun }, tasks, onAnswer, silentRight, hints, signal });
+  const k = createStage({
+    root,
+    cls: 'bd-stage',
+    style: STYLE,
+    wall: '#3A3355',
+    floor: '#EAC98F',
+    lines: L,
+    mute,
+    fast,
+    progress,
+    lang,
+    levels: { level, secure, record, planRun },
+    tasks,
+    onAnswer,
+    silentRight,
+    hints,
+    signal,
+  });
   const { add, say, sleep, ring, laserOn, laserAt, wait, result, yesMark, answered, quick } = k;
   const ask1 = (key) => choose(L[key], random);
 
@@ -47,14 +92,24 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
   const left = (n) => Math.round(640 - (n * STEP) / 2 + (STEP - BEAD) / 2);
   const at = (n, i, y) => [left(n) + i * STEP, y];
   const wire = (n, y) => add('abs wire', left(n) - 30, y + BEAD / 2 - 3, '', `width:${(n - 1) * STEP + BEAD + 60}px`);
-  const bead = (kind, x, y, size = BEAD) => add('abs bead', x, y, beadSvg(kind, size), `width:${size}px;height:${size}px`);
-  const drawChain = (list, y, n = list.length) => { wire(n, y); return list.map((b, i) => bead(b, ...at(n, i, y))); };
+  const bead = (kind, x, y, size = BEAD) =>
+    add('abs bead', x, y, beadSvg(kind, size), `width:${size}px;height:${size}px`);
+  const drawChain = (list, y, n = list.length) => {
+    wire(n, y);
+    return list.map((b, i) => bead(b, ...at(n, i, y)));
+  };
   const slot = (x, y) => add('abs slot', x, y);
   const boxOf = (x, y, w = BEAD, h = BEAD) => ({ x, y, w, h });
   // The beads to choose from, on the table, far apart.
   const choices = (list, y = 560) => {
-    const gap = 230, x0 = Math.round(640 - ((list.length - 1) * gap) / 2 - BEAD / 2);
-    return list.map((b, i) => { const el = bead(b, x0 + i * gap, y); el.dataset.pick = String(i); el.dataset.home = `${x0 + i * gap},${y}`; return el; });
+    const gap = 230,
+      x0 = Math.round(640 - ((list.length - 1) * gap) / 2 - BEAD / 2);
+    return list.map((b, i) => {
+      const el = bead(b, x0 + i * gap, y);
+      el.dataset.pick = String(i);
+      el.dataset.home = `${x0 + i * gap},${y}`;
+      return el;
+    });
   };
   const home = (el) => px(el, ...el.dataset.home.split(',').map(Number));
   // The end of a question: the green tick when the answer is quick to confirm, then the result.
@@ -70,7 +125,11 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
     async sort() {
       const task = k.fresh('sort', (s) => sortTask(s, random));
       k.open();
-      const n = task.kinds.length, bw = 210, gap = n === 3 ? 90 : 200, x0 = Math.round(640 - (n * bw + (n - 1) * gap) / 2), by = 480;
+      const n = task.kinds.length,
+        bw = 210,
+        gap = n === 3 ? 90 : 200,
+        x0 = Math.round(640 - (n * bw + (n - 1) * gap) / 2),
+        by = 480;
       const boxes = task.kinds.map((kind, i) => {
         const x = x0 + i * (bw + gap);
         const inner = task.by === 'shape' ? holeSvg(kind) : '';
@@ -84,7 +143,11 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
         const b = bead(kind, 640 - BEAD / 2, 290);
         b.dataset.pick = '0';
         b.dataset.home = `${640 - BEAD / 2},290`;
-        if (j === 0) { ring(boxOf(640 - BEAD / 2, 290)); await say(ask1('sort')); ring(); }
+        if (j === 0) {
+          ring(boxOf(640 - BEAD / 2, 290));
+          await say(ask1('sort'));
+          ring();
+        }
         const a = await wait('pick', { targets: boxes });
         delete b.dataset.pick;
         const into = (i, slot) => px(b, boxes[i].x + 20 + (slot % 4) * 44, boxes[i].y + 30 + Math.floor(slot / 4) * 30);
@@ -136,17 +199,22 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
       const wrong = () => task.model.map((m, i) => (built[i].dataset.kind === m ? -1 : i)).filter((i) => i >= 0);
       // At the gate, the hint: the beads that do not match fall off, the bead above each place lights up, and the
       // child threads those places again.
-      await k.again(wrong(), (v) => v.length === 0, async () => {
-        for (const i of wrong()) {
-          built[i].classList.add('wobble');
-          await sleep(700);
-          built[i].remove();
-          slots[i].style.opacity = 1;
-          model[i].classList.add('glow');
-          await sleep(700);
-          model[i].classList.remove('glow');
-        }
-      }, null);
+      await k.again(
+        wrong(),
+        (v) => v.length === 0,
+        async () => {
+          for (const i of wrong()) {
+            built[i].classList.add('wobble');
+            await sleep(700);
+            built[i].remove();
+            slots[i].style.opacity = 1;
+            model[i].classList.add('glow');
+            await sleep(700);
+            model[i].classList.remove('glow');
+          }
+        },
+        null,
+      );
       if (k.hinted) {
         for (const i of wrong()) {
           const a = await wait('pick', { targets: [wireBox] });
@@ -172,16 +240,27 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
       await close('copy', fits, L.copyResult);
     },
 
-    next: () => nextLike('next', k.fresh('next', (s) => nextTask(s, random))),
-    long: () => nextLike('long', k.fresh('long', (s) => longTask(s, random))),
+    next: () =>
+      nextLike(
+        'next',
+        k.fresh('next', (s) => nextTask(s, random)),
+      ),
+    long: () =>
+      nextLike(
+        'long',
+        k.fresh('long', (s) => longTask(s, random)),
+      ),
 
     // What is missing: one empty place in the chain.
     async gap() {
       const task = k.fresh('gap', (s) => gapTask(s, random));
       k.open();
-      const n = task.full.length, y = 330;
+      const n = task.full.length,
+        y = 330;
       wire(n, y);
-      task.full.forEach((b, i) => { if (i !== task.at) bead(b, ...at(n, i, y)); });
+      task.full.forEach((b, i) => {
+        if (i !== task.at) bead(b, ...at(n, i, y));
+      });
       const [sx, sy] = at(n, task.at, y);
       slot(sx, sy);
       const place = boxOf(sx, sy);
@@ -208,7 +287,8 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
       ring(wireBox);
       await say(ask1('transfer'));
       ring();
-      const kinds = [], built = [];
+      const kinds = [],
+        built = [];
       for (let i = 0; i < n; i++) {
         const a = await wait('pick', { targets: [wireBox] });
         kinds.push(task.palette[Number(a.pick)]);
@@ -219,17 +299,22 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
       await sleep(500);
       // At the gate, the hint: the shapes where the pattern breaks fall off, the colour above each place lights
       // up, and the child lays those places again.
-      await k.again(patternBreaks(task.model, kinds), (v) => v.length === 0, async () => {
-        for (const i of patternBreaks(task.model, kinds)) {
-          built[i].classList.add('wobble');
-          await sleep(700);
-          built[i].remove();
-          slots[i].style.opacity = 1;
-          model[i].classList.add('glow');
-          await sleep(700);
-          model[i].classList.remove('glow');
-        }
-      }, null);
+      await k.again(
+        patternBreaks(task.model, kinds),
+        (v) => v.length === 0,
+        async () => {
+          for (const i of patternBreaks(task.model, kinds)) {
+            built[i].classList.add('wobble');
+            await sleep(700);
+            built[i].remove();
+            slots[i].style.opacity = 1;
+            model[i].classList.add('glow');
+            await sleep(700);
+            model[i].classList.remove('glow');
+          }
+        },
+        null,
+      );
       if (k.hinted) {
         for (const i of patternBreaks(task.model, kinds)) {
           const a = await wait('pick', { targets: [wireBox] });
@@ -245,9 +330,21 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
       if (!fits) {
         // The shapes that fit: each colour keeps the shape the child gave it first, unless another colour has
         // it already; then it gets a shape still free.
-        const map = new Map(), used = new Set();
-        task.model.forEach((m, i) => { if (!map.has(m) && !used.has(kinds[i])) { map.set(m, kinds[i]); used.add(kinds[i]); } });
-        task.model.forEach((m) => { if (!map.has(m)) { const s = task.palette.find((p) => !used.has(p)); map.set(m, s); used.add(s); } });
+        const map = new Map(),
+          used = new Set();
+        task.model.forEach((m, i) => {
+          if (!map.has(m) && !used.has(kinds[i])) {
+            map.set(m, kinds[i]);
+            used.add(kinds[i]);
+          }
+        });
+        task.model.forEach((m) => {
+          if (!map.has(m)) {
+            const s = task.palette.find((p) => !used.has(p));
+            map.set(m, s);
+            used.add(s);
+          }
+        });
         for (let i = 0; i < n; i++) {
           if (kinds[i] === map.get(task.model[i])) continue;
           built[i].classList.add('glow', 'wobble');
@@ -267,11 +364,13 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
     async core() {
       const task = k.fresh('core', (s) => coreTask(s, random));
       k.open();
-      const n = task.shown.length, y = 290;
+      const n = task.shown.length,
+        y = 290;
       drawChain(task.shown, y);
       const small = 46;
       const cardW = (c) => c.length * (small + 6) + 26;
-      const gap = 60, total = task.cards.reduce((s, c) => s + cardW(c), 0) + gap * 2;
+      const gap = 60,
+        total = task.cards.reduce((s, c) => s + cardW(c), 0) + gap * 2;
       let x = Math.round(640 - total / 2);
       const cards = task.cards.map((c, i) => {
         const el = add('abs seg', x, 540, c.map((b) => beadSvg(b, small)).join(''), `width:${cardW(c)}px;height:90px`);
@@ -286,7 +385,9 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
       ring();
       const a = await wait('pick', { targets: [chainBox] });
       const lay = async (card) => {
-        const marks = task.shown.map((_, i) => bead(card[i % card.length], at(n, i, y)[0] + (BEAD - small) / 2, y + BEAD + 24, small));
+        const marks = task.shown.map((_, i) =>
+          bead(card[i % card.length], at(n, i, y)[0] + (BEAD - small) / 2, y + BEAD + 24, small),
+        );
         await sleep(700);
         const bad = coreBreaks(task.shown, card);
         for (const i of bad) marks[i].classList.add('glow', 'wobble');
@@ -332,7 +433,8 @@ export async function playBeads({ root, lang = SOURCE, mute = false, fast = fals
   async function nextLike(skill, task) {
     k.open();
     const more = task.unit.length - (task.shown.length % task.unit.length);
-    const n = task.shown.length + more, y = 330;
+    const n = task.shown.length + more,
+      y = 330;
     wire(n, y);
     task.shown.forEach((b, i) => bead(b, ...at(n, i, y)));
     const [sx, sy] = at(n, task.shown.length, y);

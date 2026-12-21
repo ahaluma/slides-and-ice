@@ -73,7 +73,12 @@ export function panSpots(count) {
 export function ballSpots(count) {
   const rows = [];
   for (let left = count; left > 0; left -= 5) rows.push(Math.min(5, left));
-  return rows.flatMap((n, row) => Array.from({ length: n }, (_, k) => ({ dx: (k - (n - 1) / 2) * (2 * BALL + 2), dy: AT.hang - BALL - 2 - row * (2 * BALL - 2) })));
+  return rows.flatMap((n, row) =>
+    Array.from({ length: n }, (_, k) => ({
+      dx: (k - (n - 1) / 2) * (2 * BALL + 2),
+      dy: AT.hang - BALL - 2 - row * (2 * BALL - 2),
+    })),
+  );
 }
 
 /**
@@ -81,5 +86,7 @@ export function ballSpots(count) {
  * of the balance catches, from high over the pan down to the ground.
  */
 export function overPan(x, y) {
-  return x > AT.shelf.x + AT.shelf.width / 2 + 10 && x < AT.pivot.x - 10 && y > AT.pivot.y - 190 && y < STAGE.ground + 10;
+  return (
+    x > AT.shelf.x + AT.shelf.width / 2 + 10 && x < AT.pivot.x - 10 && y > AT.pivot.y - 190 && y < STAGE.ground + 10
+  );
 }

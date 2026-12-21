@@ -21,7 +21,9 @@ import * as split from './split.js';
 
 export const VIEWS = ['say', 'apply', 'check', 'predict'];
 
-const SCENES = Object.fromEntries([sort, numeralSet, matchSets, double, patternError, split].map((m) => [m.scenes[0].skill, m.scenes]));
+const SCENES = Object.fromEntries(
+  [sort, numeralSet, matchSets, double, patternError, split].map((m) => [m.scenes[0].skill, m.scenes]),
+);
 
 /** The scenes of a block: its everyday scenes, or its sheet as the one view `say`. */
 export function scenesOf(skill) {

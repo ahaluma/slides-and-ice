@@ -35,7 +35,8 @@ export const PACE = {
 };
 
 // The rate the speech engine gets for a character's own rate in an age group.
-export const speakingRate = (own, group) => Math.max(MIN_RATE, Math.round(own * (PACE[group] ?? PACE.middle).rate * SPEECH_SPEED * 100) / 100);
+export const speakingRate = (own, group) =>
+  Math.max(MIN_RATE, Math.round(own * (PACE[group] ?? PACE.middle).rate * SPEECH_SPEED * 100) / 100);
 
 // The device's voices in a language ('en'), regional ones first in the order the browser prefers.
 function inLanguage(voices, code, preferred = []) {
@@ -78,7 +79,9 @@ export function choosePlayerVoice(voices, sex, code = 'en', preferred = []) {
   const pattern = VOICE_NAMES[sex];
   if (!pattern) return null;
   const name = (v) => `${v.name ?? ''} ${v.voiceURI ?? ''}`;
-  const fits = inLanguage(voices, code, preferred).filter((v) => pattern.test(name(v)) && !(sex === 'boy' && VOICE_NAMES.girl.test(name(v))));
+  const fits = inLanguage(voices, code, preferred).filter(
+    (v) => pattern.test(name(v)) && !(sex === 'boy' && VOICE_NAMES.girl.test(name(v))),
+  );
   return fits.find((v) => v.localService) ?? fits[0] ?? null;
 }
 
@@ -91,4 +94,5 @@ export function playerVoice(figure, sex, ownVoice = false) {
 }
 
 // Guests keep their distance in pitch from the child's voice too, so the two never sound alike.
-export const soundsUnlikeChild = (figure, sex) => !PLAYER_PITCH[sex] || far(voiceOf(figure).pitch, PLAYER_PITCH[sex], PITCH_GAP);
+export const soundsUnlikeChild = (figure, sex) =>
+  !PLAYER_PITCH[sex] || far(voiceOf(figure).pitch, PLAYER_PITCH[sex], PITCH_GAP);

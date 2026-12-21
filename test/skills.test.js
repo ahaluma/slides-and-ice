@@ -41,10 +41,22 @@ describe('skill tree', () => {
   });
 
   it('finds a second root, a loop and an unknown skill', () => {
-    expect(checkTree({ ...skills, extra: { maxLevel: 3, nameKey: 'x', needs: {} } })).toContain('extra does not hang under sort');
-    expect(checkTree({ ...skills, a: { maxLevel: 3, nameKey: 'x', needs: { b: 2 } }, b: { maxLevel: 3, nameKey: 'x', needs: { a: 2 } } })).toEqual(['a does not hang under sort', 'b does not hang under sort']);
-    expect(checkTree({ ...skills, a: { maxLevel: 3, nameKey: 'x', needs: { nope: 2 } } })).toContain('a needs unknown skill nope');
-    expect(checkTree({ ...skills, a: { maxLevel: 3, nameKey: 'x', needs: { sort: 4 } } })).toContain('a needs sort at level 4: only 2 or 3');
+    expect(checkTree({ ...skills, extra: { maxLevel: 3, nameKey: 'x', needs: {} } })).toContain(
+      'extra does not hang under sort',
+    );
+    expect(
+      checkTree({
+        ...skills,
+        a: { maxLevel: 3, nameKey: 'x', needs: { b: 2 } },
+        b: { maxLevel: 3, nameKey: 'x', needs: { a: 2 } },
+      }),
+    ).toEqual(['a does not hang under sort', 'b does not hang under sort']);
+    expect(checkTree({ ...skills, a: { maxLevel: 3, nameKey: 'x', needs: { nope: 2 } } })).toContain(
+      'a needs unknown skill nope',
+    );
+    expect(checkTree({ ...skills, a: { maxLevel: 3, nameKey: 'x', needs: { sort: 4 } } })).toContain(
+      'a needs sort at level 4: only 2 or 3',
+    );
   });
 
   it('a new child has only the root open (and the magic machine, which comes only with an obstacle)', () => {
@@ -55,11 +67,17 @@ describe('skill tree', () => {
     const branch = ['one-to-one', 'order-size', 'pattern', 'shapes', 'subitize'];
     expect(openSkills(skills, learnerWith({ sort: 2 })).sort()).toEqual(['sort', 'transform', ...branch].sort());
     const l = learnerWith();
-    for (let i = 0; i < 2; i++) recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0 }, new Date(2026, 0, 10, 9 + i));
+    for (let i = 0; i < 2; i++)
+      recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0 }, new Date(2026, 0, 10, 9 + i));
     expect(isSkillOpen(skills, l, 'shapes')).toBe(false);
     // A task with a mistake, and one made easier, do not count.
     recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 1, maxHelp: 0 }, new Date(2026, 0, 10, 12));
-    recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, eased: true }, new Date(2026, 0, 10, 13));
+    recordTask(
+      l,
+      skills,
+      { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, eased: true },
+      new Date(2026, 0, 10, 13),
+    );
     expect(isSkillOpen(skills, l, 'shapes')).toBe(false);
     recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0 }, new Date(2026, 0, 10, 14));
     expect(l.skills.sort.level).toBe(1); // moving up still takes two days

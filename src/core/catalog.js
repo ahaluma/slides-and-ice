@@ -51,7 +51,12 @@ export function createCatalog({ obstacles, taskTypes, playthings = {} }) {
      * The same catalog without the obstacles that need sound, for a device that cannot speak.
      * A skill whose only obstacles need sound then has no task type and is not asked.
      */
-    quiet: () => createCatalog({ obstacles: Object.fromEntries(Object.entries(obstacles).filter(([, o]) => !o.sound)), taskTypes, playthings }),
+    quiet: () =>
+      createCatalog({
+        obstacles: Object.fromEntries(Object.entries(obstacles).filter(([, o]) => !o.sound)),
+        taskTypes,
+        playthings,
+      }),
   };
 }
 
@@ -66,7 +71,9 @@ export function checkCatalog(catalog, skills) {
     for (const s of type.skills ?? []) if (!skills[s]) problems.push(`task type ${type.id}: unknown skill ${s}`);
     if (!type.obstacles?.length) problems.push(`task type ${type.id} names no obstacle`);
     if (typeof type.generate !== 'function') problems.push(`task type ${type.id} cannot generate a task`);
-    for (const id of Object.keys(type.fromLevel ?? {})) if (!type.obstacles?.includes(id)) problems.push(`task type ${type.id}: fromLevel names ${id}, which it is not played on`);
+    for (const id of Object.keys(type.fromLevel ?? {}))
+      if (!type.obstacles?.includes(id))
+        problems.push(`task type ${type.id}: fromLevel names ${id}, which it is not played on`);
   }
   for (const [id, o] of Object.entries(catalog.obstacles)) {
     if (!['node', 'bridge'].includes(o.at)) problems.push(`obstacle ${id}: at must be node or bridge`);

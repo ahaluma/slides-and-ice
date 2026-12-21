@@ -1,11 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/random.js';
 import { changeFive } from '../src/tasks/five-frame/logic.js';
-import { createChange, putIn, takeOut, press, amount, trayPlaces, piecesFor, REST_MS } from '../src/obstacles/change/logic.js';
+import {
+  createChange,
+  putIn,
+  takeOut,
+  press,
+  amount,
+  trayPlaces,
+  piecesFor,
+  REST_MS,
+} from '../src/obstacles/change/logic.js';
 import { AT, BALL, ROD, GRAB, TRAY, cells, shelfSpots, catches } from '../src/obstacles/change/layout.js';
 
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 200; seed++) for (const eased of [false, true]) fn(changeFive.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 200; seed++)
+      for (const eased of [false, true])
+        fn(changeFive.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
 };
 
 describe('change automat: the task', () => {
@@ -79,7 +91,8 @@ describe('change automat: the obstacle', () => {
 describe('change automat: where things stand', () => {
   it('a rod in the frame lies on the five cells of its row', () => {
     const rows = cells();
-    for (const row of rows) for (let k = 0; k < 5; k++) expect(row[k].x).toBeCloseTo(row[2].x + (k - 2) * BALL.step * TRAY);
+    for (const row of rows)
+      for (let k = 0; k < 5; k++) expect(row[k].x).toBeCloseTo(row[2].x + (k - 2) * BALL.step * TRAY);
     const t = AT.tray;
     for (const row of rows) {
       expect(row[0].x - BALL.r * TRAY).toBeGreaterThan(t.x);

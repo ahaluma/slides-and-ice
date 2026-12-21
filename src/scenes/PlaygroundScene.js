@@ -56,8 +56,15 @@ export class PlaygroundScene extends Phaser.Scene {
     this.leaving = false;
     this.layer = null; // everything of the screen that shows now
     this.drawRoom();
-    this.child = paint.child(this, SPOT.child.x, SPOT.child.y, { scale: FIGURE, shirt: shirtColor(app.guest ? null : app.profile?.avatar) }).setDepth(5);
-    this.friend = paint.friend(this, SPOT.friend.x, SPOT.friend.y - 54 * FRIEND, { scale: FRIEND, animal: app.friend().animal }).setDepth(5);
+    this.child = paint
+      .child(this, SPOT.child.x, SPOT.child.y, {
+        scale: FIGURE,
+        shirt: shirtColor(app.guest ? null : app.profile?.avatar),
+      })
+      .setDepth(5);
+    this.friend = paint
+      .friend(this, SPOT.friend.x, SPOT.friend.y - 54 * FRIEND, { scale: FRIEND, animal: app.friend().animal })
+      .setDepth(5);
     this.friend.scaleX = -Math.abs(this.friend.scaleX); // it looks at the table
     this.back = this.add.image(BACK.x, BACK.y, 'door-back').setScale(BACK.scale).setDepth(50);
     tapButton(this, this.back, () => this.goBack());
@@ -73,7 +80,10 @@ export class PlaygroundScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setZoom(Math.min(this.scale.width / STAGE.width, this.scale.height / STAGE.height, 1.3));
     cam.centerOn(STAGE.width / 2, STAGE.height / 2);
-    const at = (p) => [STAGE.width / 2 + (p.x - this.scale.width / 2) / cam.zoom, STAGE.height / 2 + (p.y - this.scale.height / 2) / cam.zoom];
+    const at = (p) => [
+      STAGE.width / 2 + (p.x - this.scale.width / 2) / cam.zoom,
+      STAGE.height / 2 + (p.y - this.scale.height / 2) / cam.zoom,
+    ];
     this.back?.setPosition(...at(BACK)).setScale(BACK.scale / cam.zoom);
   }
 
@@ -143,14 +153,35 @@ export class PlaygroundScene extends Phaser.Scene {
     this.clearScreen();
     this.screen = 'games';
     this.setPlayers(null);
-    this.button(450, 376, 340, 400, () => this.memoryIcon(), () => this.showWho('memory'), { glow: this.memory.last?.game === 'memory' }).setName('game-memory');
-    this.button(830, 376, 340, 400, () => this.pairsIcon(), () => this.showWho('pairs'), { glow: this.memory.last?.game === 'pairs' }).setName('game-pairs');
+    this.button(
+      450,
+      376,
+      340,
+      400,
+      () => this.memoryIcon(),
+      () => this.showWho('memory'),
+      { glow: this.memory.last?.game === 'memory' },
+    ).setName('game-memory');
+    this.button(
+      830,
+      376,
+      340,
+      400,
+      () => this.pairsIcon(),
+      () => this.showWho('pairs'),
+      { glow: this.memory.last?.game === 'pairs' },
+    ).setName('game-pairs');
   }
 
   /** The picture of memory: four cards, two face down and two the same, face up. */
   memoryIcon() {
     const parts = [];
-    const cards = [[-70, -80, null], [70, -80, { shape: 'star', color: '#ffeb3b' }], [-70, 80, { shape: 'star', color: '#ffeb3b' }], [70, 80, null]];
+    const cards = [
+      [-70, -80, null],
+      [70, -80, { shape: 'star', color: '#ffeb3b' }],
+      [-70, 80, { shape: 'star', color: '#ffeb3b' }],
+      [70, 80, null],
+    ];
     for (const [x, y, face] of cards) parts.push(...this.cardPicture(x, y, 112, 136, face));
     return parts;
   }
@@ -158,7 +189,10 @@ export class PlaygroundScene extends Phaser.Scene {
   /** The picture of "find the pair": two round cards, the same red heart on both. */
   pairsIcon() {
     const g = this.add.graphics();
-    for (const [x, y] of [[-70, -64], [64, 76]]) {
+    for (const [x, y] of [
+      [-70, -64],
+      [64, 76],
+    ]) {
       g.fillStyle(0x000000, 0.15);
       g.fillCircle(x + 3, y + 6, 92);
       g.fillStyle(0xffffff, 1);
@@ -167,7 +201,15 @@ export class PlaygroundScene extends Phaser.Scene {
       g.strokeCircle(x, y, 92);
     }
     const put = (face, x, y, s) => Object.assign(drawFace(this, face, s), { x, y });
-    return [g, put({ shape: 'heart', color: '#c62828' }, -100, -80, 64), put({ shape: 'triangle', color: '#1f3a9e' }, -40, -28, 54), put({ digit: 3, color: '#26c6da' }, -40, -112, 54), put({ shape: 'heart', color: '#c62828' }, 94, 60, 64), put({ shape: 'circle', color: '#ffeb3b' }, 34, 100, 54), put({ digit: 7, color: '#1f3a9e' }, 40, 34, 50)];
+    return [
+      g,
+      put({ shape: 'heart', color: '#c62828' }, -100, -80, 64),
+      put({ shape: 'triangle', color: '#1f3a9e' }, -40, -28, 54),
+      put({ digit: 3, color: '#26c6da' }, -40, -112, 54),
+      put({ shape: 'heart', color: '#c62828' }, 94, 60, 64),
+      put({ shape: 'circle', color: '#ffeb3b' }, 34, 100, 54),
+      put({ digit: 7, color: '#1f3a9e' }, 40, 34, 50),
+    ];
   }
 
   /** A card as a picture: face down (blue with a ring) or face up. */
@@ -210,7 +252,15 @@ export class PlaygroundScene extends Phaser.Scene {
       this.layer.add(faces);
       for (const level of [1, 2, 3]) {
         const glow = last && last.together === row.together && last.level === level;
-        this.button(480 + level * 150, row.y, 130, 130, () => drawStars(this, level, 38), () => this.start(game, level, row.together), { glow }).setName(`level-${row.together ? 'friend' : 'alone'}-${level}`);
+        this.button(
+          480 + level * 150,
+          row.y,
+          130,
+          130,
+          () => drawStars(this, level, 38),
+          () => this.start(game, level, row.together),
+          { glow },
+        ).setName(`level-${row.together ? 'friend' : 'alone'}-${level}`);
       }
     }
   }
@@ -265,7 +315,11 @@ export class PlaygroundScene extends Phaser.Scene {
     this.turnOf = 'child';
     const area = { x: 236, y: 108, width: 808, height: 536 };
     const gap = 14;
-    const w = Math.min((area.width - gap * (deal.cols - 1)) / deal.cols, ((area.height - gap * (deal.rows - 1)) / deal.rows) * 0.87, 170);
+    const w = Math.min(
+      (area.width - gap * (deal.cols - 1)) / deal.cols,
+      ((area.height - gap * (deal.rows - 1)) / deal.rows) * 0.87,
+      170,
+    );
     const h = w / 0.87;
     const left = area.x + (area.width - (deal.cols * w + (deal.cols - 1) * gap)) / 2 + w / 2;
     const top = area.y + (area.height - (deal.rows * h + (deal.rows - 1) * gap)) / 2 + h / 2;
@@ -334,7 +388,10 @@ export class PlaygroundScene extends Phaser.Scene {
       const pair = [...this.mem.found].filter((k) => !this.cards[k].taken);
       for (const k of pair) this.seen.delete(k);
       sfx.chime();
-      await this.takeCards(pair.map((k) => this.cards[k]), this.turnOf);
+      await this.takeCards(
+        pair.map((k) => this.cards[k]),
+        this.turnOf,
+      );
       if (token !== this.token) return;
       if (this.mem.done) return this.endGame();
       // A pair: the same player goes again.
@@ -413,7 +470,10 @@ export class PlaygroundScene extends Phaser.Scene {
       const disc = this.add.container(x, y, [g]).setName(`disc-${side}`);
       disc.pictures = card.map((p) => {
         const size = R * (card.length <= 3 ? 0.6 : card.length <= 5 ? 0.5 : 0.42) * p.size;
-        const f = drawFace(this, p.symbol, size).setPosition(p.x * R, p.y * R).setAngle(p.angle).setName(`pic-${side}-${p.symbol.id}`);
+        const f = drawFace(this, p.symbol, size)
+          .setPosition(p.x * R, p.y * R)
+          .setAngle(p.angle)
+          .setName(`pic-${side}-${p.symbol.id}`);
         f.symbol = p.symbol;
         f.setSize(size, size);
         f.setInteractive({ useHandCursor: true });
@@ -427,7 +487,10 @@ export class PlaygroundScene extends Phaser.Scene {
     this.discs[1].setScale(0.3).setAlpha(0);
     this.tweens.add({ targets: this.discs[1], scale: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
     this.busy = false;
-    if (this.together) this.friendClock = this.time.delayedCall(spotDelay(this.level, this.strength, this.rng), () => this.friendSpots());
+    if (this.together)
+      this.friendClock = this.time.delayedCall(spotDelay(this.level, this.strength, this.rng), () =>
+        this.friendSpots(),
+      );
   }
 
   /** The child tapped a picture: the pair, or a shake and a short rest. */
@@ -438,7 +501,14 @@ export class PlaygroundScene extends Phaser.Scene {
       sfx.boing();
       this.resting = true;
       const x = f.x;
-      this.tweens.add({ targets: f, x: x + 10, duration: 60, yoyo: true, repeat: 3, onComplete: () => ((f.x = x), (this.resting = false)) });
+      this.tweens.add({
+        targets: f,
+        x: x + 10,
+        duration: 60,
+        yoyo: true,
+        repeat: 3,
+        onComplete: () => ((f.x = x), (this.resting = false)),
+      });
       return;
     }
     this.won('child');
@@ -475,7 +545,9 @@ export class PlaygroundScene extends Phaser.Scene {
     if (token !== this.token) return;
     if (this.deal.round >= this.deal.rounds) return this.endGame();
     // The right card slides to the left, as it is; a new one comes on the right.
-    await new Promise((resolve) => this.tweens.add({ targets: right, x: LEFT_DISC, duration: 350, ease: 'Sine.easeInOut', onComplete: resolve }));
+    await new Promise((resolve) =>
+      this.tweens.add({ targets: right, x: LEFT_DISC, duration: 350, ease: 'Sine.easeInOut', onComplete: resolve }),
+    );
     if (token !== this.token) return;
     right.destroy();
     this.deal = nextPairs(this.deal, this.rng);
@@ -557,9 +629,20 @@ export class PlaygroundScene extends Phaser.Scene {
   confetti() {
     const colours = [0xf0566a, 0xffcf33, 0x4aa8f0, 0xff9ad5, 0x58d26a];
     for (let k = 0; k < 40; k++) {
-      const dot = this.add.rectangle(this.rng.range(200, 1080), -20, 14, 20, colours[k % colours.length]).setDepth(44).setAngle(this.rng.range(0, 180));
+      const dot = this.add
+        .rectangle(this.rng.range(200, 1080), -20, 14, 20, colours[k % colours.length])
+        .setDepth(44)
+        .setAngle(this.rng.range(0, 180));
       this.layer.add(dot);
-      this.tweens.add({ targets: dot, y: this.rng.range(500, 700), angle: dot.angle + 360, duration: this.rng.range(1200, 2200), delay: this.rng.range(0, 500), ease: 'Quad.easeIn', onComplete: () => dot.destroy() });
+      this.tweens.add({
+        targets: dot,
+        y: this.rng.range(500, 700),
+        angle: dot.angle + 360,
+        duration: this.rng.range(1200, 2200),
+        delay: this.rng.range(0, 500),
+        ease: 'Quad.easeIn',
+        onComplete: () => dot.destroy(),
+      });
     }
   }
 
@@ -570,7 +653,14 @@ export class PlaygroundScene extends Phaser.Scene {
   }
 
   hop(figure, times = 1) {
-    this.tweens.add({ targets: figure.body, y: figure.body.y - 40, duration: 170, yoyo: true, repeat: times - 1, ease: 'Quad.easeOut' });
+    this.tweens.add({
+      targets: figure.body,
+      y: figure.body.y - 40,
+      duration: 170,
+      yoyo: true,
+      repeat: times - 1,
+      ease: 'Quad.easeOut',
+    });
   }
 
   // ---------- for the browser tests ----------
@@ -592,6 +682,9 @@ export class PlaygroundScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const box = this.game.canvas.getBoundingClientRect();
     const k = box.width / this.scale.width;
-    return { x: box.left + (thing.x - cam.worldView.x) * cam.zoom * k, y: box.top + (thing.y - cam.worldView.y) * cam.zoom * k };
+    return {
+      x: box.left + (thing.x - cam.worldView.x) * cam.zoom * k,
+      y: box.top + (thing.y - cam.worldView.y) * cam.zoom * k,
+    };
   }
 }

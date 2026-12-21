@@ -56,7 +56,10 @@ export function record(state, skill, fits) {
 // back now and then (random() < REPEAT_SECURE).
 export const unlocked = (state, step) => (step.after ?? []).every((k) => secure(state, k));
 export function planRun(state, random = Math.random) {
-  return STEPS.filter((s) => unlocked(state, s) && (!s.skills.length || !s.skills.every((k) => secure(state, k)) || random() < REPEAT_SECURE)).map((s) => s.id);
+  return STEPS.filter(
+    (s) =>
+      unlocked(state, s) && (!s.skills.length || !s.skills.every((k) => secure(state, k)) || random() < REPEAT_SECURE),
+  ).map((s) => s.id);
 }
 
 // Whether the run goes on after this many answers that did not fit.
@@ -90,11 +93,17 @@ export function shapeLevel(state) {
 // The shape of each of n cookies for one run: 'round' or one of SHAPES, in mixed places.
 export function shapesFor(state, n, random = Math.random) {
   const [, odd, kinds] = SHAPE_LEVELS[shapeLevel(state)];
-  const shuffle = (list) => list.map((x) => [random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  const shuffle = (list) =>
+    list
+      .map((x) => [random(), x])
+      .sort((a, b) => a[0] - b[0])
+      .map(([, x]) => x);
   const pool = shuffle(SHAPES).slice(0, kinds);
   const places = shuffle([...Array(n).keys()]).slice(0, Math.min(odd(n), n));
   const out = Array(n).fill('round');
-  places.forEach((p, i) => { out[p] = pool[i % pool.length]; });
+  places.forEach((p, i) => {
+    out[p] = pool[i % pool.length];
+  });
   return out;
 }
 
@@ -102,7 +111,8 @@ export function shapesFor(state, n, random = Math.random) {
 // only the picture and the word change. One kind for the whole run, picked anew each run. Only cookies come in
 // other shapes (shapesFor); fruit keeps its own shape.
 export const THINGS = ['cookie', 'apple', 'strawberry', 'grape'];
-export const thingFor = (random = Math.random) => THINGS[Math.min(THINGS.length - 1, Math.floor(random() * THINGS.length))];
+export const thingFor = (random = Math.random) =>
+  THINGS[Math.min(THINGS.length - 1, Math.floor(random() * THINGS.length))];
 
 // Right answers. In the first runs a right answer is checked on the stage as before (counted, paired) and the
 // result is said; once the skill is secure only a green tick and the result. From the third run on a right
@@ -115,7 +125,11 @@ export const finishRun = (state) => ({ ...state, runs: runsDone(state) + 1 });
 
 // How many cookies a run has. Small numbers, growing with the levels, and never the same amount every time:
 // even and odd runs take turns, so sharing out leaves one over in one run and comes out even in the next.
-export const AMOUNTS = [[3, 5], [4, 6], [6, 8]];
+export const AMOUNTS = [
+  [3, 5],
+  [4, 6],
+  [6, 8],
+];
 export const MAX_COOKIES = AMOUNTS.at(-1)[1];
 export function amountLevel(state) {
   if (!FIRST_LEVEL.every((k) => secure(state, k))) return 0;
@@ -145,8 +159,10 @@ export const PACE = { samples: 10, enough: 5, cap: { tap: 8000, answer: 20000 } 
 export const COUNT_WAIT = { fixed: 2500, min: 2500, max: 6000, factor: 1.5 };
 export const NUDGE = { factor: 2, min: 4000 };
 export function notePace(state, kind, ms) {
-  const was = state?.pace?.[kind] ?? { ms: 0, n: 0 }, x = Math.min(Math.max(0, ms), PACE.cap[kind]);
-  const n = was.n + 1, mean = was.ms + (x - was.ms) / Math.min(n, PACE.samples);
+  const was = state?.pace?.[kind] ?? { ms: 0, n: 0 },
+    x = Math.min(Math.max(0, ms), PACE.cap[kind]);
+  const n = was.n + 1,
+    mean = was.ms + (x - was.ms) / Math.min(n, PACE.samples);
   return { ...state, pace: { ...state?.pace, [kind]: { ms: Math.round(mean), n } } };
 }
 const known = (state, kind) => (state?.pace?.[kind]?.n ?? 0) >= PACE.enough;

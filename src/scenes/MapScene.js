@@ -5,7 +5,17 @@ import { Round } from '../core/round.js';
 import { createRng } from '../core/random.js';
 import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
-import { placeOf, wayPoints, routePoints, lengthOf, pointAt, riverOf, frameOf, viewOf, clearance } from '../core/maplayout.js';
+import {
+  placeOf,
+  wayPoints,
+  routePoints,
+  lengthOf,
+  pointAt,
+  riverOf,
+  frameOf,
+  viewOf,
+  clearance,
+} from '../core/maplayout.js';
 import * as paint from '../view/paint.js';
 import { shirtColor } from '../view/face.js';
 import { makeTextures, FINE } from '../view/svg.js';
@@ -49,8 +59,6 @@ const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near
 const SKY = { light: 1e6, every: 1000 };
 const BLINK = { times: 3, duration: 200, glow: 1, swell: 1.16 }; // how the shop lights up at the start: three quick, strong blinks
 
-
-
 /**
  * The map: the whole round at a glance. It shows the ways, the villages with their doors (lamp
  * red: closed, green: open), the bridges (broken or whole) and the ice-cream shop at the end of
@@ -73,7 +81,10 @@ export class MapScene extends Phaser.Scene {
   create() {
     app.startRound();
     this.mission = app.newMission(this.seed);
-    this.round = new Round(this.mission, { onResult: (result) => app.recordResult(result), taskType: (id) => app.catalog.taskType(id) });
+    this.round = new Round(this.mission, {
+      onResult: (result) => app.recordResult(result),
+      taskType: (id) => app.catalog.taskType(id),
+    });
     this.byId = Object.fromEntries(this.mission.nodes.map((n) => [n.id, n]));
     this.markers = {}; // task id -> the thing on the map that shows open or closed
     this.signs = []; // the hand that shows the way
@@ -111,7 +122,13 @@ export class MapScene extends Phaser.Scene {
     const flat = this.add.graphics().setDepth(GROUND + 1);
     for (let i = 0; i < 9; i++) {
       flat.fillStyle(i % 2 ? 0xc6ec98 : 0x5fb552, i % 2 ? 0.4 : 0.22);
-      flat.fillEllipse(rng.range(frame.x, frame.x + frame.width), rng.range(frame.y, frame.y + frame.height), rng.range(420, 700), rng.range(180, 300), 40);
+      flat.fillEllipse(
+        rng.range(frame.x, frame.x + frame.width),
+        rng.range(frame.y, frame.y + frame.height),
+        rng.range(420, 700),
+        rng.range(180, 300),
+        40,
+      );
     }
     // The animal corners: each a quiet area of its own ground outside the way (core/corners.js).
     this.corners = cornersOf(m, app.friend().animal);
@@ -129,17 +146,45 @@ export class MapScene extends Phaser.Scene {
       // On a bridge the sand stops at the banks.
       const r = riverOf(m, e);
       const gap = r.width / 2 + 34;
-      paint.road(flat, points.filter((p) => Math.hypot(p.x - r.x, p.y - r.y) > gap && Math.hypot(p.x - points[0].x, p.y - points[0].y) < Math.hypot(r.x - points[0].x, r.y - points[0].y)));
-      paint.road(flat, points.filter((p) => Math.hypot(p.x - r.x, p.y - r.y) > gap && Math.hypot(p.x - points[0].x, p.y - points[0].y) > Math.hypot(r.x - points[0].x, r.y - points[0].y)));
+      paint.road(
+        flat,
+        points.filter(
+          (p) =>
+            Math.hypot(p.x - r.x, p.y - r.y) > gap &&
+            Math.hypot(p.x - points[0].x, p.y - points[0].y) < Math.hypot(r.x - points[0].x, r.y - points[0].y),
+        ),
+      );
+      paint.road(
+        flat,
+        points.filter(
+          (p) =>
+            Math.hypot(p.x - r.x, p.y - r.y) > gap &&
+            Math.hypot(p.x - points[0].x, p.y - points[0].y) > Math.hypot(r.x - points[0].x, r.y - points[0].y),
+        ),
+      );
     });
-    for (const n of m.nodes) if (['start', 'crossing', 'junction'].includes(n.type)) paint.plaza(flat, n.x * 170, n.y * 170);
+    for (const n of m.nodes)
+      if (['start', 'crossing', 'junction'].includes(n.type)) paint.plaza(flat, n.x * 170, n.y * 170);
 
     this.scatter(frame, rng, flat);
-    paint.bake(this, flat, { x: frame.x - MARGIN_X, y: frame.y - MARGIN_Y, width: frame.width + 2 * MARGIN_X, height: frame.height + 2 * MARGIN_Y }, 'map-ground');
+    paint.bake(
+      this,
+      flat,
+      {
+        x: frame.x - MARGIN_X,
+        y: frame.y - MARGIN_Y,
+        width: frame.width + 2 * MARGIN_X,
+        height: frame.height + 2 * MARGIN_Y,
+      },
+      'map-ground',
+    );
 
     for (const e of bridges) {
       const r = riverOf(m, e);
-      const marker = paint.bridge(this, r.x, r.y, { length: r.width + 96 }).setRotation(r.angle).setDepth(r.y - 40);
+      const marker = paint
+        .bridge(this, r.x, r.y, { length: r.width + 96 })
+        .setRotation(r.angle)
+        .setDepth(r.y - 40);
       this.markers[e.obstacle.taskId] = { open: (v) => marker.setWhole(v) };
       const far = placeOf(this.byId[e.to]);
       this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 52, e.id.length));
@@ -151,7 +196,10 @@ export class MapScene extends Phaser.Scene {
       if (n.type === 'village') {
         const marker = this.stand(paint.village(this, p.x, p.y - 6, { look: look++ }));
         // The door opens when all automats of the village are solved.
-        for (const o of n.obstacles) this.markers[o.taskId] = { open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))) };
+        for (const o of n.obstacles)
+          this.markers[o.taskId] = {
+            open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))),
+          };
       } else if (n.type === 'playground') this.stand(paint.playground(this, p.x, p.y - 6));
       else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
@@ -163,9 +211,22 @@ export class MapScene extends Phaser.Scene {
    * animals answer a tap with one hop and their voice (see `tapAnimal`), and nothing else.
    */
   drawCorners() {
-    const put = (picture, x, y, scale = 1, flip = false) => this.stand(this.add.image(x, y, sceneryKey(picture)).setOrigin(0.5, 1).setScale(HALF * scale).setFlipX(flip));
-    for (const c of this.corners) for (const [picture, dx, dy, scale] of CORNERS[c.kind].things) put(picture, c.x + dx, c.y + dy, scale);
-    this.animals = animalsOf(this.corners).map((a) => ({ ...a, image: put(a.picture, a.x, a.y, a.scale, a.flip), restUntil: 0, hops: 0 }));
+    const put = (picture, x, y, scale = 1, flip = false) =>
+      this.stand(
+        this.add
+          .image(x, y, sceneryKey(picture))
+          .setOrigin(0.5, 1)
+          .setScale(HALF * scale)
+          .setFlipX(flip),
+      );
+    for (const c of this.corners)
+      for (const [picture, dx, dy, scale] of CORNERS[c.kind].things) put(picture, c.x + dx, c.y + dy, scale);
+    this.animals = animalsOf(this.corners).map((a) => ({
+      ...a,
+      image: put(a.picture, a.x, a.y, a.scale, a.flip),
+      restUntil: 0,
+      hops: 0,
+    }));
   }
 
   /** The animal a tap at x, y means: the nearest one whose picture the tap is on or close to. */
@@ -173,7 +234,8 @@ export class MapScene extends Phaser.Scene {
     let best = null;
     for (const a of this.animals) {
       const d = Math.hypot(a.x - x, a.y - (SCENERY[a.picture].height * a.scale) / 2 - y);
-      if (d < Math.max(ANIMAL.tap, (SCENERY[a.picture].height * a.scale) / 2 + 20) && (!best || d < best.d)) best = { d, animal: a };
+      if (d < Math.max(ANIMAL.tap, (SCENERY[a.picture].height * a.scale) / 2 + 20) && (!best || d < best.d))
+        best = { d, animal: a };
     }
     return best?.animal ?? null;
   }
@@ -187,7 +249,14 @@ export class MapScene extends Phaser.Scene {
     a.restUntil = this.time.now + ANIMAL.rest;
     a.hops += 1; // for the play tests
     sfx.voice(a.voice);
-    this.tweens.add({ targets: a.image, y: a.y - ANIMAL.hop, duration: 190, yoyo: true, ease: 'Quad.easeOut', onComplete: () => a.image.setY(a.y) });
+    this.tweens.add({
+      targets: a.image,
+      y: a.y - ANIMAL.hop,
+      duration: 190,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => a.image.setY(a.y),
+    });
   }
 
   /**
@@ -205,13 +274,19 @@ export class MapScene extends Phaser.Scene {
     g.fillRect(-far, -200, 2 * far, height + 200 - 14);
     // The rainbow's bow: its middle lies far below the hills, so the feet are never seen.
     const scale = rainbow.radius / 300;
-    this.rainbow = this.add.image(at.x + rainbow.x, at.y + rainbow.top + (SCENERY.rainbow.height - 20) * scale, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale(HALF * scale).setDepth(HORIZON.z.rainbow);
+    this.rainbow = this.add
+      .image(at.x + rainbow.x, at.y + rainbow.top + (SCENERY.rainbow.height - 20) * scale, sceneryKey('rainbow'))
+      .setOrigin(0.5, 1)
+      .setScale(HALF * scale)
+      .setDepth(HORIZON.z.rainbow);
     const hills = this.add.graphics().setPosition(at.x, at.y).setDepth(HORIZON.z.hills);
     // Far hills, pale and bluish; then the last hills of the meadow, in the meadow's own green.
     hills.fillStyle(0xc6e9cc, 1);
-    for (let x = -far; x < far; x += 330) hills.fillEllipse(x + ((x / 330) % 2 ? 40 : 0), height + 6, 520, 64 + (Math.abs(x / 330) % 3) * 12, 40);
+    for (let x = -far; x < far; x += 330)
+      hills.fillEllipse(x + ((x / 330) % 2 ? 40 : 0), height + 6, 520, 64 + (Math.abs(x / 330) % 3) * 12, 40);
     hills.fillStyle(0xb4e283, 1);
-    for (let x = -far + 120; x < far; x += 410) hills.fillEllipse(x, height + 6, 640, 44 + (Math.abs(Math.round(x / 410)) % 2) * 10, 40);
+    for (let x = -far + 120; x < far; x += 410)
+      hills.fillEllipse(x, height + 6, 640, 44 + (Math.abs(Math.round(x / 410)) % 2) * 10, 40);
     hills.fillRect(-far, height - 4, 2 * far, 40);
     this.horizonCam = this.cameras.add(0, 0, this.scale.width, height);
     this.horizonCam.inputEnabled = false;
@@ -232,7 +307,10 @@ export class MapScene extends Phaser.Scene {
     const at = { x: p.x + 70, y: p.y - 10 };
     this.shopAt = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE * 0.5 };
     // A soft light behind the shop, seen only while it blinks at the start.
-    this.shopGlow = this.add.ellipse(this.shopAt.x, this.shopAt.y, 260, 230, 0xfff6c2).setAlpha(0).setDepth(at.y - 1);
+    this.shopGlow = this.add
+      .ellipse(this.shopAt.x, this.shopAt.y, 260, 230, 0xfff6c2)
+      .setAlpha(0)
+      .setDepth(at.y - 1);
     this.shop = this.stand(this.add.image(at.x, at.y, ICE.map).setOrigin(0.5, 1).setScale(SHOP_SCALE));
   }
 
@@ -247,8 +325,23 @@ export class MapScene extends Phaser.Scene {
       run: () =>
         new Promise((resolve) => {
           const one = BLINK.duration;
-          this.tweens.add({ targets: this.shopGlow, alpha: BLINK.glow, duration: one, yoyo: true, repeat: BLINK.times - 1, ease: 'Sine.easeInOut' });
-          this.tweens.add({ targets: this.shop, scale: SHOP_SCALE * BLINK.swell, duration: one, yoyo: true, repeat: BLINK.times - 1, ease: 'Sine.easeInOut', onComplete: () => (this.shop.setScale(SHOP_SCALE), resolve()) });
+          this.tweens.add({
+            targets: this.shopGlow,
+            alpha: BLINK.glow,
+            duration: one,
+            yoyo: true,
+            repeat: BLINK.times - 1,
+            ease: 'Sine.easeInOut',
+          });
+          this.tweens.add({
+            targets: this.shop,
+            scale: SHOP_SCALE * BLINK.swell,
+            duration: one,
+            yoyo: true,
+            repeat: BLINK.times - 1,
+            ease: 'Sine.easeInOut',
+            onComplete: () => (this.shop.setScale(SHOP_SCALE), resolve()),
+          });
         }),
     };
   }
@@ -261,10 +354,16 @@ export class MapScene extends Phaser.Scene {
   /** Trees, bushes and flowers, where they are in nobody's way. */
   scatter(frame, rng, flat) {
     const m = this.mission;
-    const free = (p, room) => clearance(m, p, this.ways) > room && m.nodes.every((n) => Math.hypot(n.x * 170 - p.x, n.y * 170 - 40 - p.y) > room + 110);
+    const free = (p, room) =>
+      clearance(m, p, this.ways) > room &&
+      m.nodes.every((n) => Math.hypot(n.x * 170 - p.x, n.y * 170 - 40 - p.y) > room + 110);
     // Nothing is sprinkled into an animal corner: it stays quiet.
-    const quiet = (p) => this.corners.some((c) => ((p.x - c.x) / (CORNER.rx * 1.12)) ** 2 + ((p.y - c.y) / (CORNER.ry * 1.25)) ** 2 < 1);
-    const spot = () => ({ x: rng.range(frame.x - MARGIN_X + 20, frame.x + frame.width + MARGIN_X - 20), y: rng.range(frame.y - MARGIN_Y + 20, frame.y + frame.height + MARGIN_Y - 20) });
+    const quiet = (p) =>
+      this.corners.some((c) => ((p.x - c.x) / (CORNER.rx * 1.12)) ** 2 + ((p.y - c.y) / (CORNER.ry * 1.25)) ** 2 < 1);
+    const spot = () => ({
+      x: rng.range(frame.x - MARGIN_X + 20, frame.x + frame.width + MARGIN_X - 20),
+      y: rng.range(frame.y - MARGIN_Y + 20, frame.y + frame.height + MARGIN_Y - 20),
+    });
     const count = Math.round((frame.width * frame.height) / 64000);
     for (let i = 0; i < count; i++) {
       const p = spot();
@@ -318,8 +417,16 @@ export class MapScene extends Phaser.Scene {
     const { at, height, z } = HORIZON;
     // The evening light: the whole map is multiplied with a warm colour (white changes nothing),
     // and the horizon with it.
-    this.evening = this.add.rectangle(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000, 0xffffff).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(SKY.light);
-    this.eveningSky = this.add.rectangle(at.x - 4000, at.y - 200, 8000, height + 400, 0xffffff).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(z.light);
+    this.evening = this.add
+      .rectangle(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000, 0xffffff)
+      .setOrigin(0)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setDepth(SKY.light);
+    this.eveningSky = this.add
+      .rectangle(at.x - 4000, at.y - 200, 8000, height + 400, 0xffffff)
+      .setOrigin(0)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setDepth(z.light);
     // In the horizon's sky: in front of the rainbow, behind the hills.
     this.sun = this.add.graphics().setDepth(z.sun);
     this.skyAt = -Infinity;
@@ -344,7 +451,12 @@ export class MapScene extends Phaser.Scene {
     g.lineStyle(6, sun.sun, 0.9);
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
-      g.lineBetween(Math.cos(a) * (sun.r + 8), Math.sin(a) * (sun.r + 8), Math.cos(a) * (sun.r + 17), Math.sin(a) * (sun.r + 17));
+      g.lineBetween(
+        Math.cos(a) * (sun.r + 8),
+        Math.sin(a) * (sun.r + 8),
+        Math.cos(a) * (sun.r + 17),
+        Math.sin(a) * (sun.r + 17),
+      );
     }
     g.fillStyle(sun.sun, 1);
     g.fillCircle(0, 0, sun.r);
@@ -360,7 +472,10 @@ export class MapScene extends Phaser.Scene {
     if (!this.sun || !this.sunSpot || !this.horizonCam) return;
     const { at, sun } = HORIZON;
     const up = (SUN.low - this.sunSpot.y) / (SUN.low - SUN.high); // 0 at rising and setting, 1 at noon
-    this.sun.setPosition(at.x + (this.sunSpot.x - this.scale.width / 2) / this.horizonCam.zoom, at.y + sun.low - (sun.low - sun.high) * up);
+    this.sun.setPosition(
+      at.x + (this.sunSpot.x - this.scale.width / 2) / this.horizonCam.zoom,
+      at.y + sun.low - (sun.low - sun.high) * up,
+    );
   }
 
   update(time) {
@@ -394,7 +509,11 @@ export class MapScene extends Phaser.Scene {
 
   /** The hand shows the next place on a way that does not need the task the child left. */
   pointAround(taskId) {
-    const path = this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved, avoidTask: taskId, open: this.round.openWays() });
+    const path = this.round.graph.findPath(this.round.at, this.mission.goal, {
+      solved: this.round.solved,
+      avoidTask: taskId,
+      open: this.round.openWays(),
+    });
     if (!path?.[1]) return;
     const p = placeOf(this.byId[path[1]]);
     const h = paint.hand(this, p.x, p.y - 70).setDepth(9000);
@@ -432,7 +551,14 @@ export class MapScene extends Phaser.Scene {
           // The shop blinks while the camera waits there.
           this.blinkShop().run();
           this.time.delayedCall(BLINK.times * BLINK.duration * 2 + 300, () => {
-            cam.pan(this.child.x, this.child.y, 2200, 'Sine.easeInOut', true, (c, progress) => progress === 1 && follow());
+            cam.pan(
+              this.child.x,
+              this.child.y,
+              2200,
+              'Sine.easeInOut',
+              true,
+              (c, progress) => progress === 1 && follow(),
+            );
           });
         }),
     };
@@ -463,7 +589,10 @@ export class MapScene extends Phaser.Scene {
     if (!route) return;
     sfx.tap();
     this.clearSigns();
-    director.play([this.walk(this.fromHere(routePoints(this.mission, route.path), route.path), WALK), () => this.arrived()]);
+    director.play([
+      this.walk(this.fromHere(routePoints(this.mission, route.path), route.path), WALK),
+      () => this.arrived(),
+    ]);
   }
 
   arrived() {
@@ -555,8 +684,17 @@ export class MapScene extends Phaser.Scene {
   /** The way on from a bridge: its points from the far end of the bridge to the next place. */
   pastBridge(edge, from, to) {
     const points = routePoints(this.mission, [from, to]);
-    const river = riverOf(this.mission, this.mission.edges.find((e) => e.id === edge));
-    const middle = points.reduce((best, q, k) => (Math.hypot(q.x - river.x, q.y - river.y) < Math.hypot(points[best].x - river.x, points[best].y - river.y) ? k : best), 0);
+    const river = riverOf(
+      this.mission,
+      this.mission.edges.find((e) => e.id === edge),
+    );
+    const middle = points.reduce(
+      (best, q, k) =>
+        Math.hypot(q.x - river.x, q.y - river.y) < Math.hypot(points[best].x - river.x, points[best].y - river.y)
+          ? k
+          : best,
+      0,
+    );
     const far = points.slice(middle);
     // The bridge itself reaches a little over each bank.
     const end = Math.min(river.width / 2 + 48, lengthOf(far) * 0.5);
@@ -574,7 +712,10 @@ export class MapScene extends Phaser.Scene {
     const d = Math.min(PAST, lengthOf(points) * 0.45);
     const p = pointAt(points, d);
     const q = pointAt(points, Math.max(0, d - FOLLOW));
-    this.trail = [{ x: q.x, y: q.y }, { x: p.x, y: p.y }];
+    this.trail = [
+      { x: q.x, y: q.y },
+      { x: p.x, y: p.y },
+    ];
     this.moveTo(this.piko, { x: q.x, y: q.y + 6 }, 1);
     this.moveTo(this.child, p);
   }
@@ -584,7 +725,11 @@ export class MapScene extends Phaser.Scene {
     const here = { x: this.child.x, y: this.child.y };
     if (!points.length) return [here, placeOf(this.byId[path.at(-1)])];
     let k = 0;
-    for (let i = 1; i < Math.min(points.length, 80); i++) if (Math.hypot(points[i].x - here.x, points[i].y - here.y) < Math.hypot(points[k].x - here.x, points[k].y - here.y)) k = i;
+    for (let i = 1; i < Math.min(points.length, 80); i++)
+      if (
+        Math.hypot(points[i].x - here.x, points[i].y - here.y) < Math.hypot(points[k].x - here.x, points[k].y - here.y)
+      )
+        k = i;
     const near = Math.hypot(points[k].x - here.x, points[k].y - here.y) < 30;
     return [here, ...points.slice(near ? k + 1 : 0)];
   }
@@ -594,7 +739,11 @@ export class MapScene extends Phaser.Scene {
     const path = this.round.runHome();
     if (!path) return;
     const points = this.fromHere(routePoints(this.mission, path), path);
-    director.play([this.wait(300), this.walk(points.slice(0, Math.max(2, points.length - 12)), RUN, true), () => this.atHome()]);
+    director.play([
+      this.wait(300),
+      this.walk(points.slice(0, Math.max(2, points.length - 12)), RUN, true),
+      () => this.atHome(),
+    ]);
   }
 
   /** At the shop: the round is counted, and both go in for their ice cream. */
@@ -627,11 +776,19 @@ export class MapScene extends Phaser.Scene {
   // ---------- steps for the director ----------
 
   wait(ms) {
-    return { name: `wait ${ms}`, run: () => new Promise((resolve) => this.time.delayedCall(ms, resolve)), limit: ms * 3 + 5000 };
+    return {
+      name: `wait ${ms}`,
+      run: () => new Promise((resolve) => this.time.delayedCall(ms, resolve)),
+      limit: ms * 3 + 5000,
+    };
   }
 
   say(key) {
-    return { name: `say ${key.key ?? key}`, run: () => new Promise((resolve) => speak(key, { onEnd: resolve })), limit: 15000 };
+    return {
+      name: `say ${key.key ?? key}`,
+      run: () => new Promise((resolve) => speak(key, { onEnd: resolve })),
+      limit: 15000,
+    };
   }
 
   /** Walks the child along the points; Piko follows in the child's footsteps, or runs ahead. */
@@ -653,7 +810,9 @@ export class MapScene extends Phaser.Scene {
               const p = pointAt(points, state.s);
               this.moveTo(this.child, p);
               this.trail.push({ x: p.x, y: p.y });
-              const q = pikoAhead ? pointAt(points, state.s + FOLLOW * 1.4) : pointAt(this.trail, lengthOf(this.trail) - FOLLOW);
+              const q = pikoAhead
+                ? pointAt(points, state.s + FOLLOW * 1.4)
+                : pointAt(this.trail, lengthOf(this.trail) - FOLLOW);
               this.moveTo(this.piko, { x: q.x, y: q.y + 6 }, 1);
               if (this.trail.length > 400) this.trail.splice(0, 200);
               const bob = Math.abs(Math.sin(state.s / 16));
@@ -685,7 +844,15 @@ export class MapScene extends Phaser.Scene {
     return () =>
       new Promise((resolve) => {
         const rest = figure.body.y;
-        this.tweens.add({ targets: figure.body, y: rest - 60, duration: 180, yoyo: true, repeat: times - 1, ease: 'Quad.easeOut', onComplete: resolve });
+        this.tweens.add({
+          targets: figure.body,
+          y: rest - 60,
+          duration: 180,
+          yoyo: true,
+          repeat: times - 1,
+          ease: 'Quad.easeOut',
+          onComplete: resolve,
+        });
       });
   }
 
@@ -704,6 +871,9 @@ export class MapScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const box = this.game.canvas.getBoundingClientRect();
     const k = box.width / this.scale.width;
-    return { x: box.left + (p.x - cam.worldView.x) * cam.zoom * k, y: box.top + (p.y - 30 - cam.worldView.y) * cam.zoom * k };
+    return {
+      x: box.left + (p.x - cam.worldView.x) * cam.zoom * k,
+      y: box.top + (p.y - 30 - cam.worldView.y) * cam.zoom * k,
+    };
   }
 }

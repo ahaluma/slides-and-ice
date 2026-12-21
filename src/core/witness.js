@@ -59,28 +59,30 @@ export function matchAll(count, ids, fits) {
  * `objects`: the piece objects the machine changes in place; `at`: the stairs judge a piece by the
  * step it fills (`gaps[k]`), as StairsScene does.
  */
-const slots = (count, objects, at = (p, k) => k) => (type, p) => {
-  const n = count(p);
-  const pieces = objects(p).map((x) => x.id);
-  const check = (params, k, id) => type.check(params, at(params, k), id);
-  if (p.machine) {
-    const b = createSlots(p, { count: n, pieces, check });
-    const m = createMagic({ rules: p.machine.rules, pieces: objects(p) });
-    for (let i = 0; i < 3 * n && b.open.length; i++) {
-      const r = rightPiece(b, m);
-      if (!r) return false;
-      if (r.back) revert(m, r.id);
-      if (r.via) feedMachine(m, r.id);
-      if (!place(b, r.slot, r.id)?.fits) return false;
-      taken(m, r.id);
+const slots =
+  (count, objects, at = (p, k) => k) =>
+  (type, p) => {
+    const n = count(p);
+    const pieces = objects(p).map((x) => x.id);
+    const check = (params, k, id) => type.check(params, at(params, k), id);
+    if (p.machine) {
+      const b = createSlots(p, { count: n, pieces, check });
+      const m = createMagic({ rules: p.machine.rules, pieces: objects(p) });
+      for (let i = 0; i < 3 * n && b.open.length; i++) {
+        const r = rightPiece(b, m);
+        if (!r) return false;
+        if (r.back) revert(m, r.id);
+        if (r.via) feedMachine(m, r.id);
+        if (!place(b, r.slot, r.id)?.fits) return false;
+        taken(m, r.id);
+      }
+      return b.open.length === 0 && b.mistakes === 0;
     }
-    return b.open.length === 0 && b.mistakes === 0;
-  }
-  const plan = matchAll(n, pieces, (k, id) => check(p, k, id));
-  if (!plan) return false;
-  const b = createSlots(p, { count: n, pieces, check });
-  return plan.every((id, k) => place(b, k, id)?.fits) && b.mistakes === 0 && b.open.length === 0;
-};
+    const plan = matchAll(n, pieces, (k, id) => check(p, k, id));
+    if (!plan) return false;
+    const b = createSlots(p, { count: n, pieces, check });
+    return plan.every((id, k) => place(b, k, id)?.fits) && b.mistakes === 0 && b.open.length === 0;
+  };
 
 /** For each obstacle: play the task's solution on the model; true when the way opens with no mistake. */
 const WITNESS = {
@@ -113,7 +115,14 @@ const WITNESS = {
       if (!step?.put && step?.put !== 0) return false;
       weighIn(s, step.put);
     }
-    return s.open && s.mistakes === 0 && type.level(p, s.pan.map((id) => p.weights[id].n));
+    return (
+      s.open &&
+      s.mistakes === 0 &&
+      type.level(
+        p,
+        s.pan.map((id) => p.weights[id].n),
+      )
+    );
   },
   lockers: (type, p) => {
     const l = createLockers(p);
@@ -133,7 +142,11 @@ const WITNESS = {
     return pressKnock(k).open && k.mistakes === 0;
   },
   plugs: (type, p) => {
-    const plan = matchAll(p.left.length, p.right.map((_, j) => j), (i, j) => type.check(p, i, j));
+    const plan = matchAll(
+      p.left.length,
+      p.right.map((_, j) => j),
+      (i, j) => type.check(p, i, j),
+    );
     if (!plan) return false;
     const g = createPlugs(p);
     return p.left.map((_, i) => plugIn(g, i, plan[i])).at(-1).open && g.mistakes === 0;
@@ -147,12 +160,19 @@ const WITNESS = {
     return i >= 0 && chooseBasket(createEggs(p), i).full;
   },
   jars: (type, p) => {
-    const plan = matchAll(p.jars.length, p.bowls.map((_, i) => i), (j, i) => type.check(p, i, j));
+    const plan = matchAll(
+      p.jars.length,
+      p.bowls.map((_, i) => i),
+      (j, i) => type.check(p, i, j),
+    );
     if (!plan) return false;
     const g = createJars(p);
     return plan.map((bowl, jar) => pour(g, bowl, jar)).every((r) => r?.fits) && g.open && g.mistakes === 0;
   },
-  lift: slots((p) => p.gaps.length, (p) => p.pieces),
+  lift: slots(
+    (p) => p.gaps.length,
+    (p) => p.pieces,
+  ),
   planks: (type, p) => {
     // A plank that fits stays and a new one of its kind appears: every gap only needs its kind on
     // the board, as it hangs there or as it comes out of the plus-1 machine.
@@ -177,15 +197,35 @@ const WITNESS = {
   },
   balls: (type, p) => {
     const b = createBalls(p);
-    for (let i = 0; i < 200 && !whole(b); i++) if (!turn(b, rescueChooses(b), { random: () => (i * 0.37) % 1 })) return false;
+    for (let i = 0; i < 200 && !whole(b); i++)
+      if (!turn(b, rescueChooses(b), { random: () => (i * 0.37) % 1 })) return false;
     return whole(b) && b.mistakes === 0;
   },
-  plan: slots((p) => p.plan.length, (p) => p.tiles),
-  wings: slots((p) => p.left.length, (p) => p.tiles),
-  stairs: slots((p) => p.gaps.length, (p) => p.blocks, (p, k) => p.gaps[k]),
-  board: slots(() => 1, (p) => p.boards),
-  pier: slots(() => 2, (p) => p.planks),
-  stones: slots((p) => p.holes.length, (p) => p.stones),
+  plan: slots(
+    (p) => p.plan.length,
+    (p) => p.tiles,
+  ),
+  wings: slots(
+    (p) => p.left.length,
+    (p) => p.tiles,
+  ),
+  stairs: slots(
+    (p) => p.gaps.length,
+    (p) => p.blocks,
+    (p, k) => p.gaps[k],
+  ),
+  board: slots(
+    () => 1,
+    (p) => p.boards,
+  ),
+  pier: slots(
+    () => 2,
+    (p) => p.planks,
+  ),
+  stones: slots(
+    (p) => p.holes.length,
+    (p) => p.stones,
+  ),
 };
 
 export const witnessKinds = () => Object.keys(WITNESS);

@@ -2,7 +2,16 @@ import Phaser from 'phaser';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
 import { guessAmount } from '../core/piko.js';
-import { createChange, putIn, takeOut, press, amount, trayPlaces, piecesFor, REST_MS } from '../obstacles/change/logic.js';
+import {
+  createChange,
+  putIn,
+  takeOut,
+  press,
+  amount,
+  trayPlaces,
+  piecesFor,
+  REST_MS,
+} from '../obstacles/change/logic.js';
 import { AT, STAGE, BALL, ROD, GRAB, TRAY, cells, shelfSpots, catches } from '../obstacles/change/layout.js';
 import { CloseUp, Z } from './CloseUp.js';
 import { drawDoorway, openDoorAndSlide } from './doorway.js';
@@ -62,7 +71,11 @@ export class ChangeScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, STAGE.ground + 4, m.width + 70, 30);
-    this.add.image(m.x - 10, m.y - 10, 'change-machine').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(m.x - 10, m.y - 10, 'change-machine')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     this.drawDisplay();
     this.cells = cells();
     // Rings for the cells of the ten-frame, and the lights for comparing.
@@ -81,13 +94,26 @@ export class ChangeScene extends CloseUp {
     const d = AT.display;
     const x = this.dotsShown ? d.x + 62 : d.x + d.width / 2;
     this.digit?.destroy();
-    this.digit = this.add.text(x, d.y + d.height / 2 + 2, String(p.target), { fontFamily: FONT, fontSize: '62px', fontStyle: 'bold', color: '#12343b' }).setOrigin(0.5).setDepth(Z.shown);
+    this.digit = this.add
+      .text(x, d.y + d.height / 2 + 2, String(p.target), {
+        fontFamily: FONT,
+        fontSize: '62px',
+        fontStyle: 'bold',
+        color: '#12343b',
+      })
+      .setOrigin(0.5)
+      .setDepth(Z.shown);
     this.dots?.forEach((x) => x.destroy());
     this.dots = [];
     if (!this.dotsShown) return;
     for (let i = 0; i < p.target; i++) {
       const row = Math.floor(i / 5);
-      this.dots.push(this.add.image(d.x + 128 + (i % 5) * 34, d.y + 30 + row * 36, 'change-dot').setDisplaySize(26, 26).setDepth(Z.shown));
+      this.dots.push(
+        this.add
+          .image(d.x + 128 + (i % 5) * 34, d.y + 30 + row * 36, 'change-dot')
+          .setDisplaySize(26, 26)
+          .setDepth(Z.shown),
+      );
     }
   }
 
@@ -106,15 +132,37 @@ export class ChangeScene extends CloseUp {
   drawShelf() {
     const p = this.task.params;
     const sh = AT.shelf;
-    this.add.image(sh.x - sh.width / 2 - 10, sh.boards[0] - 4, 'change-shelf').setOrigin(0).setScale(0.5).setDepth(Z.basket - 1);
+    this.add
+      .image(sh.x - sh.width / 2 - 10, sh.boards[0] - 4, 'change-shelf')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.basket - 1);
     const spots = shelfSpots(p.rods, p.ones);
     this.pieces = this.change.pieces.map((x) => {
       const home = x.kind === 'rod' ? spots.rods[Number(x.id.slice(1))] : spots.ones[Number(x.id.slice(1))];
-      const img = x.kind === 'rod' ? this.makeRod(home) : this.add.image(home.x, home.y, 'door-ball').setDisplaySize(BALL.one * 2, BALL.one * 2).setDepth(Z.ball);
+      const img =
+        x.kind === 'rod'
+          ? this.makeRod(home)
+          : this.add
+              .image(home.x, home.y, 'door-ball')
+              .setDisplaySize(BALL.one * 2, BALL.one * 2)
+              .setDepth(Z.ball);
       Object.assign(img, { id: x.id, kind: x.kind, home });
       // A container's hit area starts at its top left corner.
-      if (x.kind === 'rod') img.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Rectangle(-14, -18, ROD.width + 28, ROD.height + 36), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
-      else img.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(img.width / 2, img.height / 2, GRAB / img.scaleX), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+      if (x.kind === 'rod')
+        img.setInteractive({
+          draggable: true,
+          hitArea: new Phaser.Geom.Rectangle(-14, -18, ROD.width + 28, ROD.height + 36),
+          hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+          useHandCursor: true,
+        });
+      else
+        img.setInteractive({
+          draggable: true,
+          hitArea: new Phaser.Geom.Circle(img.width / 2, img.height / 2, GRAB / img.scaleX),
+          hitAreaCallback: Phaser.Geom.Circle.Contains,
+          useHandCursor: true,
+        });
       return img;
     });
   }
@@ -144,8 +192,20 @@ export class ChangeScene extends CloseUp {
         const to = this.placeOf(piece);
         const inside = this.change.inside.includes(piece.id);
         piece.setDepth(inside ? Z.tube : Z.ball);
-        const size = piece.kind === 'rod' ? { scaleX: to.scale, scaleY: to.scale } : { displayWidth: BALL.one * 2 * to.scale, displayHeight: BALL.one * 2 * to.scale };
-        this.tweens.add({ targets: piece, x: to.x, y: to.y, angle: 0, ...size, duration, ease: 'Quad.easeOut', onComplete: () => --left === 0 && resolve() });
+        const size =
+          piece.kind === 'rod'
+            ? { scaleX: to.scale, scaleY: to.scale }
+            : { displayWidth: BALL.one * 2 * to.scale, displayHeight: BALL.one * 2 * to.scale };
+        this.tweens.add({
+          targets: piece,
+          x: to.x,
+          y: to.y,
+          angle: 0,
+          ...size,
+          duration,
+          ease: 'Quad.easeOut',
+          onComplete: () => --left === 0 && resolve(),
+        });
       }
     });
   }
@@ -174,10 +234,20 @@ export class ChangeScene extends CloseUp {
     this.arrowAtSlot();
   }
 
-
   arrowAtSlot() {
-    this.arrow = this.add.image(AT.slot.x - AT.slot.width / 2 - 30, AT.slot.y, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x + 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.slot.x - AT.slot.width / 2 - 30, AT.slot.y, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x + 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -198,7 +268,9 @@ export class ChangeScene extends CloseUp {
     this.help.activity();
     const inside = this.change.inside.includes(piece.id);
     // A tap is measured at the finger: a scaled rod in the frame can jump a little under it.
-    const tapped = pointer ? Math.hypot(pointer.upX - pointer.downX, pointer.upY - pointer.downY) < TAP : Math.hypot(piece.x - piece.from.x, piece.y - piece.from.y) < TAP;
+    const tapped = pointer
+      ? Math.hypot(pointer.upX - pointer.downX, pointer.upY - pointer.downY) < TAP
+      : Math.hypot(piece.x - piece.from.x, piece.y - piece.from.y) < TAP;
     if (this.busy || this.resting) return this.settle();
     this.clearSigns();
     // A piece in the frame that is tapped or dragged off the machine comes out again.
@@ -250,7 +322,11 @@ export class ChangeScene extends CloseUp {
 
   /** The cells the display wants light up, as far as the frame is filled. */
   lightCells(n) {
-    return { name: 'cells light up', limit: 2000, run: () => new Promise((resolve) => (this.drawRings(n), sfx.chime(), this.time.delayedCall(500, resolve))) };
+    return {
+      name: 'cells light up',
+      limit: 2000,
+      run: () => new Promise((resolve) => (this.drawRings(n), sfx.chime(), this.time.delayedCall(500, resolve))),
+    };
   }
 
   /**
@@ -267,11 +343,25 @@ export class ChangeScene extends CloseUp {
           this.drawRings(target);
           sfx.boing();
           const flat = this.cells.flat();
-          const extra = this.pieces.filter((x) => x.kind === 'one' && flat.findIndex((c) => Math.abs(c.x - x.x) < 2 && Math.abs(c.y - x.y) < 2) >= target);
-          const rodsOver = this.pieces.filter((x) => x.kind === 'rod' && x.y > AT.tray.y && Math.abs(x.y - flat[5].y) < 2 && target <= 5);
+          const extra = this.pieces.filter(
+            (x) =>
+              x.kind === 'one' && flat.findIndex((c) => Math.abs(c.x - x.x) < 2 && Math.abs(c.y - x.y) < 2) >= target,
+          );
+          const rodsOver = this.pieces.filter(
+            (x) => x.kind === 'rod' && x.y > AT.tray.y && Math.abs(x.y - flat[5].y) < 2 && target <= 5,
+          );
           const missing = this.rings.slice(answer.amount, target);
-          if (extra.length || rodsOver.length) this.tweens.add({ targets: [...extra, ...rodsOver], angle: { from: -12, to: 12 }, duration: 160, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
-          if (missing.length) this.tweens.add({ targets: missing, alpha: { from: 1, to: 0.2 }, duration: 220, yoyo: true, repeat: 3 });
+          if (extra.length || rodsOver.length)
+            this.tweens.add({
+              targets: [...extra, ...rodsOver],
+              angle: { from: -12, to: 12 },
+              duration: 160,
+              yoyo: true,
+              repeat: 3,
+              ease: 'Sine.easeInOut',
+            });
+          if (missing.length)
+            this.tweens.add({ targets: missing, alpha: { from: 1, to: 0.2 }, duration: 220, yoyo: true, repeat: 3 });
           this.time.delayedCall(1500, () => (missing.forEach((r) => r.setAlpha(1)), resolve()));
         }),
     };
@@ -279,7 +369,16 @@ export class ChangeScene extends CloseUp {
 
   /** After a wrong amount the pieces are grey for a moment and cannot be taken. */
   rest() {
-    const tint = (on) => this.pieces.forEach((x) => (x.kind === 'rod' ? (on ? x.holder.setTint(0xaab4b8) : x.holder.clearTint()) : on ? x.setTint(0xaab4b8) : x.clearTint()));
+    const tint = (on) =>
+      this.pieces.forEach((x) =>
+        x.kind === 'rod'
+          ? on
+            ? x.holder.setTint(0xaab4b8)
+            : x.holder.clearTint()
+          : on
+            ? x.setTint(0xaab4b8)
+            : x.clearTint(),
+      );
     return [
       () => {
         this.resting = true;
@@ -312,7 +411,10 @@ export class ChangeScene extends CloseUp {
   /** Level 1: the dots come back; Piko's hand carries a rod (or a ball) to the slot and taps the button. It shows the steps, never the amount. */
   showSteps() {
     const target = this.task.params.target;
-    const piece = this.pieces.find((x) => (target >= 5 ? x.kind === 'rod' : x.kind === 'one') && !this.change.inside.includes(x.id)) ?? this.pieces[0];
+    const piece =
+      this.pieces.find(
+        (x) => (target >= 5 ? x.kind === 'rod' : x.kind === 'one') && !this.change.inside.includes(x.id),
+      ) ?? this.pieces[0];
     let hand;
     return [
       () => this.showDots(),
@@ -379,7 +481,14 @@ export class ChangeScene extends CloseUp {
         },
       },
       () => {
-        this.blink = this.tweens.add({ targets: this.button, scale: { from: 0.5, to: 0.6 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: this.button,
+          scale: { from: 0.5, to: 0.6 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

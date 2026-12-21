@@ -155,14 +155,25 @@ export class BoardScene extends GapScene {
   /** The boards that are left fade away, so nobody walks over them, and both go over the board. */
   crossing() {
     const { right } = this.AT;
-    return [() => this.tweens.add({ targets: this.choices, alpha: 0, duration: 400 }), this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 })];
+    return [
+      () => this.tweens.add({ targets: this.choices, alpha: 0, duration: 400 }),
+      this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 }),
+    ];
   }
 
   /** A few drops jump up where the board touched the water. */
   splash(x, y) {
     for (const dx of [-26, 0, 26]) {
       const d = this.add.circle(x + dx, y, dx ? 6 : 8, 0xffffff, 0.9).setDepth(Z.sign);
-      this.tweens.add({ targets: d, y: y - 34 + Math.abs(dx) / 2, x: x + dx * 1.5, alpha: 0, duration: 520, ease: 'Quad.easeOut', onComplete: () => d.destroy() });
+      this.tweens.add({
+        targets: d,
+        y: y - 34 + Math.abs(dx) / 2,
+        x: x + dx * 1.5,
+        alpha: 0,
+        duration: 520,
+        ease: 'Quad.easeOut',
+        onComplete: () => d.destroy(),
+      });
     }
   }
 }

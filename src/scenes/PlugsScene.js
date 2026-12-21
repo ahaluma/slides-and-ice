@@ -57,8 +57,17 @@ export class PlugsScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, STAGE.ground + 4, m.width + 70, 30);
-    this.add.image(m.x - 10, m.y - 10, 'plugs-machine').setOrigin(0).setScale(0.5).setDepth(Z.machine);
-    this.lamps = p.left.map((_, i) => this.add.image(AT.lamps.x + (i - (p.left.length - 1) / 2) * AT.lamps.step, AT.lamps.y, 'plugs-lamp-off').setScale(0.5).setDepth(Z.slot));
+    this.add
+      .image(m.x - 10, m.y - 10, 'plugs-machine')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
+    this.lamps = p.left.map((_, i) =>
+      this.add
+        .image(AT.lamps.x + (i - (p.left.length - 1) / 2) * AT.lamps.step, AT.lamps.y, 'plugs-lamp-off')
+        .setScale(0.5)
+        .setDepth(Z.slot),
+    );
     this.leftCards = cardSpots('left', p.left.length);
     this.rightCards = cardSpots('right', p.right.length);
     this.leftCards.forEach((c, i) => this.add.image(c.x, c.y, cardKey(p.left[i])).setScale(0.5).setDepth(Z.tube));
@@ -73,7 +82,12 @@ export class PlugsScene extends CloseUp {
       const home = socketOf(c, 'left');
       const img = this.add.image(home.x, home.y, 'plugs-plug').setScale(0.5).setDepth(Z.ball);
       Object.assign(img, { index: i, home, anchor: { x: c.x + CARD.width / 2 - 6, y: c.y } });
-      img.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(img.width / 2, img.height / 2, PLUG.grab * 2), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+      img.setInteractive({
+        draggable: true,
+        hitArea: new Phaser.Geom.Circle(img.width / 2, img.height / 2, PLUG.grab * 2),
+        hitAreaCallback: Phaser.Geom.Circle.Contains,
+        useHandCursor: true,
+      });
       return img;
     });
     this.drawCables();
@@ -88,7 +102,13 @@ export class PlugsScene extends CloseUp {
       const length = Math.hypot(plug.x - a.x, plug.y - a.y);
       const sag = Math.min(70, 20 + length * 0.25);
       // Dense enough that the round dots of the ribbon make one smooth cable.
-      const points = paint.curve(a, { x: a.x + 20, y: a.y + sag }, { x: plug.x - 30, y: plug.y + sag }, { x: plug.x, y: plug.y }, Math.max(12, Math.ceil((length + 2 * sag) / 3)));
+      const points = paint.curve(
+        a,
+        { x: a.x + 20, y: a.y + sag },
+        { x: plug.x - 30, y: plug.y + sag },
+        { x: plug.x, y: plug.y },
+        Math.max(12, Math.ceil((length + 2 * sag) / 3)),
+      );
       paint.ribbon(g, points, 9, 0x2f3b42);
     }
   }
@@ -110,7 +130,15 @@ export class PlugsScene extends CloseUp {
       for (const plug of this.plugImages) {
         const to = this.placeOf(plug);
         plug.setDepth(Z.ball);
-        this.tweens.add({ targets: plug, x: to.x, y: to.y, angle: 0, duration, ease: 'Quad.easeOut', onComplete: () => --left === 0 && resolve() });
+        this.tweens.add({
+          targets: plug,
+          x: to.x,
+          y: to.y,
+          angle: 0,
+          duration,
+          ease: 'Quad.easeOut',
+          onComplete: () => --left === 0 && resolve(),
+        });
       }
     });
   }
@@ -136,11 +164,21 @@ export class PlugsScene extends CloseUp {
     this.arrowAcross();
   }
 
-
   arrowAcross() {
     const at = this.plugImages[0].home;
-    this.arrow = this.add.image(at.x + 96, at.y - 40, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x + 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(at.x + 96, at.y - 40, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x + 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hand ----------
@@ -180,7 +218,11 @@ export class PlugsScene extends CloseUp {
       if (!answer.open) return;
       this.busy = true;
       this.result = this.round.solve();
-      director.play([this.wait(350), this.together({ targets: this.lamps, scale: 0.62, duration: 160, yoyo: true }), ...this.openAndSlide()]);
+      director.play([
+        this.wait(350),
+        this.together({ targets: this.lamps, scale: 0.62, duration: 160, yoyo: true }),
+        ...this.openAndSlide(),
+      ]);
       return;
     }
     // Not right: a spark at the socket, the plug jumps back, the plugs rest.
@@ -212,7 +254,13 @@ export class PlugsScene extends CloseUp {
             const a = (k / 8) * Math.PI * 2;
             g.lineBetween(Math.cos(a) * 12, Math.sin(a) * 12, Math.cos(a) * 30, Math.sin(a) * 30);
           }
-          this.tweens.add({ targets: g, scale: { from: 0.6, to: 1.4 }, alpha: { from: 1, to: 0 }, duration: 420, onComplete: () => (g.destroy(), resolve()) });
+          this.tweens.add({
+            targets: g,
+            scale: { from: 0.6, to: 1.4 },
+            alpha: { from: 1, to: 0 },
+            duration: 420,
+            onComplete: () => (g.destroy(), resolve()),
+          });
         }),
     };
   }
@@ -261,10 +309,18 @@ export class PlugsScene extends CloseUp {
   pikoTries() {
     const p = this.task.params;
     const i = nextPlug(this.plugs);
-    const choices = p.right.map((_, j) => j).filter((j) => free(this.plugs, j) && !this.plugs.tried.some(([a, b]) => a === i && b === j && j !== p.answer[i]));
+    const choices = p.right
+      .map((_, j) => j)
+      .filter(
+        (j) => free(this.plugs, j) && !this.plugs.tried.some(([a, b]) => a === i && b === j && j !== p.answer[i]),
+      );
     const pick = guessChoice(p.answer[i], choices);
     const c = this.rightCards[pick];
-    return [this.say('piko.myTry'), this.together({ targets: this.piko.body, y: '-=34', duration: 160, yoyo: true, ease: 'Quad.easeOut' }), () => this.pointAt(c.x, c.y + 20)];
+    return [
+      this.say('piko.myTry'),
+      this.together({ targets: this.piko.body, y: '-=34', duration: 160, yoyo: true, ease: 'Quad.easeOut' }),
+      () => this.pointAt(c.x, c.y + 20),
+    ];
   }
 
   /** Level 3, only where there is no other way: the next plug and its card blink. */
@@ -273,7 +329,14 @@ export class PlugsScene extends CloseUp {
     const card = this.rightImages[this.task.params.answer[i]];
     return [
       () => {
-        this.blink = this.tweens.add({ targets: [this.plugImages[i], card], scale: { from: 0.5, to: 0.6 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: [this.plugImages[i], card],
+          scale: { from: 0.5, to: 0.6 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

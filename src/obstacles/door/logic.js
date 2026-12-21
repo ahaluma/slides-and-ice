@@ -31,7 +31,11 @@ export function throwIn(door) {
 
 /** Ball for ball against the display: how many match, how many are missing, how many are left over. */
 export function compare(target, inside) {
-  return { matched: Math.min(target, inside), missing: Math.max(0, target - inside), extra: Math.max(0, inside - target) };
+  return {
+    matched: Math.min(target, inside),
+    missing: Math.max(0, target - inside),
+    extra: Math.max(0, inside - target),
+  };
 }
 
 /**

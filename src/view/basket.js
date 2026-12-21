@@ -34,7 +34,10 @@ export class Basket {
   /** Fills the first `n` spots with balls. */
   fill(n) {
     for (let i = 0; i < n; i++) {
-      const ball = this.scene.add.image(this.spots[i].x, this.spots[i].y, this.texture).setDisplaySize(this.r * 2, this.r * 2).setDepth(this.depth.ball);
+      const ball = this.scene.add
+        .image(this.spots[i].x, this.spots[i].y, this.texture)
+        .setDisplaySize(this.r * 2, this.r * 2)
+        .setDepth(this.depth.ball);
       ball.spot = i;
       this.makeFree(ball);
     }
@@ -43,7 +46,12 @@ export class Basket {
   /** A ball in the basket can be dragged; its grip is bigger than the ball. */
   makeFree(ball) {
     if (!this.free.includes(ball)) this.free.push(ball);
-    ball.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(ball.width / 2, ball.height / 2, ball.width * 0.72), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+    ball.setInteractive({
+      draggable: true,
+      hitArea: new Phaser.Geom.Circle(ball.width / 2, ball.height / 2, ball.width * 0.72),
+      hitAreaCallback: Phaser.Geom.Circle.Contains,
+      useHandCursor: true,
+    });
   }
 
   holding() {
@@ -82,7 +90,16 @@ export class Basket {
   home(ball, delay = 0) {
     const s = this.spots[ball.spot];
     ball.setDepth(this.depth.ball);
-    this.scene.tweens.add({ targets: ball, x: s.x, y: s.y, displayWidth: this.r * 2, displayHeight: this.r * 2, delay, duration: 260, ease: 'Quad.easeOut' });
+    this.scene.tweens.add({
+      targets: ball,
+      x: s.x,
+      y: s.y,
+      displayWidth: this.r * 2,
+      displayHeight: this.r * 2,
+      delay,
+      duration: 260,
+      ease: 'Quad.easeOut',
+    });
   }
 
   /** The ball leaves the basket for the machine; the others fill the gap. */
@@ -124,7 +141,15 @@ export class Basket {
           targets: ball,
           delay: i * 110,
           tweens: [
-            { x: at.x, y: floor, displayWidth: this.r * 2, displayHeight: this.r * 2, duration: 420, ease: 'Bounce.easeOut', onStart: () => ball.setDepth(this.depth.fall) },
+            {
+              x: at.x,
+              y: floor,
+              displayWidth: this.r * 2,
+              displayHeight: this.r * 2,
+              duration: 420,
+              ease: 'Bounce.easeOut',
+              onStart: () => ball.setDepth(this.depth.fall),
+            },
             { x: this.rollFrom, angle: -360, duration: 260, ease: 'Sine.easeIn' },
             { x: s.x, y: s.y, angle: -540, duration: 300, ease: 'Back.easeOut', onStart: () => sfx.pop() },
           ],

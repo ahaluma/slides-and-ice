@@ -13,7 +13,11 @@ const tasks = function* () {
   for (let level = 1; level <= content.skills['number-sequence'].maxLevel; level++)
     for (let seed = 0; seed < 300; seed++) {
       const rng = createRng(seed);
-      yield { level, seed, params: type.withMachine(type.generate({ difficulty: level, rng, age: 5 }), { level: 1, rng, kind: 'plus' }) };
+      yield {
+        level,
+        seed,
+        params: type.withMachine(type.generate({ difficulty: level, rng, age: 5 }), { level: 1, rng, kind: 'plus' }),
+      };
     }
 };
 const plus = (t, params) => transform({ token: t }, params.machine.rules).token;
@@ -39,7 +43,10 @@ describe('the plank bridge with the plus-1 machine', () => {
       // Every plank, also after the machine, is a plank the bridge can show.
       const max = params.tokens[0].dots ? 5 : 10;
       for (const t of params.choices) expect(plus(t, params), where).toBeLessThan(10);
-      expect(params.choices.every((t) => t >= 0 && t < max), where).toBe(true);
+      expect(
+        params.choices.every((t) => t >= 0 && t < max),
+        where,
+      ).toBe(true);
     }
   });
 

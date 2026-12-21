@@ -22,7 +22,9 @@ function fakePage({ installed = false, standalone = false, fullscreenApi = true,
     : {};
   vi.stubGlobal('document', {
     documentElement: root,
-    body: { classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c), remove: (c) => classes.delete(c) } },
+    body: {
+      classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c), remove: (c) => classes.delete(c) },
+    },
     get fullscreenElement() {
       return page.fullscreen ? root : null;
     },
@@ -38,7 +40,8 @@ function fakePage({ installed = false, standalone = false, fullscreenApi = true,
     getElementById: (id) => (id === 'rotate' ? { addEventListener: on(listeners.overlay) } : null),
   });
   vi.stubGlobal('matchMedia', (q) => {
-    if (q.includes('display-mode')) return { matches: (installed && q.includes('fullscreen')) || (standalone && q.includes('standalone')) };
+    if (q.includes('display-mode'))
+      return { matches: (installed && q.includes('fullscreen')) || (standalone && q.includes('standalone')) };
     return {
       get matches() {
         return page.upright;
@@ -60,12 +63,15 @@ function fakePage({ installed = false, standalone = false, fullscreenApi = true,
   });
   vi.stubGlobal('addEventListener', on(listeners.window));
   vi.stubGlobal('requestAnimationFrame', (fn) => fn());
-  vi.stubGlobal('MutationObserver', class {
-    constructor(fn) {
-      page.observer = fn;
-    }
-    observe() {}
-  });
+  vi.stubGlobal(
+    'MutationObserver',
+    class {
+      constructor(fn) {
+        page.observer = fn;
+      }
+      observe() {}
+    },
+  );
   return {
     calls,
     classes,
@@ -177,7 +183,8 @@ describe('the screen service', () => {
     const { isTurnNeeded } = await load();
     const yes = { upright: true, inGame: true, installed: false, visible: true };
     expect(isTurnNeeded(yes)).toBe(true);
-    for (const change of [{ upright: false }, { inGame: false }, { installed: true }, { visible: false }]) expect(isTurnNeeded({ ...yes, ...change })).toBe(false);
+    for (const change of [{ upright: false }, { inGame: false }, { installed: true }, { visible: false }])
+      expect(isTurnNeeded({ ...yes, ...change })).toBe(false);
     // The installed app that can't lock landscape (iPhone) needs it too.
     expect(isTurnNeeded({ ...yes, installed: true, locked: false })).toBe(true);
   });
@@ -233,7 +240,12 @@ describe('the screen service', () => {
     const screen = await load();
     const fit = vi.fn();
     const { fitSoon } = screen.watchScreen({ pause() {}, resume() {}, fit });
-    for (const fn of [...page.listeners.window.resize, ...page.listeners.window.orientationchange, ...page.listeners.document.fullscreenchange]) fn();
+    for (const fn of [
+      ...page.listeners.window.resize,
+      ...page.listeners.window.orientationchange,
+      ...page.listeners.document.fullscreenchange,
+    ])
+      fn();
     expect(fit).toHaveBeenCalledTimes(3);
     vi.advanceTimersByTime(1000);
     expect(fit).toHaveBeenCalledTimes(9);

@@ -1,9 +1,6 @@
 {
   "id": "piko-lost",
-  "regions": [
-    "meadow",
-    "forest"
-  ],
+  "regions": ["meadow", "forest"],
   "start": {
     "actor": "piko"
   },

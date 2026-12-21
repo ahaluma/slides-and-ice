@@ -2,8 +2,19 @@
 import N from '../../../content/lang/de/numbers.js';
 
 const w = (n) => N[n] ?? String(n);
-const W = (n) => { const s = w(n); return s[0].toUpperCase() + s.slice(1); };
-const name = { red: 'rot', blue: 'blau', yellow: 'gelb', green: 'grün', circle: 'Kreis', square: 'Quadrat', triangle: 'Dreieck' };
+const W = (n) => {
+  const s = w(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
+const name = {
+  red: 'rot',
+  blue: 'blau',
+  yellow: 'gelb',
+  green: 'grün',
+  circle: 'Kreis',
+  square: 'Quadrat',
+  triangle: 'Dreieck',
+};
 // Eine Kette vorgelesen: "Rot, blau, rot, blau." Mit groups wird nach jedem Stück ein Punkt gesetzt.
 const say = (list, group = 0) => {
   const parts = list.map((b, i) => {

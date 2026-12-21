@@ -70,7 +70,11 @@ function drum(r) {
 
 /** The mallet: 120 x 36, it turns around its left end; a soft round head. */
 const hammer = () =>
-  svg(120, 36, `<rect x="4" y="14" width="92" height="8" rx="4" fill="#8a5a2f"/><circle cx="102" cy="18" r="15" fill="#f2efe6" stroke="#5d6f79" stroke-width="4"/><circle cx="8" cy="18" r="8" fill="#2f3b42"/>`);
+  svg(
+    120,
+    36,
+    `<rect x="4" y="14" width="92" height="8" rx="4" fill="#8a5a2f"/><circle cx="102" cy="18" r="15" fill="#f2efe6" stroke="#5d6f79" stroke-width="4"/><circle cx="8" cy="18" r="8" fill="#2f3b42"/>`,
+  );
 
 /** The glass in front of drum and mallet: shine only, so they show through it. */
 function glass() {
@@ -84,8 +88,14 @@ function glass() {
   );
 }
 
-const lampOff = () => svg(LAMP.r * 2 + 8, LAMP.r * 2 + 8, `<circle cx="${LAMP.r + 4}" cy="${LAMP.r + 4}" r="${LAMP.r}" fill="#3d5a63"/>`);
-const lampOn = () => svg(LAMP.r * 2 + 8, LAMP.r * 2 + 8, `<circle cx="${LAMP.r + 4}" cy="${LAMP.r + 4}" r="${LAMP.r + 4}" fill="#ffe476" opacity=".4"/><circle cx="${LAMP.r + 4}" cy="${LAMP.r + 4}" r="${LAMP.r}" fill="url(#lamp)"/>`);
+const lampOff = () =>
+  svg(LAMP.r * 2 + 8, LAMP.r * 2 + 8, `<circle cx="${LAMP.r + 4}" cy="${LAMP.r + 4}" r="${LAMP.r}" fill="#3d5a63"/>`);
+const lampOn = () =>
+  svg(
+    LAMP.r * 2 + 8,
+    LAMP.r * 2 + 8,
+    `<circle cx="${LAMP.r + 4}" cy="${LAMP.r + 4}" r="${LAMP.r + 4}" fill="#ffe476" opacity=".4"/><circle cx="${LAMP.r + 4}" cy="${LAMP.r + 4}" r="${LAMP.r}" fill="url(#lamp)"/>`,
+  );
 
 export function knockTextures() {
   return {
@@ -97,6 +107,10 @@ export function knockTextures() {
     'knock-lamp-off': lampOff(),
     'knock-lamp-on': lampOn(),
     'knock-flash-off': svg(56, 56, `<circle cx="28" cy="28" r="22" fill="#3d5a63" stroke="#12343b" stroke-width="4"/>`),
-    'knock-flash-on': svg(56, 56, `<circle cx="28" cy="28" r="27" fill="#fff6b0" opacity=".6"/><circle cx="28" cy="28" r="22" fill="url(#lamp)" stroke="#12343b" stroke-width="4"/>`),
+    'knock-flash-on': svg(
+      56,
+      56,
+      `<circle cx="28" cy="28" r="27" fill="#fff6b0" opacity=".6"/><circle cx="28" cy="28" r="22" fill="url(#lamp)" stroke="#12343b" stroke-width="4"/>`,
+    ),
   };
 }

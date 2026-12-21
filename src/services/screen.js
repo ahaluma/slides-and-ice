@@ -169,7 +169,13 @@ export function watchScreen({ pause, resume, fit }) {
   const update = () => {
     const cls = document.body.classList;
     const installed = cls.contains('app');
-    const blocked = isTurnNeeded({ upright: Boolean(upright?.matches), inGame: inGame(), installed, locked: installed && !cls.contains('no-lock'), visible: document.visibilityState === 'visible' });
+    const blocked = isTurnNeeded({
+      upright: Boolean(upright?.matches),
+      inGame: inGame(),
+      installed,
+      locked: installed && !cls.contains('no-lock'),
+      visible: document.visibilityState === 'visible',
+    });
     if (blocked && !paused) {
       paused = true;
       stopSpeech();

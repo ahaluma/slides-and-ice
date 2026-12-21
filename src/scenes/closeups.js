@@ -49,7 +49,11 @@ export const CLOSE_UPS = {
   plan: { scene: 'Plan', pictures: (task) => planTextures(task.params) },
   wings: { scene: 'Wings', pictures: (task) => wingsTextures(task.params) },
   balls: { scene: 'Balls', pictures: (task) => ballsTextures(task.params) },
-  stairs: { scene: 'Stairs', pictures: (task) => stairsTextures(task.params, stairLayout(task.params.lengths, task.params.machine ? STAIRS_MAGIC_AT : undefined)) },
+  stairs: {
+    scene: 'Stairs',
+    pictures: (task) =>
+      stairsTextures(task.params, stairLayout(task.params.lengths, task.params.machine ? STAIRS_MAGIC_AT : undefined)),
+  },
   board: { scene: 'Board', pictures: (task) => boardTextures(task.params) },
   pier: { scene: 'Pier', pictures: (task) => pierTextures(task.params) },
 };

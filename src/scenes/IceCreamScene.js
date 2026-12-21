@@ -16,10 +16,16 @@ const inShop = (x, y) => ({ x: SHOP.x - ICE_SIZE.shop.width / 2 + x, y: SHOP.bot
 export const AT = {
   window: inShop(WINDOW.x + WINDOW.width / 2, WINDOW.y + WINDOW.height / 2),
   bear: inShop(WINDOW_MID, WINDOW.y + 214), // the bear's feet, hidden behind the counter
-  cones: [inShop(WINDOW_MID - 70, WINDOW.y + WINDOW.height - 70), inShop(WINDOW_MID + 70, WINDOW.y + WINDOW.height - 70)],
+  cones: [
+    inShop(WINDOW_MID - 70, WINDOW.y + WINDOW.height - 70),
+    inShop(WINDOW_MID + 70, WINDOW.y + WINDOW.height - 70),
+  ],
   cards: { y: inShop(0, 470).y, gap: 150 },
   // The two kingfishers sit on the eaves, at both ends of the roof, looking in.
-  birds: [{ ...inShop(64, 150), flip: false }, { ...inShop(576, 150), flip: true }],
+  birds: [
+    { ...inShop(64, 150), flip: false },
+    { ...inShop(576, 150), flip: true },
+  ],
   bench: { x: 300, y: STAGE.ground + 6 },
   child: { x: 520, y: STAGE.ground },
   piko: { x: 400, y: STAGE.ground },
@@ -48,7 +54,13 @@ export class IceCreamScene extends CloseUp {
   }
 
   init(data) {
-    Object.assign(this, { onDone: data.onDone, seed: data.seed ?? randomSeed(), round: null, task: null, obstacle: null });
+    Object.assign(this, {
+      onDone: data.onDone,
+      seed: data.seed ?? randomSeed(),
+      round: null,
+      task: null,
+      obstacle: null,
+    });
   }
 
   create() {
@@ -91,14 +103,32 @@ export class IceCreamScene extends CloseUp {
     g.fillRoundedRect(-far, STAGE.ground - 22, 2 * far + STAGE.width, 44, 20);
     g.fillStyle(0xf9e7bd, 0.8);
     g.fillRoundedRect(-far, STAGE.ground - 18, 2 * far + STAGE.width, 10, 5);
-    this.add.image(AT.bench.x, AT.bench.y, ICE.bench).setOrigin(0.5, 1).setScale(HALF).setDepth(Z.machine - 3);
+    this.add
+      .image(AT.bench.x, AT.bench.y, ICE.bench)
+      .setOrigin(0.5, 1)
+      .setScale(HALF)
+      .setDepth(Z.machine - 3);
   }
 
   drawShop() {
-    this.add.image(AT.window.x, AT.window.y, ICE.room).setScale(HALF).setDepth(Z.machine - 2);
-    this.bear = this.add.image(AT.bear.x, AT.bear.y, ICE.bear).setOrigin(0.5, 1).setScale(HALF * BEAR).setDepth(Z.machine - 1);
+    this.add
+      .image(AT.window.x, AT.window.y, ICE.room)
+      .setScale(HALF)
+      .setDepth(Z.machine - 2);
+    this.bear = this.add
+      .image(AT.bear.x, AT.bear.y, ICE.bear)
+      .setOrigin(0.5, 1)
+      .setScale(HALF * BEAR)
+      .setDepth(Z.machine - 1);
     this.shop = this.add.image(SHOP.x, SHOP.bottom, ICE.shop).setOrigin(0.5, 1).setScale(HALF).setDepth(Z.machine);
-    this.birds = AT.birds.map((b) => this.add.image(b.x, b.y, ICE.bird).setOrigin(0.5, 1).setScale(HALF).setFlipX(b.flip).setDepth(Z.machine + 1));
+    this.birds = AT.birds.map((b) =>
+      this.add
+        .image(b.x, b.y, ICE.bird)
+        .setOrigin(0.5, 1)
+        .setScale(HALF)
+        .setFlipX(b.flip)
+        .setDepth(Z.machine + 1),
+    );
   }
 
   /** Where the scoop of a tub is. */
@@ -125,7 +155,16 @@ export class IceCreamScene extends CloseUp {
     g.strokeRoundedRect(-CARD.width / 2, -CARD.height / 2, CARD.width, CARD.height, 18);
     const parts = [g];
     if (choice.look === 'digit') {
-      parts.push(this.add.text(0, 4, String(choice.n), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: '96px', fontStyle: 'bold', color: '#2a1f1b' }).setOrigin(0.5));
+      parts.push(
+        this.add
+          .text(0, 4, String(choice.n), {
+            fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif',
+            fontSize: '96px',
+            fontStyle: 'bold',
+            color: '#2a1f1b',
+          })
+          .setOrigin(0.5),
+      );
     } else {
       const d = this.add.graphics();
       const inner = { width: CARD.width - 16, height: CARD.height - 30 };
@@ -147,7 +186,12 @@ export class IceCreamScene extends CloseUp {
     return [
       () => {
         this.cards = this.choices.map((choice, i) => this.makeCard(choice, i));
-        this.cards.forEach((c, i) => this.time.delayedCall(i * 140, () => (sfx.pop(), this.tweens.add({ targets: c, scale: 1, duration: 320, ease: 'Back.easeOut' }))));
+        this.cards.forEach((c, i) =>
+          this.time.delayedCall(
+            i * 140,
+            () => (sfx.pop(), this.tweens.add({ targets: c, scale: 1, duration: 320, ease: 'Back.easeOut' })),
+          ),
+        );
         this.tweens.add({ targets: this.bear, y: AT.bear.y - 14, duration: 220, yoyo: true, ease: 'Quad.easeOut' });
       },
       this.wait(140 * this.choices.length + 320),
@@ -160,7 +204,18 @@ export class IceCreamScene extends CloseUp {
     this.wiggle = this.time.addEvent({
       delay: WIGGLE,
       loop: true,
-      callback: () => this.cards?.forEach((c, i) => this.tweens.add({ targets: c, angle: { from: -6, to: 6 }, duration: 120, yoyo: true, repeat: 1, delay: i * 120, onComplete: () => c.setAngle(0) })),
+      callback: () =>
+        this.cards?.forEach((c, i) =>
+          this.tweens.add({
+            targets: c,
+            angle: { from: -6, to: 6 },
+            duration: 120,
+            yoyo: true,
+            repeat: 1,
+            delay: i * 120,
+            onComplete: () => c.setAngle(0),
+          }),
+        ),
     });
   }
 
@@ -177,7 +232,10 @@ export class IceCreamScene extends CloseUp {
     }
     this.tweens.add({ targets: card, scale: 1.15, duration: 220, yoyo: true, ease: 'Quad.easeOut' });
     const n = card.choice.n;
-    const flavors = Array.from({ length: n }, (_, k) => FLAVOR_NAMES[(k + Math.floor(Math.random() * FLAVOR_NAMES.length)) % FLAVOR_NAMES.length]);
+    const flavors = Array.from(
+      { length: n },
+      (_, k) => FLAVOR_NAMES[(k + Math.floor(Math.random() * FLAVOR_NAMES.length)) % FLAVOR_NAMES.length],
+    );
     director.play([
       this.wait(500),
       () => this.tweens.add({ targets: card, alpha: 0, scale: 0.6, duration: 300 }),
@@ -197,7 +255,10 @@ export class IceCreamScene extends CloseUp {
     return [
       () => {
         this.cones = AT.cones.map((p) => {
-          const c = this.add.container(p.x, p.y, [this.add.image(0, 0, ICE.cone).setOrigin(0.5, 0).setScale(HALF)]).setScale(CONE).setDepth(Z.machine + 2);
+          const c = this.add
+            .container(p.x, p.y, [this.add.image(0, 0, ICE.cone).setOrigin(0.5, 0).setScale(HALF)])
+            .setScale(CONE)
+            .setDepth(Z.machine + 2);
           c.scoops = 0;
           this.tweens.add({ targets: c, scale: { from: 0.1, to: CONE }, duration: 260, ease: 'Back.easeOut' });
           return c;
@@ -217,22 +278,40 @@ export class IceCreamScene extends CloseUp {
         new Promise((resolve) => {
           const from = this.tubAt(flavor);
           sfx.pop();
-          this.tweens.add({ targets: this.bear, angle: from.x < AT.bear.x ? -5 : 5, duration: 160, yoyo: true, ease: 'Sine.easeInOut' });
+          this.tweens.add({
+            targets: this.bear,
+            angle: from.x < AT.bear.x ? -5 : 5,
+            duration: 160,
+            yoyo: true,
+            ease: 'Sine.easeInOut',
+          });
           let left = this.cones.length;
           for (const cone of this.cones) {
             const k = cone.scoops;
             const to = { x: cone.x, y: cone.y - (6 + k * STACK) * CONE };
-            const s = this.add.image(from.x, from.y, ICE.scoop(flavor)).setScale(HALF * SCOOP * CONE).setDepth(Z.machine + 3);
+            const s = this.add
+              .image(from.x, from.y, ICE.scoop(flavor))
+              .setScale(HALF * SCOOP * CONE)
+              .setDepth(Z.machine + 3);
             const arc = { t: 0 };
             this.tweens.add({
               targets: arc,
               t: 1,
               duration: 380,
               ease: 'Sine.easeInOut',
-              onUpdate: () => s.setPosition(from.x + (to.x - from.x) * arc.t, from.y + (to.y - from.y) * arc.t - Math.sin(arc.t * Math.PI) * 70),
+              onUpdate: () =>
+                s.setPosition(
+                  from.x + (to.x - from.x) * arc.t,
+                  from.y + (to.y - from.y) * arc.t - Math.sin(arc.t * Math.PI) * 70,
+                ),
               onComplete: () => {
                 s.destroy();
-                cone.add(this.add.image(0, -6 - k * STACK, ICE.scoop(flavor)).setScale(HALF * SCOOP).setOrigin(0.5, 0.5));
+                cone.add(
+                  this.add
+                    .image(0, -6 - k * STACK, ICE.scoop(flavor))
+                    .setScale(HALF * SCOOP)
+                    .setOrigin(0.5, 0.5),
+                );
                 cone.scoops += 1;
                 left -= 1;
                 if (!left) (sfx.tap(), resolve());
@@ -290,13 +369,22 @@ export class IceCreamScene extends CloseUp {
       {
         name: 'both walk to the bench',
         limit: 9000,
-        run: () => Promise.all([walk(this.piko, AT.seat.piko, 1100).run(), walk(this.child, AT.seat.child, 1300, 150).run()]),
+        run: () =>
+          Promise.all([walk(this.piko, AT.seat.piko, 1100).run(), walk(this.child, AT.seat.child, 1300, 150).run()]),
       },
       () => {
         // They sit: a little lower, facing the picture again.
-        for (const [who, seat, size] of [[this.child, AT.seat.child, CHILD], [this.piko, AT.seat.piko, PIKO]]) {
+        for (const [who, seat, size] of [
+          [this.child, AT.seat.child, CHILD],
+          [this.piko, AT.seat.piko, PIKO],
+        ]) {
           who.scaleX = Math.abs(who.scaleX);
-          this.tweens.add({ targets: who, y: seat.y - (who === this.piko ? 54 * size : 0), duration: 260, ease: 'Quad.easeOut' });
+          this.tweens.add({
+            targets: who,
+            y: seat.y - (who === this.piko ? 54 * size : 0),
+            duration: 260,
+            ease: 'Quad.easeOut',
+          });
         }
       },
       this.wait(320),
@@ -310,9 +398,28 @@ export class IceCreamScene extends CloseUp {
       limit: EAT * 3 + 4000,
       run: () =>
         new Promise((resolve) => {
-          const tops = [this.child.body, this.piko.body].flatMap((b) => (b.cones ?? []).map((c) => c.list[c.list.length - 1]));
-          if (tops.length) this.tweens.add({ targets: tops, scaleY: HALF * SCOOP * 0.84, scaleX: HALF * SCOOP * 0.94, duration: 270, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
-          this.tweens.add({ targets: [this.child.body, this.piko.body], angle: { from: -3, to: 3 }, duration: 540, yoyo: true, repeat: 1, ease: 'Sine.easeInOut', onComplete: () => (this.child.body.setAngle(0), this.piko.body.setAngle(0)) });
+          const tops = [this.child.body, this.piko.body].flatMap((b) =>
+            (b.cones ?? []).map((c) => c.list[c.list.length - 1]),
+          );
+          if (tops.length)
+            this.tweens.add({
+              targets: tops,
+              scaleY: HALF * SCOOP * 0.84,
+              scaleX: HALF * SCOOP * 0.94,
+              duration: 270,
+              yoyo: true,
+              repeat: 3,
+              ease: 'Sine.easeInOut',
+            });
+          this.tweens.add({
+            targets: [this.child.body, this.piko.body],
+            angle: { from: -3, to: 3 },
+            duration: 540,
+            yoyo: true,
+            repeat: 1,
+            ease: 'Sine.easeInOut',
+            onComplete: () => (this.child.body.setAngle(0), this.piko.body.setAngle(0)),
+          });
           this.time.delayedCall(EAT, resolve);
         }),
     };

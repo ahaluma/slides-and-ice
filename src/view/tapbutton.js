@@ -15,7 +15,11 @@ import { isTap } from '../core/tap.js';
 export function tapButton(scene, obj, onTap, { reach = 0.75 } = {}) {
   const w = obj.width;
   const h = obj.height;
-  obj.setInteractive({ hitArea: new Phaser.Geom.Circle(w / 2, h / 2, w * reach), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+  obj.setInteractive({
+    hitArea: new Phaser.Geom.Circle(w / 2, h / 2, w * reach),
+    hitAreaCallback: Phaser.Geom.Circle.Contains,
+    useHandCursor: true,
+  });
   let press = null;
   obj.on('pointerdown', (pointer) => {
     if (press) return;

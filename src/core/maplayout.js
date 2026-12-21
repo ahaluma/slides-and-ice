@@ -42,7 +42,9 @@ export function wayPoints(mission, edge) {
 export function routePoints(mission, path) {
   const points = [];
   for (let i = 1; i < path.length; i++) {
-    const edge = mission.edges.find((e) => (e.from === path[i - 1] && e.to === path[i]) || (e.to === path[i - 1] && e.from === path[i]));
+    const edge = mission.edges.find(
+      (e) => (e.from === path[i - 1] && e.to === path[i]) || (e.to === path[i - 1] && e.from === path[i]),
+    );
     const way = wayPoints(mission, edge);
     if (edge.from !== path[i - 1]) way.reverse();
     points.push(...(points.length ? way.slice(1) : way));
@@ -52,7 +54,8 @@ export function routePoints(mission, path) {
 
 export function lengthOf(points) {
   let sum = 0;
-  for (let i = 1; i < points.length; i++) sum += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+  for (let i = 1; i < points.length; i++)
+    sum += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
   return sum;
 }
 
@@ -63,7 +66,13 @@ export function pointAt(points, distance) {
     const a = points[i - 1];
     const b = points[i];
     const d = Math.hypot(b.x - a.x, b.y - a.y);
-    if (left <= d && d > 0) return { x: a.x + ((b.x - a.x) * left) / d, y: a.y + ((b.y - a.y) * left) / d, dx: (b.x - a.x) / d, dy: (b.y - a.y) / d };
+    if (left <= d && d > 0)
+      return {
+        x: a.x + ((b.x - a.x) * left) / d,
+        y: a.y + ((b.y - a.y) * left) / d,
+        dx: (b.x - a.x) / d,
+        dy: (b.y - a.y) / d,
+      };
     left -= d;
   }
   const last = points[points.length - 1];
@@ -129,10 +138,15 @@ export function viewOf(frame, width, height) {
 /** How close a point is to the nearest way, place or river (for placing trees and flowers). */
 export function clearance(mission, p, ways) {
   let min = Infinity;
-  for (const way of ways) for (let i = 0; i < way.length; i += 3) min = Math.min(min, Math.hypot(way[i].x - p.x, way[i].y - p.y));
+  for (const way of ways)
+    for (let i = 0; i < way.length; i += 3) min = Math.min(min, Math.hypot(way[i].x - p.x, way[i].y - p.y));
   for (const e of mission.edges.filter((x) => x.type === 'bridge')) {
     const r = riverOf(mission, e);
-    for (let t = 0; t <= 1; t += 0.1) min = Math.min(min, Math.hypot(r.from.x + (r.to.x - r.from.x) * t - p.x, r.from.y + (r.to.y - r.from.y) * t - p.y) - r.width / 2);
+    for (let t = 0; t <= 1; t += 0.1)
+      min = Math.min(
+        min,
+        Math.hypot(r.from.x + (r.to.x - r.from.x) * t - p.x, r.from.y + (r.to.y - r.from.y) * t - p.y) - r.width / 2,
+      );
   }
   return min;
 }

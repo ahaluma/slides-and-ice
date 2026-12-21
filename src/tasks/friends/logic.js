@@ -42,7 +42,16 @@ function eggTask(id, skill, config) {
       if (eased && look === 'flash') showMs += 800;
       if (eased && look === 'none') look = 'flash';
       const baskets = cupAmounts(missing, { near: lvl.near, most: whole - 1 }, rng);
-      return { whole, inside: whole - missing, missing, look, digit: lvl.digit, showMs, baskets, answer: baskets.indexOf(missing) };
+      return {
+        whole,
+        inside: whole - missing,
+        missing,
+        look,
+        digit: lvl.digit,
+        showMs,
+        baskets,
+        answer: baskets.indexOf(missing),
+      };
     },
     /** Does the basket at `index` fill the carton exactly? */
     check(params, index) {

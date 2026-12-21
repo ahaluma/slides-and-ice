@@ -22,14 +22,25 @@ function fakeStore(entries = {}, room = Infinity) {
 
 describe('a copy of the progress as a file', () => {
   it('holds every key of the game and nothing else', () => {
-    const store = fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]', [`${PREFIX}learner.a`]: '{"version":4}', other: 'x' });
+    const store = fakeStore({
+      [`${PREFIX}profiles`]: '[{"id":"a"}]',
+      [`${PREFIX}learner.a`]: '{"version":4}',
+      other: 'x',
+    });
     const copy = exportData(store, new Date('2026-12-15T10:00:00Z'));
-    expect(copy).toEqual({ kind: BACKUP_KIND, version: 1, at: '2026-12-15T10:00:00.000Z', data: { profiles: [{ id: 'a' }], 'learner.a': { version: 4 } } });
+    expect(copy).toEqual({
+      kind: BACKUP_KIND,
+      version: 1,
+      at: '2026-12-15T10:00:00.000Z',
+      data: { profiles: [{ id: 'a' }], 'learner.a': { version: 4 } },
+    });
     expect(isBackup(JSON.parse(JSON.stringify(copy)))).toBe(true);
   });
 
   it('leaves out a value that cannot be read, and still saves the rest', () => {
-    const copy = exportData(fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]', [`${PREFIX}learner.a`]: '{"version":' }));
+    const copy = exportData(
+      fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]', [`${PREFIX}learner.a`]: '{"version":' }),
+    );
     expect(copy.data).toEqual({ profiles: [{ id: 'a' }] });
   });
 
@@ -42,12 +53,18 @@ describe('a copy of the progress as a file', () => {
 
   it('a file that is not a copy changes nothing', () => {
     const store = fakeStore({ [`${PREFIX}profiles`]: '[]' });
-    for (const bad of [null, {}, { kind: 'other', data: {} }, { kind: BACKUP_KIND, data: [] }]) expect(importData(bad, store)).toBe(false);
+    for (const bad of [null, {}, { kind: 'other', data: {} }, { kind: BACKUP_KIND, data: [] }])
+      expect(importData(bad, store)).toBe(false);
     expect(Object.fromEntries(store.map)).toEqual({ [`${PREFIX}profiles`]: '[]' });
   });
 
   it('when there is no room, what was there stays', () => {
-    const copy = exportData(fakeStore({ [`${PREFIX}profiles`]: '[{"id":"a"}]', [`${PREFIX}learner.a`]: JSON.stringify({ history: 'x'.repeat(50) }) }));
+    const copy = exportData(
+      fakeStore({
+        [`${PREFIX}profiles`]: '[{"id":"a"}]',
+        [`${PREFIX}learner.a`]: JSON.stringify({ history: 'x'.repeat(50) }),
+      }),
+    );
     const store = fakeStore({ [`${PREFIX}profiles`]: '[]', [`${PREFIX}learner.b`]: '{}' }, 40);
     expect(importData(copy, store)).toBe(false);
     expect(Object.fromEntries(store.map)).toEqual({ [`${PREFIX}profiles`]: '[]', [`${PREFIX}learner.b`]: '{}' });
@@ -62,14 +79,27 @@ describe('asking the browser to keep the data', () => {
     expect(await keepData({ persisted: async () => false, persist: async () => (asked++, false) })).toBe(false);
     expect(asked).toBe(1);
     expect(await keepData(undefined)).toBe(false);
-    expect(await keepData({ persist: async () => { throw new Error('no'); } })).toBe(false);
+    expect(
+      await keepData({
+        persist: async () => {
+          throw new Error('no');
+        },
+      }),
+    ).toBe(false);
   });
 });
 
 describe('isBackup checks the profiles of a copy', () => {
   const copy = (data) => ({ kind: BACKUP_KIND, version: 1, at: 'x', data });
   it('takes profiles with an id, an older one without the newer fields too', () => {
-    expect(isBackup(copy({ profiles: [{ id: 'a', name: 'Mia', avatar: { type: 'animal', id: 'fox' } }, { id: 'b' }], 'learner.a': {} }))).toBe(true);
+    expect(
+      isBackup(
+        copy({
+          profiles: [{ id: 'a', name: 'Mia', avatar: { type: 'animal', id: 'fox' } }, { id: 'b' }],
+          'learner.a': {},
+        }),
+      ),
+    ).toBe(true);
   });
   it('turns down a list that the game cannot read', () => {
     expect(isBackup(copy({ profiles: {} }))).toBe(false);
@@ -77,7 +107,9 @@ describe('isBackup checks the profiles of a copy', () => {
     expect(isBackup(copy({ profiles: [{ name: 'no id' }] }))).toBe(false);
     expect(isBackup(copy({ profiles: [{ id: 'a', name: 7 }] }))).toBe(false);
     expect(isBackup(copy({ profiles: [{ id: 'a', name: 'x'.repeat(31) }] }))).toBe(false);
-    expect(isBackup(copy({ profiles: [{ id: 'a', avatar: { type: 'photo', data: 'javascript:alert(1)' } }] }))).toBe(false);
+    expect(isBackup(copy({ profiles: [{ id: 'a', avatar: { type: 'photo', data: 'javascript:alert(1)' } }] }))).toBe(
+      false,
+    );
     expect(isBackup(copy({ profiles: [{ id: 'a', avatar: 'fox' }] }))).toBe(false);
   });
   it('turns down what is kept per child when it is not an object', () => {

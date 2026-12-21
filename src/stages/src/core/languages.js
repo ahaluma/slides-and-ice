@@ -37,7 +37,10 @@ export function inLanguage(code, fn) {
     now.code = before;
     throw e;
   }
-  if (result && typeof result.then === 'function') return result.finally(() => { now.code = before; });
+  if (result && typeof result.then === 'function')
+    return result.finally(() => {
+      now.code = before;
+    });
   now.code = before;
   return result;
 }

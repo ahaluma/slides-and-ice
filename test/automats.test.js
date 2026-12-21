@@ -16,41 +16,68 @@ import forest from '../src/data/regions/forest.json';
 
 const regions = { meadow, forest };
 const DAY = dayNumber(new Date(2026, 0, 10));
-const make = (id, skill, kinds, fromLevel) => ({ id, skills: [skill], obstacles: kinds, fromLevel, generate: ({ obstacle }) => ({ obstacle }), solves: () => true });
+const make = (id, skill, kinds, fromLevel) => ({
+  id,
+  skills: [skill],
+  obstacles: kinds,
+  fromLevel,
+  generate: ({ obstacle }) => ({ obstacle }),
+  solves: () => true,
+});
 const machines = {
   ...obstacles,
   flash: { at: 'node', checks: 'button', reward: 'slide' },
   funnels: { at: 'node', checks: 'button', reward: 'slide' },
 };
-const nodeKinds = (m) => Object.values(m.tasks).filter((t) => m.nodes.some((n) => n.id === t.at)).map((t) => t.obstacle);
+const nodeKinds = (m) =>
+  Object.values(m.tasks)
+    .filter((t) => m.nodes.some((n) => n.id === t.at))
+    .map((t) => t.obstacle);
 const learnerAt = (missions, levels = {}) => {
   const l = createLearner(skills);
   l.missionsCompleted = missions;
   for (const [k, v] of Object.entries(levels)) l.skills[k].level = v;
   return l;
 };
-const gen = (catalog, learner, seed, age) => generateMission({ template, regions, learner, catalog, skills, seed, age, day: DAY });
+const gen = (catalog, learner, seed, age) =>
+  generateMission({ template, regions, learner, catalog, skills, seed, age, day: DAY });
 
 describe('choice of automat', () => {
   it('an automat names no age: the age sets only the size of a round', () => {
     const aged = { ...machines, funnels: { ...machines.funnels, fromAge: 5 } };
-    const catalog = createCatalog({ obstacles: aged, playthings, taskTypes: [make('a', 'count', ['door', 'funnels'])] });
-    expect(checkCatalog(catalog, skills)).toContain('obstacle funnels: no fromAge; the age sets only the size of a round');
+    const catalog = createCatalog({
+      obstacles: aged,
+      playthings,
+      taskTypes: [make('a', 'count', ['door', 'funnels'])],
+    });
+    expect(checkCatalog(catalog, skills)).toContain(
+      'obstacle funnels: no fromAge; the age sets only the size of a round',
+    );
   });
 
   it('brings a harder automat only from its level on', () => {
-    const catalog = createCatalog({ obstacles: machines, playthings, taskTypes: [make('a', 'count', ['door', 'flash'], { flash: 3 })] });
+    const catalog = createCatalog({
+      obstacles: machines,
+      playthings,
+      taskTypes: [make('a', 'count', ['door', 'flash'], { flash: 3 })],
+    });
     for (let seed = 0; seed < 40; seed++) {
       const m = gen(catalog, learnerAt(0, { count: 1 }), seed, 4);
-      for (const t of Object.values(m.tasks)) if (t.obstacle === 'flash') expect(t.difficulty).toBeGreaterThanOrEqual(3);
+      for (const t of Object.values(m.tasks))
+        if (t.obstacle === 'flash') expect(t.difficulty).toBeGreaterThanOrEqual(3);
     }
     const seen = new Set();
-    for (let seed = 0; seed < 40; seed++) for (const k of nodeKinds(gen(catalog, learnerAt(0, { count: 4 }), seed, 4))) seen.add(k);
+    for (let seed = 0; seed < 40; seed++)
+      for (const k of nodeKinds(gen(catalog, learnerAt(0, { count: 4 }), seed, 4))) seen.add(k);
     expect(seen.has('flash')).toBe(true);
   });
 
   it('mixes the automats of a round instead of repeating one', () => {
-    const catalog = createCatalog({ obstacles: machines, playthings, taskTypes: [make('a', 'count', ['door']), make('b', 'count', ['flash'])] });
+    const catalog = createCatalog({
+      obstacles: machines,
+      playthings,
+      taskTypes: [make('a', 'count', ['door']), make('b', 'count', ['flash'])],
+    });
     for (let seed = 0; seed < 60; seed++) {
       const kinds = nodeKinds(gen(catalog, learnerAt(20, { count: 3 }), seed, 6));
       if (kinds.length < 2) continue;
@@ -60,13 +87,21 @@ describe('choice of automat', () => {
   });
 
   it('hands the chosen automat to the task type', () => {
-    const catalog = createCatalog({ obstacles: machines, playthings, taskTypes: [make('a', 'count', ['door', 'flash'])] });
+    const catalog = createCatalog({
+      obstacles: machines,
+      playthings,
+      taskTypes: [make('a', 'count', ['door', 'flash'])],
+    });
     const m = gen(catalog, learnerAt(0), 1, 4);
     for (const t of Object.values(m.tasks)) expect(t.params.obstacle).toBe(t.obstacle);
   });
 
   it('rejects a level limit for an automat the task type does not use', () => {
-    const catalog = createCatalog({ obstacles: machines, playthings, taskTypes: [make('a', 'count', ['door'], { flash: 2 }), make('b', 'count', ['flash', 'funnels'])] });
+    const catalog = createCatalog({
+      obstacles: machines,
+      playthings,
+      taskTypes: [make('a', 'count', ['door'], { flash: 2 }), make('b', 'count', ['flash', 'funnels'])],
+    });
     expect(checkCatalog(catalog, skills)).toContain('task type a: fromLevel names flash, which it is not played on');
   });
 
@@ -83,6 +118,20 @@ describe('choice of automat', () => {
     all.stamina.size = 4;
     const seen = new Set();
     for (let seed = 0; seed < 80; seed++) for (const k of nodeKinds(gen(content.catalog, all, seed, 6))) seen.add(k);
-    expect([...seen]).toEqual(expect.arrayContaining(['door', 'eggs', 'gate', 'flash', 'funnels', 'jars', 'knock', 'lockers', 'scale', 'sorter', 'train']));
+    expect([...seen]).toEqual(
+      expect.arrayContaining([
+        'door',
+        'eggs',
+        'gate',
+        'flash',
+        'funnels',
+        'jars',
+        'knock',
+        'lockers',
+        'scale',
+        'sorter',
+        'train',
+      ]),
+    );
   });
 });

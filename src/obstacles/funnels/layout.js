@@ -71,7 +71,8 @@ export const COLUMN = 64;
 export function catchSide(x, y) {
   for (const side of ['left', 'right']) {
     const f = AT.funnels[side];
-    if (Math.hypot(x - f.x, y - f.y) < MOUTH || (Math.abs(x - f.x) < COLUMN && y > f.y && y < STAGE.ground + 10)) return side;
+    if (Math.hypot(x - f.x, y - f.y) < MOUTH || (Math.abs(x - f.x) < COLUMN && y > f.y && y < STAGE.ground + 10))
+      return side;
   }
   return null;
 }
@@ -95,12 +96,21 @@ export function displayLayout(params) {
   const pad = 5;
   const wide = params.target > 9; // two digits need more room, and a smaller font
   const digitWidth = wide ? 54 : 40;
-  const box = { x: d.x + pad + digitWidth, y: d.y + pad, width: d.width - 2 * pad - digitWidth, height: d.height - 2 * pad };
+  const box = {
+    x: d.x + pad + digitWidth,
+    y: d.y + pad,
+    width: d.width - 2 * pad - digitWidth,
+    height: d.height - 2 * pad,
+  };
   const ext = extent(params.display.spots);
   const size = Math.min(26, box.width / (2 * ext.x + 1), box.height / (2 * ext.y + 1));
   return {
     digit: { text: String(params.target), size: wide ? 42 : 56, x: d.x + pad + digitWidth / 2, y: d.y + d.height / 2 },
-    balls: params.display.spots.map((s) => ({ x: box.x + box.width / 2 + s.x * size, y: box.y + box.height / 2 + s.y * size, r: size * 0.46 })),
+    balls: params.display.spots.map((s) => ({
+      x: box.x + box.width / 2 + s.x * size,
+      y: box.y + box.height / 2 + s.y * size,
+      r: size * 0.46,
+    })),
   };
 }
 

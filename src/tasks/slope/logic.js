@@ -41,7 +41,17 @@ function slopeTask(id, skill, config) {
       const answer = count + target;
       // Enough to go one past the far path: one too many, or as many as on the far side.
       const pile = Array(Math.max(answer + lvl.extra, count + 1)).fill(item.id);
-      return { far: { [item.id]: count }, count, target, answer, pin: lvl.pin, dots: lvl.dots, item, items: Object.fromEntries(ITEMS.map((i) => [i.id, i])), pile };
+      return {
+        far: { [item.id]: count },
+        count,
+        target,
+        answer,
+        pin: lvl.pin,
+        dots: lvl.dots,
+        item,
+        items: Object.fromEntries(ITEMS.map((i) => [i.id, i])),
+        pile,
+      };
     },
     /** Tilt of the board, as on the seesaw: positive when the far side is heavier and down. */
     tilt(params, near) {

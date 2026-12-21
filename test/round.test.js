@@ -17,7 +17,16 @@ const learnerAt = (missions) => {
 };
 const mission = (missions, seed, want = () => true) => {
   for (let s = seed; s < seed + 500; s++) {
-    const m = generateMission({ template, regions, learner: learnerAt(missions), catalog, skills, seed: s, age: 6, day: DAY });
+    const m = generateMission({
+      template,
+      regions,
+      learner: learnerAt(missions),
+      catalog,
+      skills,
+      seed: s,
+      age: 6,
+      day: DAY,
+    });
     if (want(m)) return m;
   }
   throw new Error('no such mission');
@@ -25,7 +34,14 @@ const mission = (missions, seed, want = () => true) => {
 /** A first round: two villages on the way, both closed, no bridge and no detour. */
 const small = () => mission(0, 1);
 /** The first village: on the only way in, next to the start. */
-const firstVillage = (m) => m.nodes.find((n) => n.id === m.edges.find((e) => e.from === m.start || e.to === m.start)[m.edges.find((e) => e.from === m.start).from === m.start ? 'to' : 'from']);
+const firstVillage = (m) =>
+  m.nodes.find(
+    (n) =>
+      n.id ===
+      m.edges.find((e) => e.from === m.start || e.to === m.start)[
+        m.edges.find((e) => e.from === m.start).from === m.start ? 'to' : 'from'
+      ],
+  );
 /** A round whose stretch is a bridge, with the detour round it. */
 const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge'));
 /** Plays the obstacle the round is at: solve it and take the slide. */
@@ -123,7 +139,22 @@ describe('a round has one state', () => {
     step(() => round.begin());
     const route = step(() => round.walkTo(m.goal));
     expect(route.path).toEqual([m.start, village.id]); // it stops in front of the closed door
-    expect(['door', 'flash', 'funnels', 'sorter', 'scale', 'lockers', 'change', 'gate', 'knock', 'plugs', 'train', 'lift', 'eggs', 'jars']).toContain(route.then.obstacle.kind);
+    expect([
+      'door',
+      'flash',
+      'funnels',
+      'sorter',
+      'scale',
+      'lockers',
+      'change',
+      'gate',
+      'knock',
+      'plugs',
+      'train',
+      'lift',
+      'eggs',
+      'jars',
+    ]).toContain(route.then.obstacle.kind);
     step(() => round.arrive());
     expect(round.at).toBe(village.id);
     expect(round.active.task).toBe(m.tasks[village.obstacles[0].taskId]);
@@ -148,7 +179,8 @@ describe('a round has one state', () => {
   it('a step that does not fit the phase changes nothing', () => {
     const m = small();
     const round = new Round(m);
-    const frozen = () => JSON.stringify({ phase: round.phase, at: round.at, solved: [...round.solved], results: round.results });
+    const frozen = () =>
+      JSON.stringify({ phase: round.phase, at: round.at, solved: [...round.solved], results: round.results });
     const nothingHappens = (calls) => {
       const before = frozen();
       for (const call of calls) expect(call()).toBeFalsy();
@@ -166,7 +198,10 @@ describe('a round has one state', () => {
       runHome: () => round.runHome(),
       arriveHome: () => round.arriveHome(),
     };
-    const except = (...names) => Object.entries(all).filter(([k]) => !names.includes(k)).map(([, fn]) => fn);
+    const except = (...names) =>
+      Object.entries(all)
+        .filter(([k]) => !names.includes(k))
+        .map(([, fn]) => fn);
 
     nothingHappens(except('begin')); // intro: no tapping yet
     round.begin();
@@ -260,7 +295,11 @@ describe('walking', () => {
 
   it('a closed village can be left the way the child came, and no other way', () => {
     // A round where the child walks into a village it may go round.
-    const m = mission(5, 1, (x) => x.choices.length && x.nodes.some((n) => n.id === x.choices[0].detour.nodes[1] && n.obstacles.length));
+    const m = mission(
+      5,
+      1,
+      (x) => x.choices.length && x.nodes.some((n) => n.id === x.choices[0].detour.nodes[1] && n.obstacles.length),
+    );
     const ch = m.choices[0];
     const round = new Round(m);
     round.begin();
@@ -336,7 +375,16 @@ describe('the way home', () => {
 
   it('only the last obstacle on the way leads to the ice-cream cart', () => {
     for (let seed = 0; seed < 60; seed++) {
-      const m = generateMission({ template, regions, learner: learnerAt(seed % 12), catalog, skills, seed, age: 4 + (seed % 3), day: DAY });
+      const m = generateMission({
+        template,
+        regions,
+        learner: learnerAt(seed % 12),
+        catalog,
+        skills,
+        seed,
+        age: 4 + (seed % 3),
+        day: DAY,
+      });
       const round = new Round(m);
       round.begin();
       let lasts = 0;
@@ -359,7 +407,16 @@ describe('the way home', () => {
   it('every generated round can be played to the end, over the short ways and over the detours', () => {
     for (let seed = 0; seed < 120; seed++) {
       for (const detours of [false, true]) {
-        const m = generateMission({ template, regions, learner: learnerAt(seed % 12), catalog, skills, seed, age: 4 + (seed % 3), day: DAY });
+        const m = generateMission({
+          template,
+          regions,
+          learner: learnerAt(seed % 12),
+          catalog,
+          skills,
+          seed,
+          age: 4 + (seed % 3),
+          day: DAY,
+        });
         const round = new Round(m);
         round.begin();
         for (let steps = 0; !round.runHome(); steps++) {
@@ -404,7 +461,20 @@ describe('what the learner model gets', () => {
     round.helped(HELP.TRY);
     round.helped(HELP.HINT);
     round.mistake();
-    expect(round.solve()).toEqual({ skill: task.skill, taskType: task.type, difficulty: task.difficulty, role: task.role, eased: task.eased, review: false, solved: true, mistakes: 2, maxHelp: HELP.TRY, seconds: 0, obstacle: task.obstacle, guess: task.guess ?? 0 });
+    expect(round.solve()).toEqual({
+      skill: task.skill,
+      taskType: task.type,
+      difficulty: task.difficulty,
+      role: task.role,
+      eased: task.eased,
+      review: false,
+      solved: true,
+      mistakes: 2,
+      maxHelp: HELP.TRY,
+      seconds: 0,
+      obstacle: task.obstacle,
+      guess: task.guess ?? 0,
+    });
     expect(round.results).toHaveLength(1);
   });
 
@@ -489,7 +559,9 @@ describe('another way', () => {
         go(round, next);
       }
       if (round.phase === 'obstacle') {
-        const choice = m.choices.find((c) => c.short.taskId === round.active.task.id || c.detour.taskIds.includes(round.active.task.id));
+        const choice = m.choices.find(
+          (c) => c.short.taskId === round.active.task.id || c.detour.taskIds.includes(round.active.task.id),
+        );
         expect(round.canAvoid()).toBe(Boolean(choice));
         if (choice) seen += 1;
         solveHere(round);

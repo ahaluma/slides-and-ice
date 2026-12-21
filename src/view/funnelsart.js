@@ -53,11 +53,26 @@ const pictures = {
         `<circle cx="24" cy="24" r="22" fill="url(#bb)"/><circle cx="17" cy="16" r="6" fill="#fff" opacity=".8"/>`,
     ),
   // An empty place in the box: a soft dashed ring.
-  'funnels-place': () => svg(40, 40, '<circle cx="20" cy="20" r="15" fill="none" stroke="#9db8c0" stroke-width="3" stroke-dasharray="5 5"/>'),
+  'funnels-place': () =>
+    svg(
+      40,
+      40,
+      '<circle cx="20" cy="20" r="15" fill="none" stroke="#9db8c0" stroke-width="3" stroke-dasharray="5 5"/>',
+    ),
   // The glass of the box, over the balls.
-  'funnels-glass': () => svg(AT.box.width, AT.box.height, `<rect width="${AT.box.width}" height="${AT.box.height}" rx="18" fill="url(#glass)"/>`),
+  'funnels-glass': () =>
+    svg(
+      AT.box.width,
+      AT.box.height,
+      `<rect width="${AT.box.width}" height="${AT.box.height}" rx="18" fill="url(#glass)"/>`,
+    ),
   // A sign on a post (put together: what a funnel wants), 132 x 120; the board's middle at 66, 44. Its post ends on the funnel's rim.
-  'funnels-sign': () => svg(132, 120, '<rect x="60" y="70" width="12" height="50" rx="5" fill="#9a6a36"/><rect x="4" y="4" width="124" height="80" rx="16" fill="#fff" stroke="#2d5b6b" stroke-width="6"/>'),
+  'funnels-sign': () =>
+    svg(
+      132,
+      120,
+      '<rect x="60" y="70" width="12" height="50" rx="5" fill="#9a6a36"/><rect x="4" y="4" width="124" height="80" rx="16" fill="#fff" stroke="#2d5b6b" stroke-width="6"/>',
+    ),
   // The board of the split to make, over the funnels, 250 x 140; its middle at 125, 60.
   'funnels-board': () =>
     svg(

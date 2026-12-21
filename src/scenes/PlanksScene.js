@@ -89,7 +89,12 @@ export class PlanksScene extends CloseUp {
     const p = this.task.params;
     p.sequence.forEach((token, i) => {
       const s = this.lay.spots[i];
-      if (p.gaps.includes(i)) this.gaps[i] = this.add.image(s.x, s.y, this.sheet, GAP_KEY).setOrigin(PLANK_ORIGIN.x, PLANK_ORIGIN.y).setScale(HALF * this.lay.scale).setDepth(Z.leaf);
+      if (p.gaps.includes(i))
+        this.gaps[i] = this.add
+          .image(s.x, s.y, this.sheet, GAP_KEY)
+          .setOrigin(PLANK_ORIGIN.x, PLANK_ORIGIN.y)
+          .setScale(HALF * this.lay.scale)
+          .setDepth(Z.leaf);
       else this.plank(token, s.x, s.y, this.lay.scale, Z.ball);
     });
   }
@@ -116,11 +121,16 @@ export class PlanksScene extends CloseUp {
     const { key, frames } = planksSheet(this.task.params);
     this.sheet = key;
     const texture = this.textures.get(key);
-    for (const [name, f] of Object.entries(frames)) if (!texture.has(name)) texture.add(name, 0, f.x * FINE, f.y * FINE, f.width * FINE, f.height * FINE);
+    for (const [name, f] of Object.entries(frames))
+      if (!texture.has(name)) texture.add(name, 0, f.x * FINE, f.y * FINE, f.width * FINE, f.height * FINE);
   }
 
   plank(token, x, y, scale, depth) {
-    const image = this.add.image(x, y, this.sheet, plankKey(this.task.params.tokens[token])).setOrigin(PLANK_ORIGIN.x, PLANK_ORIGIN.y).setScale(HALF * scale).setDepth(depth);
+    const image = this.add
+      .image(x, y, this.sheet, plankKey(this.task.params.tokens[token]))
+      .setOrigin(PLANK_ORIGIN.x, PLANK_ORIGIN.y)
+      .setScale(HALF * scale)
+      .setDepth(depth);
     image.token = token;
     return image;
   }
@@ -133,7 +143,13 @@ export class PlanksScene extends CloseUp {
     plank.orig = token;
     plank.setInteractive({ draggable: true, useHandCursor: true });
     this.choices.push(plank);
-    if (pop) this.tweens.add({ targets: plank, scale: { from: 0, to: HALF * this.board.scale }, duration: 260, ease: 'Back.easeOut' });
+    if (pop)
+      this.tweens.add({
+        targets: plank,
+        scale: { from: 0, to: HALF * this.board.scale },
+        duration: 260,
+        ease: 'Back.easeOut',
+      });
     return plank;
   }
 
@@ -144,8 +160,16 @@ export class PlanksScene extends CloseUp {
     const gaps = this.deck.open.map((i) => this.lay.spots[i]);
     director.play([
       this.wait(450),
-      ...this.lightUp([...gaps.map((s) => [s.x, s.y, 62]), [this.AT.board.x, this.AT.board.y, Math.min(this.board.width / 2, 190)]]),
-      ...(this.magicGuide ? [this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130), this.runMachine(this.tester)] : []),
+      ...this.lightUp([
+        ...gaps.map((s) => [s.x, s.y, 62]),
+        [this.AT.board.x, this.AT.board.y, Math.min(this.board.width / 2, 190)],
+      ]),
+      ...(this.magicGuide
+        ? [
+            this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130),
+            this.runMachine(this.tester),
+          ]
+        : []),
       () => {
         this.pointArrow();
         this.busy = false;
@@ -153,9 +177,13 @@ export class PlanksScene extends CloseUp {
     ]);
   }
   tourExtras() {
-    return this.rules ? [this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130), this.runMachine(this.tester)] : [];
+    return this.rules
+      ? [
+          this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130),
+          this.runMachine(this.tester),
+        ]
+      : [];
   }
-
 
   /** The arrow hangs over the gap that comes next. */
   pointArrow() {
@@ -165,8 +193,20 @@ export class PlanksScene extends CloseUp {
     const gap = nextGap(this.deck);
     if (gap === null) return;
     const s = this.lay.spots[gap];
-    this.arrow = this.add.image(s.x, s.y - 64, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(HALF).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 16, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(s.x, s.y - 64, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(HALF)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 16,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -218,7 +258,8 @@ export class PlanksScene extends CloseUp {
     let best = null;
     for (const i of this.deck.open) {
       const dx = Math.abs(spots[i].x - x);
-      if (dx < reach.x && Math.abs(spots[i].y - y) < reach.y && (best === null || dx < Math.abs(spots[best].x - x))) best = i;
+      if (dx < reach.x && Math.abs(spots[i].y - y) < reach.y && (best === null || dx < Math.abs(spots[best].x - x)))
+        best = i;
     }
     return best;
   }
@@ -226,7 +267,16 @@ export class PlanksScene extends CloseUp {
   backToBoard(plank, duration = 260) {
     this.asItWas(plank);
     const s = this.board.spots[plank.place];
-    this.tweens.add({ targets: plank, x: s.x, y: s.y, angle: s.angle, scale: HALF * this.board.scale, duration, ease: 'Quad.easeOut', onComplete: () => plank.setDepth(Z.ball) });
+    this.tweens.add({
+      targets: plank,
+      x: s.x,
+      y: s.y,
+      angle: s.angle,
+      scale: HALF * this.board.scale,
+      duration,
+      ease: 'Quad.easeOut',
+      onComplete: () => plank.setDepth(Z.ball),
+    });
   }
 
   /** The plank fits: it lies down in the gap, and a new one of its kind appears on the board. */
@@ -359,7 +409,8 @@ export class PlanksScene extends CloseUp {
             y: s.y - 70,
             duration: 650,
             ease: 'Sine.easeInOut',
-            onComplete: () => (result.fits ? this.layDown(plank, pick.gap) : this.bounceOff(plank, pick.gap)).run().then(resolve),
+            onComplete: () =>
+              (result.fits ? this.layDown(plank, pick.gap) : this.bounceOff(plank, pick.gap)).run().then(resolve),
           });
         }),
     };
@@ -396,7 +447,10 @@ export class PlanksScene extends CloseUp {
   /** Level 3, only where there is no other way: the right plank goes into the next gap by itself. */
   rescue() {
     if (this.rules) return [...this.helperWay(this.rightWay(nextGap(this.deck)), 'rescue'), () => this.afterHelp()];
-    return [{ name: 'rescue', limit: 14000, run: () => this.flyTo(rescuePick(this.deck), 'rescue').run() }, () => this.afterHelp()];
+    return [
+      { name: 'rescue', limit: 14000, run: () => this.flyTo(rescuePick(this.deck), 'rescue').run() },
+      () => this.afterHelp(),
+    ];
   }
 
   // ---------- the plus-1 machine ----------
@@ -407,11 +461,18 @@ export class PlanksScene extends CloseUp {
     this.magicGuide = app.needsGuide('magic');
     this.guide ||= this.magicGuide;
     const L = this.mlay;
-    this.machineImg = this.add.image(L.x - 4, L.funnel.top - 4, machineKey(this.task.params)).setOrigin(0).setScale(HALF).setDepth(Z.machine);
+    this.machineImg = this.add
+      .image(L.x - 4, L.funnel.top - 4, machineKey(this.task.params))
+      .setOrigin(0)
+      .setScale(HALF)
+      .setDepth(Z.machine);
     const t = this.task.params.machine.tester.token;
     const plank = this.plank(t, 0, 0, 1, Z.ball);
     const star = this.add.image(40, -34, STAR_KEY).setScale(0.8); // in its corner, so the dots stay to be seen
-    const c = this.add.container(L.tester.x + 10, L.tester.y - 2, [plank, star]).setDepth(Z.ball).setScale(TESTER);
+    const c = this.add
+      .container(L.tester.x + 10, L.tester.y - 2, [plank, star])
+      .setDepth(Z.ball)
+      .setScale(TESTER);
     Object.assign(c, { plank, token: t, orig: t, home: { x: L.tester.x + 10, y: L.tester.y - 2 } });
     c.setSize(100, 80);
     c.setInteractive({ draggable: true, useHandCursor: true });
@@ -427,7 +488,18 @@ export class PlanksScene extends CloseUp {
   testerHome(duration = 300) {
     const t = this.tester;
     this.showToken(t, t.orig);
-    return new Promise((resolve) => this.tweens.add({ targets: t, x: t.home.x, y: t.home.y, angle: 0, scale: TESTER, duration, ease: 'Quad.easeOut', onComplete: () => (t.setDepth(Z.ball), resolve()) }));
+    return new Promise((resolve) =>
+      this.tweens.add({
+        targets: t,
+        x: t.home.x,
+        y: t.home.y,
+        angle: 0,
+        scale: TESTER,
+        duration,
+        ease: 'Quad.easeOut',
+        onComplete: () => (t.setDepth(Z.ball), resolve()),
+      }),
+    );
   }
 
   /** A plank that goes back to the board, for whatever reason, goes back as it was. */
@@ -457,7 +529,8 @@ export class PlanksScene extends CloseUp {
         plank.setAngle(0);
         return { again };
       },
-      at: () => (tester ? { x: this.mlay.out.x, y: this.mlay.bottom - 34 } : { x: this.mlay.out.x, y: this.mlay.bottom - 30 }),
+      at: () =>
+        tester ? { x: this.mlay.out.x, y: this.mlay.bottom - 34 } : { x: this.mlay.out.x, y: this.mlay.bottom - 30 },
     });
   }
 
@@ -482,7 +555,14 @@ export class PlanksScene extends CloseUp {
   helperWay(pick, name) {
     if (!pick?.plank) return [];
     const plank = pick.plank;
-    return [...(pick.back ? [() => this.backToBoard(plank, 380), this.wait(420)] : []), ...(pick.via ? [this.runMachine(plank)] : []), this.flyTo({ gap: pick.gap, plank, token: pick.via ? transform({ token: plank.orig }, this.rules).token : plank.orig }, name)];
+    return [
+      ...(pick.back ? [() => this.backToBoard(plank, 380), this.wait(420)] : []),
+      ...(pick.via ? [this.runMachine(plank)] : []),
+      this.flyTo(
+        { gap: pick.gap, plank, token: pick.via ? transform({ token: plank.orig }, this.rules).token : plank.orig },
+        name,
+      ),
+    ];
   }
 
   leave(quick) {
@@ -515,8 +595,24 @@ export class PlanksScene extends CloseUp {
         limit: 6000,
         run: () =>
           new Promise((resolve) => {
-            this.tweens.add({ targets: this.child, x: base.x, y: base.y, scale: CHILD * SMALL, duration: 700, ease: 'Sine.easeInOut', onUpdate: () => this.stepSound() });
-            this.tweens.add({ targets: this.piko, x: base.x - 30, y: base.y - 54 * PIKO * SMALL, scale: PIKO * SMALL, duration: 800, ease: 'Sine.easeInOut', onComplete: resolve });
+            this.tweens.add({
+              targets: this.child,
+              x: base.x,
+              y: base.y,
+              scale: CHILD * SMALL,
+              duration: 700,
+              ease: 'Sine.easeInOut',
+              onUpdate: () => this.stepSound(),
+            });
+            this.tweens.add({
+              targets: this.piko,
+              x: base.x - 30,
+              y: base.y - 54 * PIKO * SMALL,
+              scale: PIKO * SMALL,
+              duration: 800,
+              ease: 'Sine.easeInOut',
+              onComplete: resolve,
+            });
           }),
       },
       ...this.slideSteps(),
@@ -533,7 +629,17 @@ export class PlanksScene extends CloseUp {
       if (what === 'machine') return this.onScreen({ x: this.mlay.funnel.x, y: this.mlay.y + 40 });
       if (what === 'tester') return this.onScreen(this.tester);
       if (what === 'out') return this.onScreen(this.out);
-      if (what === 'raw') return this.onScreen(gap === null ? null : this.choices.find((c) => c.token === c.orig && !fits(c) && transform({ token: c.orig }, this.rules).token === this.task.params.sequence[gap]));
+      if (what === 'raw')
+        return this.onScreen(
+          gap === null
+            ? null
+            : this.choices.find(
+                (c) =>
+                  c.token === c.orig &&
+                  !fits(c) &&
+                  transform({ token: c.orig }, this.rules).token === this.task.params.sequence[gap],
+              ),
+        );
     }
     if (what === 'right') return this.onScreen(this.choices.find(fits));
     if (what === 'wrong') return this.onScreen(this.choices.find((c) => !fits(c)));

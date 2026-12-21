@@ -12,4 +12,10 @@ export const nest = (doc, x, y, w, h) =>
 
 /** A number on a little sign (for a claim): the dashed note of art.js with a big digit. */
 export const numberNote = (claim, x, y, n, s = 60) =>
-  claim(x, y, s, s, `<text x="${x}" y="${y + s * 0.27}" font-size="${s * 0.66}" font-weight="800" text-anchor="middle" fill="#12343b">${n}</text>`);
+  claim(
+    x,
+    y,
+    s,
+    s,
+    `<text x="${x}" y="${y + s * 0.27}" font-size="${s * 0.66}" font-weight="800" text-anchor="middle" fill="#12343b">${n}</text>`,
+  );

@@ -1,7 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
-import { createStones, nextHole, whole, place, helperPlaces, fitting, pikoPicks, rescuePick } from '../src/obstacles/stones/logic.js';
+import {
+  createStones,
+  nextHole,
+  whole,
+  place,
+  helperPlaces,
+  fitting,
+  pikoPicks,
+  rescuePick,
+} from '../src/obstacles/stones/logic.js';
 import { AT, GROW, plateLayout, boardLayout } from '../src/obstacles/stones/layout.js';
 import { STAGE } from '../src/obstacles/stage.js';
 import { stonesTextures, stoneKey, holeKey, sideOf } from '../src/view/stonesart.js';
@@ -9,13 +18,21 @@ import { stonesTextures, stoneKey, holeKey, sideOf } from '../src/view/stonesart
 const type = content.catalog.taskType('shapes');
 const tasks = function* () {
   for (let level = 1; level <= content.skills.shapes.maxLevel; level++)
-    for (let seed = 0; seed < 80; seed++) yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed), age: 6 }) };
+    for (let seed = 0; seed < 80; seed++)
+      yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed), age: 6 }) };
 };
 
 describe('the stone bridge: putting stones in', () => {
   const params = {
-    holes: [{ shape: 'circle', size: 'big' }, { shape: 'square', size: 'small' }],
-    stones: [{ id: 0, shape: 'square', size: 'small' }, { id: 1, shape: 'square', size: 'big' }, { id: 2, shape: 'circle', size: 'big' }],
+    holes: [
+      { shape: 'circle', size: 'big' },
+      { shape: 'square', size: 'small' },
+    ],
+    stones: [
+      { id: 0, shape: 'square', size: 'small' },
+      { id: 1, shape: 'square', size: 'big' },
+      { id: 2, shape: 'circle', size: 'big' },
+    ],
   };
   const check = type.check;
 

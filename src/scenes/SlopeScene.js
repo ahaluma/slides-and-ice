@@ -2,8 +2,36 @@ import { director } from '../game.js';
 import { content } from '../content.js';
 import { sfx } from '../core/sfx.js';
 import { speakNumber } from '../core/i18n.js';
-import { createSlope, putIn, takeOut, emptyOut, judge, shownRung, pull, pinBack, missing, pikoFills, rescueFills } from '../obstacles/slope/logic.js';
-import { AT, NEAR, BOARD, BASKET, ITEM, PILE, RUNG, angleAt, farGround, slideAt, onBoard, farEnd, basketSpots, pileLayout, pileCounts } from '../obstacles/slope/layout.js';
+import {
+  createSlope,
+  putIn,
+  takeOut,
+  emptyOut,
+  judge,
+  shownRung,
+  pull,
+  pinBack,
+  missing,
+  pikoFills,
+  rescueFills,
+} from '../obstacles/slope/logic.js';
+import {
+  AT,
+  NEAR,
+  BOARD,
+  BASKET,
+  ITEM,
+  PILE,
+  RUNG,
+  angleAt,
+  farGround,
+  slideAt,
+  onBoard,
+  farEnd,
+  basketSpots,
+  pileLayout,
+  pileCounts,
+} from '../obstacles/slope/layout.js';
 import { nearest } from '../core/drop.js';
 import { STAGE } from '../obstacles/stage.js';
 import { seesawSheet, itemKey, ITEM_ORIGIN } from '../view/seesawart.js';
@@ -88,7 +116,8 @@ export class SlopeScene extends CloseUp {
     const { key, frames } = seesawSheet(this.task.params);
     this.sheet = key;
     const texture = this.textures.get(key);
-    for (const [name, f] of Object.entries(frames)) if (!texture.has(name)) texture.add(name, 0, f.x * FINE, f.y * FINE, f.width * FINE, f.height * FINE);
+    for (const [name, f] of Object.entries(frames))
+      if (!texture.has(name)) texture.add(name, 0, f.x * FINE, f.y * FINE, f.width * FINE, f.height * FINE);
   }
 
   drawBackdrop() {
@@ -103,9 +132,20 @@ export class SlopeScene extends CloseUp {
     g.fillStyle(0x2f8fe0, 1);
     g.fillRect(edge - 20, water + 300, AT.far - edge + 40, 1500);
     g.lineStyle(4, 0xffffff, 0.7);
-    for (const [x, y] of [[edge + 50, water + 30], [edge + 170, water + 44], [edge + 260, water + 26]]) g.strokePoints(paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10), false);
+    for (const [x, y] of [
+      [edge + 50, water + 30],
+      [edge + 170, water + 44],
+      [edge + 260, water + 26],
+    ])
+      g.strokePoints(
+        paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10),
+        false,
+      );
     // The banks: grass on top, earth under it.
-    for (const [from, to, y] of [[-far, edge, NEAR], [AT.far, far + STAGE.width, top]]) {
+    for (const [from, to, y] of [
+      [-far, edge, NEAR],
+      [AT.far, far + STAGE.width, top],
+    ]) {
       g.fillStyle(0x5fb552, 1);
       g.fillRect(from, y, to - from, 30);
       g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
@@ -131,8 +171,6 @@ export class SlopeScene extends CloseUp {
     walk.fillStyle(0xc98a4c, 1);
     for (let x = pit.left; x < AT.hinge.x - 10; x += 26) walk.fillRoundedRect(x, NEAR - 6, 22, 9, 3);
   }
-
-
 
   /**
    * The far bank's steps. The white dashed line is the height of the near path: "as many". For
@@ -173,7 +211,15 @@ export class SlopeScene extends CloseUp {
       g.fillRect(x + 40, y - 70, 6, 70);
       g.fillStyle(0xf3ead8, 1);
       g.fillRoundedRect(x + 18, y - 104, 50, 40, 8);
-      this.add.text(x + 43, y - 84, String(Math.abs(target)), { fontFamily: 'sans-serif', fontSize: '26px', fontStyle: 'bold', color: '#1f5130' }).setOrigin(0.5).setDepth(Z.inside + 1);
+      this.add
+        .text(x + 43, y - 84, String(Math.abs(target)), {
+          fontFamily: 'sans-serif',
+          fontSize: '26px',
+          fontStyle: 'bold',
+          color: '#1f5130',
+        })
+        .setOrigin(0.5)
+        .setDepth(Z.inside + 1);
     }
   }
 
@@ -192,11 +238,18 @@ export class SlopeScene extends CloseUp {
     g.fillStyle(0x7c8792, 1);
     g.fillRoundedRect(hinge.x - 12, hinge.y + 8, 24, 140, 6);
     // The board is drawn 544 wide; it turns about the hinge.
-    this.boardPart('seesaw-board', { x: 0, y: 0 }, { x: BOARD.back / long, y: 2 / 32 }, Z.leaf).setScale((HALF * long) / 544, HALF);
+    this.boardPart('seesaw-board', { x: 0, y: 0 }, { x: BOARD.back / long, y: 2 / 32 }, Z.leaf).setScale(
+      (HALF * long) / 544,
+      HALF,
+    );
     const axle = this.add.graphics().setDepth(Z.leaf + 1);
     axle.fillStyle(0x3b3b3b, 1);
     axle.fillCircle(hinge.x, hinge.y + 10, 9);
-    for (const side of ['near', 'far']) this.boardPart('seesaw-basket', { x: BASKET[side], y: BASKET.rim }, { x: 0.5, y: 2 / 46 }, Z.basket).setScale(HALF * BASKET_WIDE, HALF);
+    for (const side of ['near', 'far'])
+      this.boardPart('seesaw-basket', { x: BASKET[side], y: BASKET.rim }, { x: 0.5, y: 2 / 46 }, Z.basket).setScale(
+        HALF * BASKET_WIDE,
+        HALF,
+      );
     const far = Array(this.task.params.count).fill(this.task.params.item.id);
     const spots = basketSpots('far', far.length);
     this.far = far.map((id, i) => {
@@ -245,7 +298,8 @@ export class SlopeScene extends CloseUp {
     g.fillStyle(0x000000, 0.13);
     g.fillEllipse(AT.pile.x, AT.pile.y + 4, 2 * half + 30, 22);
     g.fillStyle(0xb07a43, 1);
-    for (const x of [AT.pile.x - half + 4, AT.pile.x + half - 4]) g.fillRoundedRect(x - 5, top - 2 * PILE.r - 10, 10, AT.pile.y - top + 2 * PILE.r + 14, 4);
+    for (const x of [AT.pile.x - half + 4, AT.pile.x + half - 4])
+      g.fillRoundedRect(x - 5, top - 2 * PILE.r - 10, 10, AT.pile.y - top + 2 * PILE.r + 14, 4);
     for (const y of shelves) {
       g.fillStyle(0x8a5a2f, 1);
       g.fillRoundedRect(AT.pile.x - half, y, 2 * half, 10, 4);
@@ -253,7 +307,11 @@ export class SlopeScene extends CloseUp {
       g.fillRoundedRect(AT.pile.x - half, y, 2 * half, 5, 3);
     }
     for (const id of this.see.pile) {
-      const thing = this.add.image(0, 0, this.sheet, itemKey(id)).setOrigin(ITEM_ORIGIN.x, ITEM_ORIGIN.y).setScale(ON_PILE).setDepth(Z.ball);
+      const thing = this.add
+        .image(0, 0, this.sheet, itemKey(id))
+        .setOrigin(ITEM_ORIGIN.x, ITEM_ORIGIN.y)
+        .setScale(ON_PILE)
+        .setDepth(Z.ball);
       thing.id = id;
       this.pile.push(thing);
     }
@@ -310,10 +368,23 @@ export class SlopeScene extends CloseUp {
     if (!this.guide || this.won) return;
     let p;
     if (this.see.pinned && this.near.length) p = { x: AT.hinge.x, y: AT.hinge.y - 50 };
-    else if (!this.near.length || (!this.see.pinned && missing(this.see) < 0)) p = { ...this.basketAt(), y: this.basketAt().y - 48 };
+    else if (!this.near.length || (!this.see.pinned && missing(this.see) < 0))
+      p = { ...this.basketAt(), y: this.basketAt().y - 48 };
     if (!p) return;
-    this.arrow = this.add.image(p.x, p.y, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(HALF).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 16, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(p.x, p.y, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(HALF)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 16,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -321,7 +392,8 @@ export class SlopeScene extends CloseUp {
   /** A finger touches the stage: the pin, or the thing of the pile or the near basket nearest to it. */
   grab(pointer) {
     if (this.held || this.busy || this.won) return;
-    if (this.see.pinned && Math.hypot(pointer.worldX - AT.hinge.x, pointer.worldY - (AT.hinge.y - 14)) < PIN.r) return this.pullPin();
+    if (this.see.pinned && Math.hypot(pointer.worldX - AT.hinge.x, pointer.worldY - (AT.hinge.y - 14)) < PIN.r)
+      return this.pullPin();
     const free = [...this.pile, ...this.near].filter((t) => !t.flying);
     const thing = nearest(free, pointer.worldX, pointer.worldY, PILE.reach);
     if (!thing) return;
@@ -395,7 +467,14 @@ export class SlopeScene extends CloseUp {
     this.still?.remove();
     pull(this.see);
     sfx.tap();
-    this.tweens.add({ targets: this.pin, y: AT.hinge.y - 70, angle: -30, alpha: 0, duration: 320, ease: 'Quad.easeOut' });
+    this.tweens.add({
+      targets: this.pin,
+      y: AT.hinge.y - 70,
+      angle: -30,
+      alpha: 0,
+      duration: 320,
+      ease: 'Quad.easeOut',
+    });
     this.tiltBoard();
     this.time.delayedCall(SWING + 250, () => this.settle(byHelper, true));
   }
@@ -427,7 +506,15 @@ export class SlopeScene extends CloseUp {
     thing.flying = true;
     thing.setDepth(Z.basket + 1);
     if (sound) sfx.pop();
-    this.tweens.add({ targets: thing, x: p.x, y: p.y, scale: THING, duration: 170, ease: 'Quad.easeOut', onComplete: () => ((thing.flying = false), this.place()) });
+    this.tweens.add({
+      targets: thing,
+      x: p.x,
+      y: p.y,
+      scale: THING,
+      duration: 170,
+      ease: 'Quad.easeOut',
+      onComplete: () => ((thing.flying = false), this.place()),
+    });
   }
 
   toPile(thing, delay = 0) {
@@ -446,7 +533,17 @@ export class SlopeScene extends CloseUp {
       if (thing === this.held || (thing.x === s.x && thing.y === s.y)) continue;
       thing.flying = true;
       this.tweens.killTweensOf(thing);
-      this.tweens.add({ targets: thing, x: s.x, y: s.y, angle: 0, scale: ON_PILE, delay, duration: 280, ease: 'Quad.easeOut', onComplete: () => ((thing.flying = false), thing.setDepth(Z.ball)) });
+      this.tweens.add({
+        targets: thing,
+        x: s.x,
+        y: s.y,
+        angle: 0,
+        scale: ON_PILE,
+        delay,
+        duration: 280,
+        ease: 'Quad.easeOut',
+        onComplete: () => ((thing.flying = false), thing.setDepth(Z.ball)),
+      });
     }
   }
 
@@ -455,7 +552,14 @@ export class SlopeScene extends CloseUp {
     const to = angleAt(shownRung(this.see));
     this.tweens.killTweensOf(this);
     if (to === this.angle) return;
-    this.tweens.add({ targets: this, angle: to, duration: SWING, ease: 'Back.easeOut', onUpdate: () => this.place(), onComplete: () => this.place() });
+    this.tweens.add({
+      targets: this,
+      angle: to,
+      duration: SWING,
+      ease: 'Back.easeOut',
+      onUpdate: () => this.place(),
+      onComplete: () => this.place(),
+    });
   }
 
   // ---------- the board stands still: it is judged ----------
@@ -503,11 +607,35 @@ export class SlopeScene extends CloseUp {
           const ring = this.add.graphics().setDepth(Z.sign);
           ring.lineStyle(5, 0xffcf3a, 1);
           ring.strokeCircle(AT.far + 6, farGround(this.task.params.target), 26);
-          this.tweens.add({ targets: ring, alpha: 0.2, duration: 220, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
+          this.tweens.add({
+            targets: ring,
+            alpha: 0.2,
+            duration: 220,
+            yoyo: true,
+            repeat: 3,
+            onComplete: () => ring.destroy(),
+          });
           const extra = state === 'past' ? this.near.slice(-Math.max(0, missing(this.see))) : [];
-          if (extra.length) this.tweens.add({ targets: extra, scale: THING * 1.3, duration: 170, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => extra.forEach((t) => t.setScale(THING)) });
+          if (extra.length)
+            this.tweens.add({
+              targets: extra,
+              scale: THING * 1.3,
+              duration: 170,
+              yoyo: true,
+              repeat: 3,
+              ease: 'Sine.easeInOut',
+              onComplete: () => extra.forEach((t) => t.setScale(THING)),
+            });
           const from = this.angle;
-          this.tweens.add({ targets: this, angle: from + (end.y < farGround(this.task.params.target) ? 1.2 : -1.2), duration: 120, yoyo: true, repeat: 3, onUpdate: () => this.place(), onComplete: () => ((this.angle = from), this.place(), resolve()) });
+          this.tweens.add({
+            targets: this,
+            angle: from + (end.y < farGround(this.task.params.target) ? 1.2 : -1.2),
+            duration: 120,
+            yoyo: true,
+            repeat: 3,
+            onUpdate: () => this.place(),
+            onComplete: () => ((this.angle = from), this.place(), resolve()),
+          });
         }),
     };
   }
@@ -526,11 +654,27 @@ export class SlopeScene extends CloseUp {
             const t = this.task.params.target;
             const hand = this.hand(far.x + 6, far.y - 44);
             const x = AT.far + 60;
-            const climb = Array.from({ length: Math.abs(t) + 1 }, (_, k) => ({ x, y: NEAR - Math.sign(t) * k * RUNG + 6, duration: k ? 420 : 800, ease: 'Sine.easeInOut', onComplete: () => sfx.tap() }));
-            const pin = this.see.pinned ? [{ x: AT.hinge.x + 6, y: AT.hinge.y - 10, duration: 900, ease: 'Sine.easeInOut' }, { y: '-=18', duration: 200, yoyo: true, repeat: 1 }] : [];
+            const climb = Array.from({ length: Math.abs(t) + 1 }, (_, k) => ({
+              x,
+              y: NEAR - Math.sign(t) * k * RUNG + 6,
+              duration: k ? 420 : 800,
+              ease: 'Sine.easeInOut',
+              onComplete: () => sfx.tap(),
+            }));
+            const pin = this.see.pinned
+              ? [
+                  { x: AT.hinge.x + 6, y: AT.hinge.y - 10, duration: 900, ease: 'Sine.easeInOut' },
+                  { y: '-=18', duration: 200, yoyo: true, repeat: 1 },
+                ]
+              : [];
             this.tweens.chain({
               targets: hand,
-              tweens: [{ y: '-=22', duration: 200, yoyo: true, repeat: 2 }, ...climb, { y: '-=14', duration: 200, yoyo: true, repeat: 1 }, ...pin],
+              tweens: [
+                { y: '-=22', duration: 200, yoyo: true, repeat: 2 },
+                ...climb,
+                { y: '-=14', duration: 200, yoyo: true, repeat: 1 },
+                ...pin,
+              ],
               onComplete: () => (hand.destroy(), resolve()),
             });
           }),
@@ -594,8 +738,12 @@ export class SlopeScene extends CloseUp {
         limit: 60000,
         run: async (signal) => {
           for (let i = 0; i < things.length && !signal.aborted; i++) {
-            if (aloud) this.tweens.add({ targets: this.piko.body, y: '-=34', duration: 160, yoyo: true, ease: 'Quad.easeOut' });
-            await Promise.all([this.flyIn(things[i]), aloud ? new Promise((resolve) => speakNumber(i + 1, { onEnd: resolve })) : null]);
+            if (aloud)
+              this.tweens.add({ targets: this.piko.body, y: '-=34', duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+            await Promise.all([
+              this.flyIn(things[i]),
+              aloud ? new Promise((resolve) => speakNumber(i + 1, { onEnd: resolve })) : null,
+            ]);
           }
         },
       },
@@ -627,7 +775,12 @@ export class SlopeScene extends CloseUp {
       this.tweens.chain({
         targets: figure,
         delay,
-        tweens: points.map((p) => ({ x: p.x, y: p.y - lift, duration: p.ms, onUpdate: (tween) => ((figure.body.y = rest - Math.abs(Math.sin(tween.progress * 9)) * 10), this.stepSound()) })),
+        tweens: points.map((p) => ({
+          x: p.x,
+          y: p.y - lift,
+          duration: p.ms,
+          onUpdate: (tween) => ((figure.body.y = rest - Math.abs(Math.sin(tween.progress * 9)) * 10), this.stepSound()),
+        })),
         onComplete: () => ((figure.body.y = rest), resolve()),
       });
     });
@@ -658,14 +811,43 @@ export class SlopeScene extends CloseUp {
         this.piko.setDepth(Z.leaf + 1);
       },
       this.wait(450),
-      { name: 'over the drawbridge', limit: 18000, run: () => Promise.all([this.walkThrough(this.child, way, 0, 0), this.walkThrough(this.piko, way.map((p) => ({ ...p, x: p.x - 20 })), 54 * PIKO, 420)]) },
+      {
+        name: 'over the drawbridge',
+        limit: 18000,
+        run: () =>
+          Promise.all([
+            this.walkThrough(this.child, way, 0, 0),
+            this.walkThrough(
+              this.piko,
+              way.map((p) => ({ ...p, x: p.x - 20 })),
+              54 * PIKO,
+              420,
+            ),
+          ]),
+      },
       {
         name: 'to the slide',
         limit: 6000,
         run: () =>
           new Promise((resolve) => {
-            this.tweens.add({ targets: this.child, x: base.x, y: base.y, scale: CHILD * SMALL, duration: 600, ease: 'Sine.easeInOut', onUpdate: () => this.stepSound() });
-            this.tweens.add({ targets: this.piko, x: base.x - 30, y: base.y - 54 * PIKO * SMALL, scale: PIKO * SMALL, duration: 700, ease: 'Sine.easeInOut', onComplete: resolve });
+            this.tweens.add({
+              targets: this.child,
+              x: base.x,
+              y: base.y,
+              scale: CHILD * SMALL,
+              duration: 600,
+              ease: 'Sine.easeInOut',
+              onUpdate: () => this.stepSound(),
+            });
+            this.tweens.add({
+              targets: this.piko,
+              x: base.x - 30,
+              y: base.y - 54 * PIKO * SMALL,
+              scale: PIKO * SMALL,
+              duration: 700,
+              ease: 'Sine.easeInOut',
+              onComplete: resolve,
+            });
           }),
       },
       ...this.slideSteps(),

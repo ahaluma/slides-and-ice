@@ -27,9 +27,17 @@ function precacheList() {
       out = config.build.outDir;
     },
     closeBundle() {
-      const walk = (dir) => readdirSync(join(out, dir), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(`${dir}${f.name}/`) : [`${dir}${f.name}`]));
+      const walk = (dir) =>
+        readdirSync(join(out, dir), { withFileTypes: true }).flatMap((f) =>
+          f.isDirectory() ? walk(`${dir}${f.name}/`) : [`${dir}${f.name}`],
+        );
       // The page itself is cached under the address of its folder, as the browser asks for it.
-      const files = ['./', ...walk('').filter((f) => f !== 'sw.js' && f !== 'index.html').sort()];
+      const files = [
+        './',
+        ...walk('')
+          .filter((f) => f !== 'sw.js' && f !== 'index.html')
+          .sort(),
+      ];
       const file = join(out, 'sw.js');
       const sw = readFileSync(file, 'utf8');
       if (!sw.includes('const FILES = [];')) throw new Error('sw.js: no place for the list of files');

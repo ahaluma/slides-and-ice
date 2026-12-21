@@ -21,9 +21,22 @@ export const { SKILLS, fresh, level, secure, record, planRun } = makeLevels(STEP
 // Where: places at a table (and a box). Level 0: on or under the table. Level 1: on, under or beside the table.
 // Level 2: a table and a box: on or under the table, on or beside the box.
 const WHERE = [
-  [['table', 'on'], ['table', 'under']],
-  [['table', 'on'], ['table', 'under'], ['table', 'beside']],
-  [['table', 'on'], ['table', 'under'], ['table', 'beside'], ['box', 'on'], ['box', 'beside']],
+  [
+    ['table', 'on'],
+    ['table', 'under'],
+  ],
+  [
+    ['table', 'on'],
+    ['table', 'under'],
+    ['table', 'beside'],
+  ],
+  [
+    ['table', 'on'],
+    ['table', 'under'],
+    ['table', 'beside'],
+    ['box', 'on'],
+    ['box', 'beside'],
+  ],
 ];
 export function whereTask(state, random = Math.random) {
   const places = WHERE[level(state, 'where')];
@@ -33,9 +46,22 @@ export function whereTask(state, random = Math.random) {
 // In front, behind, between: boxes. Level 0: one box, in front or behind. Level 1: two boxes, in front of or
 // behind the red box, or between. Level 2: in front of or behind either box, or between.
 const FRONT = [
-  [['red', 'front'], ['red', 'behind']],
-  [['red', 'front'], ['red', 'behind'], ['both', 'between']],
-  [['red', 'front'], ['red', 'behind'], ['blue', 'front'], ['blue', 'behind'], ['both', 'between']],
+  [
+    ['red', 'front'],
+    ['red', 'behind'],
+  ],
+  [
+    ['red', 'front'],
+    ['red', 'behind'],
+    ['both', 'between'],
+  ],
+  [
+    ['red', 'front'],
+    ['red', 'behind'],
+    ['blue', 'front'],
+    ['blue', 'behind'],
+    ['both', 'between'],
+  ],
 ];
 export function frontTask(state, random = Math.random) {
   const l = level(state, 'front');
@@ -56,13 +82,21 @@ export function sideTask(state, random = Math.random) {
   // The red basket is never at the end the question points past.
   let red = colours.indexOf('red');
   const ok = side === 'left' ? red > 0 : red < 3;
-  if (!ok) { const j = side === 'left' ? 1 + Math.floor(random() * 3) : Math.floor(random() * 3); [colours[red], colours[j]] = [colours[j], colours[red]]; red = j; }
+  if (!ok) {
+    const j = side === 'left' ? 1 + Math.floor(random() * 3) : Math.floor(random() * 3);
+    [colours[red], colours[j]] = [colours[j], colours[red]];
+    red = j;
+  }
   return { n: 4, kind: 'of', side, colours, answer: side === 'left' ? red - 1 : red + 1 };
 }
 
 // The order in a row: wagons counted from the engine. Level 0: three wagons, the engine on the left. Level 1:
 // five wagons, the engine on the left. Level 2: five wagons, the engine on the right.
-const ORDINAL = [{ n: 3, engine: 'left' }, { n: 5, engine: 'left' }, { n: 5, engine: 'right' }];
+const ORDINAL = [
+  { n: 3, engine: 'left' },
+  { n: 5, engine: 'left' },
+  { n: 5, engine: 'right' },
+];
 export function ordinalTask(state, random = Math.random) {
   const o = ORDINAL[level(state, 'ordinal')];
   const nth = 1 + Math.floor(random() * o.n);
@@ -76,7 +110,12 @@ export const nthAt = (task, at) => (task.engine === 'left' ? at + 1 : task.n - a
 // First and then: the steps of a little job, in the right order. Level 0: the box (lid open, ball in). Level
 // 1: the tower (big block, small block) or the cup (cup down, juice in). Level 2: the box with three steps (lid
 // open, ball in, lid shut).
-export const JOBS = { box: ['open', 'ball'], tower: ['big', 'small'], cup: ['cup', 'pour'], box3: ['open', 'ball', 'shut'] };
+export const JOBS = {
+  box: ['open', 'ball'],
+  tower: ['big', 'small'],
+  cup: ['cup', 'pour'],
+  box3: ['open', 'ball', 'shut'],
+};
 export function orderTask(state, random = Math.random) {
   const l = level(state, 'order');
   const job = l === 0 ? 'box' : l === 1 ? any(['tower', 'cup'], random) : 'box3';

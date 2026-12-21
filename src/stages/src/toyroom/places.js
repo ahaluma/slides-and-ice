@@ -43,7 +43,9 @@ export function sidePlaces(n) {
  * the wagons, so a ball carried slantwise to a far wagon does not stop at a near one.
  */
 export function ordinalPlaces(n, left) {
-  const unit = 175, total = (n + 1) * unit - 25, x0 = Math.round(640 - total / 2);
+  const unit = 175,
+    total = (n + 1) * unit - 25,
+    x0 = Math.round(640 - total / 2);
   const engineX = left ? x0 : x0 + n * unit;
   const wagonX = (at) => (left ? x0 + (at + 1) * unit : x0 + at * unit);
   return { engineX, wagons: Array.from({ length: n }, (_, at) => ({ x: wagonX(at), y: 450, w: 150, h: 130 })) };

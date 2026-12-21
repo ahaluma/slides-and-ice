@@ -2,7 +2,10 @@
 import N from '../../../content/lang/en/numbers.js';
 
 const w = (n) => N[n] ?? String(n);
-const W = (n) => { const s = w(n); return s[0].toUpperCase() + s.slice(1); };
+const W = (n) => {
+  const s = w(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
 const btn = (n) => (n === 1 ? 'One button' : `${W(n)} buttons`);
 
 export default {

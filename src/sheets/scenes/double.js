@@ -10,7 +10,8 @@ import { svg, digit, balls } from '../draw.js';
 import { butterflyBody } from '../art.js';
 
 const game = type.game;
-const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#283593" stroke="#fff" stroke-width="${r * 0.15}"/>`;
+const dot = (x, y, r) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="#283593" stroke="#fff" stroke-width="${r * 0.15}"/>`;
 
 export const say = {
   id: 'double.butterfly',
@@ -18,14 +19,22 @@ export const say = {
   view: 'say',
   game,
   sheet(params, rng) {
-    return { ...type.sheet(params, rng), prompt: params.digit ? 'uebung.scene.double.sayNumber' : 'uebung.scene.double.say', hint: 'uebung.scene.double.hint' };
+    return {
+      ...type.sheet(params, rng),
+      prompt: params.digit ? 'uebung.scene.double.sayNumber' : 'uebung.scene.double.say',
+      hint: 'uebung.scene.double.hint',
+    };
   },
   scene: (step) => {
-    const wing = (dir) => `<path d="M0 0 C${dir * 30} -70 ${dir * 110} -60 ${dir * 100} -10 C${dir * 110} 30 ${dir * 60} 70 0 40 Z" fill="#ffb74d" stroke="#e65100" stroke-width="4"/>`;
+    const wing = (dir) =>
+      `<path d="M0 0 C${dir * 30} -70 ${dir * 110} -60 ${dir * 100} -10 C${dir * 110} 30 ${dir * 60} 70 0 40 Z" fill="#ffb74d" stroke="#e65100" stroke-width="4"/>`;
     const all = step.lid
       ? `<g transform="translate(0 -95)"><rect x="-40" y="-26" width="80" height="52" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="3"/>${digit(step.total, { size: 40 })}</g>`
       : `<g transform="translate(0 -95)"><rect x="-110" y="-28" width="220" height="56" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="3"/>${balls(step.spots, { w: 200, h: 46, color: '#283593', max: 22 })}</g>`;
-    return svg('-120 -130 240 190', `${all}<g class="u-focus">${wing(-1)}${wing(1)}</g>${butterflyBody(0, -40, 80)}<text x="-55" y="12" font-size="30" font-weight="800" text-anchor="middle" fill="#e65100">?</text><text x="55" y="12" font-size="30" font-weight="800" text-anchor="middle" fill="#e65100">?</text>`);
+    return svg(
+      '-120 -130 240 190',
+      `${all}<g class="u-focus">${wing(-1)}${wing(1)}</g>${butterflyBody(0, -40, 80)}<text x="-55" y="12" font-size="30" font-weight="800" text-anchor="middle" fill="#e65100">?</text><text x="55" y="12" font-size="30" font-weight="800" text-anchor="middle" fill="#e65100">?</text>`,
+    );
   },
   card: type.card,
 };

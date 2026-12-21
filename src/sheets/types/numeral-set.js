@@ -13,7 +13,9 @@ export const game = matchNumeral;
 export function sheet(params, rng) {
   const n = params.target;
   const near = rng.pick([n - 1, n + 1].filter((x) => x >= 1 && x <= 10));
-  const far = rng.pick([...Array(10).keys()].map((i) => i + 1).filter((x) => x !== n && x !== near && Math.abs(x - n) <= 3));
+  const far = rng.pick(
+    [...Array(10).keys()].map((i) => i + 1).filter((x) => x !== n && x !== near && Math.abs(x - n) <= 3),
+  );
   const cards = rng.shuffle([n, near, far]);
   const toDigit = rng.next() < 0.5;
   return {
@@ -32,5 +34,11 @@ export function sheet(params, rng) {
 export const scene = (task) =>
   task.toDigit
     ? svg('-110 -60 220 120', `<g class="u-focus">${counted(balls(task.spots, { w: 200, h: 110 }))}</g>`)
-    : svg('-60 -60 120 120', `<g class="u-focus"><rect x="-50" y="-50" width="100" height="100" rx="14" fill="#fff" stroke="#37474f" stroke-width="4"/>${digit(task.target, { size: 70 })}</g>`);
-export const card = (task, i) => (task.toDigit ? svg('-50 -40 100 80', digit(task.cards[i], { size: 56 })) : svg('-60 -40 120 80', counted(amount(task.cards[i]))));
+    : svg(
+        '-60 -60 120 120',
+        `<g class="u-focus"><rect x="-50" y="-50" width="100" height="100" rx="14" fill="#fff" stroke="#37474f" stroke-width="4"/>${digit(task.target, { size: 70 })}</g>`,
+      );
+export const card = (task, i) =>
+  task.toDigit
+    ? svg('-50 -40 100 80', digit(task.cards[i], { size: 56 }))
+    : svg('-60 -40 120 80', counted(amount(task.cards[i])));

@@ -1,8 +1,30 @@
 import Phaser from 'phaser';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
-import { createScale, putIn, takeOut, tilt, nextStep, pikoPicks, rescuePlan, REST_MS } from '../obstacles/scale/logic.js';
-import { AT, STAGE, WEIGHT, GRAB, BALL, SIDE, angleOf, panAt, shelfSpots, panSpots, ballSpots, overPan } from '../obstacles/scale/layout.js';
+import {
+  createScale,
+  putIn,
+  takeOut,
+  tilt,
+  nextStep,
+  pikoPicks,
+  rescuePlan,
+  REST_MS,
+} from '../obstacles/scale/logic.js';
+import {
+  AT,
+  STAGE,
+  WEIGHT,
+  GRAB,
+  BALL,
+  SIDE,
+  angleOf,
+  panAt,
+  shelfSpots,
+  panSpots,
+  ballSpots,
+  overPan,
+} from '../obstacles/scale/layout.js';
 import { weightKey, MACHINE_TOP, PAN, WEIGHT_MIDDLE, WEIGHT_SIZE } from '../view/scaleart.js';
 import { CloseUp, Z } from './CloseUp.js';
 import { drawDoorway, openDoorAndSlide } from './doorway.js';
@@ -66,16 +88,48 @@ export class ScaleScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, STAGE.ground + 4, m.width + 80, 30);
-    this.add.image(m.x - 10, MACHINE_TOP, 'scale-machine').setOrigin(0).setScale(HALF).setDepth(Z.machine);
+    this.add
+      .image(m.x - 10, MACHINE_TOP, 'scale-machine')
+      .setOrigin(0)
+      .setScale(HALF)
+      .setDepth(Z.machine);
     this.bubble = this.add.graphics().setDepth(Z.slot);
-    this.beam = this.add.image(AT.pivot.x, AT.pivot.y, 'scale-beam').setScale(HALF).setDepth(Z.machine + 2);
-    this.add.image(AT.pivot.x, AT.pivot.y, 'scale-cap').setScale(HALF).setDepth(Z.machine + 3);
-    const panImage = () => this.add.image(0, 0, 'scale-pan').setOrigin(0.5, PAN.hook / (PAN.hook + AT.hang + AT.pan.depth + 8)).setScale(HALF).setDepth(Z.tube);
-    const lipImage = () => this.add.image(0, 0, 'scale-lip').setOrigin(0.5, 3 / (AT.pan.depth + 8)).setScale(HALF).setDepth(Z.basket);
+    this.beam = this.add
+      .image(AT.pivot.x, AT.pivot.y, 'scale-beam')
+      .setScale(HALF)
+      .setDepth(Z.machine + 2);
+    this.add
+      .image(AT.pivot.x, AT.pivot.y, 'scale-cap')
+      .setScale(HALF)
+      .setDepth(Z.machine + 3);
+    const panImage = () =>
+      this.add
+        .image(0, 0, 'scale-pan')
+        .setOrigin(0.5, PAN.hook / (PAN.hook + AT.hang + AT.pan.depth + 8))
+        .setScale(HALF)
+        .setDepth(Z.tube);
+    const lipImage = () =>
+      this.add
+        .image(0, 0, 'scale-lip')
+        .setOrigin(0.5, 3 / (AT.pan.depth + 8))
+        .setScale(HALF)
+        .setDepth(Z.basket);
     this.pans = { balls: panImage(), weights: panImage() };
     this.lips = { balls: lipImage(), weights: lipImage() };
-    this.dome = this.add.image(0, 0, 'scale-dome').setOrigin(0.5, 1).setScale(HALF).setDepth(Z.basket + 1);
-    this.balls = ballSpots(p.target).map((at) => Object.assign(this.add.image(0, 0, 'door-ball').setDisplaySize(BALL * 2.2, BALL * 2.2).setDepth(Z.ball), { at }));
+    this.dome = this.add
+      .image(0, 0, 'scale-dome')
+      .setOrigin(0.5, 1)
+      .setScale(HALF)
+      .setDepth(Z.basket + 1);
+    this.balls = ballSpots(p.target).map((at) =>
+      Object.assign(
+        this.add
+          .image(0, 0, 'door-ball')
+          .setDisplaySize(BALL * 2.2, BALL * 2.2)
+          .setDepth(Z.ball),
+        { at },
+      ),
+    );
   }
 
   drawShelf() {
@@ -84,13 +138,26 @@ export class ScaleScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.basket - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(sh.x, STAGE.ground + 4, sh.width + 40, 26);
-    this.add.image(sh.x - sh.width / 2 - 10, sh.boards[0] - 4, 'scale-shelf').setOrigin(0).setScale(HALF).setDepth(Z.basket - 0.5);
+    this.add
+      .image(sh.x - sh.width / 2 - 10, sh.boards[0] - 4, 'scale-shelf')
+      .setOrigin(0)
+      .setScale(HALF)
+      .setDepth(Z.basket - 0.5);
     this.spots = shelfSpots(p.weights.length);
     this.weights = p.weights.map((x, i) => {
-      const img = this.add.image(this.spots[i].x, this.spots[i].y, weightKey(x.n, this.dots)).setOrigin(0.5, WEIGHT_MIDDLE / WEIGHT_SIZE.height).setScale(HALF).setDepth(Z.ball);
+      const img = this.add
+        .image(this.spots[i].x, this.spots[i].y, weightKey(x.n, this.dots))
+        .setOrigin(0.5, WEIGHT_MIDDLE / WEIGHT_SIZE.height)
+        .setScale(HALF)
+        .setDepth(Z.ball);
       Object.assign(img, { id: x.id, n: x.n, spot: i });
       // A finger takes the weight anywhere within GRAB of its middle.
-      img.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(img.width / 2, WEIGHT_MIDDLE / HALF, GRAB / HALF), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+      img.setInteractive({
+        draggable: true,
+        hitArea: new Phaser.Geom.Circle(img.width / 2, WEIGHT_MIDDLE / HALF, GRAB / HALF),
+        hitAreaCallback: Phaser.Geom.Circle.Contains,
+        useHandCursor: true,
+      });
       return img;
     });
   }
@@ -138,7 +205,14 @@ export class ScaleScene extends CloseUp {
       this.tweens.killTweensOf(this.swinger ?? {});
       this.swinger = { a: this.angle };
       if (to === this.angle) return resolve();
-      this.tweens.add({ targets: this.swinger, a: to, duration, ease: 'Back.easeOut', onUpdate: () => ((this.angle = this.swinger.a), this.layout()), onComplete: () => ((this.angle = to), this.layout(), resolve()) });
+      this.tweens.add({
+        targets: this.swinger,
+        a: to,
+        duration,
+        ease: 'Back.easeOut',
+        onUpdate: () => ((this.angle = this.swinger.a), this.layout()),
+        onComplete: () => ((this.angle = to), this.layout(), resolve()),
+      });
     });
   }
 
@@ -160,7 +234,11 @@ export class ScaleScene extends CloseUp {
   intro() {
     const balls = panAt(SIDE.balls, this.angle);
     const pan = panAt(SIDE.weights, this.angle);
-    const lights = [[balls.x, balls.rim - 30, 90], ...AT.shelf.boards.map((y) => [AT.shelf.x, y - 44, 120]), [pan.x, pan.rim - 20, 90]];
+    const lights = [
+      [balls.x, balls.rim - 30, 90],
+      ...AT.shelf.boards.map((y) => [AT.shelf.x, y - 44, 120]),
+      [pan.x, pan.rim - 20, 90],
+    ];
     director.play([
       this.wait(450),
       ...this.lightUp(lights),
@@ -174,11 +252,22 @@ export class ScaleScene extends CloseUp {
     this.arrowAtPan();
   }
 
-
   arrowAtPan() {
     const pan = panAt(SIDE.weights, this.angle);
-    this.arrow = this.add.image(pan.x, pan.rim - 130, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(HALF).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(pan.x, pan.rim - 130, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(HALF)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -350,13 +439,28 @@ export class ScaleScene extends CloseUp {
         run: () =>
           new Promise((resolve) => {
             const hand = this.hand(w.x + 6, w.y - 4);
-            const ghost = this.add.image(w.x, w.y, w.texture.key).setOrigin(w.originX, w.originY).setScale(w.scale).setAlpha(0.6).setDepth(Z.drag);
+            const ghost = this.add
+              .image(w.x, w.y, w.texture.key)
+              .setOrigin(w.originX, w.originY)
+              .setScale(w.scale)
+              .setAlpha(0.6)
+              .setDepth(Z.drag);
             this.tweens.chain({
               targets: hand,
               tweens: [
                 { y: '-=14', duration: 220, yoyo: true, repeat: 1 },
-                { x: to.x + 6, y: to.y - 4, duration: 1000, ease: 'Sine.easeInOut', onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4) },
-                { y: '+=0', duration: 300, onStart: () => this.tweens.add({ targets: ghost, alpha: 0, duration: 280 }) },
+                {
+                  x: to.x + 6,
+                  y: to.y - 4,
+                  duration: 1000,
+                  ease: 'Sine.easeInOut',
+                  onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4),
+                },
+                {
+                  y: '+=0',
+                  duration: 300,
+                  onStart: () => this.tweens.add({ targets: ghost, alpha: 0, duration: 280 }),
+                },
               ],
               onComplete: () => (hand.destroy(), ghost.destroy(), resolve()),
             });
@@ -383,11 +487,22 @@ export class ScaleScene extends CloseUp {
   rescue() {
     const plan = rescuePlan(this.bal);
     return [
-      ...plan.steps.flatMap((step) => (step.out !== undefined ? this.takeBackSteps(this.weightOf(step.out)) : this.dropSteps(this.weightOf(step.put), { byChild: false }))),
+      ...plan.steps.flatMap((step) =>
+        step.out !== undefined
+          ? this.takeBackSteps(this.weightOf(step.out))
+          : this.dropSteps(this.weightOf(step.put), { byChild: false }),
+      ),
       () => {
         if (plan.last === null) return;
         const w = this.weightOf(plan.last);
-        this.blink = this.tweens.add({ targets: w, scale: { from: HALF, to: HALF * 1.18 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: w,
+          scale: { from: HALF, to: HALF * 1.18 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

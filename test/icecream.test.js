@@ -38,7 +38,8 @@ describe('the choice at the ice-cream shop', () => {
 describe('the ice-cream shop', () => {
   it('has a picture for every part, and a scoop for every flavour', () => {
     const pictures = iceTextures();
-    for (const key of [ICE.room, ICE.shop, ICE.bear, ICE.bird, ICE.cone, ICE.bench, ICE.map]) expect(pictures[key], key).toMatch(/^<svg /);
+    for (const key of [ICE.room, ICE.shop, ICE.bear, ICE.bird, ICE.cone, ICE.bench, ICE.map])
+      expect(pictures[key], key).toMatch(/^<svg /);
     for (const f of FLAVOR_NAMES) expect(pictures[ICE.scoop(f)], f).toMatch(/^<svg /);
   });
 
@@ -51,6 +52,7 @@ describe('the ice-cream shop', () => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
       return g > r + 30 && g > b + 30;
     };
-    for (const [name, colors] of Object.entries(FLAVORS)) for (const c of colors) expect(green(c), `${name} ${c}`).toBe(false);
+    for (const [name, colors] of Object.entries(FLAVORS))
+      for (const c of colors) expect(green(c), `${name} ${c}`).toBe(false);
   });
 });

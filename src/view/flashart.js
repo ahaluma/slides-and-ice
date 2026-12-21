@@ -37,7 +37,9 @@ const flap = () =>
     186,
     166,
     `<rect width="186" height="166" rx="16" fill="#ffb02e"/>` +
-      [0, 1, 2, 3, 4].map((k) => `<rect x="10" y="${10 + k * 30}" width="166" height="20" rx="8" fill="#ffd36b"/>`).join('') +
+      [0, 1, 2, 3, 4]
+        .map((k) => `<rect x="10" y="${10 + k * 30}" width="166" height="20" rx="8" fill="#ffd36b"/>`)
+        .join('') +
       `<rect y="152" width="186" height="14" rx="7" fill="#d97f12"/>`,
   );
 
@@ -64,7 +66,12 @@ export function hand(n, cx, cy) {
   const skin = '#ffcf9e';
   const line = '#b4703f';
   // index, middle, ring, little finger: x, length when up
-  const fingers = [[-19, 34], [-4, 38], [11, 34], [25, 27]];
+  const fingers = [
+    [-19, 34],
+    [-4, 38],
+    [11, 34],
+    [25, 27],
+  ];
   let s = `<g transform="translate(${cx} ${cy}) scale(1.12)">`;
   fingers.forEach(([x, len], i) => {
     const up = i < Math.min(n, 4);
@@ -73,9 +80,10 @@ export function hand(n, cx, cy) {
   });
   s += `<rect x="-24" y="-17" width="55" height="38" rx="15" fill="${skin}" stroke="${line}" stroke-width="3"/>`;
   // the thumb: out to the side when it counts, folded across the palm when not
-  s += n >= 5
-    ? `<rect x="-46" y="-9" width="28" height="13" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="3" transform="rotate(-35 -20 -3)"/>`
-    : `<rect x="-20" y="0" width="26" height="12" rx="6" fill="${skin}" stroke="${line}" stroke-width="3"/>`;
+  s +=
+    n >= 5
+      ? `<rect x="-46" y="-9" width="28" height="13" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="3" transform="rotate(-35 -20 -3)"/>`
+      : `<rect x="-20" y="0" width="26" height="12" rx="6" fill="${skin}" stroke="${line}" stroke-width="3"/>`;
   return s + '</g>';
 }
 
@@ -88,8 +96,13 @@ function cup(look, n) {
   let s = `<ellipse cx="${cx}" cy="${bottom + 1}" rx="${w * 0.4}" ry="4" fill="#000" opacity=".15"/>`;
   s += `<path d="M${cx - w / 2} ${bottom - h} L${cx + w / 2} ${bottom - h} L${cx + w / 2 - 9} ${bottom} L${cx - w / 2 + 9} ${bottom}Z" fill="#fff" stroke="#9db8c0" stroke-width="5" stroke-linejoin="round"/>`;
   s += `<rect x="${cx - w / 2 - 3}" y="${bottom - h - 3}" width="${w + 6}" height="10" rx="5" fill="#e3eef2" stroke="#9db8c0" stroke-width="3"/>`;
-  if (look === 'fingers') s += `<g transform="translate(${cx} ${bottom - h * 0.32}) scale(1.2) translate(${-cx} ${-(bottom - h * 0.32)})">` + hand(n, cx + 2, bottom - h * 0.32) + '</g>';
-  else for (const d of cupDots(look, n)) s += `<circle cx="${cx + d.x}" cy="${bottom + d.y}" r="${d.r}" fill="${DOT}"/>`;
+  if (look === 'fingers')
+    s +=
+      `<g transform="translate(${cx} ${bottom - h * 0.32}) scale(1.2) translate(${-cx} ${-(bottom - h * 0.32)})">` +
+      hand(n, cx + 2, bottom - h * 0.32) +
+      '</g>';
+  else
+    for (const d of cupDots(look, n)) s += `<circle cx="${cx + d.x}" cy="${bottom + d.y}" r="${d.r}" fill="${DOT}"/>`;
   return svg(CUP_PICTURE.width, CUP_PICTURE.height, s);
 }
 

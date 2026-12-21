@@ -69,7 +69,11 @@ export class EggsScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, AT.holder.y + 38, m.width + 70, 28);
-    this.add.image(m.x - 10, m.y - 60, machineKey(p)).setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(m.x - 10, m.y - 60, machineKey(p))
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     this.places = places(p.whole);
     // The eggs that are in the carton already, row by row from the top left.
     this.inCarton = this.places.slice(0, p.inside).map((s) => this.egg(s.x, s.y, Z.tube));
@@ -79,7 +83,13 @@ export class EggsScene extends CloseUp {
       .setOrigin(0, 0)
       .setScale(0.5, this.lidOpen ? LID_OPEN : 0.5)
       .setDepth(Z.glass);
-    this.label = p.digit ? this.add.image(c.x + c.width / 2, c.y + c.height / 2, `eggs-label-${p.inside}`).setScale(0.5).setDepth(Z.slot).setVisible(!this.lidOpen) : null;
+    this.label = p.digit
+      ? this.add
+          .image(c.x + c.width / 2, c.y + c.height / 2, `eggs-label-${p.inside}`)
+          .setScale(0.5)
+          .setDepth(Z.slot)
+          .setVisible(!this.lidOpen)
+      : null;
     if (p.look === 'flash') {
       this.eye = this.add.image(AT.eye.x, AT.eye.y, 'eggs-eye').setScale(0.5).setDepth(Z.slot);
       this.add
@@ -90,21 +100,37 @@ export class EggsScene extends CloseUp {
   }
 
   egg(x, y, depth, scale = 1) {
-    return this.add.image(x, y, 'eggs-egg').setScale(0.5 * scale).setDepth(depth);
+    return this.add
+      .image(x, y, 'eggs-egg')
+      .setScale(0.5 * scale)
+      .setDepth(depth);
   }
 
   drawBaskets() {
     const b = AT.bench;
-    this.add.image(b.x, b.top - 4, 'eggs-bench').setOrigin(0.5, 0).setScale(0.5).setDepth(Z.ball - 1);
+    this.add
+      .image(b.x, b.top - 4, 'eggs-bench')
+      .setOrigin(0.5, 0)
+      .setScale(0.5)
+      .setDepth(Z.ball - 1);
     const p = this.task.params;
     this.basketAt = basketSpots(p.baskets.length);
     this.baskets = p.baskets.map((n, i) => {
       const s = this.basketAt[i];
-      const basket = this.add.image(s.x, s.y, basketKey(n)).setOrigin(0.5, BASKET_PICTURE.bottom / BASKET_PICTURE.height).setScale(0.5).setDepth(Z.ball);
+      const basket = this.add
+        .image(s.x, s.y, basketKey(n))
+        .setOrigin(0.5, BASKET_PICTURE.bottom / BASKET_PICTURE.height)
+        .setScale(0.5)
+        .setDepth(Z.ball);
       basket.index = i;
       basket.amount = n;
       // The grip is bigger than the basket, for small fingers.
-      basket.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Rectangle(-16, -24, basket.width + 32, basket.height + 40), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+      basket.setInteractive({
+        draggable: true,
+        hitArea: new Phaser.Geom.Rectangle(-16, -24, basket.width + 32, basket.height + 40),
+        hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+        useHandCursor: true,
+      });
       return basket;
     });
   }
@@ -121,7 +147,13 @@ export class EggsScene extends CloseUp {
           this.lidOpen = true;
           this.label?.setVisible(false);
           sfx.pop();
-          this.tweens.add({ targets: this.lid, scaleY: LID_OPEN, duration: 240, ease: 'Quad.easeOut', onComplete: resolve });
+          this.tweens.add({
+            targets: this.lid,
+            scaleY: LID_OPEN,
+            duration: 240,
+            ease: 'Quad.easeOut',
+            onComplete: resolve,
+          });
         }),
     };
   }
@@ -162,7 +194,11 @@ export class EggsScene extends CloseUp {
     this.clearSigns();
     this.help.activity();
     sfx.tap();
-    director.play([this.together({ targets: this.eye, scale: 0.44, duration: 90, yoyo: true }), ...this.showCarton(), () => (this.busy = false)]);
+    director.play([
+      this.together({ targets: this.eye, scale: 0.44, duration: 90, yoyo: true }),
+      ...this.showCarton(),
+      () => (this.busy = false),
+    ]);
   }
 
   // ---------- the question shows itself ----------
@@ -175,7 +211,10 @@ export class EggsScene extends CloseUp {
       this.wait(450),
       ...this.lightUp([[c.x + c.width / 2, c.y + c.height / 2, 120]]),
       ...(p.look === 'flash' ? this.showCarton() : []),
-      ...this.lightUp([...(this.eye ? [[AT.eye.x, AT.eye.y, 56]] : []), [AT.bench.x, AT.bench.top - BASKET.height / 2, 250]]),
+      ...this.lightUp([
+        ...(this.eye ? [[AT.eye.x, AT.eye.y, 56]] : []),
+        [AT.bench.x, AT.bench.top - BASKET.height / 2, 250],
+      ]),
       () => {
         if (this.guide) this.arrowAtBaskets();
         this.busy = false;
@@ -186,12 +225,22 @@ export class EggsScene extends CloseUp {
     this.arrowAtBaskets();
   }
 
-
   arrowAtBaskets() {
     // At the opening where the chosen one goes, never over one of the choices on the shelf: an arrow
     // over one of them would look like the answer (rule 26).
-    this.arrow = this.add.image(AT.machine.x + 30, AT.holder.y - 80, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.machine.x + 30, AT.holder.y - 80, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -220,7 +269,18 @@ export class EggsScene extends CloseUp {
   backToBench(basket, delay = 0) {
     const s = this.basketAt[basket.index];
     basket.setDepth(Z.ball);
-    return new Promise((resolve) => this.tweens.add({ targets: basket, x: s.x, y: s.y, scale: 0.5, delay, duration: 300, ease: 'Quad.easeOut', onComplete: resolve }));
+    return new Promise((resolve) =>
+      this.tweens.add({
+        targets: basket,
+        x: s.x,
+        y: s.y,
+        scale: 0.5,
+        delay,
+        duration: 300,
+        ease: 'Quad.easeOut',
+        onComplete: resolve,
+      }),
+    );
   }
 
   putIn(basket) {
@@ -233,13 +293,30 @@ export class EggsScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           basket.setDepth(Z.compare - 1);
-          this.tweens.add({ targets: basket, x: AT.holder.x, y: AT.holder.y, scale: IN_HOLDER, duration: 360, ease: 'Quad.easeInOut', onComplete: () => (sfx.pop(), resolve()) });
+          this.tweens.add({
+            targets: basket,
+            x: AT.holder.x,
+            y: AT.holder.y,
+            scale: IN_HOLDER,
+            duration: 360,
+            ease: 'Quad.easeInOut',
+            onComplete: () => (sfx.pop(), resolve()),
+          });
         }),
     };
     const moved = [];
     if (answer.full) {
       this.result = this.round.solve();
-      director.play([into, this.wait(150), this.openLid(), ...this.hopIn(basket, answer, moved), this.wait(450), this.closeLid(true), this.wait(250), ...this.openAndSlide()]);
+      director.play([
+        into,
+        this.wait(150),
+        this.openLid(),
+        ...this.hopIn(basket, answer, moved),
+        this.wait(450),
+        this.closeLid(true),
+        this.wait(250),
+        ...this.openAndSlide(),
+      ]);
       return;
     }
     this.round.mistake();
@@ -281,7 +358,17 @@ export class EggsScene extends CloseUp {
               const last = i === from.length - 1;
               const delay = 120 + i * 230;
               if (to) {
-                this.tweens.add({ targets: egg, x: to.x, y: to.y, scale: 0.5, delay, duration: 300, ease: 'Quad.easeOut', onStart: () => sfx.pop(), onComplete: () => (egg.setDepth(Z.tube), last && resolve()) });
+                this.tweens.add({
+                  targets: egg,
+                  x: to.x,
+                  y: to.y,
+                  scale: 0.5,
+                  delay,
+                  duration: 300,
+                  ease: 'Quad.easeOut',
+                  onStart: () => sfx.pop(),
+                  onComplete: () => (egg.setDepth(Z.tube), last && resolve()),
+                });
                 return;
               }
               // No place left: the egg hops onto the carton's edge and rolls down in front of the machine.
@@ -290,7 +377,15 @@ export class EggsScene extends CloseUp {
               this.tweens.chain({
                 targets: egg,
                 tweens: [
-                  { x: c.x + c.width + 4, y: c.y - 14, scale: 0.5, delay, duration: 300, ease: 'Quad.easeOut', onStart: () => sfx.pop() },
+                  {
+                    x: c.x + c.width + 4,
+                    y: c.y - 14,
+                    scale: 0.5,
+                    delay,
+                    duration: 300,
+                    ease: 'Quad.easeOut',
+                    onStart: () => sfx.pop(),
+                  },
                   { x: spot.x, y: spot.y, angle: -90, duration: 520, ease: 'Bounce.easeOut' },
                 ],
                 onComplete: () => last && resolve(),
@@ -312,8 +407,23 @@ export class EggsScene extends CloseUp {
         run: () =>
           new Promise((resolve) => {
             sfx.boing();
-            const rings = empty.map((s) => this.add.image(s.x, s.y + 2, 'eggs-ring').setScale(0.5).setDepth(Z.shown).setAlpha(0));
-            this.tweens.add({ targets: rings, alpha: 1, scale: 0.62, duration: 220, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => (rings.forEach((r) => r.destroy()), resolve()) });
+            const rings = empty.map((s) =>
+              this.add
+                .image(s.x, s.y + 2, 'eggs-ring')
+                .setScale(0.5)
+                .setDepth(Z.shown)
+                .setAlpha(0),
+            );
+            this.tweens.add({
+              targets: rings,
+              alpha: 1,
+              scale: 0.62,
+              duration: 220,
+              yoyo: true,
+              repeat: 3,
+              ease: 'Sine.easeInOut',
+              onComplete: () => (rings.forEach((r) => r.destroy()), resolve()),
+            });
           }),
       },
     ];
@@ -329,7 +439,16 @@ export class EggsScene extends CloseUp {
           new Promise((resolve) => {
             const lonely = which();
             sfx.boing();
-            this.tweens.add({ targets: lonely, scale: '*=1.25', angle: { from: -120, to: -60 }, duration: 170, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: resolve });
+            this.tweens.add({
+              targets: lonely,
+              scale: '*=1.25',
+              angle: { from: -120, to: -60 },
+              duration: 170,
+              yoyo: true,
+              repeat: 3,
+              ease: 'Sine.easeInOut',
+              onComplete: resolve,
+            });
           }),
       },
     ];
@@ -433,7 +552,10 @@ export class EggsScene extends CloseUp {
         run: async (signal) => {
           const empty = this.places.slice(p.inside);
           for (let i = 0; i < empty.length && !signal.aborted; i++) {
-            const ring = this.add.image(empty[i].x, empty[i].y + 2, 'eggs-ring').setScale(0.5).setDepth(Z.shown);
+            const ring = this.add
+              .image(empty[i].x, empty[i].y + 2, 'eggs-ring')
+              .setScale(0.5)
+              .setDepth(Z.shown);
             this.rings.push(ring);
             this.tweens.add({ targets: this.piko.body, y: '-=30', duration: 150, yoyo: true, ease: 'Quad.easeOut' });
             this.tweens.add({ targets: ring, scale: 0.62, duration: 200, yoyo: true });
@@ -457,7 +579,14 @@ export class EggsScene extends CloseUp {
       this.openLid(),
       () => {
         this.stayOpen = true;
-        this.blink = this.tweens.add({ targets: basket, scale: { from: 0.5, to: 0.58 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: basket,
+          scale: { from: 0.5, to: 0.58 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

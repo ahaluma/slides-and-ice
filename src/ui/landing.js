@@ -65,13 +65,19 @@ export function renderLanding() {
   const renderInstall = () => {
     install.replaceChildren();
     if (isInstalled()) return;
-    if (canPrompt()) install.append(h('button', { class: 'btn secondary', onclick: () => promptInstall() }, t('ui.install')));
+    if (canPrompt())
+      install.append(h('button', { class: 'btn secondary', onclick: () => promptInstall() }, t('ui.install')));
     else if (isIos()) install.append(h('p', { class: 'hint' }, t('ui.installIos')));
   };
   renderInstall();
   onInstallChange(renderInstall);
 
-  const parents = h('button', { class: 'btn link', onclick: () => (location.hash = '#eltern') }, h('span', { class: 'icon', html: LOCK }), t('ui.forParents'));
+  const parents = h(
+    'button',
+    { class: 'btn link', onclick: () => (location.hash = '#eltern') },
+    h('span', { class: 'icon', html: LOCK }),
+    t('ui.forParents'),
+  );
 
   mount(
     'landing',
@@ -81,7 +87,13 @@ export function renderLanding() {
       hero,
       tagline,
       h('div', { class: 'choose' }, profiles.length ? h('h2', { class: 'who' }, t('ui.whoPlays')) : null, players),
-      h('footer', { class: 'foot' }, install, h('div', { class: 'row' }, parents, languageSwitch(renderLanding)), legalLinks()),
+      h(
+        'footer',
+        { class: 'foot' },
+        install,
+        h('div', { class: 'row' }, parents, languageSwitch(renderLanding)),
+        legalLinks(),
+      ),
     ),
   );
 }

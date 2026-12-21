@@ -116,20 +116,23 @@ export class Director {
     if (item.left == null) return;
     item.since = this.now();
     item.sinceFrame = this.frames?.() ?? null;
-    item.timer = setTimeout(() => {
-      item.timer = null;
-      if (this.current !== item) return;
-      // Slow frames: the clock ran out, but the game has not drawn enough to have played the step.
-      const spent = this.spent(item);
-      if (spent < item.left) {
-        item.left -= spent;
-        this.startLimit(item, done);
-        return;
-      }
-      this.onError(new Error(`A step took too long and was cut off${item.step.name ? `: ${item.step.name}` : ''}`));
-      item.abort.abort();
-      done();
-    }, Math.max(item.sinceFrame == null ? 0 : FRAME_AT_THE_LEAST, item.left));
+    item.timer = setTimeout(
+      () => {
+        item.timer = null;
+        if (this.current !== item) return;
+        // Slow frames: the clock ran out, but the game has not drawn enough to have played the step.
+        const spent = this.spent(item);
+        if (spent < item.left) {
+          item.left -= spent;
+          this.startLimit(item, done);
+          return;
+        }
+        this.onError(new Error(`A step took too long and was cut off${item.step.name ? `: ${item.step.name}` : ''}`));
+        item.abort.abort();
+        done();
+      },
+      Math.max(item.sinceFrame == null ? 0 : FRAME_AT_THE_LEAST, item.left),
+    );
   }
 
   /** The time a step's limit has run since it started (or went on): clock time, at most 1/20 s for each frame drawn. */

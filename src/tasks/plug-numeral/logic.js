@@ -34,7 +34,9 @@ export const plugNumeral = {
     const extra = eased ? 0 : lvl.extra;
     const others = Array.from({ length: max - lvl.min + 1 }, (_, i) => lvl.min + i).filter((n) => !amounts.includes(n));
     const rightAmounts = rng.shuffle([...amounts, ...rng.shuffle(others).slice(0, extra)]);
-    const left = rng.shuffle(amounts).map((n) => ({ n, look: lvl.left, spots: lvl.left === 'fives' ? null : arrange(n, LAYOUT[lvl.left], rng) }));
+    const left = rng
+      .shuffle(amounts)
+      .map((n) => ({ n, look: lvl.left, spots: lvl.left === 'fives' ? null : arrange(n, LAYOUT[lvl.left], rng) }));
     const right = rightAmounts.map((n) => ({ n, look: 'digit', spots: null }));
     return { left, right, answer: left.map((c) => right.findIndex((r) => r.n === c.n)) };
   },

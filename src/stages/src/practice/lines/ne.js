@@ -34,6 +34,8 @@ export default (thing = 'cookie') => {
     share: `के सबै ${B} दुवै थालमा बराबर बाँड्न सकिन्छ?`,
     shareYourself: 'तिमी आफैँ बाँड।',
     shareResult: (each, over) => `${w(each)} र ${w(each)}। ${over ? 'एउटा बाँकी रह्यो।' : 'बराबर।'}`,
-    yes: 'हो', no: 'होइन', done: 'भयो',
+    yes: 'हो',
+    no: 'होइन',
+    done: 'भयो',
   };
 };

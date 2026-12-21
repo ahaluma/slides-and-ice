@@ -51,7 +51,10 @@ export function startGame(profile, { guest = false, practice = null, onExit }) {
   container().hidden = false;
   // The child's figure wears their profile picture as its head; a guest is a fox. The friend
   // wears the head of its animal (the sheep is drawn whole, see view/paint.js).
-  const faces = Promise.all([faceDataUrl(guest || !profile ? { type: 'animal', id: 'fox' } : profile.avatar), faceDataUrl({ type: 'animal', id: app.friend().animal })]);
+  const faces = Promise.all([
+    faceDataUrl(guest || !profile ? { type: 'animal', id: 'fox' } : profile.avatar),
+    faceDataUrl({ type: 'animal', id: app.friend().animal }),
+  ]);
   Promise.all([faces, preloadGame()])
     .then(([f, { launch }]) => launch(f))
     .catch((error) => {

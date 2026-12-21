@@ -24,7 +24,12 @@ export const ROCK = { width: 62, height: 56 }; // the stone on the far bank
 /** The positions of a task's close-up: BASE with the far edge of its stream, the stone, and the middle of the boards. */
 export function boardAt(params) {
   const right = BASE.left + params.gap * UNIT;
-  return { ...BASE, right, rock: params.rock ? right + params.rock * UNIT : null, board: { x: (BASE.field.from + BASE.field.to) / 2 } };
+  return {
+    ...BASE,
+    right,
+    rock: params.rock ? right + params.rock * UNIT : null,
+    board: { x: (BASE.field.from + BASE.field.to) / 2 },
+  };
 }
 
 /** The one place: the middle of the stream, where a board lies on both banks. { spots, reach, width }. */
@@ -41,7 +46,10 @@ export function deckLayout(at) {
 export function rowsLayout(params) {
   const { from, to } = BASE.field;
   const k = params.boards.length;
-  const spots = params.boards.map((b, i) => ({ x: from + (params.offsets[i] ?? 0) * (to - from - b.len * UNIT), y: BASE.bottom - (k - 1 - i) * PITCH }));
+  const spots = params.boards.map((b, i) => ({
+    x: from + (params.offsets[i] ?? 0) * (to - from - b.len * UNIT),
+    y: BASE.bottom - (k - 1 - i) * PITCH,
+  }));
   const middle = (spots[0].y + spots.at(-1).y) / 2;
   return { width: to - from, shelf: middle + 50, spots };
 }

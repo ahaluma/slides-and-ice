@@ -47,7 +47,9 @@ const state = (learner) => {
 
 /** The largest round for a child of this age (the largest of the table when the age is unknown). */
 export function maxSize(template, age) {
-  const table = Object.entries(template.maxByAge ?? {}).map(([a, n]) => [Number(a), n]).sort((a, b) => a[0] - b[0]);
+  const table = Object.entries(template.maxByAge ?? {})
+    .map(([a, n]) => [Number(a), n])
+    .sort((a, b) => a[0] - b[0]);
   if (!table.length) return MIN_SIZE;
   if (age == null) return Math.max(...table.map(([, n]) => n));
   let size = table[0][1];
@@ -62,7 +64,10 @@ export function roundSize(template, learner, age) {
 
 /** A task that was hard for the child (see above). */
 // Hasty play (taps while the question plays, fast wrong answers; core/traps.js) is trouble too: mostly a tired child.
-export const hadTrouble = (r) => r.role !== 'stretch' && !r.learning && (!r.solved || r.maxHelp >= TROUBLE.help || (r.mistakes ?? 0) >= TROUBLE.mistakes || isHasty(r));
+export const hadTrouble = (r) =>
+  r.role !== 'stretch' &&
+  !r.learning &&
+  (!r.solved || r.maxHelp >= TROUBLE.help || (r.mistakes ?? 0) >= TROUBLE.mistakes || isHasty(r));
 
 /**
  * A round starts. One that is still open, with a task played, was left before the child arrived
@@ -102,8 +107,12 @@ export function endRound(learner, template, age) {
   const last = measured.slice(measured.length - half);
   const trouble = (list) => list.filter(hadTrouble).length;
   let sign = 'ok';
-  const time = pace(learner.history.filter((r) => r.at < since), measured);
-  if (half > 0 && (trouble(last) > trouble(first) || (time(first) > 0 && time(last) > SLOWER * time(first)))) sign = 'tired';
+  const time = pace(
+    learner.history.filter((r) => r.at < since),
+    measured,
+  );
+  if (half > 0 && (trouble(last) > trouble(first) || (time(first) > 0 && time(last) > SLOWER * time(first))))
+    sign = 'tired';
   else if (!tasks.some(hadTrouble)) sign = 'good';
   return apply(st, sign, Math.min(played, max), max);
 }
@@ -132,10 +141,15 @@ function pace(before, tasks) {
   if (!tasks.some((r) => r.obstacle)) return (list) => average(list.filter((r) => r.seconds > 0).map((r) => r.seconds));
   const usual = new Map();
   for (const kind of new Set(tasks.map((r) => r.obstacle))) {
-    const times = before.filter((r) => r.obstacle === kind && !r.learning && r.skill !== 'transform' && r.seconds > 0).map((r) => r.seconds).sort((a, b) => a - b);
-    if (times.length >= USUAL_FROM) usual.set(kind, (times[Math.floor((times.length - 1) / 2)] + times[Math.ceil((times.length - 1) / 2)]) / 2);
+    const times = before
+      .filter((r) => r.obstacle === kind && !r.learning && r.skill !== 'transform' && r.seconds > 0)
+      .map((r) => r.seconds)
+      .sort((a, b) => a - b);
+    if (times.length >= USUAL_FROM)
+      usual.set(kind, (times[Math.floor((times.length - 1) / 2)] + times[Math.ceil((times.length - 1) / 2)]) / 2);
   }
-  return (list) => average(list.filter((r) => r.seconds > 0 && usual.has(r.obstacle)).map((r) => r.seconds / usual.get(r.obstacle)));
+  return (list) =>
+    average(list.filter((r) => r.seconds > 0 && usual.has(r.obstacle)).map((r) => r.seconds / usual.get(r.obstacle)));
 }
 
 const average = (list) => (list.length ? list.reduce((sum, x) => sum + x, 0) / list.length : 0);

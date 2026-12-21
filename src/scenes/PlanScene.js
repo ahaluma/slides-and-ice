@@ -64,7 +64,9 @@ export class PlanScene extends GapScene {
       g.fillStyle(0xe7b077, 1);
       g.fillRoundedRect(590 - w / 2 + 8, top + 8, w - 16, AT.deck - top - 16, 8);
     }
-    this.lay.spots.forEach((s, i) => (this.marks[i] = this.add.image(s.x, s.y, FIELD_KEY).setScale(HALF).setDepth(Z.leaf)));
+    this.lay.spots.forEach(
+      (s, i) => (this.marks[i] = this.add.image(s.x, s.y, FIELD_KEY).setScale(HALF).setDepth(Z.leaf)),
+    );
   }
 
   /** The crate on the near bank, and its lid on a post with the plan. */
@@ -88,7 +90,12 @@ export class PlanScene extends GapScene {
     sign.fillRoundedRect(AT.lid.x - lid.width / 2, AT.lid.y - lid.height / 2, lid.width, lid.height, 10);
     sign.lineStyle(5, 0x8a5a2f, 1);
     sign.strokeRoundedRect(AT.lid.x - lid.width / 2, AT.lid.y - lid.height / 2, lid.width, lid.height, 10);
-    this.planned = plan.map((kind, i) => this.add.image(lid.spots[i].x, lid.spots[i].y, tileKey(kinds[kind])).setScale((HALF * PLAN_TILE) / TILE).setDepth(Z.machine + 1));
+    this.planned = plan.map((kind, i) =>
+      this.add
+        .image(lid.spots[i].x, lid.spots[i].y, tileKey(kinds[kind]))
+        .setScale((HALF * PLAN_TILE) / TILE)
+        .setDepth(Z.machine + 1),
+    );
   }
 
   /** The plan lights up too: it says what goes where. */
@@ -99,6 +106,11 @@ export class PlanScene extends GapScene {
 
   /** Over the bridge on the front row. */
   crossing() {
-    return [this.move(this.child, { x: AT.right - 30, duration: 2300, bob: 14 }, this.piko, { x: AT.right - 150, delay: 260 })];
+    return [
+      this.move(this.child, { x: AT.right - 30, duration: 2300, bob: 14 }, this.piko, {
+        x: AT.right - 150,
+        delay: 260,
+      }),
+    ];
   }
 }

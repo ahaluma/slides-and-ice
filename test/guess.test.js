@@ -15,7 +15,8 @@ import { countKnocks } from '../src/tasks/knocks/logic.js';
  * The chance that guessing alone solves a task clean (learner.js, "not by luck"). A task type
  * with few choices says it; it is the chance that random taps get every step right at once.
  */
-const make = (type, difficulty, seed = 7) => type.generate({ difficulty, rng: createRng(seed), eased: false, digits: true });
+const make = (type, difficulty, seed = 7) =>
+  type.generate({ difficulty, rng: createRng(seed), eased: false, digits: true });
 
 describe('how likely a task comes out clean by guessing', () => {
   it('one pick among the choices', () => {

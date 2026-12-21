@@ -64,9 +64,18 @@ export class FlashScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, AT.holder.y + 38, m.width + 70, 28);
-    this.add.image(m.x - 10, m.y - 60, 'flash-machine').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(m.x - 10, m.y - 60, 'flash-machine')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     this.spots = windowBalls(this.task.params.window.spots);
-    this.balls = this.spots.map((s) => this.add.image(s.x, s.y, 'door-ball').setDisplaySize(s.r * 2, s.r * 2).setDepth(Z.tube));
+    this.balls = this.spots.map((s) =>
+      this.add
+        .image(s.x, s.y, 'door-ball')
+        .setDisplaySize(s.r * 2, s.r * 2)
+        .setDepth(Z.tube),
+    );
     this.flap = this.add.image(w.x, w.y, 'flash-flap').setOrigin(0, 0).setScale(0.5).setDepth(Z.glass);
     this.eye = this.add.image(AT.eye.x, AT.eye.y, 'flash-eye').setScale(0.5).setDepth(Z.slot);
     this.add
@@ -77,16 +86,29 @@ export class FlashScene extends CloseUp {
 
   drawCups() {
     const b = AT.bench;
-    this.add.image(b.x, b.top - 4, 'flash-bench').setOrigin(0.5, 0).setScale(0.5).setDepth(Z.ball - 1);
+    this.add
+      .image(b.x, b.top - 4, 'flash-bench')
+      .setOrigin(0.5, 0)
+      .setScale(0.5)
+      .setDepth(Z.ball - 1);
     const p = this.task.params;
     this.cupAt = cupSpots(p.cups.amounts.length);
     this.cups = p.cups.amounts.map((n, i) => {
       const s = this.cupAt[i];
-      const cup = this.add.image(s.x, s.y, cupKey(p.cups.look, n)).setOrigin(0.5, CUP_PICTURE.bottom / CUP_PICTURE.height).setScale(0.5).setDepth(Z.ball);
+      const cup = this.add
+        .image(s.x, s.y, cupKey(p.cups.look, n))
+        .setOrigin(0.5, CUP_PICTURE.bottom / CUP_PICTURE.height)
+        .setScale(0.5)
+        .setDepth(Z.ball);
       cup.index = i;
       cup.amount = n;
       // The grip is bigger than the cup, for small fingers.
-      cup.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Rectangle(-24, -24, cup.width + 48, cup.height + 48), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+      cup.setInteractive({
+        draggable: true,
+        hitArea: new Phaser.Geom.Rectangle(-24, -24, cup.width + 48, cup.height + 48),
+        hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+        useHandCursor: true,
+      });
       return cup;
     });
   }
@@ -102,7 +124,13 @@ export class FlashScene extends CloseUp {
           if (this.flapOpen) return resolve();
           this.flapOpen = true;
           sfx.pop();
-          this.tweens.add({ targets: this.flap, scaleY: 0.04, duration: 240, ease: 'Quad.easeOut', onComplete: resolve });
+          this.tweens.add({
+            targets: this.flap,
+            scaleY: 0.04,
+            duration: 240,
+            ease: 'Quad.easeOut',
+            onComplete: resolve,
+          });
         }),
     };
   }
@@ -116,7 +144,13 @@ export class FlashScene extends CloseUp {
           if (!this.flapOpen || this.stayOpen) return resolve();
           this.flapOpen = false;
           sfx.tap();
-          this.tweens.add({ targets: this.flap, scaleY: 0.5, duration: 260, ease: 'Bounce.easeOut', onComplete: resolve });
+          this.tweens.add({
+            targets: this.flap,
+            scaleY: 0.5,
+            duration: 260,
+            ease: 'Bounce.easeOut',
+            onComplete: resolve,
+          });
         }),
     };
   }
@@ -132,7 +166,11 @@ export class FlashScene extends CloseUp {
     this.clearSigns();
     this.help.activity();
     sfx.tap();
-    director.play([this.together({ targets: this.eye, scale: 0.44, duration: 90, yoyo: true }), ...this.showBalls(), () => (this.busy = false)]);
+    director.play([
+      this.together({ targets: this.eye, scale: 0.44, duration: 90, yoyo: true }),
+      ...this.showBalls(),
+      () => (this.busy = false),
+    ]);
   }
 
   // ---------- the question shows itself ----------
@@ -158,12 +196,22 @@ export class FlashScene extends CloseUp {
     this.arrowAtCups();
   }
 
-
   arrowAtCups() {
     // At the opening where the chosen one goes, never over one of the choices on the shelf: an arrow
     // over one of them would look like the answer (rule 26).
-    this.arrow = this.add.image(AT.machine.x + 30, AT.holder.y - 80, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.machine.x + 30, AT.holder.y - 80, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -192,7 +240,18 @@ export class FlashScene extends CloseUp {
   backToBench(cup, delay = 0) {
     const s = this.cupAt[cup.index];
     cup.setDepth(Z.ball);
-    return new Promise((resolve) => this.tweens.add({ targets: cup, x: s.x, y: s.y, scale: 0.5, delay, duration: 300, ease: 'Quad.easeOut', onComplete: resolve }));
+    return new Promise((resolve) =>
+      this.tweens.add({
+        targets: cup,
+        x: s.x,
+        y: s.y,
+        scale: 0.5,
+        delay,
+        duration: 300,
+        ease: 'Quad.easeOut',
+        onComplete: resolve,
+      }),
+    );
   }
 
   putIn(cup) {
@@ -205,12 +264,27 @@ export class FlashScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           cup.setDepth(Z.compare - 1);
-          this.tweens.add({ targets: cup, x: AT.holder.x, y: AT.holder.y, scale: IN_HOLDER, duration: 360, ease: 'Quad.easeInOut', onComplete: () => (sfx.pop(), resolve()) });
+          this.tweens.add({
+            targets: cup,
+            x: AT.holder.x,
+            y: AT.holder.y,
+            scale: IN_HOLDER,
+            duration: 360,
+            ease: 'Quad.easeInOut',
+            onComplete: () => (sfx.pop(), resolve()),
+          });
         }),
     };
     if (answer.open) {
       this.result = this.round.solve();
-      director.play([into, this.wait(150), this.openFlap(), ...this.pairUp(cup, answer, true), this.wait(300), ...this.openAndSlide()]);
+      director.play([
+        into,
+        this.wait(150),
+        this.openFlap(),
+        ...this.pairUp(cup, answer, true),
+        this.wait(300),
+        ...this.openAndSlide(),
+      ]);
       return;
     }
     this.round.mistake();
@@ -251,7 +325,10 @@ export class FlashScene extends CloseUp {
     const p = this.task.params;
     const rows = compareRows(p.target, answer.amount);
     const look = p.cups.look === 'fingers' ? 'row' : p.cups.look;
-    const from = p.cups.look === 'fingers' ? cupDots('row', answer.amount).map(() => ({ x: 0, y: -CUP.height * 0.4 })) : cupDots(look, answer.amount);
+    const from =
+      p.cups.look === 'fingers'
+        ? cupDots('row', answer.amount).map(() => ({ x: 0, y: -CUP.height * 0.4 }))
+        : cupDots(look, answer.amount);
     let dots = [];
     const steps = [
       {
@@ -261,12 +338,36 @@ export class FlashScene extends CloseUp {
           new Promise((resolve) => {
             this.balls.forEach((ball, i) => {
               const to = rows.balls[i];
-              this.tweens.add({ targets: ball, x: to.x, y: to.y, displayWidth: to.r * 2, displayHeight: to.r * 2, duration: 320, ease: 'Quad.easeOut' });
+              this.tweens.add({
+                targets: ball,
+                x: to.x,
+                y: to.y,
+                displayWidth: to.r * 2,
+                displayHeight: to.r * 2,
+                duration: 320,
+                ease: 'Quad.easeOut',
+              });
             });
-            dots = from.map((d) => this.add.image(cup.x + d.x * IN_HOLDER * 2, cup.y + d.y * IN_HOLDER * 2, 'flash-dot').setDisplaySize(d.r * 4 * IN_HOLDER, d.r * 4 * IN_HOLDER).setDepth(Z.compare));
+            dots = from.map((d) =>
+              this.add
+                .image(cup.x + d.x * IN_HOLDER * 2, cup.y + d.y * IN_HOLDER * 2, 'flash-dot')
+                .setDisplaySize(d.r * 4 * IN_HOLDER, d.r * 4 * IN_HOLDER)
+                .setDepth(Z.compare),
+            );
             dots.forEach((dot, i) => {
               const to = rows.dots[i];
-              this.tweens.add({ targets: dot, x: to.x, y: to.y, displayWidth: to.r * 2, displayHeight: to.r * 2, delay: 200 + i * 160, duration: 330, ease: 'Quad.easeOut', onStart: () => sfx.pop(), onComplete: i === dots.length - 1 ? resolve : undefined });
+              this.tweens.add({
+                targets: dot,
+                x: to.x,
+                y: to.y,
+                displayWidth: to.r * 2,
+                displayHeight: to.r * 2,
+                delay: 200 + i * 160,
+                duration: 330,
+                ease: 'Quad.easeOut',
+                onStart: () => sfx.pop(),
+                onComplete: i === dots.length - 1 ? resolve : undefined,
+              });
             });
             if (!dots.length) this.time.delayedCall(400, resolve);
           }),
@@ -280,7 +381,16 @@ export class FlashScene extends CloseUp {
         new Promise((resolve) => {
           const lonely = [...this.balls.slice(answer.matched), ...dots.slice(answer.matched)];
           sfx.boing();
-          this.tweens.add({ targets: lonely, scale: '*=1.3', angle: { from: -14, to: 14 }, duration: 170, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => (lonely.forEach((b) => b.setAngle(0)), resolve()) });
+          this.tweens.add({
+            targets: lonely,
+            scale: '*=1.3',
+            angle: { from: -14, to: 14 },
+            duration: 170,
+            yoyo: true,
+            repeat: 3,
+            ease: 'Sine.easeInOut',
+            onComplete: () => (lonely.forEach((b) => b.setAngle(0)), resolve()),
+          });
         }),
     });
     steps.push(this.wait(600), {
@@ -288,10 +398,28 @@ export class FlashScene extends CloseUp {
       limit: 4000,
       run: () =>
         new Promise((resolve) => {
-          dots.forEach((dot) => this.tweens.add({ targets: dot, x: cup.x, y: cup.y - CUP.height * 0.45, alpha: 0, duration: 300, onComplete: () => dot.destroy() }));
+          dots.forEach((dot) =>
+            this.tweens.add({
+              targets: dot,
+              x: cup.x,
+              y: cup.y - CUP.height * 0.45,
+              alpha: 0,
+              duration: 300,
+              onComplete: () => dot.destroy(),
+            }),
+          );
           this.balls.forEach((ball, i) => {
             const s = this.spots[i];
-            this.tweens.add({ targets: ball, x: s.x, y: s.y, displayWidth: s.r * 2, displayHeight: s.r * 2, duration: 320, ease: 'Quad.easeOut', onComplete: i === this.balls.length - 1 ? resolve : undefined });
+            this.tweens.add({
+              targets: ball,
+              x: s.x,
+              y: s.y,
+              displayWidth: s.r * 2,
+              displayHeight: s.r * 2,
+              duration: 320,
+              ease: 'Quad.easeOut',
+              onComplete: i === this.balls.length - 1 ? resolve : undefined,
+            });
           });
         }),
     });
@@ -358,7 +486,14 @@ export class FlashScene extends CloseUp {
       this.openFlap(),
       () => {
         this.stayOpen = true;
-        this.blink = this.tweens.add({ targets: cup, scale: { from: 0.5, to: 0.58 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: cup,
+          scale: { from: 0.5, to: 0.58 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }
@@ -377,7 +512,8 @@ export class FlashScene extends CloseUp {
     if (what === 'right') return this.onScreen(this.cupAt[p.answer]);
     if (what === 'wrong') return this.onScreen(this.cupAt[p.answer === 0 ? 1 : 0]);
     if (what.startsWith('cup')) return this.onScreen(this.cupAt[Number(what.slice(3))]);
-    if (what === 'machine') return this.onScreen({ x: AT.machine.x + AT.machine.width / 2, y: AT.window.y + AT.window.height / 2 });
+    if (what === 'machine')
+      return this.onScreen({ x: AT.machine.x + AT.machine.width / 2, y: AT.window.y + AT.window.height / 2 });
     if (what === 'back') return this.onScreen(this.back);
     return this.onScreen(AT[what]);
   }

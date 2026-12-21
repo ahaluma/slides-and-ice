@@ -78,7 +78,11 @@ export function bowlSpots(count) {
 }
 
 /** The board under `count` bowls: { x, width, top }. */
-export const boardOf = (count) => ({ x: AT.board.x, width: count * (bowlWidth(count) + BOWL.gap) + 24, top: AT.board.top });
+export const boardOf = (count) => ({
+  x: AT.board.x,
+  width: count * (bowlWidth(count) + BOWL.gap) + 24,
+  top: AT.board.top,
+});
 
 /** The room in a bowl for balls, relative to its bottom middle. */
 export function bowlRoom(count) {
@@ -101,11 +105,36 @@ export function bowlBalls(n, look, { count = 2, spread = 0, rng = null } = {}) {
     const sy = 14;
     const DIE = {
       1: [[0, 0]],
-      2: [[-1, -1], [1, 1]],
-      3: [[-1, -1], [0, 0], [1, 1]],
-      4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-      5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
-      6: [[-1, -1], [0, -1], [1, -1], [-1, 1], [0, 1], [1, 1]],
+      2: [
+        [-1, -1],
+        [1, 1],
+      ],
+      3: [
+        [-1, -1],
+        [0, 0],
+        [1, 1],
+      ],
+      4: [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ],
+      5: [
+        [-1, -1],
+        [1, -1],
+        [0, 0],
+        [-1, 1],
+        [1, 1],
+      ],
+      6: [
+        [-1, -1],
+        [0, -1],
+        [1, -1],
+        [-1, 1],
+        [0, 1],
+        [1, 1],
+      ],
     };
     return (DIE[n] ?? []).map(([a, b]) => ({ x: a * sx, y: mid + b * sy }));
   }

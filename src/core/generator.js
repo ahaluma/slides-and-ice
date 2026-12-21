@@ -67,7 +67,18 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   are random (seeded), and the result is checked so that paths, rivers and places don't
  *   overlap.
  */
-export function generateMission({ template, regions, learner, catalog: all, skills, seed, age, day = dayNumber(), sound = true, focus = FOCUS }) {
+export function generateMission({
+  template,
+  regions,
+  learner,
+  catalog: all,
+  skills,
+  seed,
+  age,
+  day = dayNumber(),
+  sound = true,
+  focus = FOCUS,
+}) {
   // A device that cannot speak gets no automat whose question is only heard.
   const catalog = sound ? all : all.quiet();
   const rng = createRng(seed);
@@ -83,7 +94,20 @@ export function generateMission({ template, regions, learner, catalog: all, skil
   // Extremely unlikely: fall back to the smallest round, checked like every other.
   let small = null;
   for (let attempt = 0; attempt < 60; attempt++) {
-    small = build({ size: WAY_MIN, first: true, template, region, regionId, learner, catalog, skills, rng, seed, day, focus });
+    small = build({
+      size: WAY_MIN,
+      first: true,
+      template,
+      region,
+      regionId,
+      learner,
+      catalog,
+      skills,
+      rng,
+      seed,
+      day,
+      focus,
+    });
     if (validateMission(small).length === 0) break;
   }
   return small;
@@ -118,7 +142,20 @@ export const WAY_MIN = 2;
 /** The largest round: seven tasks on the way. */
 export const WAY_MAX = 7;
 
-function build({ size, first, template, region, regionId, learner, catalog, skills, rng, seed, day, focus: focusSize }) {
+function build({
+  size,
+  first,
+  template,
+  region,
+  regionId,
+  learner,
+  catalog,
+  skills,
+  rng,
+  seed,
+  day,
+  focus: focusSize,
+}) {
   const nodes = [];
   const edges = [];
   const tasks = {};
@@ -139,11 +176,17 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // The focus of each kind of place: the villages from the skills a village can bring, the
   // bridges from those a bridge can bring. A skill that has only bridges then takes no village's
   // place in the focus (it would stay there, with few tries, and leave the villages one skill).
-  const focusAt = { node: focusSkills(skills, learner, playable(open, 'node'), focusSize), bridge: focusSkills(skills, learner, playable(open, 'bridge'), focusSize) };
+  const focusAt = {
+    node: focusSkills(skills, learner, playable(open, 'node'), focusSize),
+    bridge: focusSkills(skills, learner, playable(open, 'bridge'), focusSize),
+  };
   // Only when the catalog has no obstacle for any open skill at a village (a catalog without the
   // root's automat, as in some tests): the skills nearest the root that it has.
   const nearest = (at) => {
-    const all = playable(Object.keys(skills).filter((id) => !skills[id].tool), at);
+    const all = playable(
+      Object.keys(skills).filter((id) => !skills[id].tool),
+      at,
+    );
     const d = Math.min(...all.map((id) => depthOf(skills, id)));
     return all.filter((id) => depthOf(skills, id) === d);
   };
@@ -199,7 +242,10 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   };
 
   /** The obstacles of a task type that take a magic machine this child may meet, for this child at this difficulty. */
-  const machineKinds = (t, at, difficulty) => (t.withMachine ? catalog.obstaclesForChild(t, at, { difficulty }).filter((k) => machineOpen(catalog.obstacles[k].machine)) : []);
+  const machineKinds = (t, at, difficulty) =>
+    t.withMachine
+      ? catalog.obstaclesForChild(t, at, { difficulty }).filter((k) => machineOpen(catalog.obstacles[k].machine))
+      : [];
   /**
    * Whether a skill comes with the magic machine here: only at a level of it the child has
    * learned without the machine, only when the child may meet the machine (skill `transform`),
@@ -208,8 +254,11 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   const machineFor = (skill, at) => {
     if (!skills.transform || !isSkillOpen(skills, learner, 'transform')) return null;
     const difficulty = learnedLevel(learner, skill);
-    if (!difficulty || !catalog.taskTypesFor(skill, at).some((t) => machineKinds(t, at, difficulty).length)) return null;
-    const lost = learner.history.filter((r) => r.skill === 'transform' && r.day === day && (!r.solved || r.maxHelp >= HELP.SOLVE));
+    if (!difficulty || !catalog.taskTypesFor(skill, at).some((t) => machineKinds(t, at, difficulty).length))
+      return null;
+    const lost = learner.history.filter(
+      (r) => r.skill === 'transform' && r.day === day && (!r.solved || r.maxHelp >= HELP.SOLVE),
+    );
     if (lost.length >= 2) return null;
     return { difficulty, level: magicLevel(levelOf(learner, 'transform')) };
   };
@@ -221,11 +270,17 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   const record = (at, where, skill, difficulty, role, review = false, machine = null) => {
     let types = catalog.taskTypesFor(skill, at).filter((t) => !machine || machineKinds(t, at, difficulty).length);
     // The round's trap task: a village of the trap's skill, on a task type that knows traps.
-    const trap = trapPlan && !trapPlan.used && role === 'village' && !review && !machine && skill === trapPlan.skill ? trapPlan.id : null;
+    const trap =
+      trapPlan && !trapPlan.used && role === 'village' && !review && !machine && skill === trapPlan.skill
+        ? trapPlan.id
+        : null;
     if (trap && types.some((t) => t.trapOf)) types = types.filter((t) => t.trapOf);
-    const kindsOf = (t) => preferNew(machine ? machineKinds(t, at, difficulty) : catalog.obstaclesForChild(t, at, { difficulty }), role);
+    const kindsOf = (t) =>
+      preferNew(machine ? machineKinds(t, at, difficulty) : catalog.obstaclesForChild(t, at, { difficulty }), role);
     // A task type that brings a kind new to the short way first; then the kind least shown.
-    const leastOf = (t) => (kindsOf(t).some((k) => !onShort.has(k)) || role === 'easy' ? 0 : 1000) + Math.min(...kindsOf(t).map((k) => used.get(k) ?? 0));
+    const leastOf = (t) =>
+      (kindsOf(t).some((k) => !onShort.has(k)) || role === 'easy' ? 0 : 1000) +
+      Math.min(...kindsOf(t).map((k) => used.get(k) ?? 0));
     const least = Math.min(...types.map(leastOf));
     const type = rng.pick(types.filter((t) => leastOf(t) === least));
     const kind = rng.pick(fresh(kindsOf(type)));
@@ -242,8 +297,27 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     // The obstacle's task first, then the machine as its own step on the solution (core/witness.js).
     // Whether the child knows digits: a task type may show a picture beside a digit if not.
     const digits = hasReached(learner, 'numeral-set', SHOWN);
-    const made = solvableTask(kind, type, { ...easedFor(type, difficulty, eased), rng, region, obstacle: kind, digits, ...(trap ? { trap } : {}) }, { machine: wanted });
-    tasks[taskId] = { id: taskId, type: type.id, obstacle: kind, skill, difficulty, role, level, fresh: isNew(skill), eased, review, at: where, params: made.params, guess: guessOf(type, made.params) };
+    const made = solvableTask(
+      kind,
+      type,
+      { ...easedFor(type, difficulty, eased), rng, region, obstacle: kind, digits, ...(trap ? { trap } : {}) },
+      { machine: wanted },
+    );
+    tasks[taskId] = {
+      id: taskId,
+      type: type.id,
+      obstacle: kind,
+      skill,
+      difficulty,
+      role,
+      level,
+      fresh: isNew(skill),
+      eased,
+      review,
+      at: where,
+      params: made.params,
+      guess: guessOf(type, made.params),
+    };
     // Which traps the task makes possible: a clean task with one of them open shows the trap is gone.
     const open = trapsOpen(type, made.params);
     if (open.length) tasks[taskId].open = open;
@@ -254,7 +328,13 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     if (trap && open.includes(trap)) tasks[taskId].trap = trap;
     if (made.machine) tasks[taskId].machine = made.machine;
     const reward = catalog.obstacles[kind].reward ?? null;
-    return { id: `o-${taskId.slice(2)}`, kind, taskId, reward, slide: reward === 'slide' && slides.length ? rng.pick(slides) : null };
+    return {
+      id: `o-${taskId.slice(2)}`,
+      kind,
+      taskId,
+      reward,
+      slide: reward === 'slide' && slides.length ? rng.pick(slides) : null,
+    };
   };
   /**
    * role 'village': a village with no way around, at the child's level.
@@ -268,7 +348,12 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
    */
   const newOnShort = (pool, at, role) => {
     if (role === 'easy') return pool;
-    const lvl = (sk) => clamp(levelOf(learner, sk) + (role === 'stretch' ? offsets.stretch : offsets.village), 1, skills[sk]?.maxLevel ?? 3);
+    const lvl = (sk) =>
+      clamp(
+        levelOf(learner, sk) + (role === 'stretch' ? offsets.stretch : offsets.village),
+        1,
+        skills[sk]?.maxLevel ?? 3,
+      );
     const bringsNew = (sk) => kindsFor(sk, at, lvl(sk)).some((k) => !onShort.has(k));
     const fit = pool.filter(bringsNew);
     if (fit.length) return fit;
@@ -287,13 +372,24 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
       }
       // The magic machine stretches a level the child has learned: the obstacle as it knows it, but
       // a piece or two must first be made with the machine.
-      const magic = new Map(playable(open, at).map((sk) => [sk, machineFor(sk, at)]).filter(([, m]) => m));
+      const magic = new Map(
+        playable(open, at)
+          .map((sk) => [sk, machineFor(sk, at)])
+          .filter(([, m]) => m),
+      );
       for (const sk of magic.keys()) if (!options.some(([o]) => o === sk)) options.push([sk, magic.get(sk).difficulty]);
       if (options.length) {
         const levels = new Map(options);
-        const pick = rng.pick(varied(options.map(([sk]) => sk), at, (sk) => levels.get(sk)));
+        const pick = rng.pick(
+          varied(
+            options.map(([sk]) => sk),
+            at,
+            (sk) => levels.get(sk),
+          ),
+        );
         const m = magic.get(pick);
-        if (m && (m.difficulty === levels.get(pick) || rng.next() < 0.5)) return record(at, where, pick, m.difficulty, 'stretch', false, m);
+        if (m && (m.difficulty === levels.get(pick) || rng.next() < 0.5))
+          return record(at, where, pick, m.difficulty, 'stretch', false, m);
         const [skill, difficulty] = [pick, levels.get(pick)];
         return record(at, where, skill, difficulty, 'stretch');
       }
@@ -312,7 +408,12 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     // A detour prefers skills already played, unless they would only repeat an automat that
     // stands in this round already while another skill brings a new one.
     let known = role === 'easy' ? pool.filter((sk) => !isNew(sk)) : [];
-    if (known.length && varied(pool, at, at1).every((sk) => !known.includes(sk)) && leastSeen(known, at, at1) > leastSeen(pool, at, at1)) known = [];
+    if (
+      known.length &&
+      varied(pool, at, at1).every((sk) => !known.includes(sk)) &&
+      leastSeen(known, at, at1) > leastSeen(pool, at, at1)
+    )
+      known = [];
     const withTrap = role === 'village' && trapPlan && !trapPlan.used && pool.includes(trapPlan.skill);
     const skill = withTrap ? trapPlan.skill : rng.pick(varied(known.length ? known : pool, at, at1));
     const maxLevel = skills[skill]?.maxLevel ?? 3;
@@ -323,7 +424,14 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
    * past it, from whatever side the child comes. A bridge needs its own obstacle.
    */
   const addEdge = (from, to, type = 'path') => {
-    const e = { id: `e${edges.length + 1}`, from: from.id, to: to.id, type, length: Math.hypot(from.x - to.x, from.y - to.y), requires: [] };
+    const e = {
+      id: `e${edges.length + 1}`,
+      from: from.id,
+      to: to.id,
+      type,
+      length: Math.hypot(from.x - to.x, from.y - to.y),
+      requires: [],
+    };
     for (const n of [from, to]) for (const o of n.obstacles ?? []) e.requires.push(o.taskId);
     edges.push(e);
     return e;
@@ -343,7 +451,8 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
   if (skillsFor('node', 'stretch').length) kinds.push('village');
   // The stretch is never the first or the last task: those have no way round.
-  const stretch = !first && slots >= 3 && kinds.length ? { slot: 2 + rng.int(0, slots - 3), kind: rng.pick(kinds) } : null;
+  const stretch =
+    !first && slots >= 3 && kinds.length ? { slot: 2 + rng.int(0, slots - 3), kind: rng.pick(kinds) } : null;
 
   // One learned level that is due comes back in the first or the last village (at the learned
   // level, never above the child's): a child who never takes a detour still meets it. Further
@@ -356,7 +465,11 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   }
   const village = (x, y, role, slot = 0) => {
     const n = addNode('village', x, y, { obstacles: [] });
-    n.obstacles.push(review?.slot === slot && role === 'village' ? record('node', n.id, review.skill, review.level, role, true) : makeObstacle('node', n.id, role));
+    n.obstacles.push(
+      review?.slot === slot && role === 'village'
+        ? record('node', n.id, review.skill, review.level, role, true)
+        : makeObstacle('node', n.id, role),
+    );
     return n;
   };
 
@@ -407,7 +520,10 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     const { from, to } = detour;
     const span = to.x - from.x;
     const inset = Math.min(1.1, span * 0.22);
-    around = [village(from.x + inset + jitter(), -W.detour * flip + jitter(), 'easy'), village(to.x - inset + jitter(), -W.detour * flip + jitter(), 'easy')];
+    around = [
+      village(from.x + inset + jitter(), -W.detour * flip + jitter(), 'easy'),
+      village(to.x - inset + jitter(), -W.detour * flip + jitter(), 'easy'),
+    ];
   }
 
   // ----- the ways -----
@@ -433,10 +549,29 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     addEdge(around[1], detour.to);
     // ----- the choice: straight on over the stretch, or round it over the two easy villages -----
     const short = [detour.from, detour.over, detour.to].filter(Boolean).map((n) => n.id);
-    choices.push({ crossing: detour.from.id, join: detour.to.id, short: { nodes: short, taskId: shortTask }, detour: { nodes: [detour.from, ...around, detour.to].map((n) => n.id), taskIds: around.map((n) => n.obstacles[0].taskId) } });
+    choices.push({
+      crossing: detour.from.id,
+      join: detour.to.id,
+      short: { nodes: short, taskId: shortTask },
+      detour: {
+        nodes: [detour.from, ...around, detour.to].map((n) => n.id),
+        taskIds: around.map((n) => n.obstacles[0].taskId),
+      },
+    });
   }
 
-  const mission = { templateId: template.id, seed, day, regionId, start: 'start', goal: 'goal', nodes, edges, tasks, choices };
+  const mission = {
+    templateId: template.id,
+    seed,
+    day,
+    regionId,
+    start: 'start',
+    goal: 'goal',
+    nodes,
+    edges,
+    tasks,
+    choices,
+  };
   mission.minTasks = minTasks(mission);
   mission.size = mission.minTasks; // the round's size: the least number of tasks on the way home
   return mission;
@@ -463,7 +598,10 @@ export function minTasks(m, from = m.start, to = m.goal, avoid = null) {
   for (const e of m.edges) {
     if (avoid && (e.requires ?? []).includes(avoid)) continue;
     const mask = (e.requires ?? []).reduce((acc, t) => acc | bit.get(t), 0);
-    for (const [a, b] of [[e.from, e.to], [e.to, e.from]]) {
+    for (const [a, b] of [
+      [e.from, e.to],
+      [e.to, e.from],
+    ]) {
       if (!around.has(a)) around.set(a, []);
       around.get(a).push({ next: b, mask });
     }
@@ -503,17 +641,23 @@ export function validateMission(m) {
   const routeLength = (ids) => ids.slice(1).reduce((sum, id, i) => sum + dist(byId[ids[i]], byId[id]), 0);
 
   for (const ch of m.choices ?? []) {
-    if (ch.short.nodes.length >= ch.detour.nodes.length) problems.push(`choice ${ch.crossing}: short route has not fewer places`);
-    if (routeLength(ch.short.nodes) >= routeLength(ch.detour.nodes)) problems.push(`choice ${ch.crossing}: short route is not shorter`);
+    if (ch.short.nodes.length >= ch.detour.nodes.length)
+      problems.push(`choice ${ch.crossing}: short route has not fewer places`);
+    if (routeLength(ch.short.nodes) >= routeLength(ch.detour.nodes))
+      problems.push(`choice ${ch.crossing}: short route is not shorter`);
     if (ch.detour.taskIds.length <= 1) problems.push(`choice ${ch.crossing}: detour does not cost more tasks`);
     // No way past the short task, whichever it takes, is as cheap as the short way.
-    if (minTasks(m, ch.crossing, ch.join, ch.short.taskId) <= minTasks(m, ch.crossing, ch.join)) problems.push(`choice ${ch.crossing}: a way round the short task is as cheap`);
+    if (minTasks(m, ch.crossing, ch.join, ch.short.taskId) <= minTasks(m, ch.crossing, ch.join))
+      problems.push(`choice ${ch.crossing}: a way round the short task is as cheap`);
     // Measured against the child, not across skills: the short task stretches (above the
     // child's level, a new skill, or the top level), each detour task is at most the level.
     const short = m.tasks[ch.short.taskId];
-    if (short.level != null && short.difficulty < short.level && !short.machine) problems.push(`choice ${ch.crossing}: short route is easier than the child`);
+    if (short.level != null && short.difficulty < short.level && !short.machine)
+      problems.push(`choice ${ch.crossing}: short route is easier than the child`);
     for (const t of ch.detour.taskIds)
-      if (m.tasks[t].level != null ? m.tasks[t].difficulty > m.tasks[t].level : short.difficulty < m.tasks[t].difficulty)
+      if (
+        m.tasks[t].level != null ? m.tasks[t].difficulty > m.tasks[t].level : short.difficulty < m.tasks[t].difficulty
+      )
         problems.push(`choice ${ch.crossing}: detour is harder`);
   }
   if (m.size != null && minTasks(m) !== m.size) problems.push(`round needs ${minTasks(m)} tasks, not ${m.size}`);
@@ -533,7 +677,8 @@ export function validateMission(m) {
     // No place sits on a path it doesn't belong to.
     for (const n of m.nodes) {
       const e = m.edges[i];
-      if (n.id !== e.from && n.id !== e.to && pointSegDist(n, ...seg(e)) < 0.7) problems.push(`place ${n.id} on path ${e.id}`);
+      if (n.id !== e.from && n.id !== e.to && pointSegDist(n, ...seg(e)) < 0.7)
+        problems.push(`place ${n.id} on path ${e.id}`);
     }
   }
 

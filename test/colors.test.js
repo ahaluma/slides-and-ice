@@ -2,7 +2,17 @@ import { describe, it, expect } from 'vitest';
 import { PLATE, EDGE, BACKGROUNDS } from '../src/view/place.js';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
-import { COLORS, SETS, MIN_CONTRAST, VISIONS, contrast, colorName, colorValue, inOneSet, ink } from '../src/core/colors.js';
+import {
+  COLORS,
+  SETS,
+  MIN_CONTRAST,
+  VISIONS,
+  contrast,
+  colorName,
+  colorValue,
+  inOneSet,
+  ink,
+} from '../src/core/colors.js';
 
 /** Every colour a task shows: the values under these keys, and what a colour machine makes. */
 const KEYS = new Set(['color', 'colors', 'cards', 'spares', 'right']);
@@ -14,7 +24,7 @@ function colorsIn(node, out = new Set(), key = null) {
   } else if (key && node != null) out.add(node);
   return out;
 }
-const named = (c) => (typeof c === 'number' ? colorName(c) ?? `#${c.toString(16)}` : c);
+const named = (c) => (typeof c === 'number' ? (colorName(c) ?? `#${c.toString(16)}`) : c);
 
 // The things of the seesaw and the slope bridge are fruit in their own colours (an apple, a berry): they differ by what
 // they are, the colour asks nothing.
@@ -28,7 +38,15 @@ function* coloured() {
       for (let seed = 0; seed < 60; seed++) {
         const params = type.generate({ difficulty, rng: createRng(seed), age: 6 });
         yield { type, difficulty, seed, params };
-        if (type.withMachine) for (const level of [1, 2, 3]) yield { type, difficulty, seed, level, params: type.withMachine(structuredClone(params), { level, rng: createRng(seed) }) };
+        if (type.withMachine)
+          for (const level of [1, 2, 3])
+            yield {
+              type,
+              difficulty,
+              seed,
+              level,
+              params: type.withMachine(structuredClone(params), { level, rng: createRng(seed) }),
+            };
       }
   }
 }
@@ -84,10 +102,14 @@ describe('colours: the rule of the greatest contrast (docs/ux-guide.md, "Colours
     const css = (v) => '#' + v.toString(16).padStart(6, '0');
     for (const [name, bg] of Object.entries(BACKGROUNDS))
       for (const v of VISIONS) {
-        expect(contrast(css(EDGE), css(bg), v), `edge on ${name}, ${v}`).toBeGreaterThanOrEqual(MIN_CONTRAST.colorBlind);
-        if (!name.startsWith('sky')) expect(contrast(css(PLATE), css(bg), v), `plate on ${name}, ${v}`).toBeGreaterThanOrEqual(20);
+        expect(contrast(css(EDGE), css(bg), v), `edge on ${name}, ${v}`).toBeGreaterThanOrEqual(
+          MIN_CONTRAST.colorBlind,
+        );
+        if (!name.startsWith('sky'))
+          expect(contrast(css(PLATE), css(bg), v), `plate on ${name}, ${v}`).toBeGreaterThanOrEqual(20);
       }
-    for (const v of VISIONS) expect(contrast(css(EDGE), css(PLATE), v), `edge on plate, ${v}`).toBeGreaterThanOrEqual(MIN_CONTRAST.normal);
+    for (const v of VISIONS)
+      expect(contrast(css(EDGE), css(PLATE), v), `edge on plate, ${v}`).toBeGreaterThanOrEqual(MIN_CONTRAST.normal);
   });
 
   it('no close-up draws an empty place see-through white: places use view/place.js', async () => {
@@ -95,7 +117,8 @@ describe('colours: the rule of the greatest contrast (docs/ux-guide.md, "Colours
     for (const f of readdirSync('src/scenes')) {
       const src = readFileSync(`src/scenes/${f}`, 'utf8');
       // A see-through white fill over the background is what made the pier's places look green.
-      for (const m of src.matchAll(/fillStyle\(0xffffff, 0?\.(\d+)\)[^\n]*\n[^\n]*fillRoundedRect/g)) expect.fail(`${f}: see-through white place (${m[0].split('\n')[0].trim()})`);
+      for (const m of src.matchAll(/fillStyle\(0xffffff, 0?\.(\d+)\)[^\n]*\n[^\n]*fillRoundedRect/g))
+        expect.fail(`${f}: see-through white place (${m[0].split('\n')[0].trim()})`);
     }
   });
 });

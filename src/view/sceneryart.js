@@ -36,14 +36,27 @@ export const sceneryKey = (name) => `sc-${name}`;
 export const farKey = (name) => `sc-${name}-far`;
 
 /** The pictures that also stand far away in a close-up, as one pale shape without a face. */
-export const FAR = ['appletree', 'igloo', 'penguin', 'chick', 'dino', 'dinobaby', 'eucalyptus', 'kangaroo', 'yak', 'hen'];
+export const FAR = [
+  'appletree',
+  'igloo',
+  'penguin',
+  'chick',
+  'dino',
+  'dinobaby',
+  'eucalyptus',
+  'kangaroo',
+  'yak',
+  'hen',
+];
 
 /** The six bands of the rainbow, from the outside in: pastel, so none is a task colour. */
 export const RAINBOW = ['#f7a3a8', '#fbc79a', '#fbeeaa', '#bfe6ae', '#a9d6f2', '#cbb9ee'];
 
 const INK = '#4a3b36';
-const shadow = (cx, cy, rx, ry = rx * 0.22) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#1d5a2a" opacity=".2" data-shadow="1"/>`;
-const eye = (x, y, r = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" data-face="1"/><circle cx="${x + r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.35}" fill="#ffffff" data-face="1"/>`;
+const shadow = (cx, cy, rx, ry = rx * 0.22) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#1d5a2a" opacity=".2" data-shadow="1"/>`;
+const eye = (x, y, r = 3.4) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" data-face="1"/><circle cx="${x + r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.35}" fill="#ffffff" data-face="1"/>`;
 
 function rainbow() {
   const { width, height } = SCENERY.rainbow;
@@ -62,8 +75,25 @@ function appletree() {
   const { width: w, height: h } = SCENERY.appletree;
   let s = shadow(w / 2 + 8, h - 12, 92);
   s += `<path d="M${w / 2 - 16} ${h - 10} C${w / 2 - 10} ${h - 70} ${w / 2 - 12} ${h - 110} ${w / 2 - 20} ${h - 150} H${w / 2 + 20} C${w / 2 + 12} ${h - 110} ${w / 2 + 10} ${h - 70} ${w / 2 + 18} ${h - 10}Z" fill="#a8703f"/>`;
-  for (const [x, y, r, c] of [[130, 108, 86, '#5fb863'], [70, 140, 54, '#5fb863'], [192, 140, 56, '#5fb863'], [160, 118, 62, '#4ea556'], [104, 76, 34, '#8fdc79']]) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${c === '#4ea556' ? ' opacity=".6"' : c === '#8fdc79' ? ' opacity=".55"' : ''}/>`;
-  for (const [x, y] of [[64, 132], [98, 168], [112, 104], [146, 150], [150, 62], [186, 108], [204, 160], [78, 88], [176, 176]])
+  for (const [x, y, r, c] of [
+    [130, 108, 86, '#5fb863'],
+    [70, 140, 54, '#5fb863'],
+    [192, 140, 56, '#5fb863'],
+    [160, 118, 62, '#4ea556'],
+    [104, 76, 34, '#8fdc79'],
+  ])
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${c === '#4ea556' ? ' opacity=".6"' : c === '#8fdc79' ? ' opacity=".55"' : ''}/>`;
+  for (const [x, y] of [
+    [64, 132],
+    [98, 168],
+    [112, 104],
+    [146, 150],
+    [150, 62],
+    [186, 108],
+    [204, 160],
+    [78, 88],
+    [176, 176],
+  ])
     s += `<circle cx="${x}" cy="${y}" r="10" fill="#e4695f" data-detail="1"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#f6b3a8" data-detail="1"/>`;
   return svg(w, h, s);
 }
@@ -72,7 +102,8 @@ function fence() {
   const { width: w, height: h } = SCENERY.fence;
   let s = '';
   for (const y of [20, 38]) s += `<rect x="4" y="${y}" width="${w - 8}" height="9" rx="4" fill="#d9a56a"/>`;
-  for (let x = 14; x < w; x += 40) s += `<rect x="${x - 6}" y="6" width="12" height="${h - 10}" rx="5" fill="#c98a4c"/>`;
+  for (let x = 14; x < w; x += 40)
+    s += `<rect x="${x - 6}" y="6" width="12" height="${h - 10}" rx="5" fill="#c98a4c"/>`;
   return svg(w, h, s);
 }
 
@@ -142,7 +173,14 @@ function dinoBody() {
   for (const x of [112, 198]) s += `<rect x="${x}" y="190" width="30" height="62" rx="14" fill="${fur}"/>`;
   s += `<ellipse cx="146" cy="194" rx="56" ry="24" fill="#e6dcf5" data-detail="1"/>`;
   s += `<ellipse cx="280" cy="44" rx="34" ry="24" fill="${fur}"/>`;
-  for (const [x, y, r] of [[104, 140, 9], [136, 130, 7], [168, 142, 8], [226, 118, 6], [244, 92, 5]]) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${dark}" data-detail="1"/>`;
+  for (const [x, y, r] of [
+    [104, 140, 9],
+    [136, 130, 7],
+    [168, 142, 8],
+    [226, 118, 6],
+    [244, 92, 5],
+  ])
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${dark}" data-detail="1"/>`;
   s += `<path d="M286 54 q10 6 20 -2" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" data-face="1"/><circle cx="270" cy="52" r="6" fill="#f2a9a0" opacity=".7" data-face="1"/><circle cx="304" cy="38" r="2" fill="${dark}" data-face="1"/>`;
   return s + eye(282, 36, 4.2);
 }
@@ -168,7 +206,14 @@ function nest() {
 function fern() {
   const { width: w, height: h } = SCENERY.fern;
   let s = shadow(w / 2, h - 5, 36, 7);
-  for (const [a, c] of [[-62, '#4f9f5c'], [-28, '#5bb069'], [0, '#4f9f5c'], [28, '#5bb069'], [62, '#4f9f5c']]) s += `<ellipse cx="${w / 2}" cy="${h - 38}" rx="9" ry="32" fill="${c}" transform="rotate(${a} ${w / 2} ${h - 8})"/>`;
+  for (const [a, c] of [
+    [-62, '#4f9f5c'],
+    [-28, '#5bb069'],
+    [0, '#4f9f5c'],
+    [28, '#5bb069'],
+    [62, '#4f9f5c'],
+  ])
+    s += `<ellipse cx="${w / 2}" cy="${h - 38}" rx="9" ry="32" fill="${c}" transform="rotate(${a} ${w / 2} ${h - 8})"/>`;
   return svg(w, h, s);
 }
 
@@ -176,7 +221,14 @@ function eucalyptus() {
   const { width: w, height: h } = SCENERY.eucalyptus;
   let s = shadow(w / 2 + 6, h - 10, 70);
   s += `<path d="M${w / 2 - 4} ${h - 10} C${w / 2 + 2} ${h - 90} ${w / 2 - 10} ${h - 140} ${w / 2 - 44} ${h - 200} M${w / 2 - 2} ${h - 120} C${w / 2 + 8} ${h - 160} ${w / 2 + 30} ${h - 176} ${w / 2 + 52} ${h - 196}" fill="none" stroke="#dccbb2" stroke-width="15" stroke-linecap="round"/>`;
-  for (const [x, y, rx, ry, c] of [[66, 88, 58, 36, '#9fc29c'], [164, 86, 58, 38, '#9fc29c'], [112, 50, 62, 38, '#aecdaa'], [100, 104, 44, 26, '#88b08a'], [182, 112, 36, 22, '#88b08a']]) s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
+  for (const [x, y, rx, ry, c] of [
+    [66, 88, 58, 36, '#9fc29c'],
+    [164, 86, 58, 38, '#9fc29c'],
+    [112, 50, 62, 38, '#aecdaa'],
+    [100, 104, 44, 26, '#88b08a'],
+    [182, 112, 36, 22, '#88b08a'],
+  ])
+    s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
   return svg(w, h, s);
 }
 
@@ -221,8 +273,25 @@ function peak() {
 function rhodo() {
   const { width: w, height: h } = SCENERY.rhodo;
   let s = shadow(w / 2, h - 5, 44, 8);
-  for (const [x, y, r, c] of [[30, 46, 24, '#4f9f5c'], [72, 44, 27, '#4f9f5c'], [52, 30, 26, '#5bb069']]) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-  for (const [x, y] of [[22, 40], [36, 24], [50, 44], [58, 18], [70, 34], [84, 48], [44, 34], [80, 28], [30, 56], [64, 54]]) s += `<circle cx="${x}" cy="${y}" r="6" fill="#e895b4" data-detail="1"/><circle cx="${x}" cy="${y}" r="2" fill="#f8d4e0" data-detail="1"/>`;
+  for (const [x, y, r, c] of [
+    [30, 46, 24, '#4f9f5c'],
+    [72, 44, 27, '#4f9f5c'],
+    [52, 30, 26, '#5bb069'],
+  ])
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  for (const [x, y] of [
+    [22, 40],
+    [36, 24],
+    [50, 44],
+    [58, 18],
+    [70, 34],
+    [84, 48],
+    [44, 34],
+    [80, 28],
+    [30, 56],
+    [64, 54],
+  ])
+    s += `<circle cx="${x}" cy="${y}" r="6" fill="#e895b4" data-detail="1"/><circle cx="${x}" cy="${y}" r="2" fill="#f8d4e0" data-detail="1"/>`;
   return svg(w, h, s);
 }
 
@@ -232,7 +301,8 @@ function yak() {
   const fur = '#7a5d4c';
   const dark = '#644a3c';
   let s = shadow(92, h - 8, 80, 10);
-  for (const x of [38, 64, 112, 136]) s += `<rect x="${x}" y="${h - 46}" width="18" height="38" rx="8" fill="${dark}"/>`;
+  for (const x of [38, 64, 112, 136])
+    s += `<rect x="${x}" y="${h - 46}" width="18" height="38" rx="8" fill="${dark}"/>`;
   s += `<path d="M22 52 Q24 26 70 26 Q96 12 124 28 Q160 30 160 66 V98 q-9 12 -18 0 q-9 12 -18 0 q-9 12 -18 0 q-9 12 -18 0 q-9 12 -18 0 q-9 12 -18 0 q-9 12 -18 0 q-8 10 -12 -4Z" fill="${fur}"/>`;
   s += `<path d="M22 56 q-12 18 -6 40" fill="none" stroke="${dark}" stroke-width="9" stroke-linecap="round"/>`;
   s += `<path d="M136 44 q-8 -22 8 -30 M176 44 q8 -22 -8 -30" fill="none" stroke="#efe3cc" stroke-width="7" stroke-linecap="round" data-detail="1"/>`;
@@ -241,7 +311,26 @@ function yak() {
   return svg(w, h, s + eye(145, 68, 3.2) + eye(169, 68, 3.2));
 }
 
-const DRAW = { rainbow, appletree, fence, hen, igloo, icerock, penguin, chick, dino, dinobaby, nest, fern, eucalyptus, rock, kangaroo, peak, rhodo, yak };
+const DRAW = {
+  rainbow,
+  appletree,
+  fence,
+  hen,
+  igloo,
+  icerock,
+  penguin,
+  chick,
+  dino,
+  dinobaby,
+  nest,
+  fern,
+  eucalyptus,
+  rock,
+  kangaroo,
+  peak,
+  rhodo,
+  yak,
+};
 
 /**
  * A picture as one pale shape, for the far layer of a close-up: no face (a face pulls the eye

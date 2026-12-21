@@ -43,7 +43,16 @@ export const double = {
     const half = rng.int(min, Math.max(hi, min));
     const total = 2 * half;
     const digit = lvl.show === 'lid';
-    return { half, total, top: total, show: lvl.show, seed: rng.int(0, 9999), digit, picture: digit && !digits, spare: Math.min(10, total + 2) };
+    return {
+      half,
+      total,
+      top: total,
+      show: lvl.show,
+      seed: rng.int(0, 9999),
+      digit,
+      picture: digit && !digits,
+      spare: Math.min(10, total + 2),
+    };
   },
   /** Guessing: about one of the amounts the child can put in. */
   guess: (params) => 1 / (params.spare + 1),

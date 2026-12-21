@@ -1,12 +1,38 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/random.js';
 import { weighNumeral } from '../src/tasks/weigh/logic.js';
-import { createScale, putIn, takeOut, tilt, onShelf, nextStep, completion, pikoPicks, rescuePlan, load } from '../src/obstacles/scale/logic.js';
-import { AT, WEIGHT, GRAB, SIDE, angleOf, panAt, shelfSpots, panSpots, ballSpots, overPan, MAX_ANGLE } from '../src/obstacles/scale/layout.js';
+import {
+  createScale,
+  putIn,
+  takeOut,
+  tilt,
+  onShelf,
+  nextStep,
+  completion,
+  pikoPicks,
+  rescuePlan,
+  load,
+} from '../src/obstacles/scale/logic.js';
+import {
+  AT,
+  WEIGHT,
+  GRAB,
+  SIDE,
+  angleOf,
+  panAt,
+  shelfSpots,
+  panSpots,
+  ballSpots,
+  overPan,
+  MAX_ANGLE,
+} from '../src/obstacles/scale/layout.js';
 import { WEIGHT_COLORS, scaleTextures } from '../src/view/scaleart.js';
 
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 200; seed++) for (const eased of [false, true]) fn(weighNumeral.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 200; seed++)
+      for (const eased of [false, true])
+        fn(weighNumeral.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
 };
 
 describe('balance: the task', () => {
@@ -39,7 +65,8 @@ describe('balance: the task', () => {
   });
 
   it('takes fewer balls when the child struggled', () => {
-    for (let seed = 0; seed < 200; seed++) expect(weighNumeral.generate({ difficulty: 3, rng: createRng(seed), eased: true }).target).toBeLessThanOrEqual(7);
+    for (let seed = 0; seed < 200; seed++)
+      expect(weighNumeral.generate({ difficulty: 3, rng: createRng(seed), eased: true }).target).toBeLessThanOrEqual(7);
   });
 });
 
@@ -160,7 +187,9 @@ describe('balance: the layout', () => {
     const spots = shelfSpots(6);
     for (let i = 0; i < spots.length; i++)
       for (let j = i + 1; j < spots.length; j++) {
-        const far = Math.abs(spots[i].x - spots[j].x) >= 2 * GRAB || Math.abs(spots[i].y - spots[j].y) >= 2 * WEIGHT.r + WEIGHT.handle + 10;
+        const far =
+          Math.abs(spots[i].x - spots[j].x) >= 2 * GRAB ||
+          Math.abs(spots[i].y - spots[j].y) >= 2 * WEIGHT.r + WEIGHT.handle + 10;
         expect(far).toBe(true);
       }
     const leftPan = Math.min(...[-MAX_ANGLE, 0, MAX_ANGLE].map((a) => panAt(SIDE.weights, a).x)) - AT.pan.width / 2;
@@ -176,7 +205,8 @@ describe('balance: the layout', () => {
   });
 
   it('the pans never reach the door', () => {
-    for (const a of [-MAX_ANGLE, 0, MAX_ANGLE]) expect(panAt(SIDE.balls, a).x + AT.pan.width / 2).toBeLessThan(AT.door.x - AT.door.width / 2);
+    for (const a of [-MAX_ANGLE, 0, MAX_ANGLE])
+      expect(panAt(SIDE.balls, a).x + AT.pan.width / 2).toBeLessThan(AT.door.x - AT.door.width / 2);
   });
 
   it('a weight let go anywhere over the weights pan catches; over the shelf or the balls it does not', () => {

@@ -17,7 +17,8 @@ export function takeOverPractice(learner, practice) {
   for (const [skill, st] of Object.entries(practice.skills)) {
     const own = learner.skills[skill];
     if (!own || !st) continue;
-    if (st.level > own.level || (st.level === own.level && st.done && !own.done)) learner.skills[skill] = structuredClone(st);
+    if (st.level > own.level || (st.level === own.level && st.done && !own.done))
+      learner.skills[skill] = structuredClone(st);
     else own.cleanTasks = Math.max(own.cleanTasks ?? 0, st.cleanTasks ?? 0);
   }
   return learner;

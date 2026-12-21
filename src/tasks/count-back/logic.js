@@ -48,7 +48,10 @@ export const countDown = {
     }
     const wanted = gaps.map((g) => numbers[g]);
     const near = [];
-    for (const d of [1, -1, 2, -2]) for (const n of wanted) if (n + d >= 1 && n + d <= Math.max(top, 5) && !wanted.includes(n + d) && !near.includes(n + d)) near.push(n + d);
+    for (const d of [1, -1, 2, -2])
+      for (const n of wanted)
+        if (n + d >= 1 && n + d <= Math.max(top, 5) && !wanted.includes(n + d) && !near.includes(n + d))
+          near.push(n + d);
     const ns = rng.shuffle([...wanted, ...near.slice(0, Math.max(0, lvl.choices - wanted.length + (missing - 1)))]);
     return { top, numbers, gaps, at, dots: lvl.dots || eased, pieces: ns.map((n, i) => ({ id: `b${i}`, n })) };
   },
@@ -68,10 +71,14 @@ export const countDown = {
     if (!ns.includes(want + 1)) ns.push(want + 1);
     // Fill up with buttons that fit nowhere, not even through the machine.
     const fitsNowhere = (n) => !wanted.includes(n) && !wanted.includes(n - 1) && n >= 2;
-    for (const n of [want + 2, want - 1, want + 3, want - 2, want + 4]) if (ns.length < params.pieces.length && n >= 1 && n <= max && !ns.includes(n) && fitsNowhere(n)) ns.push(n);
+    for (const n of [want + 2, want - 1, want + 3, want - 2, want + 4])
+      if (ns.length < params.pieces.length && n >= 1 && n <= max && !ns.includes(n) && fitsNowhere(n)) ns.push(n);
     const pieces = rng.shuffle(ns).map((n, i) => ({ id: `b${i}`, n }));
     // The test button: a small number that is not on the shelf and does not make a missing one.
-    const t = Array.from({ length: max - 2 }, (_, i) => i + 3).find((n) => !ns.includes(n) && !wanted.includes(n - 1) && n <= 6) ?? 3;
+    const t =
+      Array.from({ length: max - 2 }, (_, i) => i + 3).find(
+        (n) => !ns.includes(n) && !wanted.includes(n - 1) && n <= 6,
+      ) ?? 3;
     return { ...params, pieces, machine: { kind: 'minus', level: 1, rules: [rule], tester: { id: 'tester', n: t } } };
   },
   /** Does piece `id` fit the missing button `slot` (an index into gaps)? */

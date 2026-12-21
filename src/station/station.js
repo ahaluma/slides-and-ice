@@ -41,12 +41,39 @@ let open = null;
  * Where a stage fits the skill and speaks the language, the stage plays the questions instead of
  * sheets (station/stage.js); everything else stays the same.
  */
-export function openStation({ learner = null, skill, plan = null, items: given = null, end = true, silentRight = false, sheets = false, memory = () => ({}), keep = () => {}, onResult = () => {}, onClose = () => {}, seed = randomSeed() }) {
+export function openStation({
+  learner = null,
+  skill,
+  plan = null,
+  items: given = null,
+  end = true,
+  silentRight = false,
+  sheets = false,
+  memory = () => ({}),
+  keep = () => {},
+  onResult = () => {},
+  onClose = () => {},
+  seed = randomSeed(),
+}) {
   closeStation();
   const rng = createRng(seed);
   const lang = document.documentElement.lang || 'de';
   const stage = sheets ? null : stageFor(skill, lang);
-  if (stage) return openStage({ stage, learner, skill, plan: plan ?? given, end, silentRight, memory, keep, onResult, onClose, rng, lang });
+  if (stage)
+    return openStage({
+      stage,
+      learner,
+      skill,
+      plan: plan ?? given,
+      end,
+      silentRight,
+      memory,
+      keep,
+      onResult,
+      onClose,
+      rng,
+      lang,
+    });
   const items = plan ?? withViews(given, learner, rng);
   globalThis.__station.plan = items;
   setLanguage(practiceLanguage(lang));
@@ -85,7 +112,8 @@ export function openStation({ learner = null, skill, plan = null, items: given =
       heard,
       back: backIcon(),
       backLabel: t('uebung.back'),
-      onResult: (result, view) => onResult({ ...result, taskType: result.taskType.replace(/^uebung\./, 'station.'), obstacle: 'station' }, view),
+      onResult: (result, view) =>
+        onResult({ ...result, taskType: result.taskType.replace(/^uebung\./, 'station.'), obstacle: 'station' }, view),
       onBack: () => close(),
       onDone: () => next(i + 1),
     });
@@ -181,7 +209,14 @@ function showEnd(root, results, close) {
 export function probeStation({ skill, level, scene = null, onClose }) {
   // Without a scene a skill with a stage opens the stage (core/stages.js), at that level.
   if (!scene && stageFor(skill, document.documentElement.lang || 'de')) {
-    const plan = Array.from({ length: 4 }, () => ({ skill, difficulty: level, level, eased: false, review: false, trap: null }));
+    const plan = Array.from({ length: 4 }, () => ({
+      skill,
+      difficulty: level,
+      level,
+      eased: false,
+      review: false,
+      trap: null,
+    }));
     return openStation({ skill, plan, onClose });
   }
   if (!TYPES[skill]) return null;
@@ -204,5 +239,9 @@ globalThis.__station = {
     return sheetNow().moreSteps;
   },
   plan: [],
-  types: Object.values(TYPES).map((x) => ({ skill: x.skill, maxLevel: x.maxLevel, scenes: scenesOf(x.skill).map((s) => s.id) })),
+  types: Object.values(TYPES).map((x) => ({
+    skill: x.skill,
+    maxLevel: x.maxLevel,
+    scenes: scenesOf(x.skill).map((s) => s.id),
+  })),
 };

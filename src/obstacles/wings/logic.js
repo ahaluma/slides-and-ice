@@ -6,4 +6,5 @@ import { createSlots } from '../slots.js';
  * right wing when it is the mirror image of the left tile across the body (tasks/symmetry); the
  * rest is the bridge with empty places (obstacles/slots.js).
  */
-export const createWings = (params, check) => createSlots(params, { count: params.left.length, pieces: params.tiles.map((t) => t.id), check });
+export const createWings = (params, check) =>
+  createSlots(params, { count: params.left.length, pieces: params.tiles.map((t) => t.id), check });

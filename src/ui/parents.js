@@ -40,7 +40,12 @@ export function renderParents(view = { name: 'list' }) {
 
 const back = () => (location.hash = '');
 const header = (title, onBack = back) =>
-  h('header', { class: 'bar' }, h('button', { class: 'btn back', onclick: onBack, 'aria-label': t('ui.back'), title: t('ui.back'), html: BACK }), h('h1', {}, title));
+  h(
+    'header',
+    { class: 'bar' },
+    h('button', { class: 'btn back', onclick: onBack, 'aria-label': t('ui.back'), title: t('ui.back'), html: BACK }),
+    h('h1', {}, title),
+  );
 
 // ---------- gate ----------
 
@@ -53,7 +58,11 @@ function renderGate(view) {
   const a = 3 + Math.floor(Math.random() * 7);
   const b = 3 + Math.floor(Math.random() * 7);
   let typed = '';
-  const shown = h('output', { class: 'gate-input', 'aria-live': 'polite', 'aria-label': t('ui.gate.question', { a, b }) });
+  const shown = h('output', {
+    class: 'gate-input',
+    'aria-live': 'polite',
+    'aria-label': t('ui.gate.question', { a, b }),
+  });
   const msg = h('p', { class: 'error', role: 'alert' });
   const show = () => (shown.textContent = typed || '\u00a0');
   const type = (d) => {
@@ -87,7 +96,12 @@ function renderGate(view) {
     else return;
     e.preventDefault();
   };
-  const key = (label, onclick, extra = {}) => h('button', { type: 'button', class: `pad-key ${extra.class ?? ''}`, onclick, 'aria-label': extra.label ?? label }, label);
+  const key = (label, onclick, extra = {}) =>
+    h(
+      'button',
+      { type: 'button', class: `pad-key ${extra.class ?? ''}`, onclick, 'aria-label': extra.label ?? label },
+      label,
+    );
   const pad = h(
     'div',
     { class: 'pad' },
@@ -99,7 +113,22 @@ function renderGate(view) {
   );
   document.addEventListener('keydown', onKey);
   show();
-  mount('parents', header(t('ui.gate.title')), h('main', { class: 'column' }, h('div', { class: 'card gate' }, h('p', { class: 'gate-question' }, t('ui.gate.question', { a, b })), shown, msg, pad)));
+  mount(
+    'parents',
+    header(t('ui.gate.title')),
+    h(
+      'main',
+      { class: 'column' },
+      h(
+        'div',
+        { class: 'card gate' },
+        h('p', { class: 'gate-question' }, t('ui.gate.question', { a, b })),
+        shown,
+        msg,
+        pad,
+      ),
+    ),
+  );
 }
 
 // ---------- list ----------
@@ -113,7 +142,13 @@ function renderList() {
       'div',
       { class: 'card profile' },
       h('span', { class: 'avatar small', html: avatarHtml(p.avatar) }),
-      h('div', { class: 'grow' }, h('strong', {}, p.name), h('div', { class: 'muted' }, `${p.age} · ${languageName(p.lang ?? 'de')}`), h('div', { class: 'muted' }, t('parent.today', { m: minutes, max: p.dailyMinutes }))),
+      h(
+        'div',
+        { class: 'grow' },
+        h('strong', {}, p.name),
+        h('div', { class: 'muted' }, `${p.age} · ${languageName(p.lang ?? 'de')}`),
+        h('div', { class: 'muted' }, t('parent.today', { m: minutes, max: p.dailyMinutes })),
+      ),
       h(
         'div',
         { class: 'actions' },
@@ -132,8 +167,16 @@ function renderList() {
             )
           : null,
         extraRoundsToday(playtime) > 0 ? h('span', { class: 'muted' }, t('parent.playAgainAllowed')) : null,
-        h('button', { class: 'btn secondary', onclick: () => renderParents({ name: 'report', profile: p }) }, t('parent.report')),
-        h('button', { class: 'btn secondary', onclick: () => renderParents({ name: 'edit', profile: p }) }, t('parent.edit')),
+        h(
+          'button',
+          { class: 'btn secondary', onclick: () => renderParents({ name: 'report', profile: p }) },
+          t('parent.report'),
+        ),
+        h(
+          'button',
+          { class: 'btn secondary', onclick: () => renderParents({ name: 'edit', profile: p }) },
+          t('parent.edit'),
+        ),
       ),
     );
   });
@@ -148,15 +191,72 @@ function renderList() {
       rotateHintSection(),
       failedSave() ? h('section', { class: 'card danger' }, h('p', { class: 'warn' }, t('parent.saveFailed'))) : null,
       h('section', { class: 'card word-first' }, h('h2', {}, t('parent.wordTitle')), h('p', {}, t('parent.wordText'))),
-      h('section', {}, h('h2', {}, t('parent.profiles')), cards, h('button', { class: 'btn primary wide', onclick: () => renderParents({ name: 'edit', profile: null }) }, '+ ', t('parent.add'))),
-      h('section', { class: 'card' }, h('h2', {}, t('parent.startTitle')), h('p', {}, t('parent.startText')), h('ul', { class: 'notes' }, ['together', 'lights', 'wait', 'home'].map((k) => h('li', {}, t(`parent.start.${k}`))))),
-      h('section', { class: 'card' }, h('h2', {}, t('parent.tryTitle')), h('p', {}, t('parent.tryText')), h('button', { class: 'btn primary', onclick: () => startGame(null, { guest: true, onExit: () => renderParents() }) }, '▶ ', t('parent.tryButton'))),
+      h(
+        'section',
+        {},
+        h('h2', {}, t('parent.profiles')),
+        cards,
+        h(
+          'button',
+          { class: 'btn primary wide', onclick: () => renderParents({ name: 'edit', profile: null }) },
+          '+ ',
+          t('parent.add'),
+        ),
+      ),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, t('parent.startTitle')),
+        h('p', {}, t('parent.startText')),
+        h(
+          'ul',
+          { class: 'notes' },
+          ['together', 'lights', 'wait', 'home'].map((k) => h('li', {}, t(`parent.start.${k}`))),
+        ),
+      ),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, t('parent.tryTitle')),
+        h('p', {}, t('parent.tryText')),
+        h(
+          'button',
+          { class: 'btn primary', onclick: () => startGame(null, { guest: true, onExit: () => renderParents() }) },
+          '▶ ',
+          t('parent.tryButton'),
+        ),
+      ),
       tipsSection(),
       practiceSection(),
       installSection(),
       backupSection(),
-      h('section', { class: 'card' }, h('h2', {}, t('parent.aboutTitle')), h('p', {}, t('parent.aboutText')), h('p', {}, t('parent.aboutAi'))),
-      h('section', { class: 'card' }, h('h2', {}, t('parent.techTitle')), h('ul', { class: 'notes' }, ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) => h('li', {}, t(`parent.tech.${k}`)))), legalLinks(), h('p', { class: 'muted version' }, t('parent.version', { v: `${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · ${displayMode()} · ${globalThis.screen?.orientation?.type ?? '-'}` }))),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, t('parent.aboutTitle')),
+        h('p', {}, t('parent.aboutText')),
+        h('p', {}, t('parent.aboutAi')),
+      ),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, t('parent.techTitle')),
+        h(
+          'ul',
+          { class: 'notes' },
+          ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) =>
+            h('li', {}, t(`parent.tech.${k}`)),
+          ),
+        ),
+        legalLinks(),
+        h(
+          'p',
+          { class: 'muted version' },
+          t('parent.version', {
+            v: `${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · ${displayMode()} · ${globalThis.screen?.orientation?.type ?? '-'}`,
+          }),
+        ),
+      ),
     ),
   );
 }
@@ -182,10 +282,26 @@ function tipsSection() {
   const list = obstacleSkills(app.catalog, app.skills);
   const group = (at, key) => [
     h('h3', {}, t(key)),
-    ...list.filter((o) => o.at === at).map((o) => entry(o.kind, hasKey(`parent.practice.kind.${o.kind}`) ? t(`parent.practice.kind.${o.kind}`) : o.kind, o.skills)),
+    ...list
+      .filter((o) => o.at === at)
+      .map((o) =>
+        entry(
+          o.kind,
+          hasKey(`parent.practice.kind.${o.kind}`) ? t(`parent.practice.kind.${o.kind}`) : o.kind,
+          o.skills,
+        ),
+      ),
   ];
   const machine = Object.keys(app.skills).filter((id) => app.skills[id].tool);
-  return h('section', { class: 'card' }, h('h2', {}, t('parent.tipsTitle')), h('p', {}, t('parent.tipsText')), group('node', 'parent.practice.automats'), group('bridge', 'parent.practice.bridges'), entry('machine', t('parent.practice.machine'), machine));
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, t('parent.tipsTitle')),
+    h('p', {}, t('parent.tipsText')),
+    group('node', 'parent.practice.automats'),
+    group('bridge', 'parent.practice.bridges'),
+    entry('machine', t('parent.practice.machine'), machine),
+  );
 }
 
 // ---------- practise one obstacle ----------
@@ -208,8 +324,16 @@ function practiceSection() {
     const shared = options.filter((x) => x.kind === o.kind).length > 1;
     return shared ? `${name}: ${t(app.skills[o.skill].nameKey)}` : name;
   };
-  const group = (at, key) => h('optgroup', { label: t(key) }, options.filter((o) => o.at === at).map((o) => h('option', { value: o.id, selected: o.id === practicePick.id }, label(o))));
-  const field = (labelKey, control) => h('label', { class: 'field' }, h('span', { class: 'label' }, t(labelKey)), control);
+  const group = (at, key) =>
+    h(
+      'optgroup',
+      { label: t(key) },
+      options
+        .filter((o) => o.at === at)
+        .map((o) => h('option', { value: o.id, selected: o.id === practicePick.id }, label(o))),
+    );
+  const field = (labelKey, control) =>
+    h('label', { class: 'field' }, h('span', { class: 'label' }, t(labelKey)), control);
 
   const levelSlot = h('div');
   const machineSlot = h('div');
@@ -217,24 +341,60 @@ function practiceSection() {
     const o = current();
     if (!o.levels.includes(practicePick.level)) practicePick.level = o.levels[0];
     levelSlot.replaceChildren(
-      field('parent.practice.level', h('select', { 'data-practice': 'level', onchange: (e) => (practicePick.level = Number(e.target.value)) }, o.levels.map((l) => h('option', { value: String(l), selected: l === practicePick.level }, t('parent.practice.levelOf', { level: l, max: o.levels.at(-1) }))))),
+      field(
+        'parent.practice.level',
+        h(
+          'select',
+          { 'data-practice': 'level', onchange: (e) => (practicePick.level = Number(e.target.value)) },
+          o.levels.map((l) =>
+            h(
+              'option',
+              { value: String(l), selected: l === practicePick.level },
+              t('parent.practice.levelOf', { level: l, max: o.levels.at(-1) }),
+            ),
+          ),
+        ),
+      ),
     );
     if (!o.machine.length) practicePick.machine = 0;
     machineSlot.replaceChildren(
       o.machine.length
         ? field(
             'parent.practice.machine',
-            h('select', { 'data-practice': 'machine', onchange: (e) => (practicePick.machine = Number(e.target.value)) }, [0, ...o.machine].map((m) => h('option', { value: String(m), selected: m === practicePick.machine }, m && hasKey(`parent.practice.machine.${o.machineKind}.${m}`) ? t(`parent.practice.machine.${o.machineKind}.${m}`) : hasKey(`parent.practice.machine.${m}`) ? t(`parent.practice.machine.${m}`) : t('parent.practice.levelOf', { level: m, max: o.machine.at(-1) })))),
+            h(
+              'select',
+              { 'data-practice': 'machine', onchange: (e) => (practicePick.machine = Number(e.target.value)) },
+              [0, ...o.machine].map((m) =>
+                h(
+                  'option',
+                  { value: String(m), selected: m === practicePick.machine },
+                  m && hasKey(`parent.practice.machine.${o.machineKind}.${m}`)
+                    ? t(`parent.practice.machine.${o.machineKind}.${m}`)
+                    : hasKey(`parent.practice.machine.${m}`)
+                      ? t(`parent.practice.machine.${m}`)
+                      : t('parent.practice.levelOf', { level: m, max: o.machine.at(-1) }),
+                ),
+              ),
+            ),
           )
         : '', // nothing (null would show as the text "null")
     );
   };
-  const kind = h('select', { 'data-practice': 'kind', onchange: (e) => ((practicePick.id = e.target.value), renderChoices()) }, group('node', 'parent.practice.automats'), group('bridge', 'parent.practice.bridges'));
+  const kind = h(
+    'select',
+    { 'data-practice': 'kind', onchange: (e) => ((practicePick.id = e.target.value), renderChoices()) },
+    group('node', 'parent.practice.automats'),
+    group('bridge', 'parent.practice.bridges'),
+  );
   renderChoices();
 
   const play = () => {
     const o = current();
-    startGame(null, { guest: true, practice: { kind: o.kind, type: o.type, level: practicePick.level, machine: practicePick.machine }, onExit: () => renderParents() });
+    startGame(null, {
+      guest: true,
+      practice: { kind: o.kind, type: o.type, level: practicePick.level, machine: practicePick.machine },
+      onExit: () => renderParents(),
+    });
   };
   return h(
     'section',
@@ -263,7 +423,15 @@ function storedTime(key) {
  * Notification Centre during play. Only here, never in the game: the child can't read yet.
  */
 function rotateHintSection() {
-  if (!showsRotateHint({ ios: isIos(), mode: displayMode(), seen: storedTime(AUTO_ROTATE_SEEN), dismissed: storedTime(AUTO_ROTATE_HINT_DISMISSED) })) return null;
+  if (
+    !showsRotateHint({
+      ios: isIos(),
+      mode: displayMode(),
+      seen: storedTime(AUTO_ROTATE_SEEN),
+      dismissed: storedTime(AUTO_ROTATE_HINT_DISMISSED),
+    })
+  )
+    return null;
   const ok = () => {
     try {
       localStorage.setItem(AUTO_ROTATE_HINT_DISMISSED, String(Date.now()));
@@ -272,7 +440,13 @@ function rotateHintSection() {
     }
     renderParents();
   };
-  return h('section', { class: 'card rotate-hint' }, h('h2', {}, t('parent.rotateHint.title')), h('p', {}, t('parent.rotateHint.body')), h('button', { class: 'btn primary', onclick: ok }, t('parent.rotateHint.ok')));
+  return h(
+    'section',
+    { class: 'card rotate-hint' },
+    h('h2', {}, t('parent.rotateHint.title')),
+    h('p', {}, t('parent.rotateHint.body')),
+    h('button', { class: 'btn primary', onclick: ok }, t('parent.rotateHint.ok')),
+  );
 }
 
 function installSection() {
@@ -280,13 +454,28 @@ function installSection() {
   const render = () => {
     slot.replaceChildren();
     if (isInstalled()) return slot.append(h('p', {}, '✓ ', t('parent.installDone')));
-    if (canPrompt()) slot.append(h('button', { class: 'btn primary', onclick: () => promptInstall() }, t('ui.install')));
-    const tips = isIos() ? ['parent.installIos', 'parent.installAndroid'] : ['parent.installAndroid', 'parent.installIos'];
-    slot.append(h('ul', { class: 'notes' }, tips.map((k) => h('li', {}, t(k)))));
+    if (canPrompt())
+      slot.append(h('button', { class: 'btn primary', onclick: () => promptInstall() }, t('ui.install')));
+    const tips = isIos()
+      ? ['parent.installIos', 'parent.installAndroid']
+      : ['parent.installAndroid', 'parent.installIos'];
+    slot.append(
+      h(
+        'ul',
+        { class: 'notes' },
+        tips.map((k) => h('li', {}, t(k))),
+      ),
+    );
   };
   render();
   onInstallChange(render);
-  return h('section', { class: 'card' }, h('h2', {}, t('parent.installTitle')), h('p', {}, t('parent.installText')), slot);
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, t('parent.installTitle')),
+    h('p', {}, t('parent.installText')),
+    slot,
+  );
 }
 
 // ---------- form ----------
@@ -300,11 +489,22 @@ function renderForm(existing) {
 
   const range = ([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const select = (key, values, label = (v) => String(v)) =>
-    h('select', { onchange: (e) => (p[key] = Number(e.target.value)) }, values.map((v) => h('option', { value: String(v), selected: v === p[key] }, label(v))));
+    h(
+      'select',
+      { onchange: (e) => (p[key] = Number(e.target.value)) },
+      values.map((v) => h('option', { value: String(v), selected: v === p[key] }, label(v))),
+    );
   const minuteOptions = [5, 10, 15, 20, 30, 45, 60, 90, 120];
   if (!minuteOptions.includes(p.dailyMinutes)) minuteOptions.push(p.dailyMinutes);
 
-  const field = (labelKey, control, hintKey) => h('label', { class: 'field' }, h('span', { class: 'label' }, t(labelKey)), control, hintKey ? h('small', { class: 'muted' }, t(hintKey)) : null);
+  const field = (labelKey, control, hintKey) =>
+    h(
+      'label',
+      { class: 'field' },
+      h('span', { class: 'label' }, t(labelKey)),
+      control,
+      hintKey ? h('small', { class: 'muted' }, t(hintKey)) : null,
+    );
 
   // The child's language, with a hint when this device has no voice for it.
   const voiceHint = h('small', { class: 'warn', role: 'status' });
@@ -321,7 +521,13 @@ function renderForm(existing) {
   );
   checkVoice();
 
-  const name = h('input', { type: 'text', value: p.name, maxlength: '30', autocomplete: 'off', oninput: (e) => (p.name = e.target.value) });
+  const name = h('input', {
+    type: 'text',
+    value: p.name,
+    maxlength: '30',
+    autocomplete: 'off',
+    oninput: (e) => (p.name = e.target.value),
+  });
 
   // Profile picture: an animal or a photo (which stays on this device).
   const avatars = h('div', { class: 'avatar-pick' });
@@ -343,10 +549,25 @@ function renderForm(existing) {
   const renderAvatars = () => {
     const items = [
       ...ANIMALS.map((id) =>
-        h('button', { type: 'button', class: `pick${p.avatar.type === 'animal' && p.avatar.id === id ? ' on' : ''}`, 'aria-label': id, html: animalSvg(id), onclick: () => ((p.avatar = { type: 'animal', id }), renderAvatars()) }),
+        h('button', {
+          type: 'button',
+          class: `pick${p.avatar.type === 'animal' && p.avatar.id === id ? ' on' : ''}`,
+          'aria-label': id,
+          html: animalSvg(id),
+          onclick: () => ((p.avatar = { type: 'animal', id }), renderAvatars()),
+        }),
       ),
       p.avatar.type === 'photo' ? h('button', { type: 'button', class: 'pick on', html: avatarHtml(p.avatar) }) : null,
-      h('button', { type: 'button', class: 'pick photo', 'aria-label': t('parent.avatar.photo'), onclick: () => fileInput.click() }, '📷'),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'pick photo',
+          'aria-label': t('parent.avatar.photo'),
+          onclick: () => fileInput.click(),
+        },
+        '📷',
+      ),
     ];
     avatars.replaceChildren(...items.filter(Boolean));
   };
@@ -354,11 +575,25 @@ function renderForm(existing) {
 
   // The friend: an animal and its name. It walks with the child, helps and eats ice cream with it.
   p.friend = { animal: p.friend?.animal ?? 'sheep', name: p.friend?.name ?? '' };
-  const friendName = h('input', { type: 'text', value: p.friend.name, maxlength: '30', autocomplete: 'off', oninput: (e) => (p.friend.name = e.target.value) });
+  const friendName = h('input', {
+    type: 'text',
+    value: p.friend.name,
+    maxlength: '30',
+    autocomplete: 'off',
+    oninput: (e) => (p.friend.name = e.target.value),
+  });
   const friends = h('div', { class: 'avatar-pick' });
   const renderFriends = () =>
     friends.replaceChildren(
-      ...ANIMALS.map((id) => h('button', { type: 'button', class: `pick${p.friend.animal === id ? ' on' : ''}`, 'aria-label': id, html: animalSvg(id, '#ffe0b2'), onclick: () => ((p.friend.animal = id), renderFriends()) })),
+      ...ANIMALS.map((id) =>
+        h('button', {
+          type: 'button',
+          class: `pick${p.friend.animal === id ? ' on' : ''}`,
+          'aria-label': id,
+          html: animalSvg(id, '#ffe0b2'),
+          onclick: () => ((p.friend.animal = id), renderFriends()),
+        }),
+      ),
     );
   renderFriends();
 
@@ -405,13 +640,45 @@ function renderForm(existing) {
         { class: 'card form', onsubmit: save, novalidate: true },
         field('parent.field.name', name),
         field('parent.field.age', select('age', range(LIMITS.age)), 'parent.field.ageHint'),
-        h('label', { class: 'field' }, h('span', { class: 'label' }, t('parent.field.lang')), langSelect, h('small', { class: 'muted' }, t('parent.field.langHint')), voiceHint),
-        h('fieldset', { class: 'field' }, h('legend', { class: 'label' }, t('parent.field.avatar')), avatars, fileInput, h('small', { class: 'muted' }, t('parent.avatar.photoHint'))),
-        h('fieldset', { class: 'field' }, h('legend', { class: 'label' }, t('parent.field.friend')), friends, h('small', { class: 'muted' }, t('parent.field.friendHint'))),
+        h(
+          'label',
+          { class: 'field' },
+          h('span', { class: 'label' }, t('parent.field.lang')),
+          langSelect,
+          h('small', { class: 'muted' }, t('parent.field.langHint')),
+          voiceHint,
+        ),
+        h(
+          'fieldset',
+          { class: 'field' },
+          h('legend', { class: 'label' }, t('parent.field.avatar')),
+          avatars,
+          fileInput,
+          h('small', { class: 'muted' }, t('parent.avatar.photoHint')),
+        ),
+        h(
+          'fieldset',
+          { class: 'field' },
+          h('legend', { class: 'label' }, t('parent.field.friend')),
+          friends,
+          h('small', { class: 'muted' }, t('parent.field.friendHint')),
+        ),
         field('parent.field.friendName', friendName),
-        field('parent.field.minutes', select('dailyMinutes', minuteOptions.sort((a, b) => a - b)), 'parent.field.minutesHint'),
+        field(
+          'parent.field.minutes',
+          select(
+            'dailyMinutes',
+            minuteOptions.sort((a, b) => a - b),
+          ),
+          'parent.field.minutesHint',
+        ),
         errors,
-        h('div', { class: 'row' }, h('button', { class: 'btn secondary', type: 'button', onclick: () => renderParents() }, t('parent.cancel')), h('button', { class: 'btn primary', type: 'submit' }, t('parent.save'))),
+        h(
+          'div',
+          { class: 'row' },
+          h('button', { class: 'btn secondary', type: 'button', onclick: () => renderParents() }, t('parent.cancel')),
+          h('button', { class: 'btn primary', type: 'submit' }, t('parent.save')),
+        ),
       ),
       danger.length ? h('section', { class: 'card danger' }, danger, status) : null,
     ),
@@ -466,7 +733,12 @@ function backupSection() {
     h('h2', {}, t('parent.backupTitle')),
     h('p', {}, t('parent.backupText')),
     kept,
-    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn primary', onclick: save }, t('parent.backupSave')), confirmButton('parent.backupLoad', 'parent.backupConfirm', () => fileInput.click())),
+    h(
+      'div',
+      { class: 'actions' },
+      h('button', { type: 'button', class: 'btn primary', onclick: save }, t('parent.backupSave')),
+      confirmButton('parent.backupLoad', 'parent.backupConfirm', () => fileInput.click()),
+    ),
     fileInput,
     status,
   );
@@ -475,22 +747,26 @@ function backupSection() {
 /** A button that needs a second tap within 4 seconds. */
 function confirmButton(labelKey, confirmKey, action) {
   let armed = false;
-  const btn = h('button', {
-    type: 'button',
-    class: 'btn danger',
-    onclick: () => {
-      if (!armed) {
-        armed = true;
-        btn.textContent = t(confirmKey);
-        setTimeout(() => {
-          armed = false;
-          btn.textContent = t(labelKey);
-        }, 4000);
-        return;
-      }
-      action();
+  const btn = h(
+    'button',
+    {
+      type: 'button',
+      class: 'btn danger',
+      onclick: () => {
+        if (!armed) {
+          armed = true;
+          btn.textContent = t(confirmKey);
+          setTimeout(() => {
+            armed = false;
+            btn.textContent = t(labelKey);
+          }, 4000);
+          return;
+        }
+        action();
+      },
     },
-  }, t(labelKey));
+    t(labelKey),
+  );
   return btn;
 }
 
@@ -508,7 +784,12 @@ function renderReport(p) {
     return h(
       'div',
       { class: 'skill' },
-      h('div', { class: 'row between' }, h('strong', {}, t(s.nameKey)), h('span', { class: 'muted' }, t('parent.level', { level: st.level, max: s.maxLevel }))),
+      h(
+        'div',
+        { class: 'row between' },
+        h('strong', {}, t(s.nameKey)),
+        h('span', { class: 'muted' }, t('parent.level', { level: st.level, max: s.maxLevel })),
+      ),
       h('div', { class: 'meter' }, h('span', { style: `width:${(st.level / s.maxLevel) * 100}%` })),
       progressChart(skillProgress(learner.history, id), s.maxLevel),
     );
@@ -516,7 +797,10 @@ function renderReport(p) {
 
   const recent = learner.history.slice(-8).reverse();
   const routes = routeChoices(learner.history);
-  const routesLine = routes.short + routes.detour ? h('p', { class: 'muted' }, t('parent.routes', { n: routes.short + routes.detour, ...routes })) : null;
+  const routesLine =
+    routes.short + routes.detour
+      ? h('p', { class: 'muted' }, t('parent.routes', { n: routes.short + routes.detour, ...routes }))
+      : null;
   // How the child answers (core/traps.js): typical mistakes, hasty play this week, faster now.
   const how = answerReport(learner, Object.keys(app.skills), dayNumber());
   const trapText = (tr) => (hasKey(`parent.trap.${tr.id}`) ? t(`parent.trap.${tr.id}`) : null);
@@ -527,12 +811,35 @@ function renderReport(p) {
           'section',
           { class: 'card' },
           h('h2', {}, t('parent.traps')),
-          trapLines.length ? h('ul', { class: 'traps' }, trapLines.map(({ tr, text }) => h('li', { class: tr.state === 'active' ? '' : 'muted' }, `${t(app.skills[tr.skill].nameKey)}: ${tr.state === 'active' ? text : t('parent.trapGone', { trap: text })}`))) : null,
+          trapLines.length
+            ? h(
+                'ul',
+                { class: 'traps' },
+                trapLines.map(({ tr, text }) =>
+                  h(
+                    'li',
+                    { class: tr.state === 'active' ? '' : 'muted' },
+                    `${t(app.skills[tr.skill].nameKey)}: ${tr.state === 'active' ? text : t('parent.trapGone', { trap: text })}`,
+                  ),
+                ),
+              )
+            : null,
           how.hasty ? h('p', { class: 'warn' }, t('parent.hasty')) : null,
-          how.faster.length ? h('p', { class: 'good' }, t('parent.faster', { list: how.faster.map((id) => t(app.skills[id].nameKey)).join(', ') })) : null,
+          how.faster.length
+            ? h(
+                'p',
+                { class: 'good' },
+                t('parent.faster', { list: how.faster.map((id) => t(app.skills[id].nameKey)).join(', ') }),
+              )
+            : null,
         )
       : null;
-  const struggling = Object.keys(app.skills).filter((id) => learner.history.filter((r) => r.skill === id).slice(-3).some((r) => r.maxHelp >= 2 || !r.solved));
+  const struggling = Object.keys(app.skills).filter((id) =>
+    learner.history
+      .filter((r) => r.skill === id)
+      .slice(-3)
+      .some((r) => r.maxHelp >= 2 || !r.solved),
+  );
 
   // A hint when this device has no voice for the child's language.
   const voiceHint = h('p', { class: 'warn card', role: 'status', hidden: true });
@@ -544,7 +851,12 @@ function renderReport(p) {
     }
   });
 
-  const result = (r) => (!r.solved ? t('parent.result.left', { h: r.maxHelp }) : r.maxHelp > 0 ? t('parent.result.help', { h: r.maxHelp }) : t('parent.result.alone'));
+  const result = (r) =>
+    !r.solved
+      ? t('parent.result.left', { h: r.maxHelp })
+      : r.maxHelp > 0
+        ? t('parent.result.help', { h: r.maxHelp })
+        : t('parent.result.alone');
 
   mount(
     'parents',
@@ -552,9 +864,33 @@ function renderReport(p) {
     h(
       'main',
       { class: 'column' },
-      h('section', { class: 'card report-head' }, h('span', { class: 'avatar small', html: avatarHtml(p.avatar) }), h('div', {}, h('div', {}, t('parent.missions', { n: learner.missionsCompleted })), h('div', {}, t('parent.today', { m: today, max: p.dailyMinutes })))),
+      h(
+        'section',
+        { class: 'card report-head' },
+        h('span', { class: 'avatar small', html: avatarHtml(p.avatar) }),
+        h(
+          'div',
+          {},
+          h('div', {}, t('parent.missions', { n: learner.missionsCompleted })),
+          h('div', {}, t('parent.today', { m: today, max: p.dailyMinutes })),
+        ),
+      ),
       voiceHint,
-      h('section', { class: 'card' }, h('h2', {}, t('parent.skills')), skills, progressLegend(), h('p', { class: struggling.length ? 'warn' : 'muted' }, struggling.length ? t('parent.helpNeeded', { list: struggling.map((id) => t(app.skills[id].nameKey)).join(', ') }) : t('parent.helpNone')), routesLine),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, t('parent.skills')),
+        skills,
+        progressLegend(),
+        h(
+          'p',
+          { class: struggling.length ? 'warn' : 'muted' },
+          struggling.length
+            ? t('parent.helpNeeded', { list: struggling.map((id) => t(app.skills[id].nameKey)).join(', ') })
+            : t('parent.helpNone'),
+        ),
+        routesLine,
+      ),
       howSection,
       h(
         'section',
@@ -563,7 +899,22 @@ function renderReport(p) {
         h(
           'div',
           { class: 'week' },
-          days.map((d) => h('div', { class: 'day' }, h('div', { class: 'bar-wrap' }, h('span', { class: d.minutes > p.dailyMinutes ? 'over' : '', style: `height:${(d.minutes / maxMin) * 100}%` })), h('small', {}, String(d.minutes)), h('small', { class: 'muted' }, weekday(d.day)))),
+          days.map((d) =>
+            h(
+              'div',
+              { class: 'day' },
+              h(
+                'div',
+                { class: 'bar-wrap' },
+                h('span', {
+                  class: d.minutes > p.dailyMinutes ? 'over' : '',
+                  style: `height:${(d.minutes / maxMin) * 100}%`,
+                }),
+              ),
+              h('small', {}, String(d.minutes)),
+              h('small', { class: 'muted' }, weekday(d.day)),
+            ),
+          ),
         ),
       ),
       h(
@@ -571,7 +922,18 @@ function renderReport(p) {
         { class: 'card' },
         h('h2', {}, t('parent.recent')),
         recent.length
-          ? h('ul', { class: 'history' }, recent.map((r) => h('li', {}, h('span', {}, t(app.skills[r.skill]?.nameKey ?? r.skill)), h('span', { class: r.solved && !r.maxHelp ? 'good' : 'muted' }, result(r)))))
+          ? h(
+              'ul',
+              { class: 'history' },
+              recent.map((r) =>
+                h(
+                  'li',
+                  {},
+                  h('span', {}, t(app.skills[r.skill]?.nameKey ?? r.skill)),
+                  h('span', { class: r.solved && !r.maxHelp ? 'good' : 'muted' }, result(r)),
+                ),
+              ),
+            )
           : h('p', { class: 'muted' }, t('parent.noHistory')),
       ),
     ),
@@ -594,16 +956,28 @@ function progressChart(points, maxLevel) {
   const step = points.length > 1 ? (W - pad * 2) / (points.length - 1) : 0;
   const x = (i) => (points.length > 1 ? pad + i * step : W / 2);
   const y = (level) => H - pad - ((level - 1) / Math.max(1, maxLevel - 1)) * (H - pad * 2);
-  const grid = Array.from({ length: maxLevel }, (_, i) => `<line x1="0" x2="${W}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="#f1e4c4" stroke-width="1"/>`).join('');
+  const grid = Array.from(
+    { length: maxLevel },
+    (_, i) => `<line x1="0" x2="${W}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="#f1e4c4" stroke-width="1"/>`,
+  ).join('');
   const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.level).toFixed(1)}`).join(' ');
-  const dots = points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.level).toFixed(1)}" r="5" fill="${OUTCOME_COLOR[p.outcome]}" stroke="#fff" stroke-width="1.5"/>`).join('');
+  const dots = points
+    .map(
+      (p, i) =>
+        `<circle cx="${x(i).toFixed(1)}" cy="${y(p.level).toFixed(1)}" r="5" fill="${OUTCOME_COLOR[p.outcome]}" stroke="#fff" stroke-width="1.5"/>`,
+    )
+    .join('');
   const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${t('parent.progress.levels')}">${grid}<polyline points="${line}" fill="none" stroke="#d9c49a" stroke-width="2"/>${dots}</svg>`;
   const share = aloneShare(points);
   return h(
     'div',
     { class: 'progress' },
     h('div', { class: 'chart', html: svg }),
-    h('small', { class: 'muted' }, t('parent.progress.alone', { a: Math.round(share * points.length), n: points.length })),
+    h(
+      'small',
+      { class: 'muted' },
+      t('parent.progress.alone', { a: Math.round(share * points.length), n: points.length }),
+    ),
   );
 }
 
@@ -611,7 +985,9 @@ function progressLegend() {
   return h(
     'div',
     { class: 'legend' },
-    Object.entries(OUTCOME_COLOR).map(([k, c]) => h('span', {}, h('i', { style: `background:${c}` }), t(`parent.legend.${k}`))),
+    Object.entries(OUTCOME_COLOR).map(([k, c]) =>
+      h('span', {}, h('i', { style: `background:${c}` }), t(`parent.legend.${k}`)),
+    ),
     h('small', { class: 'muted' }, t('parent.progress.levels')),
   );
 }

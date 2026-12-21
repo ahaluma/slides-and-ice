@@ -9,7 +9,10 @@ export function obstacleSkills(catalog, skills) {
   for (const at of ['node', 'bridge']) {
     for (const [kind, o] of Object.entries(catalog.obstacles)) {
       if (o.at !== at) continue;
-      const trained = catalog.taskTypes().filter((type) => type.obstacles.includes(kind)).flatMap((type) => type.skills);
+      const trained = catalog
+        .taskTypes()
+        .filter((type) => type.obstacles.includes(kind))
+        .flatMap((type) => type.skills);
       list.push({ kind, at, skills: [...new Set(trained)].filter((id) => skills[id] && !skills[id].tool) });
     }
   }

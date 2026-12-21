@@ -38,14 +38,29 @@ export const check = {
     const truth = rng.next() < 0.5;
     const others = params.cards.map((_, i) => i).filter((i) => i >= period && i !== params.wrong);
     const at = truth || !others.length ? params.wrong : rng.pick(others);
-    return { prompt: 'uebung.scene.patternError.check', hint: 'uebung.patternError.findHint', row: params.cards, period, at, ...thumbs(at === params.wrong) };
+    return {
+      prompt: 'uebung.scene.patternError.check',
+      hint: 'uebung.patternError.findHint',
+      row: params.cards,
+      period,
+      at,
+      ...thumbs(at === params.wrong),
+    };
   },
   scene: (step) => {
     const D = 36;
     const n = step.row.length;
-    const beads = step.row.map((c, i) => `<circle cx="${i * D + D / 2}" cy="0" r="${D * 0.4}" fill="${css(c)}" stroke="#12343b" stroke-width="2.5"/>`).join('');
+    const beads = step.row
+      .map(
+        (c, i) =>
+          `<circle cx="${i * D + D / 2}" cy="0" r="${D * 0.4}" fill="${css(c)}" stroke="#12343b" stroke-width="2.5"/>`,
+      )
+      .join('');
     const rule = `<rect x="2" y="${-D * 0.55}" width="${step.period * D - 4}" height="${D * 1.1}" rx="${D * 0.5}" fill="#fff8e1" stroke="#f9a825" stroke-width="3"/>`;
-    return svg(`-6 -60 ${n * D + 12} 90`, `${rule}<path d="M0 0 H${n * D}" stroke="#8d6e63" stroke-width="3"/>${beads}${pointer(step.at * D + D / 2, -18, 1)}`);
+    return svg(
+      `-6 -60 ${n * D + 12} 90`,
+      `${rule}<path d="M0 0 H${n * D}" stroke="#8d6e63" stroke-width="3"/>${beads}${pointer(step.at * D + D / 2, -18, 1)}`,
+    );
   },
 };
 

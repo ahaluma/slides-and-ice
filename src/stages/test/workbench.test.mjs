@@ -1,14 +1,52 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { composeTask, COMPOSITES, placeIn, pourTask, pourOutcome, parts, CUPS, JAR, orderTask, fallsAt, STAIRS, weighTask, tilt, THINGS, PAIRS, fitsLength, STEPS, SKILLS, planRun, record, secure, level, LEVELS, goesOn, MAX_MISSES, reachTask, fitTask, measureTask, SHAPES, checksRight, finishRun } from '../src/workbench/plan.js';
+import {
+  composeTask,
+  COMPOSITES,
+  placeIn,
+  pourTask,
+  pourOutcome,
+  parts,
+  CUPS,
+  JAR,
+  orderTask,
+  fallsAt,
+  STAIRS,
+  weighTask,
+  tilt,
+  THINGS,
+  PAIRS,
+  fitsLength,
+  STEPS,
+  SKILLS,
+  planRun,
+  record,
+  secure,
+  level,
+  LEVELS,
+  goesOn,
+  MAX_MISSES,
+  reachTask,
+  fitTask,
+  measureTask,
+  SHAPES,
+  checksRight,
+  finishRun,
+} from '../src/workbench/plan.js';
 import { LINES } from '../src/workbench/lines.js';
 import { CODES } from '../src/core/languages.js';
 
-const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
+const seq = (...xs) => {
+  let i = 0;
+  return () => xs[i++ % xs.length];
+};
 const at = (skill, l, fits = 0) => ({ [skill]: { fits, misses: 0, level: l } });
 
 test('the steps follow the learning trajectories: compare a length, measure it, order boards, shapes, weight, pouring, then shapes put together', () => {
-  assert.deepEqual(STEPS.map((s) => s.id), ['reach', 'measure', 'order', 'fit', 'weigh', 'pour', 'compose']);
+  assert.deepEqual(
+    STEPS.map((s) => s.id),
+    ['reach', 'measure', 'order', 'fit', 'weigh', 'pour', 'compose'],
+  );
   assert.deepEqual(SKILLS, ['reach', 'measure', 'order', 'fit', 'weigh', 'pour', 'compose']);
 });
 
@@ -29,14 +67,27 @@ test('two fits in a row move a skill a level up; on the top level they make it s
   assert.equal(level(s, 'reach'), LEVELS - 2, 'two misses in a row: a level down');
   assert.equal(record(s, 'reach', null), s, 'no answer changes nothing');
   assert.throws(() => record(s, 'juggle', true));
-  assert.equal(secure(record(record({}, 'fit', true), 'fit', true), 'reach'), false, 'each skill counts only for itself');
+  assert.equal(
+    secure(record(record({}, 'fit', true), 'fit', true), 'reach'),
+    false,
+    'each skill counts only for itself',
+  );
 });
 
-test('a secure step mostly drops out and comes back now and then; the run rules are the cookie tray\'s', () => {
+test("a secure step mostly drops out and comes back now and then; the run rules are the cookie tray's", () => {
   const all = Object.fromEntries(SKILLS.map((k) => [k, { fits: 2, misses: 0, level: LEVELS - 1 }]));
-  assert.deepEqual(planRun(all, () => 0.9), []);
-  assert.deepEqual(planRun(all, () => 0.1), ['reach', 'measure', 'order', 'fit', 'weigh', 'pour', 'compose']);
-  assert.deepEqual(planRun({}, () => 0.9), ['reach', 'measure', 'order', 'fit', 'weigh', 'pour', 'compose']);
+  assert.deepEqual(
+    planRun(all, () => 0.9),
+    [],
+  );
+  assert.deepEqual(
+    planRun(all, () => 0.1),
+    ['reach', 'measure', 'order', 'fit', 'weigh', 'pour', 'compose'],
+  );
+  assert.deepEqual(
+    planRun({}, () => 0.9),
+    ['reach', 'measure', 'order', 'fit', 'weigh', 'pour', 'compose'],
+  );
   assert.equal(MAX_MISSES, 2);
   assert.equal(goesOn(2), false);
   assert.equal(checksRight(finishRun(finishRun({}))), false, 'from the third run a right answer gets only the tick');
@@ -59,7 +110,7 @@ test('reach: exactly one board is long enough, the others are shorter than the g
   assert.equal(reachTask({ runs: 1 }, () => 0).gap % 2, 0);
 });
 
-test('fit: exactly one block has the hole\'s shape; the first level has circle, square and triangle', () => {
+test("fit: exactly one block has the hole's shape; the first level has circle, square and triangle", () => {
   for (const l of [0, 1, 2]) {
     for (const r of [0, 0.3, 0.6, 0.95]) {
       const t = fitTask(at('fit', l), seq(r, 0.5, 0.2, 0.8));
@@ -110,7 +161,7 @@ test('every language has every line; every question is a question by its words',
   assert.equal(LINES.en.measureResult(3), 'The board is three blocks long.');
 });
 
-test('measure uses the board over the gap when its length is one of the child\'s level, else a new one', () => {
+test("measure uses the board over the gap when its length is one of the child's level, else a new one", () => {
   assert.equal(fitsLength({}, 3), true);
   assert.equal(measureTask({}, () => 0, 3).length, 3, 'the board over the gap');
   assert.equal(fitsLength({}, 5), false);
@@ -122,8 +173,16 @@ test('weigh: the heavier side goes down; first the bigger thing is the heavier o
   assert.equal(tilt(3, 1), 'left');
   assert.equal(tilt(1, 3), 'right');
   assert.equal(tilt(2, 2), 'level');
-  for (const [heavy, light] of PAIRS[0]) assert.ok(THINGS[heavy].weight > THINGS[light].weight && THINGS[heavy].size >= THINGS[light].size, `${heavy} and ${light}`);
-  for (const [heavy, light] of PAIRS[1]) assert.ok(THINGS[heavy].weight > THINGS[light].weight && THINGS[heavy].size < THINGS[light].size, `${heavy} looks lighter than ${light}`);
+  for (const [heavy, light] of PAIRS[0])
+    assert.ok(
+      THINGS[heavy].weight > THINGS[light].weight && THINGS[heavy].size >= THINGS[light].size,
+      `${heavy} and ${light}`,
+    );
+  for (const [heavy, light] of PAIRS[1])
+    assert.ok(
+      THINGS[heavy].weight > THINGS[light].weight && THINGS[heavy].size < THINGS[light].size,
+      `${heavy} looks lighter than ${light}`,
+    );
   for (const r of [0, 0.3, 0.6, 0.9]) {
     const t = weighTask({}, seq(r, r));
     assert.equal(t.kind, 'pick');
@@ -143,7 +202,10 @@ test('order: a staircase holds the ball only with each board below longer than t
   assert.equal(fallsAt([300, 240, 240]), 2, 'two the same: no step to land on');
   for (const l of [0, 1, 2]) {
     const t = orderTask(at('order', l), () => 0.5);
-    assert.deepEqual([...t.lying].sort((a, b) => a - b), STAIRS[l]);
+    assert.deepEqual(
+      [...t.lying].sort((a, b) => a - b),
+      STAIRS[l],
+    );
     assert.equal(new Set(t.lengths).size, t.lengths.length, 'no two boards alike');
   }
   assert.equal(orderTask(at('order', 2)).lengths.length, 4);
@@ -158,7 +220,8 @@ test('pour: exactly one cup fills the jar; on the top level the tallest cup hold
     assert.equal(pourOutcome(t.cups[t.right]), 'fits');
   }
   assert.deepEqual(CUPS[1].map(parts).sort(), [2, 4, 6], 'not full, just full, running over');
-  const top = CUPS[2], tallest = top.reduce((a, b) => (b.h > a.h ? b : a));
+  const top = CUPS[2],
+    tallest = top.reduce((a, b) => (b.h > a.h ? b : a));
   assert.ok(parts(tallest) < JAR.parts, 'the tallest cup is not the one');
   assert.equal(pourOutcome({ w: 90, h: 80 }), 'low');
   assert.equal(pourOutcome({ w: 90, h: 240 }), 'over');

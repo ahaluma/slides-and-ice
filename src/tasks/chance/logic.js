@@ -29,7 +29,8 @@ export const chance = {
     for (let tries = 0; tries < 200; tries++) {
       const wanted = palette.slice(0, lvl.colors);
       let gaps;
-      if (lvl.mode === 'clear' && wanted.length > 1) gaps = Array.from({ length: n }, (_, i) => wanted[i < Math.ceil(n / 2) ? 0 : 1]);
+      if (lvl.mode === 'clear' && wanted.length > 1)
+        gaps = Array.from({ length: n }, (_, i) => wanted[i < Math.ceil(n / 2) ? 0 : 1]);
       else gaps = Array.from({ length: n }, () => rng.pick(wanted));
       let machines;
       if (lvl.mode === 'sure') {

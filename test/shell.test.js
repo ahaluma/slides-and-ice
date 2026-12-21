@@ -1,7 +1,17 @@
 /** The turned frame for the iPhone home-screen app (src/boot.js, src/services/shell.js). */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { wantsShell, inFrame, UPRIGHT_PAGES, isPhone, standsUpright, SKY_BAND, showsRotateHint, HINT_AGAIN_MS, AUTO_ROTATE_SEEN } from '../src/services/shell.js';
+import {
+  wantsShell,
+  inFrame,
+  UPRIGHT_PAGES,
+  isPhone,
+  standsUpright,
+  SKY_BAND,
+  showsRotateHint,
+  HINT_AGAIN_MS,
+  AUTO_ROTATE_SEEN,
+} from '../src/services/shell.js';
 
 describe('the turned frame', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -9,7 +19,8 @@ describe('the turned frame', () => {
   it('holds the game only in the iOS home-screen app that cannot lock landscape, or when asked', () => {
     const iphoneApp = { frame: false, shell: false, installed: true, ios: true, locks: false };
     expect(wantsShell(iphoneApp)).toBe(true);
-    for (const change of [{ installed: false }, { ios: false }, { locks: true }, { frame: true }]) expect(wantsShell({ ...iphoneApp, ...change })).toBe(false);
+    for (const change of [{ installed: false }, { ios: false }, { locks: true }, { frame: true }])
+      expect(wantsShell({ ...iphoneApp, ...change })).toBe(false);
     expect(wantsShell({ frame: false, shell: true, installed: false, ios: false, locks: true })).toBe(true);
     expect(wantsShell({ frame: true, shell: true, installed: true, ios: true, locks: false })).toBe(false);
   });
@@ -73,6 +84,8 @@ describe('the turned frame', () => {
     // A week after "Got it", and sideways again since: back.
     expect(showsRotateHint({ ...iphoneApp, dismissed: now - HINT_AGAIN_MS - 1, seen: now - 1000 })).toBe(true);
     // A week after "Got it" but never sideways since: stays away.
-    expect(showsRotateHint({ ...iphoneApp, dismissed: now - HINT_AGAIN_MS - 1, seen: now - HINT_AGAIN_MS - 5 })).toBe(false);
+    expect(showsRotateHint({ ...iphoneApp, dismissed: now - HINT_AGAIN_MS - 1, seen: now - HINT_AGAIN_MS - 5 })).toBe(
+      false,
+    );
   });
 });

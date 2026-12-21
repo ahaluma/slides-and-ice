@@ -30,7 +30,10 @@ export const angleOf = (tilt) => Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, tilt *
 /** A point of the board on the stage, for the board's angle in degrees. */
 export function onBoard(p, angle) {
   const a = (angle * Math.PI) / 180;
-  return { x: AT.pivot.x + p.x * Math.cos(a) - p.y * Math.sin(a), y: AT.pivot.y + p.x * Math.sin(a) + p.y * Math.cos(a) };
+  return {
+    x: AT.pivot.x + p.x * Math.cos(a) - p.y * Math.sin(a),
+    y: AT.pivot.y + p.x * Math.sin(a) + p.y * Math.cos(a),
+  };
 }
 
 const PER_ROW = 5;
@@ -43,7 +46,8 @@ export function basketSpots(side, n) {
   for (let row = 0; row * PER_ROW < n; row++) {
     const inRow = Math.min(PER_ROW, n - row * PER_ROW);
     const step = ITEM * 2 + 2;
-    for (let i = 0; i < inRow; i++) spots.push({ x: BASKET[side] + (i - (inRow - 1) / 2) * step, y: BASKET.rim - ITEM - row * (ITEM * 2 - 4) });
+    for (let i = 0; i < inRow; i++)
+      spots.push({ x: BASKET[side] + (i - (inRow - 1) / 2) * step, y: BASKET.rim - ITEM - row * (ITEM * 2 - 4) });
   }
   return spots;
 }

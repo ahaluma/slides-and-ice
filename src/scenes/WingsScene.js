@@ -72,9 +72,15 @@ export class WingsScene extends GapScene {
       g.fillRoundedRect(x0 + 8, top + 8, x1 - x0 - 16, AT.deck - top - 16, 8);
     }
     this.drawWingShapes(w);
-    this.butterfly = this.add.image(AT.body, AT.deck - 4, `${BODY_KEY}-${rows}`).setOrigin(0.5, 1).setScale(HALF).setDepth(Z.leaf + 1);
+    this.butterfly = this.add
+      .image(AT.body, AT.deck - 4, `${BODY_KEY}-${rows}`)
+      .setOrigin(0.5, 1)
+      .setScale(HALF)
+      .setDepth(Z.leaf + 1);
     this.wing = w.left.map((s, k) => this.add.image(s.x, s.y, tileKey(kinds[left[k]])).setScale(HALF).setDepth(Z.leaf));
-    this.lay.spots.forEach((s, i) => (this.marks[i] = this.add.image(s.x, s.y, FIELD_KEY).setScale(HALF).setDepth(Z.leaf)));
+    this.lay.spots.forEach(
+      (s, i) => (this.marks[i] = this.add.image(s.x, s.y, FIELD_KEY).setScale(HALF).setDepth(Z.leaf)),
+    );
   }
 
   /**
@@ -92,7 +98,10 @@ export class WingsScene extends GapScene {
       const cx = AT.body + (dir * reach) / 2;
       const upper = { w: reach + 10, h: bottom - top + 70 };
       const lower = { w: reach * 0.7, h: (bottom - top) * 0.6 + 20 };
-      for (const [fill, line] of [[0x9c7bd1, 0], [0xeadcff, 5]]) {
+      for (const [fill, line] of [
+        [0x9c7bd1, 0],
+        [0xeadcff, 5],
+      ]) {
         g.fillStyle(fill, 1);
         g.fillEllipse(cx + dir * 6, top + upper.h / 2 - 50 + line / 2, upper.w - line * 2, upper.h - line * 2);
         g.fillEllipse(cx - dir * 6, bottom - lower.h / 2 + 18, lower.w - line * 2, lower.h - line * 2);
@@ -105,11 +114,22 @@ export class WingsScene extends GapScene {
     const w = this.wings();
     const xs = w.left.map((s) => s.x);
     const ys = w.left.map((s) => s.y);
-    return [this.light((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, (Math.max(...xs) - Math.min(...xs)) / 2 + TILE / 2 + 10)];
+    return [
+      this.light(
+        (Math.min(...xs) + Math.max(...xs)) / 2,
+        (Math.min(...ys) + Math.max(...ys)) / 2,
+        (Math.max(...xs) - Math.min(...xs)) / 2 + TILE / 2 + 10,
+      ),
+    ];
   }
 
   /** Over the bridge on the front row. */
   crossing() {
-    return [this.move(this.child, { x: AT.right - 30, duration: 2300, bob: 14 }, this.piko, { x: AT.right - 150, delay: 260 })];
+    return [
+      this.move(this.child, { x: AT.right - 30, duration: 2300, bob: 14 }, this.piko, {
+        x: AT.right - 150,
+        delay: 260,
+      }),
+    ];
   }
 }

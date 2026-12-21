@@ -39,7 +39,8 @@ export const onShelf = (s) => s.weights.filter((w) => !s.pan.includes(w.id)).map
  *   'none'   nothing happens (the door is open, the weight is in the pan already, the pan is full)
  */
 export function putIn(s, id, { byChild = true } = {}) {
-  if (s.open || !weightOf(s, id) || s.pan.includes(id) || s.pan.length >= s.slots) return { result: 'none', diff: tilt(s) };
+  if (s.open || !weightOf(s, id) || s.pan.includes(id) || s.pan.length >= s.slots)
+    return { result: 'none', diff: tilt(s) };
   s.pan.push(id);
   const diff = tilt(s);
   if (diff === 0) {

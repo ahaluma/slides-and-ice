@@ -28,7 +28,10 @@ export function dealMemory(level, rng) {
   } else {
     const pool = level === 1 ? plainShapes() : [...plainShapes(), ...digits()];
     const picked = rng.shuffle(pool).slice(0, plan.pairs);
-    faces = picked.flatMap((s) => [{ pair: s.id, face: s }, { pair: s.id, face: s }]);
+    faces = picked.flatMap((s) => [
+      { pair: s.id, face: s },
+      { pair: s.id, face: s },
+    ]);
   }
   const cards = rng.shuffle(faces).map((c, i) => ({ ...c, index: i }));
   const rows = Math.ceil(cards.length / plan.cols);
@@ -50,7 +53,9 @@ export class Memory {
   }
 
   canTurn(i) {
-    return i >= 0 && i < this.deal.cards.length && !this.found.has(i) && !this.shown.includes(i) && this.shown.length < 2;
+    return (
+      i >= 0 && i < this.deal.cards.length && !this.found.has(i) && !this.shown.includes(i) && this.shown.length < 2
+    );
   }
 
   turn(i) {

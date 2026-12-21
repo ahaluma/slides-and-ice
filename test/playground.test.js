@@ -89,7 +89,8 @@ describe('find the pair', () => {
     for (const n of [3, 5, 7]) {
       const s = slotsOf(n);
       for (const p of s) expect(Math.hypot(p.x, p.y)).toBeLessThan(0.7);
-      for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(0.5);
+      for (let i = 0; i < n; i++)
+        for (let k = i + 1; k < n; k++) expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(0.5);
     }
     for (const level of [1, 2, 3])
       for (const seed of SEEDS) {
@@ -125,7 +126,10 @@ describe('the friend as the other player', () => {
     const d = dealMemory(2, createRng(9));
     const g = new Memory(d);
     const j = d.cards.findIndex((c, k) => k !== 0 && c.pair === d.cards[0].pair);
-    const seen = new Map([[0, d.cards[0].pair], [j, d.cards[j].pair]]);
+    const seen = new Map([
+      [0, d.cards[0].pair],
+      [j, d.cards[j].pair],
+    ]);
     const move = friendMove(g, seen, 1, createRng(1));
     expect([move.first, move.second(d.cards[move.first].pair)].sort()).toEqual([0, j].sort());
     for (const strength of [0, 0.5, 1])
@@ -157,7 +161,7 @@ describe('the friend as the other player', () => {
       const s = strengthOf(memory, 'pairs', level);
       let child = 0;
       let friend = 0;
-      for (let r = 0; r < PAIRS_LEVELS[level - 1].rounds; r++) (ms() < spotDelay(level, s, rng) ? child++ : friend++);
+      for (let r = 0; r < PAIRS_LEVELS[level - 1].rounds; r++) ms() < spotDelay(level, s, rng) ? child++ : friend++;
       const outcome = outcomeOf(child, friend);
       wins.push(outcome === 'win');
       memory = afterGame(memory, 'pairs', level, outcome);
@@ -166,7 +170,12 @@ describe('the friend as the other player', () => {
   };
 
   it('at "find the pair" the child wins about two games of three, a fast child as a slow one', () => {
-    for (const [level, lo, hi] of [[1, 1500, 4000], [1, 4000, 9000], [2, 2500, 6000], [3, 6000, 14000]]) {
+    for (const [level, lo, hi] of [
+      [1, 1500, 4000],
+      [1, 4000, 9000],
+      [2, 2500, 6000],
+      [3, 6000, 14000],
+    ]) {
       const rng = createRng(level * 1000 + lo);
       const wins = playPairs(level, () => rng.range(lo, hi), 1500, rng).slice(300);
       const rate = wins.filter(Boolean).length / wins.length;

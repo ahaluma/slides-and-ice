@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
-import { createDeck, nextGap, whole, place, helperPlaces, pikoPicks, rescuePick } from '../src/obstacles/planks/logic.js';
+import {
+  createDeck,
+  nextGap,
+  whole,
+  place,
+  helperPlaces,
+  pikoPicks,
+  rescuePick,
+} from '../src/obstacles/planks/logic.js';
 import { AT, PLANK, deckLayout, boardLayout } from '../src/obstacles/planks/layout.js';
 import { STAGE } from '../src/obstacles/stage.js';
 import { planksTextures, planksSheet, plankKey, GAP_KEY } from '../src/view/planksart.js';
@@ -10,7 +18,13 @@ const types = content.catalog.taskTypes().filter((t) => t.obstacles.includes('pl
 const tasks = function* () {
   for (const type of types)
     for (let level = 1; level <= content.skills[type.skills[0]].maxLevel; level++)
-      for (let seed = 0; seed < 60; seed++) yield { type, level, seed, params: type.generate({ difficulty: level, rng: createRng(seed), region: content.regions.meadow, age: 6 }) };
+      for (let seed = 0; seed < 60; seed++)
+        yield {
+          type,
+          level,
+          seed,
+          params: type.generate({ difficulty: level, rng: createRng(seed), region: content.regions.meadow, age: 6 }),
+        };
 };
 
 describe('the plank bridge: laying planks', () => {
@@ -153,15 +167,36 @@ describe('the plank bridge: pictures', () => {
   });
 
   it('the sheet stays small enough for a phone', () => {
-    const all = { sequence: Array.from({ length: 10 }, (_, i) => i), choices: [], tokens: Array.from({ length: 10 }, (_, i) => ({ number: i + 1, dots: false })) };
-    const size = planksSheet(all).svg.match(/width="(\d+)" height="(\d+)"/).slice(1).map(Number);
+    const all = {
+      sequence: Array.from({ length: 10 }, (_, i) => i),
+      choices: [],
+      tokens: Array.from({ length: 10 }, (_, i) => ({ number: i + 1, dots: false })),
+    };
+    const size = planksSheet(all)
+      .svg.match(/width="(\d+)" height="(\d+)"/)
+      .slice(1)
+      .map(Number);
     expect(size[0] * 2).toBeLessThanOrEqual(2048);
     expect(size[1] * 2).toBeLessThanOrEqual(2048);
   });
 
   it('two different bridges never share a sheet', () => {
-    const a = planksSheet({ sequence: [0, 1], choices: [], tokens: [{ number: 1, dots: true }, { number: 2, dots: true }] });
-    const b = planksSheet({ sequence: [0, 1], choices: [], tokens: [{ number: 1, dots: false }, { number: 2, dots: false }] });
+    const a = planksSheet({
+      sequence: [0, 1],
+      choices: [],
+      tokens: [
+        { number: 1, dots: true },
+        { number: 2, dots: true },
+      ],
+    });
+    const b = planksSheet({
+      sequence: [0, 1],
+      choices: [],
+      tokens: [
+        { number: 1, dots: false },
+        { number: 2, dots: false },
+      ],
+    });
     expect(a.key).not.toBe(b.key);
   });
 
@@ -172,7 +207,10 @@ describe('the plank bridge: pictures', () => {
       const cell = cellOf(withDigit, `plank-digit-${n}`);
       expect(cell).toContain(`>${n}</text>`);
       expect(dots(cell)).toBe(n);
-      const onlyDots = cellOf(planksSheet({ sequence: [0], choices: [], tokens: [{ number: n, dots: true }] }), `plank-dots-${n}`);
+      const onlyDots = cellOf(
+        planksSheet({ sequence: [0], choices: [], tokens: [{ number: n, dots: true }] }),
+        `plank-dots-${n}`,
+      );
       expect(onlyDots).not.toContain('<text');
       expect(dots(onlyDots)).toBe(n);
     }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { dayPart, warmth, mix, sunOf, SUN } from '../src/core/daylight.js';
 
-describe('the sun shows the day\'s play time', () => {
+describe("the sun shows the day's play time", () => {
   it('rises at the left, stands highest in the middle and goes down at the right', () => {
     const w = 1280;
     const morning = sunOf(0, w);
@@ -15,7 +15,8 @@ describe('the sun shows the day\'s play time', () => {
   });
 
   it('leaves the Home button free at every point of the day', () => {
-    for (const w of [1280, 1600, 2400]) for (let p = 0; p <= 1; p += 0.05) expect(sunOf(p, w).x + SUN.r + 17).toBeLessThan(w - 96 - 62);
+    for (const w of [1280, 1600, 2400])
+      for (let p = 0; p <= 1; p += 0.05) expect(sunOf(p, w).x + SUN.r + 17).toBeLessThan(w - 96 - 62);
   });
 
   it('is used up part by part and never beyond the end', () => {

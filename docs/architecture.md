@@ -67,6 +67,7 @@ src/
     GapScene.js        base of the bridges with gaps (MachineGapScene.js adds a machine)
     closeups.js        the one list: obstacle kind -> scene key and the pictures it needs
   view/              pictures: <kind>art.js (SVG made into textures by svg.js), paint.js (the map),
+                     landpaint.js (sky, hills, meadow, water), natureart.js (trees, clouds), placesart.js (villages),
                      place.js (empty places), face.js, tapbutton.js
   gate/              the question gate's questions: a stage or the sheets over the map
   stages/            the eight stages ([stages.md](stages.md)), with their own node --test tests

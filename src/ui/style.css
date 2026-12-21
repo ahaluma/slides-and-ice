@@ -39,9 +39,11 @@ body.mode-game .page, body.mode-game .meadow { display: none !important; }
 
 /* The meadow behind the pages: soft patches, trees and bushes at the edges, flowers. */
 .meadow { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+/* The sky stands over the upper third; its last hills melt into the meadow. */
+.meadow .sky { position: absolute; left: 0; top: 0; width: 100%; height: 42%; display: block; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
 .meadow .patch { position: absolute; border-radius: 50%; filter: blur(18px); }
-.meadow .patch.a { left: -10%; top: 6%; width: 70%; height: 22%; background: #d2f0a0; opacity: 0.55; }
-.meadow .patch.b { right: -14%; top: 48%; width: 70%; height: 24%; background: #c6ec98; opacity: 0.5; }
+.meadow .patch.a { left: -10%; top: 44%; width: 70%; height: 22%; background: #d2f0a0; opacity: 0.55; }
+.meadow .patch.b { right: -14%; top: 58%; width: 70%; height: 24%; background: #c6ec98; opacity: 0.5; }
 .meadow .patch.c { left: -6%; bottom: -4%; width: 80%; height: 20%; background: #5fb552; opacity: 0.35; }
 .meadow .piece { position: absolute; transform: translate(-50%, -100%); }
 .meadow .piece svg { display: block; width: 100%; height: auto; }

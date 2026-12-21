@@ -87,9 +87,12 @@ const pictures = {
     svg(
       300,
       290,
-      '<ellipse cx="150" cy="280" rx="140" ry="10" fill="#000" opacity=".13"/>' +
-        '<rect x="34" y="130" width="62" height="150" rx="26" fill="#3f9a4e"/><circle cx="64" cy="130" r="36" fill="#4fb05c"/><circle cx="52" cy="118" r="10" fill="#7fd07f" opacity=".6"/>' +
-        '<rect x="204" y="130" width="78" height="150" rx="26" fill="#3f9a4e"/><circle cx="244" cy="130" r="42" fill="#4fb05c"/><circle cx="230" cy="114" r="11" fill="#7fd07f" opacity=".6"/>' +
+      '<defs><radialGradient id="hedge" gradientUnits="userSpaceOnUse" cx="46" cy="104" r="170"><stop offset="0" stop-color="#a5de7c"/><stop offset=".4" stop-color="#55b25c"/><stop offset="1" stop-color="#2f8046"/></radialGradient>' +
+        '<radialGradient id="hedge2" gradientUnits="userSpaceOnUse" cx="226" cy="96" r="180"><stop offset="0" stop-color="#a5de7c"/><stop offset=".4" stop-color="#55b25c"/><stop offset="1" stop-color="#2f8046"/></radialGradient></defs>' +
+        '<ellipse cx="150" cy="280" rx="140" ry="10" fill="#000" opacity=".13"/>' +
+        '<rect x="34" y="130" width="62" height="150" rx="26" fill="url(#hedge)"/><circle cx="64" cy="130" r="36" fill="url(#hedge)"/>' +
+        '<rect x="204" y="130" width="78" height="150" rx="26" fill="url(#hedge2)"/><circle cx="244" cy="130" r="42" fill="url(#hedge2)"/>' +
+        '<path d="M40 116 q9 -12 20 -3 M44 150 q9 -12 20 -3 M40 200 q9 -12 20 -3 M224 108 q9 -12 20 -3 M248 128 q9 -12 20 -3 M232 172 q9 -12 20 -3" fill="none" stroke="#dcf6ac" stroke-width="4" stroke-linecap="round" opacity=".65"/>' +
         '<path fill-rule="evenodd" d="M76 280 L76 131 A74 74 0 0 1 224 131 L224 280Z M90 280 L90 131 A60 60 0 0 1 210 131 L210 280Z" fill="#2d5b6b"/>',
     ),
   'door-lamp-red': () =>
@@ -136,12 +139,6 @@ const pictures = {
       120,
       '<circle cx="60" cy="64" r="54" fill="#12343b" opacity=".25"/><circle cx="60" cy="58" r="54" fill="#fff" stroke="#2d5b6b" stroke-width="6"/>' +
         '<path d="M42 44 A18 18 0 1 1 66 61 Q60 64 60 72 V76" fill="none" stroke="#ffb31a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="94" r="8" fill="#ffb31a"/>',
-    ),
-  'door-cloud': () =>
-    svg(
-      160,
-      90,
-      '<g transform="translate(80,62)" fill="#fff"><ellipse cx="0" cy="0" rx="70" ry="26"/><circle cx="-30" cy="-14" r="28"/><circle cx="8" cy="-26" r="36"/><circle cx="44" cy="-8" r="24"/></g>',
     ),
 };
 

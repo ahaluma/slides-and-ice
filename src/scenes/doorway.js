@@ -9,15 +9,8 @@ import { Z } from './CloseUp.js';
  * that opens when the automat is happy. `at` gives door, lamp and sign (see the obstacle's layout).
  */
 export function drawDoorway(scene, at) {
-  const g = scene.drawLandscape();
-  const far = 2600;
-  g.fillGradientStyle(0x86d060, 0x86d060, 0x4ea84b, 0x4ea84b, 1);
-  g.fillRect(-far, 540, 2 * far + STAGE.width, 1500);
-  // The sandy way the two came on, up to the door.
-  g.fillStyle(0xf2d7a0, 1);
-  g.fillRoundedRect(-far, STAGE.ground - 22, far + at.door.x + 40, 58, 26);
-  g.fillStyle(0xf9e7bd, 0.8);
-  g.fillRoundedRect(-far, STAGE.ground - 18, far + at.door.x + 30, 12, 6);
+  // The sandy way the two came on leads up to the door.
+  scene.drawMeadow(at.door.x + 40);
 
   const d = at.door;
   scene.add.image(d.x, d.top, 'door-inside').setOrigin(0.5, 0).setScale(0.5).setDepth(Z.inside);

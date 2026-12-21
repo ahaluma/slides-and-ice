@@ -96,14 +96,7 @@ export class IceCreamScene extends CloseUp {
   drawGround() {
     // At the shop the rainbow of the map's horizon is seen again, far away behind the hills.
     this.farRainbow = { x: 290, radius: 300, top: 285 };
-    const g = this.drawLandscape();
-    const far = 2600;
-    g.fillGradientStyle(0x86d060, 0x86d060, 0x4ea84b, 0x4ea84b, 1);
-    g.fillRect(-far, 540, 2 * far + STAGE.width, 1500);
-    g.fillStyle(0xf2d7a0, 1);
-    g.fillRoundedRect(-far, STAGE.ground - 22, 2 * far + STAGE.width, 44, 20);
-    g.fillStyle(0xf9e7bd, 0.8);
-    g.fillRoundedRect(-far, STAGE.ground - 18, 2 * far + STAGE.width, 10, 5);
+    this.drawMeadow(3000, 44);
     this.add
       .image(AT.bench.x, AT.bench.y, ICE.bench)
       .setOrigin(0.5, 1)

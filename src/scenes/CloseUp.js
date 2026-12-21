@@ -8,12 +8,14 @@ import { STAGE } from '../obstacles/stage.js';
 import { slideUse } from '../playthings/slide/shapes.js';
 import { slideKeys } from '../view/slideart.js';
 import * as paint from '../view/paint.js';
+import * as land from '../view/landpaint.js';
 import { shirtColor } from '../view/face.js';
 import { lengthOf, pointAt } from '../core/maplayout.js';
 import { tapButton } from '../view/tapbutton.js';
 import { hastyNow, HASTY } from '../core/traps.js';
 import { MEADOW, BACKDROP } from '../core/corners.js';
 import { farKey, sceneryKey } from '../view/sceneryart.js';
+import { BACKGROUNDS } from '../view/place.js';
 
 /** What lies over what in a close-up, from the back to the front. */
 /** How far a thing taken with a finger rides over the fingertip, in page pixels (about a finger and a half). */
@@ -39,6 +41,8 @@ export const Z = {
   sign: 58,
   drag: 60,
 };
+const { LAND } = land;
+const SKY = { top: BACKGROUNDS.skyTop, middle: 0xc2e9fb, low: BACKGROUNDS.skyLow };
 export const CHILD = 0.7; // size of the child's figure in a close-up
 export const PIKO = 0.56;
 export const SMALL = 0.42; // how much smaller both are on the slide, which stands further back
@@ -133,7 +137,7 @@ export class CloseUp extends Phaser.Scene {
     this.fitCamera();
     this.scale.on('resize', this.fitCamera, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.fitCamera, this));
-    this.cameras.main.fadeIn(250, 143, 211, 244);
+    this.cameras.main.fadeIn(250, 116, 198, 242);
   }
 
   /** Is the child holding something? Then Piko waits with his help. */
@@ -168,13 +172,15 @@ export class CloseUp extends Phaser.Scene {
   drawLandscape() {
     const set = BACKDROP[this.scenery] ?? BACKDROP[MEADOW];
     const far = 2600;
+    // The sky: deep blue above, warm and light where it meets the hills.
     const sky = this.add.graphics().setDepth(Z.sky);
-    sky.fillGradientStyle(0x8fd3f4, 0x8fd3f4, 0xe4f6fb, 0xe4f6fb, 1);
-    sky.fillRect(-far, -1500, 2 * far + STAGE.width, 1500 + 520);
-    sky.fillStyle(0xfff3a8, 0.5);
-    sky.fillCircle(1120, 110, 96);
-    sky.fillStyle(0xffe45c, 1);
-    sky.fillCircle(1120, 110, 58);
+    sky.fillStyle(SKY.top, 1);
+    sky.fillRect(-far, -1500, 2 * far + STAGE.width, 1500);
+    sky.fillGradientStyle(SKY.top, SKY.top, SKY.middle, SKY.middle, 1);
+    sky.fillRect(-far, 0, 2 * far + STAGE.width, 250);
+    sky.fillGradientStyle(SKY.middle, SKY.middle, SKY.low, SKY.low, 1);
+    sky.fillRect(-far, 250, 2 * far + STAGE.width, 270);
+    paint.sun(this, 1090, 128, 1).setDepth(Z.sky);
     // The rainbow on the far horizon (only where a scene asks for it): behind every hill, so only its bow shows.
     if (this.farRainbow) {
       const { x, radius, top } = this.farRainbow;
@@ -198,20 +204,16 @@ export class CloseUp extends Phaser.Scene {
           .setScale(0.5 * s)
           .setAlpha(0.6)
           .setDepth(Z.sky);
-    const hills = this.add.graphics().setDepth(Z.sky);
-    hills.fillStyle(set.hill, 1);
-    hills.fillEllipse(160, 600, 1050, 380, 48);
-    hills.fillEllipse(1040, 572, 1000, 170, 48);
-    hills.fillEllipse(1700, 566, 900, 220, 48);
-    hills.fillEllipse(-620, 566, 900, 220, 48);
-    for (const [x, y, s] of [
-      [170, 120, 0.9],
-      [560, 80, 0.7],
-      [860, 150, 0.6],
-      [-260, 170, 1],
-      [1500, 190, 0.9],
+    for (const [x, y, s, kind] of [
+      [170, 128, 1.15, 'cloud'],
+      [585, 74, 0.8, 'wisp'],
+      [880, 168, 0.62, 'cloud'],
+      [360, 268, 0.5, 'wisp'],
+      [-260, 170, 1.2, 'cloud'],
+      [1500, 190, 1.1, 'cloud'],
     ])
-      this.add.image(x, y, 'door-cloud').setScale(s).setAlpha(0.92).setDepth(Z.sky);
+      paint[kind](this, x, y, s).setAlpha(0.95).setDepth(Z.sky);
+    this.paintLand('far', LAND.back, 270, (c) => land.farLand(c, set.hill));
     for (const [picture, x, y, s, flip] of set.far)
       this.add
         .image(x, y, farKey(picture))
@@ -221,21 +223,37 @@ export class CloseUp extends Phaser.Scene {
         .setAlpha(0.85)
         .setDepth(Z.sky);
     // The middle layer, and the ground the obstacle draws on.
+    this.paintLand('mid', LAND.mid, LAND.low - LAND.mid, (c) => land.midLand(c, set.mid));
     const g = this.add.graphics().setDepth(Z.sky);
-    g.fillStyle(set.mid[0], 1);
-    g.fillEllipse(260, 590, 1500, 240, 48);
-    g.fillEllipse(1250, 600, 1300, 210, 48);
     g.fillStyle(set.mid[1], 1);
-    g.fillEllipse(-700, 610, 1500, 260, 32);
-    g.fillEllipse(2100, 610, 1500, 260, 32);
+    g.fillRect(-far, LAND.low - 1, 2 * far + STAGE.width, 1200);
+    // They stand behind the ground in front, which every scene paints after this.
     const trees = [
-      ['pine', -160, 560, 0.9],
-      ['tree', 1420, 560, 0.9],
-      ['bush', 1560, 600, 1],
+      ['pine', -160, 542, 0.9],
+      ['tree', 1420, 542, 0.9],
+      ['bush', 1560, 540, 1],
     ];
-    if (set.trees) trees.push(['tree', 60, 548, 0.8], ['pine', 300, 536, 0.6], ['tree', 470, 540, 0.55]);
-    for (const [kind, x, y, s] of trees) paint[kind](this, x, y, s).setDepth(Z.sky + 1);
+    if (set.trees) trees.push(['tree', 60, 541, 0.8], ['pine', 300, 536, 0.6], ['tree', 470, 540, 0.55]);
+    for (const [kind, x, y, s] of trees) paint[kind](this, x, y, s).setDepth(Z.sky);
     return g;
+  }
+
+  /** Paints a layer of the land (view/landpaint.js), as wide as any screen, from `y` down. The picture goes with the scene. */
+  paintLand(name, y, height, paintIt) {
+    const key = `land-${this.scene.key}-${name}`;
+    this.events.once('shutdown', () => this.textures.exists(key) && this.textures.remove(key));
+    return land.paintPicture(this, key, { x: LAND.x, y, width: LAND.width, height }, Z.sky, paintIt);
+  }
+
+  /** The meadow in front with the sandy way from the left up to `to`: before an automat, and at the shop. */
+  drawMeadow(to, height = 58) {
+    const g = this.drawLandscape();
+    // Below the painted land the meadow goes on in one colour (a very high screen).
+    g.fillStyle(0x4ea84b, 1);
+    g.fillRect(-2600, LAND.low - 1, 5200 + STAGE.width, 1200);
+    this.paintLand('ground', LAND.ground, LAND.low - LAND.ground, (c) =>
+      land.meadowGround(c, to, { y: STAGE.ground - 22, height }),
+    );
   }
 
   /**
@@ -243,48 +261,18 @@ export class CloseUp extends Phaser.Scene {
    * and the sandy way to the bridge and from it to the slide. Shared by the bridges over a river.
    */
   drawRiver({ left, right }) {
-    const g = this.drawLandscape();
-    const far = 2600;
-    const top = STAGE.ground - 12;
-    g.fillGradientStyle(0x86d060, 0x86d060, 0x4ea84b, 0x4ea84b, 1);
-    g.fillRect(-far, 540, 2 * far + STAGE.width, top + 30 - 540);
-    // The river between the banks, and the earth of the banks under the grass.
-    g.fillGradientStyle(0x7fd4f7, 0x7fd4f7, 0x2f8fe0, 0x2f8fe0, 1);
-    g.fillRect(left - 30, top + 10, right - left + 60, 420);
+    this.drawDeep(this.drawLandscape(), left, right);
+    this.paintLand('ground', LAND.ground, LAND.low - LAND.ground, (c) =>
+      land.riverGround(c, { left, right }, STAGE.ground),
+    );
+  }
+
+  /** Below the painted land, on a very high screen: the earth goes on, and the water from `left` to `right`. */
+  drawDeep(g, left, right) {
+    g.fillStyle(0x8a5a2f, 1);
+    g.fillRect(-2600, LAND.low - 1, 5200 + STAGE.width, 1200);
     g.fillStyle(0x2f8fe0, 1);
-    g.fillRect(left - 30, top + 430, right - left + 60, 1500);
-    for (const [from, to] of [
-      [-far, left],
-      [right, far + STAGE.width],
-    ]) {
-      g.fillStyle(0x5fb552, 1);
-      g.fillRect(from, top, to - from, 34);
-      g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
-      g.fillRect(from, top + 30, to - from, 240);
-      g.fillStyle(0x8a5a2f, 1);
-      g.fillRect(from, top + 270, to - from, 1500);
-    }
-    // The banks are a little round where they meet the water.
-    g.fillStyle(0x5fb552, 1);
-    g.fillCircle(left - 4, top + 17, 17);
-    g.fillCircle(right + 4, top + 17, 17);
-    g.lineStyle(4, 0xffffff, 0.7);
-    for (const [x, y] of [
-      [left + 80, 692],
-      [left + 220, 706],
-      [left + 360, 690],
-      [left + 480, 704],
-    ].filter(([x]) => x + 40 < right - 10))
-      g.strokePoints(
-        paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10),
-        false,
-      );
-    // The sandy way to the bridge, and from it to the slide.
-    g.fillStyle(0xf2d7a0, 1);
-    g.fillRoundedRect(-far, STAGE.ground - 22, far + left - 22, 44, 20);
-    g.fillRoundedRect(right + 22, STAGE.ground - 22, 150, 44, 20);
-    g.fillStyle(0xf9e7bd, 0.8);
-    g.fillRoundedRect(-far, STAGE.ground - 18, far + left - 30, 10, 5);
+    g.fillRect(left, LAND.low - 1, right - left, 1200);
   }
 
   /** The two posts, the ropes between them and the beam the deck lies on, at `deck`. */

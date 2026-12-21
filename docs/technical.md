@@ -800,6 +800,10 @@ There are no image files for the game world. Every picture is an SVG string buil
 (`src/view/<kind>art.js`, `paint.js`, `place.js`, `face.js`, `sceneryart.js`, ...) and turned into
 a Phaser texture once:
 
+The land is the one exception: `src/view/landpaint.js` paints the map's ground, the horizon and the
+close-ups' hills, meadow and water straight onto a canvas when the scene opens (`paintPicture`), and
+a close-up takes its pictures away again when it closes (`paintLand` in `CloseUp.js`).
+
 ```js
 makeTextures(scene.textures, { 'door-back': svgText, ... }, FINE) // FINE = 2
 ```

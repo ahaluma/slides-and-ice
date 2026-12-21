@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import Phaser from '../phaser.js';
 import { sfx } from '../core/sfx.js';
 import { app } from '../app.js';
 import { ensureFullscreen } from '../services/screen.js';

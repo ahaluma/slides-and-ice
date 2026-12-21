@@ -3,6 +3,7 @@ import { configDefaults } from 'vitest/config';
 import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Build stamp shown in the parent area, so parents can see which version runs.
 let commit = 'dev';
@@ -48,12 +49,32 @@ function precacheList() {
 
 export default defineConfig({
   base: './',
+  resolve: {
+    // Phaser's own source files, so src/phaser.js can take only the parts the game uses. The
+    // package lets only its full bundle be imported, so the folder is named here.
+    alias: {
+      'phaser-src': fileURLToPath(new URL('node_modules/phaser/src', import.meta.url)),
+    },
+  },
   build: {
-    chunkSizeWarningLimit: 2000,
+    // The engine chunk (Phaser's parts, every scene and the art) is about 1.1 MB. The limit sits
+    // just above it, so the build warns when it grows, for example when a new part of Phaser
+    // comes in.
+    chunkSizeWarningLimit: 1200,
     rollupOptions: { input: { main: 'index.html' } },
   },
   plugins: [precacheList()],
   // The stages (src/stages/) keep their own tests on node --test: npm run test:stages.
   test: { exclude: [...configDefaults.exclude, 'src/stages/**'] },
-  define: { __BUILD__: JSON.stringify(stamp) },
+  define: {
+    __BUILD__: JSON.stringify(stamp),
+    // The switches Phaser's own build sets. Both renderers stay: WebGL, and canvas for phones
+    // without it. Phaser's sound stays out, the game makes its own (core/sfx.js).
+    'typeof CANVAS_RENDERER': JSON.stringify(true),
+    'typeof WEBGL_RENDERER': JSON.stringify(true),
+    'typeof WEBGL_DEBUG': JSON.stringify(false),
+    'typeof FEATURE_SOUND': JSON.stringify(false),
+    'typeof PLUGIN_CAMERA3D': JSON.stringify(false),
+    'typeof PLUGIN_FBINSTANT': JSON.stringify(false),
+  },
 });

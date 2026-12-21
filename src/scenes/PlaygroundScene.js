@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import Phaser from '../phaser.js';
 import { app } from '../app.js';
 import { sfx } from '../core/sfx.js';
 import { createRng, randomSeed } from '../core/random.js';

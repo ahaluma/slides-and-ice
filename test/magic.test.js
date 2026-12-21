@@ -208,6 +208,7 @@ describe('the magic machine in the learner model', () => {
     const learner = createLearner(content.skills);
     learner.missionsCompleted = 12;
     learner.skills.count.level = 2;
+    learner.stamina = { size: 4, round: null, log: [] }; // long enough for a stretch: the machine stands at one
     Object.assign(learner.skills.shapes, { level: 2, attempts: 8, review: { level: 1, step: 0, due: 1e9 } });
     let mission = null;
     for (let seed = 0; !mission && seed < 500; seed++) {

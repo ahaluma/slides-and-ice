@@ -4,8 +4,8 @@ import { isHasty } from './traps.js';
 /**
  * How big a round is: measured in play, like everything the child can do.
  *
- * The size is the number of tasks on the shortest way home (each village or choice adds one, see
- * generator.js). Every child starts with 1. Each round leaves one sign:
+ * The size is the number of tasks on the way home (generator.js): from 2 (`MIN_SIZE`) up to 7.
+ * Every child starts with 2. Each round leaves one sign:
  * - **good:** the round went well to the end, no task with trouble.
  * - **tired:** the second half of the round had more trouble than the first, or took more than
  *   twice as long per task; or the child left the round before arriving home after playing at
@@ -36,8 +36,11 @@ export const SLOWER = 2;
 /** So many earlier plays on a kind of obstacle give the child's usual time on it. */
 export const USUAL_FROM = 2;
 
+/** The smallest round: two tasks on the way to the shop (generator.js, `WAY_MIN`). */
+export const MIN_SIZE = 2;
+
 const state = (learner) => {
-  const st = (learner.stamina ??= { size: 1, round: null });
+  const st = (learner.stamina ??= { size: MIN_SIZE, round: null });
   st.log ??= [];
   return st;
 };
@@ -45,7 +48,7 @@ const state = (learner) => {
 /** The largest round for a child of this age (the largest of the table when the age is unknown). */
 export function maxSize(template, age) {
   const table = Object.entries(template.maxByAge ?? {}).map(([a, n]) => [Number(a), n]).sort((a, b) => a[0] - b[0]);
-  if (!table.length) return 1;
+  if (!table.length) return MIN_SIZE;
   if (age == null) return Math.max(...table.map(([, n]) => n));
   let size = table[0][1];
   for (const [from, n] of table) if (age >= from) size = n;
@@ -54,7 +57,7 @@ export function maxSize(template, age) {
 
 /** The size of the next round for this child. */
 export function roundSize(template, learner, age) {
-  return Math.max(1, Math.min(state(learner).size, maxSize(template, age)));
+  return Math.max(MIN_SIZE, Math.min(state(learner).size, maxSize(template, age)));
 }
 
 /** A task that was hard for the child (see above). */
@@ -112,7 +115,7 @@ function apply(st, sign, size, max) {
   let change = 'stay';
   if (tired >= SHRINK_AFTER) change = 'shrink';
   else if (sign === 'good' && tired === 0) change = 'grow';
-  const next = change === 'shrink' ? Math.max(1, size - 1) : change === 'grow' ? Math.min(max, size + 1) : size;
+  const next = change === 'shrink' ? Math.max(MIN_SIZE, size - 1) : change === 'grow' ? Math.min(max, size + 1) : size;
   if (change !== 'stay') st.log = [];
   st.size = next;
   return change;

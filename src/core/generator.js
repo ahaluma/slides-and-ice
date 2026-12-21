@@ -21,28 +21,27 @@ export const RIVER = { half: 1.7, width: 0.75 };
 
 /**
  * Builds a mission (plain, serialisable data) from a mission template, the regions, the
- * learner model and the catalog. Every round is played on the same map, the ring (`RING`); which
- * of its places hold a task is generated:
+ * learner model and the catalog. Every round is played on one way from the signpost to the
+ * ice-cream shop (`WAY`); how long it is and what stands on it is generated:
  *
- * - **Nodes and edges.** A `village` is a node with obstacles (one automat, two in the largest
- *   round's island). Every village holds one in every round: every door on the map is closed,
- *   only the shop and the playground stand open. A village is a gate: every
- *   way to or from it needs its obstacles solved, so no way leads past it from any side. A
- *   `bridge` is an edge that is one obstacle. Every obstacle carries one task and has a slide
- *   behind it.
- * - **Size.** The shortest way home always passes the first village, the island and the last
- *   village: three tasks. How big a round may be is measured in play (stamina.js) and capped by
- *   the age; at size 4 (`RING_MAX`) the short way always holds a second task (a bridge to the
- *   island, or two automats on the island); in a smaller round a bridge may come by chance (then
- *   four tasks too). The first rounds (`choiceFrom`) have no bridge: three tasks.
- * - **Size = tasks on the shortest way.** How big a round is, is the least number of tasks the
- *   child must solve on the way to the goal (`minTasks`), not the number of paths.
- * - **Short is a stretch, long is easy.** The short way over the island has one task that is a
- *   little harder than the child's level, or a skill the child has not met yet; failing it is
- *   allowed, because the detours are there: round the top or the bottom of the ring, with more
- *   places and more tasks, each easier. Every way round the short task costs more tasks than the
- *   short way. The first and the last village have no way around and stay at the child's level.
- *   (Offsets from the template's `difficulty`.) `validateMission` checks this rule.
+ * - **Nodes and edges.** A `village` is a node with one obstacle (an automat). Every village
+ *   holds one in every round: every door on the map is closed, only the shop and the playground
+ *   stand open. A village is a gate: every way to or from it needs its obstacle solved, so no
+ *   way leads past it from any side. A `bridge` is an edge that is one obstacle. Every obstacle
+ *   carries one task and has a slide behind it.
+ * - **Size = tasks on the way.** How big a round is, is the number of tasks the child must solve
+ *   on the way to the goal (`minTasks`): two in the smallest round (`WAY_MIN`), seven in the
+ *   largest (`WAY_MAX`). The size is measured in play (stamina.js) and capped by the age; the
+ *   first rounds (`choiceFrom`) are the smallest. The way grows longer, not wider.
+ * - **The playground** hangs off a fork after the second last task and before the last: a dead
+ *   end with games.
+ * - **A second way only where it is needed.** From three tasks on, one task in the middle may
+ *   stretch the child: an automat a little harder than the child's level, a skill the child has
+ *   not met yet, or a bridge. Failing it is allowed, because only there a detour leads round it,
+ *   over two easy villages on one side of the way. The detour costs more tasks than the way
+ *   over the stretch. The first and the last task have no way round and stay at the child's
+ *   level, like every other task on the way. (Offsets from the template's `difficulty`.)
+ *   `validateMission` checks this rule.
  * - **Which automat.** A place gets its obstacle from the skill the child should practise: a task
  *   type of that skill, then one of its obstacles that fits the child's level (see
  *   catalog.js, `obstaclesForChild`). Among those, a kind that this round has shown least comes
@@ -58,13 +57,13 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   played. The age plays no part in which skill or level comes; `age` sets only the size.
  * - **Learned things come back.** A level that is due again (see learner.js) is asked in the
  *   first or the last village (one per round, so a child who never takes a detour meets it too),
- *   further ones on an easy detour (every round has two).
+ *   further ones on an easy detour, where the round has one.
  * - **Smaller numbers after struggling.** A task at the child's level is `eased` when the
  *   learner says so. A task type that cannot make smaller numbers itself is played at the level
  *   below (`easedFor`).
  *   `focus` is how many skills that is (the play tests set more, to reach every obstacle).
- * - **Every round looks a little new:** which side is the top, the width of the ring, the places
- *   off the middle line, which spoke to the island is the bridge, the task kinds and the slides
+ * - **Every round looks a little new:** which side the detour lies on, where the stretch
+ *   stands and whether it is a bridge, the places a little off the line, the task kinds and the slides
  *   are random (seeded), and the result is checked so that paths, rivers and places don't
  *   overlap.
  */
@@ -75,7 +74,7 @@ export function generateMission({ template, regions, learner, catalog: all, skil
   const regionId = rng.pick(template.regions);
   const region = regions[regionId];
   const first = learner.missionsCompleted < (template.choiceFrom ?? 0);
-  const size = first ? 1 : planSize(template, learner, age);
+  const size = first ? WAY_MIN : planSize(template, learner, age);
 
   for (let attempt = 0; attempt < 60; attempt++) {
     const mission = build({ size, first, template, region, regionId, learner, catalog, skills, rng, seed, day, focus });
@@ -84,7 +83,7 @@ export function generateMission({ template, regions, learner, catalog: all, skil
   // Extremely unlikely: fall back to the smallest round, checked like every other.
   let small = null;
   for (let attempt = 0; attempt < 60; attempt++) {
-    small = build({ size: 1, first: true, template, region, regionId, learner, catalog, skills, rng, seed, day, focus });
+    small = build({ size: WAY_MIN, first: true, template, region, regionId, learner, catalog, skills, rng, seed, day, focus });
     if (validateMission(small).length === 0) break;
   }
   return small;
@@ -95,33 +94,29 @@ export function generateMission({ template, regions, learner, catalog: all, skil
  * what the template has plans for.
  */
 export function planSize(template, learner, age) {
-  return Math.min(roundSize(template, learner, age), RING_MAX);
+  return Math.max(WAY_MIN, Math.min(roundSize(template, learner, age), WAY_MAX));
 }
 
 /**
- * The map of every round: a ring of villages around an island, in grid units. The start (a
- * signpost) is on the left, the ice-cream shop on the right. The first village (`r0`) and the
- * last (`r4`) lie on the only way in and out; between them the way splits three times: over the
- * island in the middle (`h`, the short way), and round the top or the bottom of the ring, with
- * an outer village (`o1`, `o2`) on each side and a way from the top and the bottom to the island.
- * Off the start, a dead end leads to the playground, where the child may play games for fun.
+ * The map of every round: one way from the signpost on the left to the ice-cream shop on the
+ * right, in grid units. Villages stand along it, each with a task; the way grows longer with the
+ * child, from two villages to seven tasks. After the second last task a fork leads to the
+ * playground, a dead end. Where one task stretches the child, a detour over two easy villages
+ * leads round it on one side; nowhere else does the map grow wide.
  */
-export const RING = {
-  places: { r0: [2, 0], r1: [2.6, -2.7], r2: [6, -3.4], r3: [9.4, -2.7], r4: [10, 0], r5: [9.4, 2.7], r6: [6, 3.4], r7: [2.6, 2.7], h: [6, 0], o1: [6, -6], o2: [6, 6] },
-  goal: [12.4, 0],
-  // The playground: a dead end off the start, with games to play for fun (src/playground). It is
-  // always at the same place, below the start, whichever side of the ring is the top.
-  playground: [0.4, 2.5],
-  ways: [
-    ['start', 'r0'], ['r0', 'r1'], ['r1', 'r2'], ['r2', 'r3'], ['r3', 'r4'], ['r0', 'r7'], ['r7', 'r6'], ['r6', 'r5'], ['r5', 'r4'],
-    ['r1', 'o1'], ['o1', 'r3'], ['r7', 'o2'], ['o2', 'r5'], ['r0', 'h'], ['h', 'r4'], ['r2', 'h'], ['r6', 'h'], ['r4', 'goal'],
-    ['start', 'playground'],
-  ],
-  // The two sides of the ring: the places of each detour, and its outer village.
-  sides: [{ way: ['r1', 'r2', 'r3'], outer: 'o1' }, { way: ['r7', 'r6', 'r5'], outer: 'o2' }],
+export const WAY = {
+  start: 2, // from the signpost to the first village
+  step: 3.2, // from one village to the next
+  bridge: 4.6, // the way that is a bridge: long enough for its stream and the detour beside it
+  fork: 1.7, // from the second last task to the fork, and from the fork to the last village
+  goal: 2.4, // from the last village to the shop
+  playground: 1.9, // beside the fork
+  detour: 2.7, // how far the detour's villages lie off the way
 };
-/** The largest round the ring holds: the first and the last village, and two tasks on the short way. */
-export const RING_MAX = 4;
+/** The smallest round: two villages on the way to the shop. */
+export const WAY_MIN = 2;
+/** The largest round: seven tasks on the way. */
+export const WAY_MAX = 7;
 
 function build({ size, first, template, region, regionId, learner, catalog, skills, rng, seed, day, focus: focusSize }) {
   const nodes = [];
@@ -177,7 +172,7 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
   // Automats (and bridges) already standing in this round: the next place prefers another kind,
   // so a round does not show the same machine again and again.
   const used = new Map();
-  // Automats on the short way (the first and the last village, the island and its bridge): a
+  // Automats on the way (every task that is not on the detour): a
   // place there prefers a kind that does not stand there yet, so the short way does not show,
   // say, the question gate three times.
   const onShort = new Set();
@@ -334,58 +329,91 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
     return e;
   };
 
-  // ----- the places: the ring, a little different every round -----
-  const flip = rng.next() < 0.5 ? -1 : 1; // which side is the top
-  const stretchX = rng.range(0.96, 1.06);
-  const jitter = () => rng.range(-0.15, 0.15);
-  const at = {};
-  at.start = addNode('start', 0, 0);
-  for (const [key, [x, y]] of Object.entries(RING.places)) {
-    const keep = key === 'r0' || key === 'r4' || key === 'h'; // the straight way through the middle
-    at[key] = addNode('village', x * stretchX + (keep ? 0 : jitter()), y * flip + (keep ? 0 : jitter()), { obstacles: [] });
-  }
+  // ----- the way: a line of villages that grows with the child -----
+  // `size` is the number of tasks on the way home (WAY_MIN to WAY_MAX). Every village holds a
+  // task: every door is closed. One task in the middle may stretch the child (a village above
+  // the child's level, or a bridge); only then the way gets a second way round it, a detour over
+  // two easy villages. The first rounds and the smallest round are a plain line.
+  const W = WAY;
+  const flip = rng.next() < 0.5 ? -1 : 1; // which side the detour lies on; the playground lies on the other
+  const jitter = () => rng.range(-0.12, 0.12);
+  const wave = () => rng.range(-0.3, 0.3); // the line is not drawn with a ruler
+  const slots = Math.max(WAY_MIN, Math.min(size, WAY_MAX));
+  const kinds = [];
+  if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
+  if (skillsFor('node', 'stretch').length) kinds.push('village');
+  // The stretch is never the first or the last task: those have no way round.
+  const stretch = !first && slots >= 3 && kinds.length ? { slot: 2 + rng.int(0, slots - 3), kind: rng.pick(kinds) } : null;
 
-  // ----- every village holds a task: every door is closed -----
-  // One learned level that is due comes back on the short way, in the first or the last village
-  // (at the learned level, never above the child's): a child who never takes a detour still
-  // meets it. Further due levels wait on the detours.
+  // One learned level that is due comes back in the first or the last village (at the learned
+  // level, never above the child's): a child who never takes a detour still meets it. Further
+  // due levels wait on the detour.
   const villageReviews = [...due.keys()].filter((sk) => playable([sk], 'node').length);
-  const review = villageReviews.length ? { key: rng.pick(['r0', 'r4']), skill: rng.pick(villageReviews) } : null;
+  const review = villageReviews.length ? { slot: rng.pick([1, slots]), skill: rng.pick(villageReviews) } : null;
   if (review) {
     review.level = due.get(review.skill);
     due.delete(review.skill);
   }
-  const give = (key, role) =>
-    at[key].obstacles.push(review?.key === key && role === 'village' ? record('node', at[key].id, review.skill, review.level, role, true) : makeObstacle('node', at[key].id, role));
-  let bridge = null; // the spoke that is a bridge, and the role of its obstacle
-  // The short way's stretch task is in the island's village, or on a bridge to the island (then
-  // the island's village is at the child's level, and the short way holds four tasks). The
-  // largest round always has two tasks on the short way: the bridge and the island, or, where
-  // no bridge fits the child, two automats in the island's village.
-  const big = size >= RING_MAX;
-  const kinds = [];
-  if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
-  if (skillsFor('node', 'stretch').length) kinds.push('village');
-  const withBridge = kinds.includes('bridge') && !first && (big || rng.pick(kinds) === 'bridge');
-  const short = withBridge ? 'bridge' : 'h';
-  give('r0', 'village');
-  if (withBridge) bridge = rng.pick([['r0', 'h'], ['h', 'r4']]);
-  // The bridge's obstacle is made in walking order: before the island, after the first village.
-  if (bridge) bridge.obstacle = makeObstacle('bridge', `b-${at[bridge[0]].id}`, 'stretch');
-  give('h', withBridge ? 'village' : 'stretch');
-  if (big && !withBridge) give('h', 'village');
-  // The detours round the top and the bottom are easy: every village of a side, the outer one too.
-  for (const side of RING.sides) for (const key of [side.way[0], side.outer, side.way[1], side.way[2]]) give(key, 'easy');
-  give('r4', 'village');
-  const goal = addNode('goal', RING.goal[0] * stretchX, RING.goal[1]);
-  at.goal = goal;
-  // A dead end with no task: the way to it is always open, and it leads nowhere else.
-  at.playground = addNode('playground', ...RING.playground);
+  const village = (x, y, role, slot = 0) => {
+    const n = addNode('village', x, y, { obstacles: [] });
+    n.obstacles.push(review?.slot === slot && role === 'village' ? record('node', n.id, review.skill, review.level, role, true) : makeObstacle('node', n.id, role));
+    return n;
+  };
+
+  // The places along the way, in walking order, so the tasks are made in walking order too.
+  const start = addNode('start', 0, 0);
+  const line = [start]; // the nodes of the way, from the signpost to the shop
+  let x = 0;
+  let bridge = null; // { from, obstacle }: the way from `from` to the next place is a bridge
+  let fork = null; // the place where the playground hangs off: after the second last task
+  let detour = null; // { from, to }: the places before and after the stretch
+  let shortTask = null;
+  const place = (node) => {
+    if (bridge && !bridge.to) bridge.to = node;
+    if (detour && !detour.to && node !== detour.over) detour.to = node;
+    line.push(node);
+    return node;
+  };
+  for (let slot = 1; slot <= slots; slot++) {
+    if (slot === slots) {
+      // After the second last task, before the last: the fork with the playground.
+      x += bridge && !bridge.to ? W.bridge : W.fork;
+      fork = place(addNode('junction', x, 0));
+      x += W.fork;
+      place(village(x, 0, 'village', slot));
+      continue;
+    }
+    const isStretch = stretch?.slot === slot;
+    if (isStretch) detour = { from: line.at(-1), to: null, over: null };
+    if (isStretch && stretch.kind === 'bridge') {
+      bridge = { from: line.at(-1), to: null, obstacle: makeObstacle('bridge', `b-${line.at(-1).id}`, 'stretch') };
+      continue;
+    }
+    x += bridge && !bridge.to ? W.bridge : slot === 1 ? W.start : W.step;
+    const n = village(x, slot === 1 ? 0 : wave(), isStretch ? 'stretch' : 'village', slot);
+    if (isStretch) {
+      detour.over = n;
+      shortTask = n.obstacles[0].taskId;
+    }
+    place(n);
+  }
+  const goal = addNode('goal', x + W.goal, 0);
+  line.push(goal);
+  const playground = addNode('playground', fork.x, W.playground * flip);
+
+  // The detour: two easy villages beside the stretch, on one side only.
+  let around = null;
+  if (detour) {
+    const { from, to } = detour;
+    const span = to.x - from.x;
+    const inset = Math.min(1.1, span * 0.22);
+    around = [village(from.x + inset + jitter(), -W.detour * flip + jitter(), 'easy'), village(to.x - inset + jitter(), -W.detour * flip + jitter(), 'easy')];
+  }
 
   // ----- the ways -----
-  for (const [a, b] of RING.ways) {
-    const isBridge = bridge && ((bridge[0] === a && bridge[1] === b) || (bridge[0] === b && bridge[1] === a));
-    const e = addEdge(at[a], at[b], isBridge ? 'bridge' : 'path');
+  for (let i = 1; i < line.length; i++) {
+    const isBridge = bridge && bridge.from === line[i - 1] && bridge.to === line[i];
+    const e = addEdge(line[i - 1], line[i], isBridge ? 'bridge' : 'path');
     if (isBridge) {
       const o = bridge.obstacle;
       // The bridge's task is named after its edge, like every bridge.
@@ -394,18 +422,18 @@ function build({ size, first, template, region, regionId, learner, catalog, skil
       delete tasks[o.taskId];
       e.obstacle = { ...o, id: `o-${e.id}`, taskId };
       e.requires.push(taskId);
-      bridge.edge = e;
+      shortTask = taskId;
     }
   }
-
-  // ----- the choices: the short way over the island, and a detour round each side -----
-  {
-    const shortTask = short === 'h' ? at.h.obstacles[0].taskId : bridge.edge.obstacle.taskId;
-    for (const side of RING.sides) {
-      const way = [at.r0, ...side.way.map((k) => at[k]), at.r4];
-      const taskIds = [...side.way, side.outer].flatMap((k) => at[k].obstacles.map((o) => o.taskId));
-      choices.push({ crossing: at.r0.id, join: at.r4.id, short: { nodes: [at.r0.id, at.h.id, at.r4.id], taskId: shortTask }, detour: { nodes: way.map((n) => n.id), taskIds } });
-    }
+  // A dead end with no task: the way to it is open as soon as the child stands at the fork.
+  addEdge(fork, playground);
+  if (around) {
+    addEdge(detour.from, around[0]);
+    addEdge(around[0], around[1]);
+    addEdge(around[1], detour.to);
+    // ----- the choice: straight on over the stretch, or round it over the two easy villages -----
+    const short = [detour.from, detour.over, detour.to].filter(Boolean).map((n) => n.id);
+    choices.push({ crossing: detour.from.id, join: detour.to.id, short: { nodes: short, taskId: shortTask }, detour: { nodes: [detour.from, ...around, detour.to].map((n) => n.id), taskIds: around.map((n) => n.obstacles[0].taskId) } });
   }
 
   const mission = { templateId: template.id, seed, day, regionId, start: 'start', goal: 'goal', nodes, edges, tasks, choices };

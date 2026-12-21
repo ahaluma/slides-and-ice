@@ -87,11 +87,11 @@ magic machine asks for, a ball colour, a tile of a plan), with the magic machine
 Scenery makes the world beautiful and never competes with a task. A child of 4 to 6 looks first
 at what moves, has a face or is bright, and finds the way by landmarks, not by left and right.
 
-- **Four animal corners on the map** (`src/core/corners.js`). Outside the ring, each corner is
+- **Four animal corners on the map** (`src/core/corners.js`). Outside the way, each corner is
   one quiet area with its own ground, one landmark and one animal family: the orchard (apple
   tree, hens) beside the start, the ice corner (igloo, penguin and chick) beside the shop, the
   dino valley (a long-neck plant eater and its baby) and the outback (eucalyptus, a kangaroo
-  with its joey). Which corner is at the top changes between rounds, as the ring does. Only a
+  with its joey). Which corner is at the top changes between rounds, as the side of the detour does. Only a
   few trees and flowers are sprinkled between them.
 - **The friend's own animal is never scenery.** For a child whose friend is a dino or a
   penguin, the mountain corner (snowy peaks, rhododendron, a yak) takes that place.
@@ -108,7 +108,7 @@ at what moves, has a face or is bright, and finds the way by landmarks, not by l
   and plainer. The corner's landmark and animals stand on the far hill as pale shapes of one
   colour, without faces, at the left edge or beyond the stage, never behind the pieces. They do
   not move and cannot be tapped: in a close-up a tap is always an answer. The villages in the
-  middle of the ring and the bridges keep the plain meadow.
+  middle of the way and the bridges keep the plain meadow.
 - **Nothing countable beside a counting task:** the apple tree far away has no apples.
 - **No task colours in the scenery:** only soft, muted tones (`src/view/sceneryart.js`).
 - **Nothing scary:** round shapes, soft eyes, no teeth, no animal that chases.

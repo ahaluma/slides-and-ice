@@ -1,7 +1,7 @@
 import { UNIT } from './maplayout.js';
 
 /**
- * The animal corners of the map. Outside the ring, in each of its four corners, lies one quiet
+ * The animal corners of the map. Outside the way, in each of the four corners of the map, lies one quiet
  * area with its own ground, one landmark and one animal family: the orchard with the apple tree
  * and the hens, the ice corner with the igloo and the penguins, the dino valley with the long
  * neck and its baby, the outback with the eucalyptus and the kangaroo. An animal that always
@@ -10,7 +10,7 @@ import { UNIT } from './maplayout.js';
  * Pure: the map draws what this says, and the tests check it.
  *
  * - The orchard is always on the side of the start and the ice corner on the side of the shop;
- *   which of them is at the top changes from round to round, as the ring itself does.
+ *   which of them is at the top changes from round to round, as the side of the detour does.
  * - **The friend's own animal is never scenery** (so the friend stays special): for a child
  *   whose friend is a dino or a penguin, the mountain corner with the yak takes that place.
  * - Every corner keeps away from the ways and the places (`CORNER.room`), so a tap on the way
@@ -59,7 +59,7 @@ export const CORNERS = {
   },
 };
 
-/** The scenery of a close-up that belongs to no corner (the middle of the ring, the bridges). */
+/** The scenery of a close-up that belongs to no corner (the middle of the way, the bridges). */
 export const MEADOW = 'meadow';
 
 /**
@@ -68,8 +68,8 @@ export const MEADOW = 'meadow';
  */
 export function cornersOf(mission, friendAnimal = null) {
   const villages = mission.nodes.filter((n) => n.type === 'village');
-  // A parent practising one obstacle walks a short way with no ring and no corners.
-  if (mission.practice || villages.length < 4) return [];
+  // A parent practising one obstacle walks a short way with no corners.
+  if (mission.practice || villages.length < 2) return [];
   const xs = villages.map((n) => n.x);
   const left = Math.min(...xs) - CORNER.out;
   const right = Math.max(...xs) + CORNER.out;
@@ -85,7 +85,7 @@ export function cornersOf(mission, friendAnimal = null) {
 /**
  * The scenery behind the close-up of a place: the corner the place lies in. The first village
  * belongs to the orchard and the last one to the corner beside the shop; the villages in the
- * middle of the ring, and every bridge, keep the plain meadow.
+ * middle of the way, and every bridge, keep the plain meadow.
  */
 export function sceneryOf(mission, nodeId, corners) {
   const node = mission.nodes.find((n) => n.id === nodeId);

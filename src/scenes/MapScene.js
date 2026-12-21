@@ -113,7 +113,7 @@ export class MapScene extends Phaser.Scene {
       flat.fillStyle(i % 2 ? 0xc6ec98 : 0x5fb552, i % 2 ? 0.4 : 0.22);
       flat.fillEllipse(rng.range(frame.x, frame.x + frame.width), rng.range(frame.y, frame.y + frame.height), rng.range(420, 700), rng.range(180, 300), 40);
     }
-    // The animal corners: each a quiet area of its own ground outside the ring (core/corners.js).
+    // The animal corners: each a quiet area of its own ground outside the way (core/corners.js).
     this.corners = cornersOf(m, app.friend().animal);
     for (const c of this.corners) paint.cornerGround(flat, c.kind, c.x, c.y, CORNER.rx, CORNER.ry);
     const bridges = m.edges.filter((e) => e.type === 'bridge');

@@ -194,48 +194,43 @@ and its fruit (apples on the meadow, berries in the forest), which the seesaw us
 A mission is one round (`src/data/missions/piko-lost.json`): a region, a generated path network,
 a start (the child and the friend) and a goal (the ice-cream shop), and its state.
 
-Every round is played on the **ring** (`RING` in `src/core/generator.js`): 11 villages round an
-island. From the signpost one way leads to the **first village**, and from the **last village** one
-way leads to the ice-cream shop; neither has a way around. Between them the way splits: straight
-over the island in the middle, or round the top or the bottom of the ring, each side with an outer
-village and a way across to the island. Which side is the top, the width of the ring and the
-places off the middle line change a little every round.
+Every round is played on **one way** (`WAY` in `src/core/generator.js`) from the signpost on the
+left to the ice-cream shop on the right. Villages stand along it, and the way grows longer with
+the child: two villages in the smallest round, seven tasks in the largest. It grows long, not
+wide. Which side a detour lies on, where the stretch stands and the places a little off the line
+change every round.
 
-Off the signpost a short way leads to a dead end, the **playground** (a striped tent, `RING.playground`),
-always at the same place below the start and always open. There the child may play for fun,
-before, between or instead of the tasks: memory and "find the pair", with shapes and digits, alone
-or with the friend. Nothing there counts for the learner model; see [Playground](#playground).
+After the second last task and before the last, a fork leads to a dead end, the **playground**
+(a striped tent, `WAY.playground`). There the child may play for fun before the last task: memory
+and "find the pair", with shapes and digits, alone or with the friend. Nothing there counts for
+the learner model; see [Playground](#playground).
 
 **Every village is closed**: each holds a task, generated for every round from the learner model.
 Only the ice-cream shop and the playground stand open. A village is a gate: every way to or from
 it is closed until its automat is solved, so no way leads past it (the child can always walk back
 out the way it came).
 
-- **First and last village:** an automat at the child's level. One learned level that is due
-  again comes back in one of them, so a child who never takes a detour meets it too.
-- **The island, the short way:** one task that stretches the child: a little harder than their
-  level, or a skill they have not met yet, in the island's village or on a bridge to the island;
-  failing it is allowed.
-- **Round the sides, the detours:** more places and more tasks, each easier, preferably skills
-  the child already knows. Every way round the short task costs more tasks than the short way.
+- **Every task on the way:** an automat at the child's level. One learned level that is due
+  again comes back in the first or the last village.
+- **The stretch:** from three tasks on, and after the first rounds, one task in the middle
+  stretches the child: a little harder than their level, a skill they have not met yet, or a
+  bridge; failing it is allowed. It is never the first or the last task.
+- **The detour, only round the stretch:** two easy villages on one side of the way, preferably
+  with skills the child already knows. The way round the stretch costs more tasks than the way
+  over it. A round without a stretch has no second way at all.
 
-The short way shows an automat at most once: where the skills the child works on would bring one
-that stands there already (many skills have only the question gate), another open skill takes the
-place. Villages and bridges each have their own few skills in focus, so a skill that has only
-bridges never takes a village's place.
+The way shows an automat at most once while other skills can bring another: where the skills the
+child works on would bring one that stands there already (many skills have only the question
+gate), another open skill takes the place. Villages and bridges each have their own few skills in
+focus, so a skill that has only bridges never takes a village's place.
 
-So the short way home always holds three tasks: the first village, the island and the last
-village. At size 4 it holds a fourth (a bridge to the island, or two automats on the island); a
-smaller round has no bridge on the short way, so a round is never bigger than planned. The first
-two rounds have size 3.
-
-**Size of a round = the least number of tasks on the way home.** It is measured in play
-(`src/core/stamina.js`): the ring has two sizes, 3 and 4, and every child starts with 3. One round says little (one hard task, a parent
+**Size of a round = the number of tasks on the way home.** It is measured in play
+(`src/core/stamina.js`): from 2 to 7, and every child starts with 2; the first two rounds are always 2. One round says little (one hard task, a parent
 who calls the child away), so the size looks at the last three rounds at this size. A round is
 *tired* when its second half had more trouble than the first, or took more than twice as long
 per task, or the child left it early after playing a task of it. Time is measured against the
 child's own usual time on that kind of obstacle (a ball bridge takes several times as long as a
-locker wall); a kind the child has played less than twice before is left out. The size shrinks from 4 to 3 when two
+locker wall); a kind the child has played less than twice before is left out. The size shrinks by one (never below 2) when two
 of the last three rounds were tired, and grows by one after a round without trouble when none of
 them was tired. The first tasks on a new kind of obstacle are neither trouble nor time: they
 teach how it is played. The age only sets the upper limit (`maxByAge`: the game is for children from 5; at 5 three tasks, at 6 four). Every

@@ -80,8 +80,9 @@ async function openPage(browser, url, { viewport = { width: 1280, height: 720 },
   // is open except the harder skills behind a level-3 arrow, and a seed can bring any obstacle.
   {
     const all = Object.fromEntries(Object.keys(SKILLS).map((id) => [id, skills[id] ?? { level: 1, attempts: 0, cleanTasks: 3 }]));
-    // A child who has played a few rounds has grown its rounds to three tasks (at most what its age allows).
-    const stamina = { size: rounds >= 2 ? 3 : 1, round: null };
+    // A child who has played a few rounds has grown its rounds: three tasks on the way, four after many
+    // rounds (at most what its age allows). A new child starts with two.
+    const stamina = { size: rounds >= 12 ? 4 : rounds >= 2 ? 3 : 2, round: null };
     await page.evaluate(([n, s, st]) => localStorage.setItem('piko.learner.x', JSON.stringify({ version: 3, missionsCompleted: n, skills: s, history: [], stamina: st })), [rounds, all, stamina]);
   }
   await page.reload();
@@ -725,7 +726,7 @@ async function firstRoundOnTheMap(browser, url) {
   await page.waitForTimeout(400);
   await playDoor(page, { wrongFirst: true });
   await passIceCream(page);
-  // Every village is closed: the island and the last village come on the short way.
+  // Every village is closed: the second and last village comes on the way.
   await playHome(page, 'first round', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'the child comes to the ice-cream shop', 60000);
   const home = await page.evaluate(() => {
@@ -737,7 +738,7 @@ async function firstRoundOnTheMap(browser, url) {
   check(home.far < 140, `the child stands at the shop (${Math.round(home.far)} px away)`);
   check(home.open >= 1, 'the door on the way is open');
   check(home.stored === 1, `the round is counted, stored: ${home.stored}`);
-  check(home.history.length === 3 && home.history[0].solved && home.history[0].mistakes === 1, `the learner model knows: three tasks, the first solved after one wrong answer (${JSON.stringify(home.history)})`);
+  check(home.history.length === 2 && home.history[0].solved && home.history[0].mistakes === 1, `the learner model knows: two tasks, the first solved after one wrong answer (${JSON.stringify(home.history)})`);
   // The smaller card gives ice cream too: nobody goes away empty.
   await playShop(page, { pick: 'smallest' });
   await tapNext(page);
@@ -1641,14 +1642,14 @@ async function slopeBridge(browser, url) {
 
 /** A big round with detours and a bridge: every tap leads on, the camera keeps the child in view. */
 async function bigRoundOnTheMap(browser, url) {
-  // Age 5: a round of three tasks, which always has at least 8 places. At 4 the age allows only
-  // two tasks, and a round of two has 7 places in about one round of five.
+  // After twelve rounds the way holds four tasks: with the fork, the playground, the signpost and
+  // the shop at least seven places, nine with a detour.
   const { page, errors, tap } = await openPage(browser, url, { rounds: 12, age: 5 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const { size, places } = await page.evaluate(() => { const m = globalThis.__piko.game.scene.getScene('Map').mission; return { size: m.size, places: m.nodes.length }; });
-  // Every village is closed: three tasks on the short way, four with a bridge.
-  check((size === 3 || size === 4) && places >= 8, `a child of 5 with 12 rounds gets a big round (${size} tasks, ${places} places)`);
+  // Every village is closed: four tasks on the way.
+  check(size === 4 && places >= 7, `a child of 5 with 12 rounds gets a big round (${size} tasks, ${places} places)`);
   const taps = await playHome(page, 'big round');
   check(taps >= 2, `a big round needs several taps (${taps})`);
   const seen = await page.evaluate(() => {
@@ -1736,7 +1737,7 @@ async function pikoHelpsAtTheDoor(browser, url) {
   await playHome(page, 'through the door and home', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'through the door and home', 90000);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
-  check(history.length === 3 && history[0].solved && history[0].mistakes === (reminded ? 4 : 3) && history[0].maxHelp === 3, `the learner model knows it was the rescue (${JSON.stringify(history)})`);
+  check(history.length === 2 && history[0].solved && history[0].mistakes === (reminded ? 4 : 3) && history[0].maxHelp === 3, `the learner model knows it was the rescue (${JSON.stringify(history)})`);
   await finish(page, errors);
 }
 
@@ -1988,7 +1989,7 @@ async function flashWindow(browser, url) {
   await playHome(page, 'through the door and home', { shop: false });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'through the door and home', 90000);
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
-  check(history.length >= 3 && history[0].skill === 'subitize' && history[0].solved && history[0].mistakes === 1, `the learner model knows (${JSON.stringify(history)})`);
+  check(history.length >= 2 && history[0].skill === 'subitize' && history[0].solved && history[0].mistakes === 1, `the learner model knows (${JSON.stringify(history)})`);
   await finish(page, errors);
 }
 
@@ -3480,7 +3481,7 @@ async function tapIn(page, name) {
 }
 
 /**
- * The playground off the start: the child walks there, plays memory with the friend (the friend
+ * The playground off the fork before the last village: the child walks there, plays memory with the friend (the friend
  * takes its turns by itself) and "find the pair" alone, and goes back to the map, where the round
  * goes on as before.
  */
@@ -3491,9 +3492,20 @@ async function playground(browser, url) {
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
   const id = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.nodes.find((n) => n.type === 'playground').id);
   await shot(page, 'playground-0-map');
-  await tapPlace(page, id);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Playground'), 'the playground opens', 30000);
-  check(await phaseIs(page, 'games'), 'the round knows the child is at the games');
+  // The playground hangs off the fork after the second last task: each walk there stops at an automat first.
+  let stops = 0;
+  for (; stops < 8; stops++) {
+    // The close-up of the last automat may still be closing while the map already goes on.
+    await waitFor(page, `() => !${JSON.stringify(CLOSE_UPS)}.some((k) => globalThis.__piko.game.scene.isActive(k))`, 'the automat is closed', 20000);
+    await frames(page);
+    await tapPlace(page, id);
+    await waitFor(page, `() => globalThis.__piko.game.scene.isActive('Playground') || ${JSON.stringify(CLOSE_UPS)}.some((k) => globalThis.__piko.game.scene.isActive(k))`, 'the walk ends at an automat or at the playground', 40000);
+    if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Playground'))) break;
+    await playOnTheWay(page);
+  }
+  check(stops >= 1, `the tasks before the fork come before the playground (${stops} automats)`);
+  const solved = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'games', 'the round knows the child is at the games', 10000);
   await page.waitForTimeout(400);
   await shot(page, 'playground-1-games');
   // Memory with the friend, level 1: the child turns pairs it knows; the friend plays its turns.
@@ -3585,7 +3597,7 @@ async function playground(browser, url) {
     await page.waitForTimeout(400);
   }
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map', 20000);
-  check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === 0, 'the games are not counted for the learner model');
+  check((await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === solved, 'the games are not counted for the learner model');
   // A second visit: the way back leads out again (it once stayed shut after the first visit).
   await page.waitForTimeout(400);
   await tapPlace(page, id);
@@ -3599,7 +3611,7 @@ async function playground(browser, url) {
   });
   await page.mouse.click(back.x, back.y);
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Playground') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map after a second visit', 20000);
-  // The round goes on: the child walks from the playground to the first village.
+  // The round goes on: the child walks from the playground to the last village.
   const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
   await tapPlace(page, next);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map', 'the child walks on');

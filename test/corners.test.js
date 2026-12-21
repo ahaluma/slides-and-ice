@@ -85,7 +85,7 @@ describe('the animal corners of the map', () => {
 });
 
 describe('the background of a close-up', () => {
-  it('a village shows the corner it lies in; the middle of the ring and the bridges keep the meadow', () => {
+  it('a village shows the corner it lies in; the middle of the way and the bridges keep the meadow', () => {
     for (const m of MISSIONS) {
       const corners = cornersOf(m);
       const villages = m.nodes.filter((n) => n.type === 'village');
@@ -95,7 +95,10 @@ describe('the background of a close-up', () => {
       expect(sceneryOf(m, last.id, corners)).toBe('ice');
       expect(sceneryOf(m, null, corners)).toBe(MEADOW);
       const seen = new Set(villages.map((v) => sceneryOf(m, v.id, corners)));
-      expect([...seen].sort()).toEqual(['dino', 'ice', MEADOW, 'orchard', 'outback']);
+      // The way is a line: the first village shows the orchard, the last the ice corner; a detour's
+      // villages may show another corner, the ones in the middle the meadow.
+      expect(['orchard', 'ice'].every((k) => seen.has(k))).toBe(true);
+      for (const k of seen) expect(['dino', 'ice', MEADOW, 'orchard', 'outback']).toContain(k);
       for (const v of villages) {
         const kind = sceneryOf(m, v.id, corners);
         if (kind === MEADOW) continue;

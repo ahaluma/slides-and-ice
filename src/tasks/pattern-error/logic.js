@@ -3,7 +3,7 @@ import config from '../../data/tasks/loom-error.json';
 
 /**
  * Note: the loom this describes was removed in December 2026; its task and checks live on in the
- * practice sheets (src/uebung), which the question gate asks.
+ * sheets (src/sheets), which the question gate asks.
  *
  * Find the wrong piece in a pattern and put it right (`pattern-error`), played on the loom
  * (src/obstacles/loom). A chain of cards on top of the loom decides the colour of each stripe of

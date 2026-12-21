@@ -72,7 +72,7 @@ describe('the catalog of building blocks', () => {
       Object.keys(skills)
         .filter((s) => catalog.taskTypesFor(s, where).length)
         .sort();
-    // The stations' own skills come at the question gate, in a node.
+    // The question gate's own skills come at the gate, in a node.
     const own = [
       'capacity',
       'clock',

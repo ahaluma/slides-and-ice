@@ -71,8 +71,8 @@ test("the game's code names no language: grammar, names and labels come from the
     }
   };
   walk('src');
-  // The only places that may name one: the list of languages, and a station's one-line-per-language index (lines2
-  // for a station's second episode).
+  // The only places that may name one: the list of languages, and a stage's one-line-per-language index (lines2
+  // for a stage's second episode).
   const allowed = (p) => p === 'src/core/languages.js' || /\/(lines|phrasings)\d?(\/[a-z]+)?\.js$/.test(p);
   for (const p of files.filter((f) => !allowed(f))) {
     const code = readFileSync(p, 'utf8')

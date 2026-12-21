@@ -62,13 +62,13 @@ import { eggsFive, eggsLook, eggsTen } from './scenarios/eggs.mjs';
 import { jarsMoreFewer, jarsThree } from './scenarios/jars.mjs';
 import { handMovesA, handMovesB } from './scenarios/hints.mjs';
 import {
-  cookieStation,
+  cookieTray,
   fiveFriendsHint,
   friendsTwoSteps,
   oneMoreTwoSteps,
   otherStages,
-  stationProbes,
-} from './scenarios/station.mjs';
+  sheetProbes,
+} from './scenarios/questions.mjs';
 import { playground } from './scenarios/playground.mjs';
 import { sceneChecks } from './scenarios/scenes.mjs';
 
@@ -90,10 +90,10 @@ const SECONDS = {
   playground: 100,
   animalCorners: 15,
   sunSets: 3,
-  cookieStation: 15,
+  cookieTray: 15,
   fiveFriendsHint: 60,
   otherStages: 200,
-  stationProbes: 60,
+  sheetProbes: 60,
   offlineAfterFirstVisit: 3,
   oldNamesMove: 4,
   startAndComeBack: 7,
@@ -163,12 +163,12 @@ const scenarios = {
   animalCorners,
   sunSets,
   playground,
-  cookieStation,
+  cookieTray,
   fiveFriendsHint,
   oneMoreTwoSteps,
   friendsTwoSteps,
   otherStages,
-  stationProbes,
+  sheetProbes,
   offlineAfterFirstVisit,
   oldNamesMove,
   startAndComeBack,

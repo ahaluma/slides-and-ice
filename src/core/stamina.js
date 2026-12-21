@@ -105,8 +105,8 @@ export function endRound(learner, template, age) {
   const played = st.round?.size ?? st.size;
   st.round = null;
   // The magic machine counts besides the obstacle it stands at (round.js): one task, not two.
-  // The first tasks on a new kind of obstacle are for learning how it is played. Sheets at a
-  // practice station are the child's own choice: they say nothing about the size of a round.
+  // The first tasks on a new kind of obstacle are for learning how it is played. The question
+  // gate's questions (saved with the obstacle 'station') do not count here either.
   const tasks = learner.history.filter((r) => r.at >= since && r.skill !== 'transform' && r.obstacle !== 'station');
   const measured = tasks.filter((r) => !r.learning);
   const max = maxSize(template, age);

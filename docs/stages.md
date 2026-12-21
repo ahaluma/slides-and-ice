@@ -23,11 +23,11 @@ numerals with sets, splitting and the magic machine.
 ## 1. How the game uses a stage
 
 1. The gate (`src/scenes/GateScene.js`) asks for one main question of one skill
-   (`openStation({ items, end: false })` in `src/station/station.js`).
+   (`openGateQuestions({ items })` in `src/gate/questions.js`).
 2. `src/core/stages.js` decides on which stage the skill plays and makes the tasks for the
    child's level (`stageTasks`, from `src/data/stages.json`). Where no stage plays the skill or the
    stage does not speak the child's language, the sheets ask instead.
-3. `src/station/stage.js` loads the stage and plays the tasks on it (`tasks`, `onAnswer`, `signal`,
+3. `src/gate/stage.js` loads the stage and plays the tasks on it (`tasks`, `onAnswer`, `signal`,
    `silentRight`, `hints`). The stage reports every answer; `stageResult` turns it into a result for
    the learner model.
 4. The way back at the top left stops the stage at once; the gate stays shut.
@@ -91,14 +91,16 @@ comes first. The other stages do not keep that yet.
 
 ### Trying it
 
-The address `#probe/<skill>/<level>` opens the stage for that skill, or
-with `#probe/<skill>/<level>/<scene>` the sheets of that scene. The browser test `cookieStation`
-plays a counting question on the cookie tray; `stationProbes` plays every sheet.
+In a real round, only at the question gate (parents: "one obstacle on its own" on the parent page,
+the question gate). For the browser tests and debugging, `__gate.probe({ skill, level, scene })`
+in the browser console opens the stage for that skill, or with a scene the sheets of that scene.
+No address and no page of the game opens it. The browser test `cookieTray` plays a counting
+question on the cookie tray; `sheetProbes` plays every sheet.
 
 ## 2. Code
 
 ```
-src/station/        opens a stage or the sheets over the map (station.js, stage.js, stage.css)
+src/gate/           the question gate's questions: a stage or the sheets over the map (questions.js, stage.js, stage.css)
 src/core/stages.js  which stage plays which skill; tasks and results (data: src/data/stages.json)
 src/stages/
   content/lang/     per language: grammar (for the speech engine) and number words

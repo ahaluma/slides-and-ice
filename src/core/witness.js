@@ -135,7 +135,7 @@ const WITNESS = {
     for (const id of piecesFor(c, p.target)) putInChange(c, id);
     return pressChange(c).open && c.mistakes === 0;
   },
-  // The question gate asks the stations' own questions: each has a right answer by itself.
+  // The question gate asks its own questions: each has a right answer by itself.
   gate: (type, p) => p.questions >= 1,
   knock: (type, p) => {
     const k = createKnock(p);

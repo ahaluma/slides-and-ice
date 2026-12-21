@@ -1,7 +1,7 @@
 /**
- * The sheets of a practice station (src/station/): each planned sheet gets its view and scene
+ * The sheets of the question gate (src/gate/): each planned sheet gets its view and scene
  * (`withViews`), and its task is made with the game's task type (`makeSheet`). What a visit asks
- * comes from the question gate or the probe.
+ * comes from the question gate (or a test probe).
  *
  * Pure: no DOM.
  */

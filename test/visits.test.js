@@ -14,7 +14,7 @@ import * as workbench from '../src/stages/src/workbench/plan.js';
 import * as blocks from '../src/stages/src/blocks/plan.js';
 import skills from '../src/data/skills.json';
 
-// A visit to a station (docs/stages.md) never asks the same question twice: checked here with up to five
+// A visit to the question gate (docs/stages.md) never asks the same question twice: checked here with up to five
 // questions in one visit, more than the question gate ever asks.
 const VISIT = 5;
 const PLANS = { buttons, bus, machine, toyroom, beads, workbench, blocks };
@@ -43,7 +43,7 @@ const cookieKey = (t) => {
   return `${t.step}:${t.red}|${t.blue}|${t.more ?? ''}`;
 };
 
-describe('a visit to a station: no question twice', () => {
+describe('a visit to the question gate: no question twice', () => {
   it('the cookie tray never asks a question twice in a visit, at any level', () => {
     for (const [skill, entry] of Object.entries(STAGE_MAP).filter(([, e]) => e.stage === 'cookies')) {
       for (let level = 1; level <= entry.levels.length; level++) {

@@ -1,6 +1,6 @@
 /**
- * A stage (src/stages/) in a station, instead of sheets (docs/stages.md). It fills the
- * station's layer (station/station.js); the way back stays at
+ * A stage (src/stages/) at the question gate, instead of sheets (docs/stages.md). It fills the
+ * questions' layer (gate/questions.js); the way back stays at
  * the top left. The questions come from the game's plan for the visit (core/stages.js,
  * `stageTasks`); every answer counts in the game's learner model like a sheet.
  */
@@ -25,7 +25,7 @@ globalThis.__stage = { tasks: [], answers: [] };
 /**
  * Plays one visit on the stage of `stage` in `root`. Resolves with { results } (true for an answer
  * that fitted), or { results, stopped: true } when the child left first.
- *   items     the visit's items (from the question gate, or the probe's plan)
+ *   items     the visit's items (from the question gate, or a test probe's plan)
  *   learner   the learner model: the cookie tray does not ask again what it asked lately (core/asked.js)
  *   memory    what the stage keeps about the child (its pace, its runs); keep(memory) stores it
  *   onResult(result, view)  an answer, as a result for the learner model

@@ -161,7 +161,7 @@ describe('rounds one after the other', () => {
   });
 });
 
-describe('sheets of the question gate and the stations', () => {
+describe('sheets of the question gate', () => {
   it('the next visits do not ask the sheet of the last visit again', () => {
     const l = createLearner(skills);
     const item = { skill: 'sort', difficulty: 1, scene: 'sort.toys' };

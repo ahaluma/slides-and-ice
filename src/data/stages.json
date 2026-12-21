@@ -1,5 +1,5 @@
 {
-  "_": "Which skills a station (the question gate, the parents' probe) plays on a stage (src/stages/) instead of sheets, and what each level asks there. levels[i] is the game's level i + 1: the steps of the stage (asked in turn). At the cookie tray also how many cookies, and for making the same how many lie on the red plate; at the other stages `at`, the stage's own level (0 to 2) for those steps. src/core/stages.js reads it; docs/stages.md explains it.",
+  "_": "Which skills the question gate plays on a stage (src/stages/) instead of sheets, and what each level asks there. levels[i] is the game's level i + 1: the steps of the stage (asked in turn). At the cookie tray also how many cookies, and for making the same how many lie on the red plate; at the other stages `at`, the stage's own level (0 to 2) for those steps. src/core/stages.js reads it; docs/stages.md explains it.",
   "count": {
     "stage": "cookies",
     "levels": [

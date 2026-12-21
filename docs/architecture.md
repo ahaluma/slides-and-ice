@@ -24,7 +24,7 @@ the full technical reference (start-up, data formats, storage, build, debugging)
 ```
 index.html           the one page: landing page, parent page and the game
 src/
-  main.js            starts the pages, the service worker, `#probe`
+  main.js            starts the pages, the service worker
   app.js             profiles and what is stored per child
   game.js            starts and stops the game for a profile; loads engine.js when needed
   engine.js          Phaser and every scene, in its own file so the pages show without waiting for it
@@ -68,7 +68,7 @@ src/
     closeups.js        the one list: obstacle kind -> scene key and the pictures it needs
   view/              pictures: <kind>art.js (SVG made into textures by svg.js), paint.js (the map),
                      place.js (empty places), face.js, tapbutton.js
-  station/           opens a stage or the sheets over the map (the question gate, `#probe`)
+  gate/              the question gate's questions: a stage or the sheets over the map
   stages/            the eight stages ([stages.md](stages.md)), with their own node --test tests
   sheets/            the practice sheets
   services/screen.js fullscreen, landscape, the turn picture, pause, canvas size

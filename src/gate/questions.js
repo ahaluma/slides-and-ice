@@ -1,8 +1,8 @@
 /**
- * A station: a layer over the game that asks questions of one skill, the map waits underneath
- * (docs/stages.md). The question gate (scenes/GateScene.js) opens it with its items, the parents'
- * `#probe` with a plan of its own. Where a stage fits the skill and speaks the language, the stage
- * plays the questions (station/stage.js); else the practice sheets do (sheets/sheet.js): the picture
+ * The question gate's questions: a layer over the game that asks questions of one skill while the
+ * map waits underneath (docs/stages.md). Only the question gate (scenes/GateScene.js) opens it; the
+ * game has no practice station of its own. Where a stage fits the skill and speaks the language, the
+ * stage plays the questions (gate/stage.js); else the sheets do (sheets/sheet.js): the picture
  * with its question above, the supply on a tray below. The question is said at the start of a block
  * of the same kind and holds for the sheets after it. Never the same question twice in one visit.
  * The way back (the arrow at the top left) is there at any time; questions already done count.
@@ -14,13 +14,10 @@ import { withViews } from '../sheets/session.js';
 import { scenesOf } from '../sheets/scenes/index.js';
 import { TYPES } from '../sheets/types/index.js';
 import { practiceLanguage } from '../sheets/lang/index.js';
-import { flower } from '../sheets/art.js';
 import { setLanguage, stopSpeech, t } from '../core/i18n.js';
 import { languages } from '../data/lang/index.js';
 import { createRng, randomSeed } from '../core/random.js';
 import { stageFor } from '../core/stages.js';
-
-const END_MS = 1800;
 
 // The same way back as in the close-ups (view/doorart.js, 'door-back'): a signpost arrow that turns round.
 const backIcon = () =>
@@ -29,24 +26,24 @@ const backIcon = () =>
 let open = null;
 
 /**
- * Opens a station over the game.
- *   learner:   the game's learner model (what the sheets ask depends on it), or null for a probe
- *   skill:     the station's skill
- *   plan:      sheets given by hand instead (a probe: [{ skill, difficulty, level, view?, scene? }])
- *   sheets:    sheets even where a stage of the stations fits the skill (core/stages.js)
+ * Opens the question gate's questions over the game.
+ *   learner:   the game's learner model (what the sheets ask depends on it), or null for a test probe
+ *   skill:     the skill asked
+ *   items:     the gate's questions
+ *   plan:      sheets given by hand instead (a test probe: [{ skill, difficulty, level, view?, scene? }])
+ *   sheets:    sheets even where a stage fits the skill (core/stages.js)
  *   memory, keep(stage, memory): what a stage keeps about the child (app.stageMemory)
  *   onResult(result, view): a sheet (or an answer on a stage) is done
- *   onClose({ flowers }): the child left; `flowers` is how many sheets were done
+ *   onClose({ results, finished }): the questions closed, answered to the end or by the way back
  *
  * Where a stage fits the skill and speaks the language, the stage plays the questions instead of
- * sheets (station/stage.js); everything else stays the same.
+ * sheets (gate/stage.js); everything else stays the same.
  */
-export function openStation({
+export function openGateQuestions({
   learner = null,
   skill,
   plan = null,
   items: given = null,
-  end = true,
   silentRight = false,
   sheets = false,
   memory = () => ({}),
@@ -55,7 +52,7 @@ export function openStation({
   onClose = () => {},
   seed = randomSeed(),
 }) {
-  closeStation();
+  closeGateQuestions();
   const rng = createRng(seed);
   const lang = document.documentElement.lang || 'de';
   const stage = sheets ? null : stageFor(skill, lang);
@@ -65,7 +62,6 @@ export function openStation({
       learner,
       skill,
       plan: plan ?? given,
-      end,
       silentRight,
       memory,
       keep,
@@ -75,7 +71,7 @@ export function openStation({
       lang,
     });
   const items = plan ?? withViews(given, learner, rng);
-  globalThis.__station.plan = items;
+  globalThis.__gate.plan = items;
   setLanguage(practiceLanguage(lang));
   const layer = document.createElement('div');
   layer.className = 'u-overlay';
@@ -101,7 +97,7 @@ export function openStation({
   open = { close };
   const next = (i) => {
     if (done) return;
-    if (i >= items.length) return end ? showEnd(root, results, () => close(true)) : close(true);
+    if (i >= items.length) return close(true);
     runSheet(root, {
       learner,
       item: items[i],
@@ -122,10 +118,10 @@ export function openStation({
   return { close };
 }
 
-/** The station with a stage: the stage fills the layer, the way back stays at the top left. */
-function openStage({ stage, learner, skill, plan, end, silentRight, memory, keep, onResult, onClose, rng, lang }) {
+/** The questions on a stage: the stage fills the layer, the way back stays at the top left. */
+function openStage({ stage, learner, skill, plan, silentRight, memory, keep, onResult, onClose, rng, lang }) {
   const items = plan;
-  globalThis.__station.plan = items;
+  globalThis.__gate.plan = items;
   stopSpeech();
   const layer = document.createElement('div');
   layer.className = 'u-overlay';
@@ -175,13 +171,9 @@ function openStage({ stage, learner, skill, plan, end, silentRight, memory, keep
         hints: true,
       }),
     )
-    .then(({ stopped }) => {
-      if (done) return;
-      // Two misses end a visit on a stage (the rule of the stations): it is still a visit to the end.
-      if (!end) return close(true);
-      if (stopped) return;
-      root.className = 'u-page';
-      showEnd(root, results, () => close(true));
+    .then(() => {
+      // Two misses end a visit on a stage: it is still a visit to the end.
+      if (!done) close(true);
     })
     .catch((e) => {
       console.error(e);
@@ -190,24 +182,16 @@ function openStage({ stage, learner, skill, plan, end, silentRight, memory, keep
   return { close };
 }
 
-/** Closes the station on screen, if one is open (the child left the game). */
-export function closeStation() {
+/** Closes the questions on screen, if any are open (the child left the game). */
+export function closeGateQuestions() {
   open?.close();
 }
 
-/** The flowers of the visit grow once more, then go to the vase; both walk back by themselves. */
-function showEnd(root, results, close) {
-  stopSheet();
-  root.className = 'u-page u-end';
-  root.innerHTML = `
-    <div class="u-meadow">${results.map((r) => `<span class="${r ? 'is-flower' : 'is-bud'}">${flower(r)}</span>`).join('')}</div>
-    <button class="u-home u-back-end" aria-label="${esc(t('uebung.back'))}">${backIcon()}</button>`;
-  root.querySelector('.u-back-end').addEventListener('click', close);
-  setTimeout(close, END_MS);
-}
-
-/** A station with one skill at one level, for parents and the browser test (`#probe/<skill>/<level>[/<scene>]`). */
-export function probeStation({ skill, level, scene = null, onClose }) {
+/**
+ * For the browser tests only: four questions of one skill at one level, without a profile and
+ * without storing anything (`__gate.probe(...)`). No address and no page of the game opens them.
+ */
+function probe({ skill, level, scene = null, onClose = () => {} }) {
   // Without a scene a skill with a stage opens the stage (core/stages.js), at that level.
   if (!scene && stageFor(skill, document.documentElement.lang || 'de')) {
     const plan = Array.from({ length: 4 }, () => ({
@@ -218,7 +202,7 @@ export function probeStation({ skill, level, scene = null, onClose }) {
       review: false,
       trap: null,
     }));
-    return openStation({ skill, plan, onClose });
+    return openGateQuestions({ skill, plan, onClose });
   }
   if (!TYPES[skill]) return null;
   const scenes = scenesOf(skill).filter((s) => !scene || s.id === scene);
@@ -228,11 +212,12 @@ export function probeStation({ skill, level, scene = null, onClose }) {
     const s = scenes[i % scenes.length];
     return { skill, difficulty: at, level: at, eased: false, review: false, trap: null, view: s.view, scene: s.id };
   });
-  return openStation({ skill, plan, sheets: true, onClose });
+  return openGateQuestions({ skill, plan, sheets: true, onClose });
 }
 
-/** For the browser tests: the sheet on screen. */
-globalThis.__station = {
+/** For the browser tests: the sheet on screen, and a probe of one skill. */
+globalThis.__gate = {
+  probe,
   get sheet() {
     return sheetNow().step;
   },

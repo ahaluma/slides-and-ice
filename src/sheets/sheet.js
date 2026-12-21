@@ -1,7 +1,6 @@
 /**
  * One sheet (Blatt) of practice: a picture with its question above, cards or plates below, help
- * that is seen and not heard. Used by the practice stations on the map (src/station/) and, until
- * it goes, by the practice app (main.js).
+ * that is seen and not heard. Used by the question gate (src/gate/).
  *
  * No sound after an answer: a right answer moves into the picture and the picture glows. The help
  * after waiting is seen too: the picture pulses, the speaker button wiggles, at the end a hand taps

@@ -188,7 +188,7 @@ describe('views (Sichten)', () => {
     expect(viewsOf('split')).toEqual(['say', 'apply']);
     expect(viewsOf('sort')).toEqual(['say', 'check']);
     expect(viewsOf('transform')).toEqual(['say']);
-    // A skill a stage of the stations plays has no sheets any more (docs/stages.md).
+    // A skill a stage plays has no sheets any more (docs/stages.md).
     expect(viewsOf('count')).toEqual([]);
   });
 

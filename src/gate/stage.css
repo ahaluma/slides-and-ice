@@ -1,4 +1,4 @@
-/* A stage of the stations in a practice pavilion (station/stage.js): it fills the layer, the way back on top. */
+/* A stage of the question gate (gate/stage.js): it fills the layer, the way back on top. */
 @font-face { font-family: Fredoka; src: url('../stages/fonts/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 .u-stage { position: absolute; inset: 0; overflow: hidden; background: #a6dbfa; }
 .u-stage > .u-stage-root { position: absolute; inset: 0; }

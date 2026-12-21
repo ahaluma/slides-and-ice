@@ -6,7 +6,7 @@
 //   playCookies({ root, lang, mute, fast, progress, random }) resolves to { results, progress }
 //     results   one { skill, fits } per answered question
 //
-// The game (src/station/stage.js) decides what is asked, not the tray:
+// The game (src/gate/stage.js) decides what is asked, not the tray:
 //   tasks     [{ step, cookies, red?, blue?, more?, part? }] one question each, in this order, instead of the
 //             tray's own plan. Before each the tray is filled with `cookies` new cookies and the stage lays them
 //             out for the question (no sharing out by the child): `red` and `blue` on the plates (for making the

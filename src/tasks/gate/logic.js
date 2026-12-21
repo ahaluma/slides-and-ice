@@ -4,7 +4,7 @@ import { questionGuess } from '../../core/stages.js';
  * The question gate (Fragetor, src/scenes/GateScene.js): a village door that asks one main question
  * about one skill, and opens when it is answered. Where the question has two steps (how many lie on
  * the plate, then how many more fit), the first is only the set-up and does not count.
- * The questions are the stations' own (a stage of src/stages/ where one plays the skill, else
+ * The questions are asked on a stage of src/stages/ where one plays the skill, else
  * the sheets of src/sheets/), so the gate needs nothing new to draw for a skill: it replaced the
  * automats a child of six could not read by looking (docs/obstacles.md, 2.14).
  *
@@ -20,7 +20,7 @@ import { questionGuess } from '../../core/stages.js';
  */
 
 /**
- * The stations' own skills (skills.json, `practice`: weight, capacity, solids, money, the clock, the
+ * The question gate's own skills (skills.json, `practice`: weight, capacity, solids, money, the clock, the
  * difference, estimating, copying and moving a pattern, first and then). No automat plays them, so
  * the gate asks them on their stages; that way they come on the way like any other skill.
  */

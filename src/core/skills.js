@@ -17,7 +17,7 @@
  * generator's catalog), so money and the clock do not wait for ever.
  *
  * A `practice` skill (the clock, money, weight, ...) has no automat: it hangs in the tree and opens
- * like any other, and the question gate asks it on a stage of the stations (tasks/gate).
+ * like any other, and the question gate asks it on a stage (tasks/gate).
  */
 export const ROOT = 'sort';
 export const SHOWN = 2;

@@ -5,7 +5,6 @@ import { renderParents, lockParents } from './ui/parents.js';
 import { startScreen } from './services/screen.js';
 import './ui/install.js';
 import { meadowHtml } from './ui/scenery.js';
-import { probeStation, closeStation } from './station/station.js';
 import { preloadGame } from './game.js';
 
 useUiLanguage();
@@ -13,31 +12,9 @@ useUiLanguage();
 // The meadow of the map, behind both pages (hidden while the game runs).
 document.body.prepend(Object.assign(document.createElement('div'), { className: 'meadow', innerHTML: meadowHtml() }));
 
-let probing = null; // the address of the practice station opened by `#probe/...`, while it is open
-
 /** Two pages, chosen by the address: '#eltern' is the parent page, anything else the landing page. */
 function route() {
   if (document.body.classList.contains('mode-game')) return;
-  // '#probe/<skill>/<level>[/<scene>]' opens a practice station with that one skill (for parents
-  // and the browser test); its way back leads to the landing page.
-  const probe = location.hash.match(/^#probe\/([\w-]+)\/(\d)(?:\/([\w.-]+))?$/);
-  if (probe) {
-    // Two hash changes can come in quick succession: the station already open for this address stays.
-    if (probing === location.hash) return;
-    closeStation();
-    const mine = (probing = location.hash);
-    return probeStation({
-      skill: probe[1],
-      level: Number(probe[2]),
-      scene: probe[3] ?? null,
-      onClose: () => {
-        if (probing === mine) probing = null;
-        if (location.hash === mine) location.hash = '';
-      },
-    });
-  }
-  probing = null;
-  closeStation();
   if (location.hash === '#eltern') renderParents();
   else {
     lockParents();

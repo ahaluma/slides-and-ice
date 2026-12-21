@@ -199,8 +199,9 @@ export function recordTask(learner, skills, result, now = new Date()) {
   // The first tasks on an obstacle kind teach how it is played: a slip there is not the math.
   learner.kinds ??= {};
   const kind = result.obstacle ?? null;
-  // A practice station is no automat: its sheets were learned in their own way (a new view starts
-  // a level lower, sheets/session.js), so they are never `learning`.
+  // The question gate's questions (saved with the obstacle 'station') are no automat: their sheets
+  // are learned in their own way (a new view starts a level lower, sheets/session.js), so they are
+  // never `learning`.
   const learning = Boolean(kind) && kind !== 'station' && (learner.kinds[kind] ?? 0) < NEW_KIND;
   if (kind && result.count !== false) learner.kinds[kind] = (learner.kinds[kind] ?? 0) + 1;
   const ignored = learning && !clean;

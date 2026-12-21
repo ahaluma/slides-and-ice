@@ -1,5 +1,5 @@
 /**
- * How long a practice station waits without a tap before it helps, for each child from its own
+ * How long the question gate's sheets wait without a tap before it helps, for each child from its own
  * answers: help comes when the child takes clearly longer than it usually does.
  *
  * There is no study that gives one right number for this. Research on wait time in class

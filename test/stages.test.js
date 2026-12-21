@@ -33,7 +33,7 @@ const item = (difficulty, extra = {}) => ({
   ...extra,
 });
 
-describe('stages in a station', () => {
+describe('stages at the question gate', () => {
   it('every entry names a skill of the game, a level for each of its levels, and steps the stage has', () => {
     for (const [skill, entry] of Object.entries(STAGE_MAP)) {
       expect(skills[skill], skill).toBeTruthy();
@@ -109,7 +109,7 @@ describe('stages in a station', () => {
     });
   });
 
-  it('a stage is used only where it speaks the language; else the station shows sheets', () => {
+  it('a stage is used only where it speaks the language; else the gate shows sheets', () => {
     expect(stageFor('count', 'de')).toBe('cookies');
     expect(stageFor('count', 'en')).toBe('cookies');
     // Since the question gate the stages speak Nepali too (src/stages/src/*/lines/ne.js).

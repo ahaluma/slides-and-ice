@@ -117,7 +117,7 @@ export const app = {
     save(this.key('learner'), this.learner);
   },
 
-  /** What the stages of the stations keep about this child: its pace, its runs (src/stages/). A guest or a probe keeps nothing. */
+  /** What the stages of the question gate keep about this child: its pace, its runs (src/stages/). A guest or a test probe keeps nothing. */
   stageMemory(stage) {
     return (this.profile && load(this.key('stages'), {})?.[stage]) ?? {};
   },
@@ -193,7 +193,7 @@ export const app = {
     this.saveLearner();
   },
 
-  /** A sheet at a practice station is done: it counts like a task, and for the view it was asked from. */
+  /** A sheet at the question gate is done: it counts like a task, and for the view it was asked from. */
   recordSheet(result, view, now = new Date()) {
     recordTask(this.learner, this.skills, result, now);
     recordView(this.learner, result.skill, view, result);

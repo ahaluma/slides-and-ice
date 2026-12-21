@@ -7,7 +7,7 @@ import { doorTextures } from '../src/view/doorart.js';
 const TICK_D = `M${TICK_POINTS.map((p) => p.join(' ')).join(' L')}`;
 
 describe('one mark for done, go on and yes, everywhere', () => {
-  it('the sheets, the automats and the stations draw the same green tick; no is the red cross', () => {
+  it('the sheets, the automats and the question gate draw the same green tick; no is the red cross', () => {
     expect(tick()).toContain(TICK_D);
     expect(okSvg()).toContain(TICK_D);
     expect(arrowNext()).toContain(TICK_D);

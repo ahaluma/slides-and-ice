@@ -3,7 +3,7 @@ import { SLIP } from '../../core/traps.js';
 
 /**
  * Note: the mirror automat this describes was removed in December 2026; its task and checks live on in the
- * practice sheets (src/uebung), which the question gate asks.
+ * sheets (src/sheets), which the question gate asks.
  *
  * Doubling (`double`, Verdoppeln), played on the mirror automat (src/obstacles/mirror). The top
  * window of the automat shows how many balls the machine wants, as the automatic door does. In the

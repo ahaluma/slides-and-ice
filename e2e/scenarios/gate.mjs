@@ -33,7 +33,7 @@ export async function playGate(page) {
   );
 }
 
-/** The stations' own skills come at the question gate too: the clock and the weight, on their stages. */
+/** The question gate's own skills: the clock and the weight, on their stages. */
 export async function gateOwnSkills(browser, url) {
   for (const [skill, stage] of [
     ['clock', 'bus'],

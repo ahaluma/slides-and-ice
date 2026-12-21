@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to GitHub Pages and Cloudflare
 
 on:
   push:
@@ -60,3 +60,35 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Puts the same tested build live on Cloudflare Workers, once the tests and play-throughs pass.
+  # Needs the repository secrets CLOUDFLARE_API_TOKEN (permission "Workers Scripts: Edit") and
+  # CLOUDFLARE_ACCOUNT_ID. Cloudflare's own Git connection (Workers Builds) must stay off, or it
+  # deploys every push to main again without waiting for the tests.
+  cloudflare:
+    needs: [build, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The build job's dist/, exactly as GitHub Pages receives it.
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - run: mkdir dist && tar -xf artifact.tar -C dist && rm artifact.tar
+      - name: Check the Cloudflare secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (README, Cloudflare Workers)."
+            exit 1
+          fi
+      - run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'

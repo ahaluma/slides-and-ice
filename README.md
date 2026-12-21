@@ -72,11 +72,20 @@ directly does not work, because the browser cannot run the unbuilt source.
 
 ### Cloudflare Workers
 
-`wrangler.jsonc` serves `dist/` as static assets, with no Worker script. In the Cloudflare
-dashboard, connect the repository under Workers (Workers Builds) with build command
-`npm run build` and deploy command `npx wrangler deploy`, then give the Worker its domain.
-Cloudflare builds every push to `main` without waiting for the tests, so merge a pull request only
-when its tests are green.
+`wrangler.jsonc` serves `dist/` as static assets, with no Worker script. The job `cloudflare` in
+`.github/workflows/pages.yml` deploys it with `npx wrangler deploy`, after the tests and the
+play-throughs pass and from the same build that goes to GitHub Pages, so a failing `main` never
+goes live on Cloudflare either. It needs two repository secrets (Settings > Secrets and variables
+> Actions):
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the template "Edit Cloudflare Workers"
+  (permission Workers Scripts: Edit on this account).
+- `CLOUDFLARE_ACCOUNT_ID`: the account id shown in the Cloudflare dashboard (Workers & Pages,
+  right-hand column).
+
+Cloudflare's own Git connection must stay off: in the Worker's Settings > Build, disconnect the
+repository, or it builds every push to `main` again without waiting for the tests. Give the Worker
+its domain in the Cloudflare dashboard.
 
 ## Pages and profiles
 

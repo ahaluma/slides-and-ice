@@ -963,15 +963,17 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 | Workflow | When | Jobs |
 | --- | --- | --- |
 | `test.yml` | every pull request | `unit` (`npm ci`, `npm test`) and `e2e` (8 shards, `PARALLEL=2`) |
-| `pages.yml` | every push to `main`, or by hand | `build` (`npm test`, `npm run build`, upload `dist`), `e2e` (8 shards), then `deploy` to GitHub Pages once both pass |
+| `pages.yml` | every push to `main`, or by hand | `build` (`npm test`, `npm run build`, upload `dist`), `e2e` (8 shards), then, once both pass, `deploy` to GitHub Pages and `cloudflare` to Cloudflare Workers |
 
-**Cloudflare Workers** deploys too, outside these workflows: Workers Builds is connected to the
-repository (build command `npm run build`, deploy command `npx wrangler deploy`) and
-`wrangler.jsonc` serves `dist/` as static assets with no Worker script. It builds every push to
-`main` **without waiting for the tests**, so a failing `main` is live there within minutes while
-GitHub Pages keeps the last good build. Merge a pull request only when `unit` and every `e2e`
-shard are green; a branch rule on `main` that requires them enforces this. The check "Workers
-Builds" on a pull request is Cloudflare's preview build, not a test of the game.
+**Cloudflare Workers** gets the same build: the job `cloudflare` downloads the `dist/` that the
+`build` job handed to GitHub Pages and runs `npx wrangler deploy` once `build` and every `e2e` shard
+have passed, so neither host ever serves a build that failed its tests. `wrangler.jsonc` serves
+`dist/` as static assets with no Worker script. The job needs the repository secrets
+`CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID`, and fails with a clear
+error while either is missing; GitHub Pages still deploys then. Cloudflare's own Git connection
+(Workers Builds) is off: it deployed every push to `main` without waiting for the tests, and its
+preview build failed on every pull request branch. Pull requests therefore show only `unit` and the
+`e2e` shards.
 
 All jobs use Node 22 on `ubuntu-latest`. In the repository settings, Pages must use
 **Source: GitHub Actions**: serving the branch directly does not work, because the unbuilt source

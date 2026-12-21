@@ -8,7 +8,7 @@
   },
   // Every deploy puts the Worker on this domain (Cloudflare creates the DNS record and the
   // certificate), so it comes back by itself if the Worker is ever deleted.
-  "routes": [{ "pattern": "ahaluma.org", "custom_domain": true }],
+  "routes": [{ "pattern": "slides-and-ice.ahaluma.org", "custom_domain": true }],
   // The *.workers.dev address stays on as a second way in.
   "workers_dev": true
 }

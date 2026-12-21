@@ -199,6 +199,19 @@ Why `numeral-set` and `number-sequence` need only `count`, not `numerals`: the l
 only obstacle for `numerals`, needs sound. On a device without a voice `numerals` is never asked,
 and both skills would stay closed for ever.
 
+Money and the clock do need `numerals`. So `numerals` names a stand-in in `skills.json`
+(`"quiet": "numeral-set"`, the digit and its things, which is seen, not heard): on a device without
+a voice, where `numerals` cannot be played, money opens when `numeral-set` has reached level 2 and
+the clock when it has reached level 3 (`isSkillOpen` with `canPlay`, from the generator's catalog).
+With a voice nothing changes: `numerals` itself must be shown.
+
+**Bridge skills.** Shapes, pattern, order by size, position, length, number sequence, chance and
+symmetry are played only on bridges, and eleven village skills wait on them. So a round does not
+leave bridges to the stretch: from three tasks on, outside the first rounds, a round whose stretch
+is not a bridge lays one bridge on the way at the child's level, with no way round it, while a
+bridge skill is in the bridges' focus or has a learned level that is due. A learned level of a
+bridge skill comes back on that bridge (core/generator.js).
+
 **One skill, two automats.** `numeral-set` is played at the automatic door (`match-numeral`) and at
 the balance automat (`weigh-numeral`). They share one level on purpose: a level
 names a step of the skill, and each automat makes that step in its own way.

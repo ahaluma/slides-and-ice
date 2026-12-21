@@ -374,6 +374,7 @@ export class Round {
       obstacle: task.obstacle,
       guess: task.guess ?? 0,
     };
+    if (task.key) result.key = task.key;
     if (ms != null) result.ms = ms;
     if (traps.length) result.traps = traps;
     if (task.open?.length) result.open = task.open;
@@ -395,6 +396,7 @@ export class Round {
         eased: false,
         review: false,
         guess: 0,
+        key: undefined,
         count: false,
         traps: undefined,
         open: undefined,

@@ -72,6 +72,9 @@ child has only the root open, at level 1.
 - A skill opens once the child has shown every skill before it: level 2, or three clean tasks of
   it (also on one day). The harder skills wait until the skill before is at level 3.
 - A skill the child has played stays open, so nothing disappears again.
+- A skill only heard names a stand-in that is seen (`numerals` → `numeral-set`, `"quiet"` in
+  `skills.json`): on a device without a voice, the skills after it (money, the clock) open with the
+  stand-in's level instead.
 - A round works on only a few open skills at once (`FOCUS` = 3, `focusSkills`: the ones with the
   fewest tasks so far), so each is measured soon. The villages and the bridges each have their own
   focus, from the skills each can bring: a skill with only bridges never takes a village's place.
@@ -100,6 +103,23 @@ over two easy villages, preferably with skills the child knows. Every other task
 way around and is at the child's level; the first or the last village brings back one learned
 level that is due (further ones wait on the detour). The way shows an automat at most once while
 another open skill at the child's level can bring a new one.
+
+**Bridges at the child's level.** A third of the skill tree is played only on bridges, so a round
+does not leave them to the stretch, which the child may walk round. From three tasks on (not in the
+first rounds), a round whose stretch is not a bridge lays one bridge on the way at the child's
+level, with no way round, like a village, while a bridge skill is in focus or due again. A learned
+level of a skill that only bridges bring comes back on that bridge; the stretch is a village then.
+Next to the stretch, a small plaza on the bank is where the detour leaves or joins, so the detour
+leads round the stretch only.
+
+**Not the same again.** The learner keeps the last six questions of every task type
+(`learner.asked`, `src/core/asked.js`). A new task is made so that it is none of them, and none that
+this round asks already; where a level has only a few questions (the ball door at level 1 knows
+three), they come like cards from a deck: each once before any comes back, never the same twice in
+a row. The sheets of the question gate and the stations, and the cookie tray, do the same. This
+never changes the skill or the level. And where a skill can be played on more than one automat
+or task type, the ones the last ten tasks showed least come first, so the same three focus skills
+look different from round to round.
 
 ### Size of a round (`src/core/stamina.js`)
 

@@ -85,6 +85,10 @@ stages make their tasks themselves and `kit.fresh` (`freshTask` in
 `src/stages/src/practice/plan.js`) makes a task again that the visit already had. The sheets do the
 same (`makeSheet` in `src/sheets/session.js`). `test/visits.test.js` checks it for every skill and level.
 
+Across visits and rounds, the sheets and the cookie tray also put the questions of the last visits
+last (`learner.asked`, `src/core/asked.js`): of the new ones of the level, one not asked lately
+comes first. The other stages do not keep that yet.
+
 ### Trying it
 
 The address `#probe/<skill>/<level>` opens the stage for that skill, or

@@ -1,4 +1,5 @@
 import data from '../data/stages.json';
+import { askedKeys, noteAsked, hashKey, freshness } from './asked.js';
 
 /**
  * Which stage plays which skill (docs/stages.md): where a stage of src/stages/ fits the skill,
@@ -134,9 +135,10 @@ const nearLevels = (level, max) =>
 /**
  * A question of the cookie tray that the visit has not asked yet (keys in `seen`). From the item's level first,
  * then from the nearest level that still has a new one, then from the wider questions of the step. For the same
- * or not, about half the time the same on both plates, as before.
+ * or not, about half the time the same on both plates, as before. Among the new ones of a level, one not asked in
+ * the last visits and rounds (`recent`, hashed keys, core/asked.js) comes first, else the one asked longest ago.
  */
-function freshCookies(entry, step, level, seen, random) {
+function freshCookies(entry, step, level, seen, random, recent = [], onKey = () => {}) {
   const pick = (list) => list[Math.floor(random() * list.length)];
   const wantSame = step === 'same' ? random() < 0.5 : null;
   const tiers = [
@@ -147,9 +149,15 @@ function freshCookies(entry, step, level, seen, random) {
     const fresh = tier.filter((q) => !seen.has(q.key));
     if (!fresh.length) continue;
     const liked = wantSame === null ? fresh : fresh.filter((q) => q.task.same === wantSame);
-    const keys = [...new Set((liked.length ? liked : fresh).map((q) => q.key))];
+    let keys = [...new Set((liked.length ? liked : fresh).map((q) => q.key))];
+    if (recent.length) {
+      const score = (k) => freshness(recent, hashKey(k));
+      const top = Math.max(...keys.map(score));
+      keys = keys.filter((k) => score(k) === top);
+    }
     const key = pick(keys);
     seen.add(key);
+    onKey(key);
     return pick(fresh.filter((q) => q.key === key)).task;
   }
   // Nothing new anywhere (no plan of the game gets here): the step's first question.
@@ -169,7 +177,7 @@ function freshCookies(entry, step, level, seen, random) {
  * `freshTask`). At the cookie tray the game makes every question, and a visit never asks the same one
  * twice (`freshCookies`).
  */
-export function stageTasks(skill, items, random = Math.random) {
+export function stageTasks(skill, items, random = Math.random, learner = null) {
   const entry = MAP[skill];
   if (!entry) return [];
   const levelOf = (item) => Math.max(1, Math.min(entry.levels.length, (item.difficulty ?? 1) - (item.eased ? 1 : 0)));
@@ -186,7 +194,11 @@ export function stageTasks(skill, items, random = Math.random) {
     const level = levelOf(item);
     const at = entry.levels[level - 1];
     const step = at.steps[i % at.steps.length];
-    const { same, ...task } = freshCookies(entry, step, level, seen, random);
+    // The questions of the last visits and rounds come last (core/asked.js).
+    const group = `stage:${skill}`;
+    const { same, ...task } = freshCookies(entry, step, level, seen, random, askedKeys(learner, group), (k) =>
+      noteAsked(learner, group, hashKey(k)),
+    );
     return { step, ...task, item, level };
   });
   // The number cards go up to 6, or to the most cookies of the visit (src/stages/src/practice/cookie-stage.js).

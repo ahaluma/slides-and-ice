@@ -65,7 +65,8 @@
     "nameKey": "parent.skill.numerals",
     "needs": {
       "count": 2
-    }
+    },
+    "quiet": "numeral-set"
   },
   "numeral-set": {
     "maxLevel": 3,

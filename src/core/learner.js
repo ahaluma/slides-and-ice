@@ -1,5 +1,6 @@
 import { HELP } from './help.js';
 import { recordTraps } from './traps.js';
+import { noteAsked } from './asked.js';
 
 /**
  * What the game knows about one child: a level per skill, and how the last tasks went.
@@ -31,8 +32,9 @@ import { recordTraps } from './traps.js';
  *   smaller numbers that came out clean says nothing about the level: it does not move the
  *   child up, and it does not push a clean task out of the last four either.
  *
- * Learner: { version, missionsCompleted, skills, history, stamina, kinds }
+ * Learner: { version, missionsCompleted, skills, history, stamina, kinds, asked }
  *   kinds: how many tasks the child has played on each obstacle kind ({ door: 3, ... })
+ *   asked: the keys of the questions asked lately, by task type (core/asked.js)
  * Skill state: { level, attempts, successes, cleanTasks, recent, fails, eased, review, done, traps }
  *   traps:  the named wrong answers of this skill and how far each is (core/traps.js)
  *   done:   the top level is learned as well: the skill only comes back (skills.js, focusSkills)
@@ -91,6 +93,7 @@ export function createLearner(skills) {
     history: [],
     stamina: { size: 2, round: null, log: [] },
     kinds: {},
+    asked: {},
   };
   for (const id of Object.keys(skills)) learner.skills[id] = newSkill();
   return learner;
@@ -106,6 +109,11 @@ export function migrateLearner(learner, skills) {
   if (!isRecord(learner.skills)) learner.skills = {};
   if (learner.kinds != null && !isRecord(learner.kinds)) learner.kinds = null;
   if (learner.stamina != null && !isRecord(learner.stamina)) learner.stamina = null;
+  // The questions asked lately (core/asked.js): a list of short keys per group, nothing else.
+  if (!isRecord(learner.asked)) learner.asked = {};
+  for (const [g, keys] of Object.entries(learner.asked))
+    if (!Array.isArray(keys)) delete learner.asked[g];
+    else learner.asked[g] = keys.filter((k) => typeof k === 'string');
   if (!Number.isFinite(learner.missionsCompleted)) learner.missionsCompleted = null;
   for (const id of Object.keys(skills)) {
     const old = isRecord(learner.skills[id]) ? learner.skills[id] : {};
@@ -227,6 +235,9 @@ export function recordTask(learner, skills, result, now = new Date()) {
       learning,
       day,
     });
+
+  // The question was asked: the next rounds make another one (core/asked.js).
+  if (result.key && result.taskType) noteAsked(learner, result.taskType, result.key);
 
   // The round that last brought a learned level back: the next round without a detour skips it.
   if (result.review) learner.reviewRound = learner.missionsCompleted;

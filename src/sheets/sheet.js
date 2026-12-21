@@ -57,7 +57,7 @@ export function runSheet(
   },
 ) {
   // The game's task type makes the task (level, smaller numbers, trap); the scene (kit) shows it.
-  const task = makeSheet(item, rng, { seen });
+  const task = makeSheet(item, rng, { seen, learner });
   const kit = task.kit;
   // Most sheets are one question. A sheet with `steps` asks them one after the other (find the
   // wrong card, then the right colour); each step has its own picture, cards and answer.

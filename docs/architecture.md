@@ -60,7 +60,7 @@ src/
   tasks/<t>/         the math of a task type (logic.js); gate/ makes the question gate's tasks
   obstacles/<k>/     an obstacle without pictures: logic.js (what is right), layout.js (what stands where)
   machines/magic/    the colour and form machine, the minus-1 and the plus-1 machine
-  playthings/slide/  the eight slides as shapes
+  playthings/slide/  the eighteen slides as shapes (pictures: view/slideart.js, view/natureslides.js)
   playground/        the games of the playground (memory, find the pair, the friend as player), pure
   scenes/            Phaser scenes: Map, Hud, IceCream, GoodNight, Gate, Playground and one close-up per obstacle
     CloseUp.js         base of every close-up: stage, figures, slide, help ladder, way back

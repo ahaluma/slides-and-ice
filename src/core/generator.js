@@ -195,6 +195,14 @@ function build({
   const choices = [];
   const offsets = { village: 0, stretch: 1, easy: -1, ...template.difficulty };
   const slides = catalog.playthings.slide?.kinds ?? [];
+  let freshSlides = [];
+  /** A slide that this round does not have yet; only when all are used up they start again. */
+  const nextSlide = () => {
+    if (!freshSlides.length) freshSlides = [...slides];
+    const kind = rng.pick(freshSlides);
+    freshSlides = freshSlides.filter((k) => k !== kind);
+    return kind;
+  };
   let count = 0;
   const id = (prefix) => `${prefix}${++count}`;
 
@@ -382,7 +390,7 @@ function build({
       kind,
       taskId,
       reward,
-      slide: reward === 'slide' && slides.length ? rng.pick(slides) : null,
+      slide: reward === 'slide' && slides.length ? nextSlide() : null,
     };
   };
   /**

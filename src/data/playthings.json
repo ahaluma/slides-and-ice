@@ -1,3 +1,24 @@
 {
-  "slide": { "kinds": ["spiral", "wave", "tunnel", "double", "steep", "humps", "curve", "treehouse"] }
+  "slide": {
+    "kinds": [
+      "spiral",
+      "wave",
+      "tunnel",
+      "double",
+      "steep",
+      "humps",
+      "curve",
+      "treehouse",
+      "waterfall",
+      "rainbow",
+      "leaf",
+      "flower",
+      "mushroom",
+      "log",
+      "snail",
+      "iceberg",
+      "honey",
+      "feather"
+    ]
+  }
 }

@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { SLIDES, CELL, slideUse, pathText, pathPoints } from '../src/playthings/slide/shapes.js';
+import { slideKeys, slidePictures, slideSign, slideTextures } from '../src/view/slideart.js';
 import playthings from '../src/data/playthings.json';
 
 const KINDS = playthings.slide.kinds;
 
 describe('the slides', () => {
-  it('there are eight, and every kind the generator can choose has a shape', () => {
-    expect(KINDS).toHaveLength(8);
+  it('there are eighteen, and every kind the generator can choose has a shape', () => {
+    expect(KINDS).toHaveLength(18);
     expect(Object.keys(SLIDES).sort()).toEqual([...KINDS].sort());
   });
 
@@ -51,14 +52,28 @@ describe('the slides', () => {
     for (const kind of KINDS) expect(slideUse(kind).rides.length).toBe(kind === 'double' ? 2 : 1);
   });
 
-  it('only in the tunnel a rider is out of sight, and comes out again before the end', () => {
+  it('only in the tunnel, the hollow trunk and the snail shell a rider is out of sight, and comes out again before the end', () => {
     for (const kind of KINDS) {
       const { hidden } = slideUse(kind);
-      if (kind !== 'tunnel') expect(hidden).toBeNull();
+      if (!['tunnel', 'log', 'snail'].includes(kind)) expect(hidden).toBeNull();
       else {
         expect(hidden[0]).toBeGreaterThan(0.02);
         expect(hidden[1]).toBeLessThan(0.85);
         expect(hidden[1] - hidden[0]).toBeGreaterThan(0.3);
+      }
+    }
+  });
+
+  it('every slide has its pictures, a front only where something lies over the riders, and a sign', () => {
+    for (const kind of KINDS) {
+      const { back, front } = slidePictures(kind);
+      const keys = slideKeys(kind);
+      expect(Object.keys(slideTextures(kind)).sort()).toEqual(Object.values(keys).filter(Boolean).sort());
+      expect(Boolean(front), kind).toBe(Boolean(keys.front));
+      for (const picture of [back, front, slideSign(kind)].filter(Boolean)) {
+        expect(picture, kind).not.toMatch(/NaN|undefined|null/);
+        const ids = [...picture.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+        for (const [, id] of picture.matchAll(/url\(#([^)]+)\)/g)) expect(ids, `${kind}: ${id}`).toContain(id);
       }
     }
   });

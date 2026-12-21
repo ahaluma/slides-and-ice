@@ -33,7 +33,7 @@ export default {
   copyResult: 'Now both chains are the same.',
   next: 'Which bead comes next?',
   gap: 'Which bead is missing in the gap?',
-  transfer: 'Make the same pattern with shapes.',
+  transfer: 'Make the rest of the pattern with shapes.',
   transferResult: 'Now the shapes have the same pattern.',
   core: 'Which part comes again and again?',
   // The result only reads out the chain that lies there.

@@ -193,7 +193,8 @@ export async function playButtons({
       await close('keep', fits, L.keepResult(task.n));
     },
 
-    // The difference: a red row and a shorter blue row, the blue ones not under the red ones.
+    // The difference: a red row and a shorter blue row, each blue one right under a red one (a pair), so the
+    // red ones with no partner stand out; "how many more" alone is too hard at four to six.
     async diff() {
       const task = k.fresh('diff', (s) => diffTask(s, random));
       k.open();
@@ -202,39 +203,34 @@ export async function playButtons({
       const yr = 320,
         yb = 480;
       const red = Array.from({ length: task.red }, (_, i) => button(x0 + i * gap, yr, RED));
-      const bgap = task.red <= 4 ? gap : Math.min(150, Math.floor(1000 / Math.max(1, task.blue - 1)));
-      const bx0 = Math.round(640 - ((task.blue - 1) * bgap) / 2) - 35;
-      const blue = Array.from({ length: task.blue }, (_, i) => button(bx0 + i * bgap, yb, BLUE));
+      Array.from({ length: task.blue }, (_, i) => button(x0 + i * gap, yb, BLUE));
+      const alone = red.slice(task.blue);
       await sleep(800);
       let a = await askNumber(L.diff, Math.max(4, task.answer + 1));
-      // The hint: the blue buttons slide under red ones, then the red buttons with no partner blink one by one.
+      // The hint: the pairs are joined, then the red buttons with no partner blink one by one.
       a = await k.again(
         a,
         (v) => v === task.answer,
         async () => {
           await sleep(400);
           k.hideCard();
-          blue.forEach((b, i) => {
-            b.style.left = `${x0 + i * gap}px`;
-          });
-          await sleep(1000);
-          await k.blink(red.slice(task.blue));
-          blue.forEach((b, i) => {
-            b.style.left = `${bx0 + i * bgap}px`;
-          });
+          const pairs = red
+            .slice(0, task.blue)
+            .map((_, i) => add('abs pair', x0 + i * gap + 31, yr + 70, '', `height:${yb - yr - 70}px`));
           await sleep(800);
+          await k.blink(alone);
+          pairs.forEach((p) => p.remove());
+          await sleep(400);
         },
         'num',
       );
       if (k.hinted) showCard(a);
       const fits = a === task.answer;
-      blue.forEach((b, i) => {
-        b.style.left = `${x0 + i * gap}px`;
-      });
-      await sleep(1000);
+      await sleep(400);
       if (!quick('diff', fits)) {
-        blue.forEach((_, i) => add('abs pair', x0 + i * gap + 31, yr + 70, '', `height:${yb - yr - 70}px`));
-        const alone = red.slice(task.blue);
+        red
+          .slice(0, task.blue)
+          .forEach((_, i) => add('abs pair', x0 + i * gap + 31, yr + 70, '', `height:${yb - yr - 70}px`));
         alone.forEach((b) => b.classList.add('glow'));
         await sleep(800);
         await count(alone);

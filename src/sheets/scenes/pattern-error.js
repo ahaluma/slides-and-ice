@@ -24,8 +24,9 @@ export const say = {
     const m = { ...mend, prompt: 'uebung.scene.patternError.mend' };
     return { ...s, ...f, steps: [f, m] };
   },
-  scene: type.scene,
-  card: type.card,
+  // Beads, as the question says ("one bead on the string is wrong"), not the cards of the plain sheet.
+  scene: (step) => type.scene(step, { bead: true }),
+  card: (step, i) => type.card(step, i, { bead: true }),
 };
 
 export const check = {

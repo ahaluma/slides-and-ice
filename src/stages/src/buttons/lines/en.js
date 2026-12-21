@@ -17,8 +17,8 @@ export default {
   keepSame: 'Are there the same number of buttons in both rows?',
   keepMore: 'Are there more buttons in the long row?',
   keepResult: (n) => `${W(n)} red and ${w(n)} blue buttons. The same.`,
-  diff: 'How many more red buttons are there than blue ones?',
+  diff: 'How many red buttons have no blue partner?',
   diffResult: (d) => (d === 1 ? 'One more red button.' : `${W(d)} more red buttons.`),
-  guess: 'How many buttons are in the jar, more or less?',
+  guess: 'How many buttons are in the jar?',
   guessResult: (n, near) => (n === near ? `${btn(n)}. Exactly ${w(near)}.` : `${btn(n)}. About ${w(near)}.`),
 };

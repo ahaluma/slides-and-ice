@@ -27,6 +27,8 @@ import { SOURCE } from '../core/languages.js';
 
 const BEAD = 76,
   STEP = 100;
+// Moving a pattern to shapes: the game lays this many shapes first, as the example.
+const GIVEN = 2;
 const FILL = { red: '#E5534B', blue: '#3D7FD9', yellow: '#F2C230', green: '#3FA34D' };
 const SHAPE_FILL = '#8E5CC4';
 const SHAPE = {
@@ -273,8 +275,9 @@ export async function playBeads({
       await close('gap', fits, L.chain(task.full));
     },
 
-    // The same pattern with shapes: the chain of colours on top, the shapes below. Then the chain of colours
-    // lies over the shapes: where the pattern breaks, the shapes glow and are changed.
+    // The same pattern with shapes: the chain of colours on top, the shapes below. The game lays the first two
+    // shapes, each under its colour, so the child sees how colours become shapes, and goes on from there. Then
+    // the chain of colours lies over the shapes: where the pattern breaks, the shapes glow and are changed.
     async transfer() {
       const task = k.fresh('transfer', (s) => transferTask(s, random));
       k.open();
@@ -284,12 +287,24 @@ export async function playBeads({
       const slots = task.model.map((_, i) => slot(...at(n, i, 410)));
       const pal = choices(task.palette);
       const wireBox = boxOf(left(n), 410, (n - 1) * STEP + BEAD, BEAD);
+      const kinds = [],
+        built = [];
+      // The example: the first two places (two different colours in every pattern here) get two shapes.
+      for (let i = 0; i < GIVEN; i++) {
+        await sleep(400);
+        kinds.push(task.palette[i]);
+        model[i].classList.add('glow');
+        built.push(bead(kinds[i], ...at(n, i, 410)));
+        built[i].classList.add('glow');
+        slots[i].style.opacity = 0;
+        await sleep(700);
+        model[i].classList.remove('glow');
+        built[i].classList.remove('glow');
+      }
       ring(wireBox);
       await say(ask1('transfer'));
       ring();
-      const kinds = [],
-        built = [];
-      for (let i = 0; i < n; i++) {
+      for (let i = GIVEN; i < n; i++) {
         const a = await wait('pick', { targets: [wireBox] });
         kinds.push(task.palette[Number(a.pick)]);
         home(pal[Number(a.pick)]);

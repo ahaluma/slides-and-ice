@@ -43,12 +43,17 @@ export function sheet(params) {
 }
 
 /** One card of the chain: a coloured stripe card; `gap` an empty dashed place with a question mark. */
-const tile = (color, x, { gap = false } = {}) =>
-  gap
-    ? `<rect x="${x + 3}" y="3" width="30" height="44" rx="6" fill="#fff" stroke="#f9a825" stroke-width="3" stroke-dasharray="6 4"/><text x="${x + 18}" y="35" font-size="26" font-weight="800" text-anchor="middle" fill="#f9a825">?</text>`
-    : `<rect x="${x + 3}" y="3" width="30" height="44" rx="6" fill="${css(color)}" stroke="#12343b" stroke-width="2.5"/>`;
+// A card, or a bead (`bead`: the scene that speaks of a chain of beads shows beads, not cards).
+const tile = (color, x, { gap = false, bead = false } = {}) =>
+  bead
+    ? gap
+      ? `<circle cx="${x + 18}" cy="25" r="15" fill="#fff" stroke="#f9a825" stroke-width="3" stroke-dasharray="6 4"/><text x="${x + 18}" y="34" font-size="22" font-weight="800" text-anchor="middle" fill="#f9a825">?</text>`
+      : `<circle cx="${x + 18}" cy="25" r="15" fill="${css(color)}" stroke="#12343b" stroke-width="2.5"/>`
+    : gap
+      ? `<rect x="${x + 3}" y="3" width="30" height="44" rx="6" fill="#fff" stroke="#f9a825" stroke-width="3" stroke-dasharray="6 4"/><text x="${x + 18}" y="35" font-size="26" font-weight="800" text-anchor="middle" fill="#f9a825">?</text>`
+      : `<rect x="${x + 3}" y="3" width="30" height="44" rx="6" fill="${css(color)}" stroke="#12343b" stroke-width="2.5"/>`;
 
-export const scene = (task) => {
+export const scene = (task, { bead = false } = {}) => {
   const n = task.row.length;
   const w = n * 36;
   // The rule: the first unit in a frame.
@@ -57,15 +62,15 @@ export const scene = (task) => {
     // Step 1: the chain is on the cards; the picture shows the loom with the rule above it.
     const rule = task.row
       .slice(0, task.period)
-      .map((c, i) => tile(c, i * 36))
+      .map((c, i) => tile(c, i * 36, { bead }))
       .join('');
     return svg(`-6 -6 ${task.period * 36 + 12} 62`, `<g class="u-focus">${frame}${rule}</g>`);
   }
-  const row = task.row.map((c, i) => tile(c, i * 36, { gap: i === task.gap })).join('');
+  const row = task.row.map((c, i) => tile(c, i * 36, { gap: i === task.gap, bead })).join('');
   return svg(`-6 -6 ${w + 12} 62`, `${frame}<g class="u-focus">${row}</g>`);
 };
 
-export const card = (task, i) => {
+export const card = (task, i, { bead = false } = {}) => {
   const c = task.cards[i];
-  return svg('0 0 36 50', tile(typeof c === 'object' ? c.c : c, 0));
+  return svg('0 0 36 50', tile(typeof c === 'object' ? c.c : c, 0, { bead }));
 };

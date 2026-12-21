@@ -182,7 +182,7 @@ export async function playMachine({
       });
       const label = k.S.querySelector('.label');
       ring({ x: 400, y: 330, w: 200, h: 110 });
-      await say(choose(L.money, random));
+      await say(L.money(task.price));
       ring();
       let paid = 0;
       const inSlot = [];

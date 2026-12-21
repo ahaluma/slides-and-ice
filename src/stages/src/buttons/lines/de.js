@@ -17,8 +17,8 @@ export default {
   keepSame: 'Sind in beiden Reihen gleich viele Knöpfe?',
   keepMore: 'Liegen in der langen Reihe mehr Knöpfe?',
   keepResult: (n) => `${W(n)} rote und ${w(n)} blaue Knöpfe. Gleich viele.`,
-  diff: 'Wie viele rote Knöpfe sind mehr da als blaue?',
+  diff: 'Wie viele rote Knöpfe haben keinen blauen Partner?',
   diffResult: (d) => (d === 1 ? 'Ein roter Knopf mehr.' : `${W(d)} rote Knöpfe mehr.`),
-  guess: 'Wie viele Knöpfe sind ungefähr im Glas?',
+  guess: 'Wie viele Knöpfe sind im Glas?',
   guessResult: (n, near) => (n === near ? `${knopf(n)}. Genau ${w(near)}.` : `${knopf(n)}. Ungefähr ${w(near)}.`),
 };

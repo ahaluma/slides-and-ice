@@ -29,4 +29,18 @@ describe('bundled pictures', () => {
     expect(new Set(faces).size).toBe(drawn.length);
     for (const id of ANIMALS) expect(BODY_COLORS[id], id).toBeTypeOf('number');
   });
+
+  it('every face is shaded with gradients it brings along, and the same id always means the same gradient', () => {
+    const seen = new Map();
+    for (const id of ANIMALS) {
+      const svg = animalSvg(id);
+      expect(svg, id).not.toMatch(/NaN|undefined/);
+      for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g)) expect(svg, `${id}: ${ref}`).toContain(`id="${ref}"`);
+      // Many faces stand on one page (the parents' picker), so two gradients must not share an id.
+      for (const [def, ref] of svg.matchAll(/<radialGradient id="([^"]+)".*?<\/radialGradient>/g)) {
+        expect(seen.get(ref) ?? def, ref).toBe(def);
+        seen.set(ref, def);
+      }
+    }
+  });
 });

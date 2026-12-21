@@ -1,5 +1,6 @@
 import { OK, RIM, TICK_POINTS } from '../stages/src/stage/marks.js';
 import { FACE, FRIEND_FACE } from './face.js';
+import { FIGURE, figureTexture } from './figureart.js';
 import { FINE } from './svg.js';
 import { NATURE, natureKey } from './natureart.js';
 import { TENT, VILLAGE, villageKey, villageDoorKey } from './placesart.js';
@@ -26,10 +27,11 @@ export const C = {
   flowers: [0xffffff, 0xffd84d, 0xff8fb3, 0xb79cff],
 };
 
-/** A soft shadow on the ground. */
+/** A soft shadow on the ground, darker in its middle. */
 function shade(g, x, y, rx, ry, alpha = 0.22) {
-  g.fillStyle(C.shadow, alpha);
+  g.fillStyle(C.shadow, alpha * 0.55);
   g.fillEllipse(x, y, rx * 2, ry * 2, 32);
+  g.fillEllipse(x, y, rx * 1.5, ry * 1.4, 32);
 }
 
 function triangleRoof(g, x, y, half, height, color) {
@@ -326,32 +328,18 @@ const SHIRT = {
   koala: 0x9e9e9e,
 };
 
-/**
- * The body both figures share: legs, shoes, shirt, arms and hands (and the backpack, for the
- * child). Coordinates are those of the child's inner `body`: the head sits at (0, -4), the soles
- * at about +205.
- */
-function figureBody(g, shirt, backpack) {
-  g.fillStyle(0x3d6fb6, 1);
-  g.fillRoundedRect(-30, 146, 22, 50, 11);
-  g.fillRoundedRect(8, 146, 22, 50, 11);
-  g.fillStyle(0xe2574c, 1);
-  g.fillEllipse(-19, 196, 36, 18, 16);
-  g.fillEllipse(21, 196, 36, 18, 16);
-  if (backpack) {
-    g.fillStyle(0x7a5bd0, 1);
-    g.fillRoundedRect(-62, 70, 44, 74, 18);
-  }
-  g.fillStyle(shirt, 1);
-  g.fillRoundedRect(-40, 62, 80, 98, 34);
-  g.fillRoundedRect(-58, 84, 22, 62, 11);
-  g.fillRoundedRect(36, 84, 22, 62, 11);
-  g.fillStyle(0x000000, 0.12);
-  g.fillRect(-40, 112, 80, 14);
-  g.fillStyle(0xf6c9a0, 1);
-  g.fillCircle(-47, 146, 12);
-  g.fillCircle(47, 146, 12);
-}
+/** The body both figures share (view/figureart.js), in the coordinates of the child's inner `body`. */
+const figureBody = (scene, shirt, backpack) =>
+  scene.add
+    .image(FIGURE.x, FIGURE.y, figureTexture(scene.textures, shirt, backpack))
+    .setOrigin(0)
+    .setScale(1 / FIGURE.fine);
+
+/** Where the big round eyes of these two lie (ui/avatars.js), so that sleeping lids cover them whole. */
+const LIDS = {
+  sheep: { dx: 13, y: 2.5, r: 11.5, color: 0x4e4a47 },
+  dino: { dx: 20, y: -7, r: 14.5, color: 0x66bb6a },
+};
 
 /** The friend is the child's figure, a little smaller. */
 const FRIEND_SIZE = 0.9;
@@ -372,9 +360,7 @@ export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = fa
   const shirt = SHIRT[animal] ?? SHIRT.sheep;
   const ground = scene.add.graphics();
   shade(ground, 0, 54, 56, 11);
-  const g = scene.add.graphics();
-  figureBody(g, shirt, false);
-  const parts = [g];
+  const parts = [figureBody(scene, shirt, false)];
   if (scene.textures.exists(FRIEND_FACE)) parts.push(scene.add.image(0, -4, FRIEND_FACE).setDisplaySize(164, 164));
   else {
     const h = scene.add.graphics();
@@ -385,14 +371,15 @@ export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = fa
     parts.push(h);
   }
   if (asleep) {
-    // Closed eyes over the picture: two lids in the shirt's colour with a dark arc.
+    // Closed eyes over the picture: two lids in the fur's colour, each with a dark arc.
+    const { dx, y: ey, r, color } = LIDS[animal] ?? { dx: 16, y: -5, r: 12, color: shirt };
     const lids = scene.add.graphics();
-    for (const ex of [-16, 16]) {
-      lids.fillStyle(shirt, 1);
-      lids.fillCircle(ex, -5, 12);
-      lids.lineStyle(5, 0x2a1f1b, 1);
+    for (const ex of [-dx, dx]) {
+      lids.fillStyle(color, 1);
+      lids.fillCircle(ex, ey, r);
+      lids.lineStyle(5, animal === 'sheep' ? 0xf1ebe0 : 0x2a1f1b, 1);
       lids.beginPath();
-      lids.arc(ex, -8, 9, 0.35, Math.PI - 0.35);
+      lids.arc(ex, ey - 3, 9, 0.35, Math.PI - 0.35);
       lids.strokePath();
     }
     parts.push(lids);
@@ -411,9 +398,7 @@ export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = fa
 export function child(scene, x, y, { scale = 0.46, shirt = 0xffcf40 } = {}) {
   const ground = scene.add.graphics();
   shade(ground, 0, 202, 62, 12);
-  const g = scene.add.graphics();
-  figureBody(g, shirt, true);
-  const parts = [g];
+  const parts = [figureBody(scene, shirt, true)];
   if (scene.textures.exists(FACE)) parts.push(scene.add.image(0, -4, FACE).setDisplaySize(164, 164));
   else {
     const h = scene.add.graphics();

@@ -89,6 +89,8 @@ things of a task stay flat and strong in colour, so they are what the eye finds 
 
 - **One light.** It comes from the upper left: crowns, hedges and roofs are light there and dark
   at the lower right, and shadows fall to the right. A new picture follows it.
+  The child and the friend stand in the same light: their faces (`src/ui/avatars.js`) and their
+  bodies (`src/view/figureart.js`). A photo as a face stays as it is.
 - **Depth by haze.** The farther back a layer lies, the paler, bluer and plainer it is: blue
   mountains, the far hill with a line of woods, the middle hills, the meadow in front. The sky is
   deep blue above and nearly white where it meets the hills.

@@ -83,6 +83,8 @@ export async function practise(
 ) {
   const { page, errors } = await openPage(browser, url, { viewport, phone });
   await page.goto(`${url}#eltern`);
+  // The page answers the new address a moment later: wait for the question.
+  await page.waitForSelector('#parents .pad-key');
   const [a, b] = (await page.textContent('#parents')).match(/\d+/g).map(Number);
   for (const d of String(a * b)) await page.click(`#parents .pad-key >> text="${d}"`);
   await page.click('#parents .pad-ok');

@@ -35,6 +35,10 @@ const LEFT_DISC = 424; // the middle of the left round card; the right one is it
  * 3. The game. With the friend, the game plays the friend's moves, and the friend gets stronger
  *    or weaker so that the child wins about two games of three (src/playground/friend.js).
  *
+ * The child plays at most two games in a round of the way, whichever they are (`PLAYGROUND_GAMES`,
+ * core/round.js). A game counts from its first move, so a game only looked at costs nothing. After
+ * the last one every way out leads to the map, where the tent is shut.
+ *
  * The way back (top left) leads from a game to the choice, and from the choice to the map.
  * Started by the map with { round, onDone }.
  */
@@ -275,6 +279,7 @@ export class PlaygroundScene extends Phaser.Scene {
   }
 
   start(game, level, together) {
+    this.begun = false;
     this.memory = { ...this.memory, last: { game, level, together } };
     app.savePlaygroundMemory(this.memory);
     this.level = level;
@@ -283,12 +288,30 @@ export class PlaygroundScene extends Phaser.Scene {
     else this.startPairs(level, together);
   }
 
+  /** The first move of a game: from now on it is one of the child's games of this round. */
+  begin() {
+    if (this.begun) return;
+    this.begun = true;
+    this.round?.gameBegun();
+  }
+
+  /** May the child play another game? Without a round (a test probe) always. */
+  mayPlay() {
+    return !this.round || this.round.gamesLeft() > 0;
+  }
+
+  /** From a game: to the choice, or to the map when it was the last one. */
+  afterPlay() {
+    if (this.mayPlay()) this.showWho(this.gameId);
+    else this.leave();
+  }
+
   /** The way back: from a game to the choice, from the choice to the games, from there to the map. */
   goBack() {
     sfx.tap();
     if (this.screen === 'games') return this.leave();
     if (this.screen === 'who') return this.showGames();
-    return this.showWho(this.gameId);
+    return this.afterPlay();
   }
 
   leave() {
@@ -367,6 +390,7 @@ export class PlaygroundScene extends Phaser.Scene {
 
   childTurns(i) {
     if (this.busy || this.turnOf !== 'child' || !this.mem.canTurn(i)) return;
+    this.begin();
     this.turnCard(i);
   }
 
@@ -496,6 +520,7 @@ export class PlaygroundScene extends Phaser.Scene {
   /** The child tapped a picture: the pair, or a shake and a short rest. */
   childPicks(f) {
     if (this.busy || this.resting || this.screen !== 'pairs') return;
+    this.begin();
     if (!isPair(this.deal, f.symbol.id)) {
       // A short rest for the child only: the friend keeps looking.
       sfx.boing();
@@ -529,6 +554,7 @@ export class PlaygroundScene extends Phaser.Scene {
   /** Who found the pair gets the left card; then the next card comes. */
   async won(who) {
     if (this.busy) return;
+    this.begin();
     this.busy = true;
     this.friendClock?.remove();
     this.friendHand?.destroy();
@@ -589,7 +615,7 @@ export class PlaygroundScene extends Phaser.Scene {
   /**
    * The game is over. Alone: a fanfare. With the friend: the winner's pile glows and the winner
    * hops (both at a draw); the friend's strength moves for the next game. Then the tick leads
-   * back to the choice, and the same game can start again.
+   * back to the choice, and the same game can start again; after the last game it leads to the map.
    */
   async endGame() {
     this.busy = true;
@@ -620,7 +646,7 @@ export class PlaygroundScene extends Phaser.Scene {
     next.setInteractive({ useHandCursor: true });
     next.once('pointerup', () => {
       sfx.tap();
-      this.showWho(this.gameId);
+      this.afterPlay();
     });
     this.layer.add(next);
     this.tweens.add({ targets: next, scale: 1.1, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

@@ -32,6 +32,9 @@ import { trapOf, FAST_MS, TRAPS_PER_TASK } from './traps.js';
  */
 export const PHASES = ['intro', 'map', 'walking', 'obstacle', 'reward', 'games', 'home', 'end'];
 
+/** How many games the child may play at the playground in one round, all games together. */
+export const PLAYGROUND_GAMES = 2;
+
 export class Round {
   constructor(mission, { onResult = null, now = () => Date.now(), taskType = null } = {}) {
     this.mission = mission;
@@ -46,6 +49,7 @@ export class Round {
     this.active = null; // obstacle and reward: { obstacle, task, edge, from, to, mistakes, maxHelp }
     this.results = []; // what the learner model gets, one entry per finished task
     this.routes = new Map(); // crossing id -> 'short' | 'detour': the way the child tried first
+    this.gamesPlayed = 0; // at the playground, at most PLAYGROUND_GAMES
     this.door = null; // { node, edge }: the closed village the child went into, and the way it came in
   }
 
@@ -181,10 +185,25 @@ export class Round {
     return this.graph.node(this.at)?.type === 'playground';
   }
 
-  /** At the playground, after walking there: the games open. Nothing in them counts for the learner model. */
+  /** How many games the child may still play at the playground in this round. */
+  gamesLeft() {
+    return PLAYGROUND_GAMES - this.gamesPlayed;
+  }
+
+  /**
+   * At the playground, after walking there: the games open, unless all games of this round are
+   * played. Nothing in them counts for the learner model.
+   */
   play() {
-    if (this.phase !== 'map' || !this.atPlayground()) return false;
+    if (this.phase !== 'map' || !this.atPlayground() || this.gamesLeft() <= 0) return false;
     this.phase = 'games';
+    return true;
+  }
+
+  /** A game at the playground really began (its first move): it is one of the games of this round. */
+  gameBegun() {
+    if (this.phase !== 'games' || this.gamesLeft() <= 0) return false;
+    this.gamesPlayed += 1;
     return true;
   }
 

@@ -518,7 +518,8 @@ Every method checks the phase first. A call that does not fit changes nothing an
 | `leave()` | obstacle → map | the child goes another way; records a result only if something was tried |
 | `isLast()` | reward | is the way home free after this one? (the slide lands at the shop) |
 | `rewarded()` | reward → map | the child stands on the far side |
-| `play()` / `played()` | map ↔ games | the playground |
+| `play()` / `played()` | map ↔ games | the playground; `play()` is refused once `gamesLeft()` is 0 |
+| `gameBegun()` | games | the first move of a game: counts it, at most `PLAYGROUND_GAMES` (2) in a round |
 | `runHome()` / `arriveHome()` | map → home → end | the walk to the shop |
 
 **Villages are gates.** Every way to or from a village requires its tasks. When the child walks
@@ -779,7 +780,9 @@ sheets show that scene; without one, a stage plays the skill where one fits.
 
 A dead end off the fork after the second last task (`WAY.playground`). `MapScene.openPlayground()` calls
 `round.play()` and launches `Playground`; `onDone` calls `round.played()`. Nothing there is
-recorded in the learner model, and nothing is said.
+recorded in the learner model, and nothing is said. The child plays at most `PLAYGROUND_GAMES` (2)
+games in a round, all games and visits together; then the tent on the map is shut
+(`MapScene.tentIsShut()`).
 
 | Module | Holds |
 | --- | --- |

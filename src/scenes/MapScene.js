@@ -148,7 +148,7 @@ export class MapScene extends Phaser.Scene {
           this.markers[o.taskId] = {
             open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))),
           };
-      } else if (n.type === 'playground') this.stand(paint.playground(this, p.x, p.y - 6));
+      } else if (n.type === 'playground') this.tent = this.stand(paint.playground(this, p.x, p.y - 6));
       else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
     }
@@ -594,6 +594,8 @@ export class MapScene extends Phaser.Scene {
       const d = Math.hypot(r.x - x, r.y - y);
       if (d < TAP && (!best || d < best.d)) best = { d, route: () => this.round.walkToBridge(e.id) };
     }
+    // All games of this round are played: the tent is shut, and nobody walks there.
+    if (best && this.byId[best.id]?.type === 'playground' && this.round.gamesLeft() <= 0) return this.tentIsShut();
     // Tapped the playground while standing there (back from the games): the games open again.
     if (best?.id === this.round.at && this.round.atPlayground()) return this.openPlayground();
     // Not a place: an animal in its corner answers the tap, and nobody walks.
@@ -630,12 +632,27 @@ export class MapScene extends Phaser.Scene {
           onDone: () => {
             this.scene.wake();
             this.round.played();
+            if (this.round.gamesLeft() <= 0) this.tent.setOpen(false);
           },
         });
         this.scene.bringToTop('Hud');
         this.scene.sleep();
       },
     ]);
+  }
+
+  /** A tap on the shut tent: it shakes, as a thing that does not fit does. */
+  tentIsShut() {
+    if (this.tweens.isTweening(this.tent)) return;
+    sfx.boing();
+    this.tweens.add({
+      targets: this.tent,
+      angle: { from: -2, to: 2 },
+      duration: 70,
+      yoyo: true,
+      repeat: 2,
+      onComplete: () => this.tent.setAngle(0),
+    });
   }
 
   /** The child stands in front of a closed obstacle: its close-up opens. */

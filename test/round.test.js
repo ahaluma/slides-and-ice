@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Round, PHASES } from '../src/core/round.js';
+import { Round, PHASES, PLAYGROUND_GAMES } from '../src/core/round.js';
 import { generateMission } from '../src/core/generator.js';
 import { createLearner, dayNumber } from '../src/core/learner.js';
 import { HELP } from '../src/core/help.js';
@@ -567,5 +567,47 @@ describe('another way', () => {
       }
     }
     expect(seen).toBeGreaterThan(0);
+  });
+});
+
+describe('the playground', () => {
+  /** A round whose child stands at the playground, everything solved on the way. */
+  const atTheTent = () => {
+    const m = small();
+    const round = new Round(m);
+    round.begin();
+    const tent = m.nodes.find((n) => n.type === 'playground').id;
+    for (let guard = 0; round.at !== tent && guard < 20; guard++) {
+      go(round, tent);
+      if (round.phase === 'obstacle') solveHere(round);
+    }
+    expect(round.at).toBe(tent);
+    return round;
+  };
+
+  it('lets the child play two games in a round, over all visits, then stays shut', () => {
+    expect(PLAYGROUND_GAMES).toBe(2);
+    const round = atTheTent();
+    expect(round.play()).toBe(true);
+    expect(round.gameBegun()).toBe(true);
+    expect(round.gamesLeft()).toBe(1);
+    round.played();
+    expect(round.play()).toBe(true); // out and in again: one game is left, not two
+    expect(round.gameBegun()).toBe(true);
+    expect(round.gameBegun()).toBe(false);
+    expect(round.gamesLeft()).toBe(0);
+    round.played();
+    expect(round.play()).toBe(false);
+    expect(round.phase).toBe('map');
+  });
+
+  it('counts a game only once it began: looking in costs nothing', () => {
+    const round = atTheTent();
+    for (let k = 0; k < 5; k++) {
+      expect(round.play()).toBe(true);
+      round.played();
+    }
+    expect(round.gamesLeft()).toBe(2);
+    expect(round.gameBegun()).toBe(false); // not at the games
   });
 });

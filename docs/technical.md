@@ -77,6 +77,7 @@ npm run format       # Prettier --write, then eslint --fix
 npm run build        # static build in dist/
 npm run preview      # serves dist/ locally
 npm run test:e2e     # plays the built game in headless Chrome (needs npm run build first)
+npm run simulate     # simulated children play many rounds; prints a report (section 20.1)
 ```
 
 **Lint and format:** ESLint (`eslint.config.js`) looks for mistakes such as unknown or unused
@@ -1158,7 +1159,35 @@ The numbers that shape the game, each in one place:
 | `UNIT`, `MIN_ZOOM`, `MAX_ZOOM` | 170, 0.5, 1.15 | `maplayout.js` | map scale |
 
 Change a rule's number in its file and in the document that explains it
-([learner-model.md](learner-model.md) for most of them).
+([learner-model.md](learner-model.md) for most of them). Before and after, run the simulation
+(section 20.1) and compare the reports.
+
+### 20.1 Simulation (`scripts/simulate.mjs`, `scripts/sim/simulate.js`)
+
+Simulated children play many rounds with the game's own generator, learner model and round sizes,
+and a report says how the game behaves over weeks:
+
+```sh
+npm run simulate                                   # 10 children of each kind, 60 rounds, 2 a day, age 5
+npm run simulate -- --rounds 120 --per-day 3 --age 6 --seeds 20
+npm run simulate -- --quiet                        # a device without speech
+```
+
+A simulated child has an ability per skill (`start`, growing by `learn` with each task of the
+skill); a task of difficulty `d` is clean with the chance `logistic(2.2 · (ability − d + 0.3))`,
+a little more with smaller numbers. A task that is not clean is solved with a mistake or a hint,
+or with the emergency solution; a failed stretch is left for the detour. The kinds (`CHILDREN`):
+`weak`, `average`, `strong`, and `tired` (worse and slower after three tasks in a round). The model
+is simple on purpose: it shows how the rules react, not how real children play.
+
+The report, one column per kind of child: how many tasks come out clean (aim about 75 to 85%) or
+with trouble; how often a task type asks the same question as last time or within its last six
+(gate tasks are left out: their question is made at the gate); different automats per round and
+rounds with the same automats as the round before; rounds with a bridge; round size over the
+first, middle and last third; skills played and open; average level; skills learned to the top;
+levels lost; tasks with smaller numbers; and the skills with the longest runs of tasks in trouble.
+The script runs the source through Vite (`ssrLoadModule`), so nothing is built first.
+`test/simulate.test.js` plays a short one.
 
 ---
 

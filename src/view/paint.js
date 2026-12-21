@@ -3,7 +3,7 @@ import { FACE, FRIEND_FACE } from './face.js';
 import { FIGURE, figureTexture } from './figureart.js';
 import { FINE } from './svg.js';
 import { NATURE, natureKey } from './natureart.js';
-import { TENT, VILLAGE, villageKey, villageDoorKey } from './placesart.js';
+import { tentKey, VILLAGE, villageKey, villageDoorKey } from './placesart.js';
 
 /**
  * The look of the game world, drawn in code: round shapes, strong colours, soft shadows.
@@ -178,14 +178,17 @@ export function bankSlide(scene, x, y, look = 0) {
 /**
  * The playground, a dead end off the start: a striped tent with a pennant, and in front of it a
  * round card and a square card with shapes, so it looks like a place for games, not for a task.
- * It has no door and no lamp: it is always open.
+ * It has no door and no lamp: it is open until the child has played its games of the round, then
+ * `setOpen(false)` shuts the cloth and puts the cards away.
  */
 export function playground(scene, x, y) {
   const [left, top, width, height] = VILLAGE.tent;
-  return scene.add
-    .image(x, y, TENT)
+  const tent = scene.add
+    .image(x, y, tentKey(true))
     .setOrigin(-left / width, -top / height)
     .setScale(1 / FINE);
+  tent.setOpen = (open) => tent.setTexture(tentKey(open));
+  return tent;
 }
 
 /** The signpost where the round starts. */

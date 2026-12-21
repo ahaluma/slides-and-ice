@@ -32,10 +32,34 @@ async function tapIn(page, name) {
   await page.mouse.click(p.x, p.y);
 }
 
+/** Taps the way back, top left. */
+async function tapBack(page) {
+  const back = await inPlayground(page, (pg) => {
+    const cam = pg.cameras.main;
+    const box = pg.game.canvas.getBoundingClientRect();
+    const s = box.width / pg.scale.width;
+    return {
+      x: box.left + (pg.back.x - cam.worldView.x) * cam.zoom * s,
+      y: box.top + (pg.back.y - cam.worldView.y) * cam.zoom * s,
+    };
+  });
+  await page.mouse.click(back.x, back.y);
+}
+
+const onTheMap = (page, what) =>
+  waitFor(
+    page,
+    () =>
+      !globalThis.__slidesAndIce.game.scene.isActive('Playground') &&
+      globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
+    what,
+    20000,
+  );
+
 /**
  * The playground off the fork before the last village: the child walks there, plays memory with the friend (the friend
- * takes its turns by itself) and "find the pair" alone, and goes back to the map, where the round
- * goes on as before.
+ * takes its turns by itself), goes out and in again and plays "find the pair" alone. That was the second
+ * game, so the tent is shut; the round goes on as before.
  */
 export async function playground(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { rounds: 3 });
@@ -165,6 +189,21 @@ export async function playground(browser, url) {
     () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'who',
     'back to the choice',
   );
+  // The way back: to the games, to the map. One game is left, so the tent opens again.
+  for (let n = 0; n < 2; n++) {
+    await tapBack(page);
+    await page.waitForTimeout(400);
+  }
+  await onTheMap(page, 'back on the map');
+  await page.waitForTimeout(400);
+  await tapPlace(page, id);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Playground'),
+    'the playground opens again',
+    30000,
+  );
+  await page.waitForTimeout(400);
   // Find the pair alone, level 3: a wrong picture shakes, the right one takes the card.
   await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Playground').showWho('pairs'));
   await tapIn(page, 'level-alone-3');
@@ -213,59 +252,24 @@ export async function playground(browser, url) {
     60000,
   );
   check((await inPlayground(page, (pg) => pg.scores.child)) === 9, "alone, every card is the child's");
-  // The way back: to the choice, to the games, to the map.
-  for (let k = 0; k < 3; k++) {
-    const back = await inPlayground(page, (pg) => {
-      const cam = pg.cameras.main;
-      const box = pg.game.canvas.getBoundingClientRect();
-      const s = box.width / pg.scale.width;
-      return {
-        x: box.left + (pg.back.x - cam.worldView.x) * cam.zoom * s,
-        y: box.top + (pg.back.y - cam.worldView.y) * cam.zoom * s,
-      };
-    });
-    await page.mouse.click(back.x, back.y);
-    await page.waitForTimeout(400);
-  }
-  await waitFor(
-    page,
-    () =>
-      !globalThis.__slidesAndIce.game.scene.isActive('Playground') &&
-      globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
-    'back on the map',
-    20000,
-  );
+  // That was the second game, the last one of this round: the tick leads to the map, the tent is shut.
+  await page.waitForTimeout(1800);
+  await tapIn(page, 'next');
+  await onTheMap(page, 'after two games back on the map');
   check(
     (await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results.length)) === solved,
     'the games are not counted for the learner model',
   );
-  // A second visit: the way back leads out again (it once stayed shut after the first visit).
   await page.waitForTimeout(400);
+  await shot(page, 'playground-6-tent-shut');
   await tapPlace(page, id);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Playground'),
-    'the playground opens again',
-    30000,
-  );
-  await page.waitForTimeout(400);
-  const back = await inPlayground(page, (pg) => {
-    const cam = pg.cameras.main;
-    const box = pg.game.canvas.getBoundingClientRect();
-    const s = box.width / pg.scale.width;
-    return {
-      x: box.left + (pg.back.x - cam.worldView.x) * cam.zoom * s,
-      y: box.top + (pg.back.y - cam.worldView.y) * cam.zoom * s,
-    };
-  });
-  await page.mouse.click(back.x, back.y);
-  await waitFor(
-    page,
-    () =>
-      !globalThis.__slidesAndIce.game.scene.isActive('Playground') &&
-      globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
-    'back on the map after a second visit',
-    20000,
+  await page.waitForTimeout(1500);
+  check(
+    await page.evaluate(() => {
+      const { scene } = globalThis.__slidesAndIce.game;
+      return !scene.isActive('Playground') && scene.getScene('Map').round.phase === 'map';
+    }),
+    'after two games the tent stays shut',
   );
   // The round goes on: the child walks from the playground to the last village.
   const next = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').nextPlace());

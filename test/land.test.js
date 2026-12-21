@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { NATURE, natureTextures, natureKey } from '../src/view/natureart.js';
-import { LOOKS, TENT, placesTextures, villageKey, villageDoorKey } from '../src/view/placesart.js';
+import { LOOKS, tentKey, placesTextures, villageKey, villageDoorKey } from '../src/view/placesart.js';
 import { LAND } from '../src/view/landpaint.js';
 import { COLORS } from '../src/core/colors.js';
 import { meadowHtml } from '../src/ui/scenery.js';
@@ -13,7 +13,8 @@ describe('the painted land', () => {
     for (const name of Object.keys(NATURE)) expect(pictures[natureKey(name)], name).toBeTruthy();
     // Any number of villages finds a look.
     for (let look = 0; look < 3 * LOOKS; look++) expect(pictures[villageKey(look)], `look ${look}`).toBeTruthy();
-    for (const key of [villageDoorKey(true), villageDoorKey(false), TENT]) expect(pictures[key], key).toBeTruthy();
+    for (const key of [villageDoorKey(true), villageDoorKey(false), tentKey(true), tentKey(false)])
+      expect(pictures[key], key).toBeTruthy();
   });
 
   it('every picture is whole: numbers everywhere, and each gradient it uses is defined in it', () => {

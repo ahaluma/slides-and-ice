@@ -226,7 +226,7 @@ and "find the pair", with shapes and digits, alone or with the friend. Nothing t
 the learner model; see [Playground](#playground).
 
 **Every village is closed**: each holds a task, generated for every round from the learner model.
-Only the ice-cream shop and the playground stand open. A village is a gate: every way to or from
+Only the ice-cream shop and the playground stand open (the playground until its two games are played). A village is a gate: every way to or from
 it is closed until its automat is solved, so no way leads past it (the child can always walk back
 out the way it came).
 
@@ -300,6 +300,10 @@ The playground (`src/playground/`, `src/scenes/PlaygroundScene.js`) is a place f
 tasks. It is wordless like the rest: a tap on a game, then on a row (the child's face alone, or the
 child's and the friend's) and on one, two or three stars.
 
+- **Two games in a round:** the child plays at most two games on one way to the shop, any of them
+  (twice the same or one of each), so play stays a short break before the last task. A game counts
+  from its first move. After the second the tick leads to the map and the tent is shut; a tap on it
+  only shakes it. The next round opens it again (`PLAYGROUND_GAMES`, `src/core/round.js`).
 - **Memory:** cards face down; two the same stay open. One star: 3 pairs of shapes. Two stars:
   6 pairs of shapes and digits. Three stars: 8 pairs, each a digit and as many dots.
 - **Find the pair:** two round cards with pictures; exactly one picture is on both, and the child

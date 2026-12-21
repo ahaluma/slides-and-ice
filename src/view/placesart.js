@@ -16,7 +16,7 @@ const ROOFS = [
 export const LOOKS = ROOFS.length;
 
 export const VILLAGE = { box: [-126, -136, 252, 194], door: [-42, -66, 84, 114], tent: [-126, -160, 252, 222] };
-export const TENT = 'playground-tent';
+export const tentKey = (open) => `playground-tent-${open ? 'open' : 'shut'}`;
 export const villageKey = (look) => `village-${look % LOOKS}`;
 export const villageDoorKey = (open) => `village-door-${open ? 'open' : 'shut'}`;
 
@@ -112,8 +112,11 @@ function door(open) {
   return svg(VILLAGE.door[2], VILLAGE.door[3], s, VILLAGE.door.join(' '));
 }
 
-/** The striped tent of the playground, with its two cards (a star; a triangle and a dot). */
-function tent() {
+/**
+ * The striped tent of the playground. Open, with its two cards in front (a star; a triangle and a
+ * dot); shut, its cloth is laced up and the cards are away.
+ */
+function tent(open) {
   let s =
     '<defs><radialGradient id="v-hedge" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#9edc79"/><stop offset=".5" stop-color="#55b25c"/><stop offset="1" stop-color="#35884a"/></radialGradient>' +
     '<radialGradient id="v-sand" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#fdeec4"/><stop offset="1" stop-color="#ecd094"/></radialGradient>' +
@@ -132,9 +135,17 @@ function tent() {
     s += `<path d="M0 -122 Q${ax * 0.4} -56 ${ax} ${ay} Q${(ax + bx) / 2} ${(ay + by) / 2 + 5} ${bx} ${by} Q${bx * 0.4} -56 0 -122Z" fill="${i % 2 ? '#fff8ec' : '#ff6f61'}"/>`;
   }
   s += '<path d="M0 -122 Q-30 -56 -74 4 Q0 24 74 4 Q30 -56 0 -122Z" fill="url(#t-shade)"/>';
-  s += '<path d="M-26 12 Q-10 -20 0 -58 Q10 -20 26 12 Q0 17 -26 12Z" fill="url(#t-in)"/>';
+  if (open) s += '<path d="M-26 12 Q-10 -20 0 -58 Q10 -20 26 12 Q0 17 -26 12Z" fill="url(#t-in)"/>';
+  else {
+    s +=
+      '<path d="M-26 12 Q-10 -20 0 -58 Q10 -20 26 12 Q0 17 -26 12Z" fill="#ffd9c2" stroke="#e3503f" stroke-width="3"/>';
+    s += '<path d="M0 -56 V14" stroke="#7a3b2c" stroke-width="3" stroke-linecap="round"/>';
+    for (const y of [-30, -14, 2])
+      s += `<path d="M-7 ${y - 4} L7 ${y + 4} M7 ${y - 4} L-7 ${y + 4}" stroke="#7a3b2c" stroke-width="3" stroke-linecap="round"/>`;
+  }
   s +=
     '<rect x="-3" y="-154" width="6" height="36" rx="3" fill="url(#wood)"/><path d="M3 -153 Q22 -156 41 -143 Q22 -140 3 -132Z" fill="#ffb52e"/>';
+  if (!open) return svg(VILLAGE.tent[2], VILLAGE.tent[3], s, VILLAGE.tent.join(' '));
   const star = Array.from({ length: 10 }, (_, i) => {
     const r = i % 2 ? 7 : 15;
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
@@ -149,7 +160,12 @@ function tent() {
 
 /** The pictures as { key: svg } for makeTextures. */
 export function placesTextures() {
-  const out = { [villageDoorKey(false)]: door(false), [villageDoorKey(true)]: door(true), [TENT]: tent() };
+  const out = {
+    [villageDoorKey(false)]: door(false),
+    [villageDoorKey(true)]: door(true),
+    [tentKey(true)]: tent(true),
+    [tentKey(false)]: tent(false),
+  };
   for (let i = 0; i < LOOKS; i++) out[villageKey(i)] = village(i);
   return out;
 }

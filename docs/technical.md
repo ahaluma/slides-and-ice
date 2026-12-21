@@ -1020,16 +1020,30 @@ how the code is written.
 `npm run test:stages` (`cd src/stages && node --test`): languages, no written word cards, the
 player's voice, the practice stages, targets and the workbench.
 
-### 18.3 Browser tests (`e2e/play.mjs`)
+### 18.3 Browser tests (`e2e/`)
 
 Plays the built game in headless Chrome the way a child does: by tapping. It serves `dist/` with
 `vite preview`, opens one tab per scenario, replaces `speechSynthesis.speak` with a fast fake
 that also notices lines spoken over each other (`__overlap`), and sets `__focusAll` so any
 obstacle can come.
 
+`e2e/play.mjs` only runs the scenarios and shares them out. The scenarios live in
+`e2e/scenarios/`, one file per obstacle or part of the game (`door.mjs`, `planks.mjs`,
+`station.mjs`, ...). What several of them use is in `e2e/lib/`: `page.mjs` opens the game in a tab
+and has `waitFor`, `check`, `shot` and `finish`; `map.mjs` walks a round and plays whatever
+close-up opens on the way (`playOnTheWay`); `closeup.mjs` finds the parts of a close-up on the
+screen and opens one obstacle from the parent area (`practise`).
+
+`e2e/scenarios/scenes.mjs` has one short check for every close-up (`sceneDoor`, `sceneFlash`, ...),
+the same for all: opened from the parent area at its lowest level, it gets ready, shows no
+missing picture, the way back and the Hud can be seen, and played right it opens and the round
+ends at the ice-cream shop. They take seconds each and name the scene that broke; the other scenarios check each
+obstacle's play in depth.
+
 ```sh
 npm run build && npm run test:e2e
 node e2e/play.mjs anotherWay              # only the named scenarios
+npm run test:scenes                       # only the scene checks (node e2e/play.mjs scenes)
 SHOTS=/tmp/shots npm run test:e2e         # also save screenshots
 SHARD=2/8 PARALLEL=2 npm run test:e2e     # one of eight shares, two tabs at a time (as in CI)
 SLOW=6 npm run test:e2e                   # CPU six times slower, like a weak phone

@@ -11,6 +11,7 @@
     "test": "vitest run && npm run test:stages",
     "test:stages": "cd src/stages && node --test",
     "test:e2e": "node e2e/play.mjs",
+    "test:scenes": "node e2e/play.mjs scenes",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint --fix ."
   },

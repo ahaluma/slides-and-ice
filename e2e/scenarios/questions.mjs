@@ -244,8 +244,11 @@ export async function otherStages(browser, url) {
   for (const [skill, entry] of skills) {
     for (const level of [1, 3]) {
       const said = await page.evaluate(() => window.__said.length);
+      // The stage loads after the layer opens: forget the last stage's tasks and wait for the new ones.
+      await page.evaluate(() => (globalThis.__stage = { tasks: [], answers: [] }));
       await probe(page, skill, level);
       await page.waitForSelector(`.u-overlay[data-stage="${entry.stage}"]`, { timeout: 10000 });
+      await waitFor(page, () => globalThis.__stage.tasks.length > 0, `${skill} ${level}: the stage has its tasks`);
       const at = entry.levels[level - 1].at;
       check(
         await page.evaluate(

@@ -225,10 +225,21 @@ describe('struggling: smaller numbers after two failed tasks, a level down only 
     expect(l.skills.count).toMatchObject({ level: 2, fails: 0, eased: false });
   });
 
-  it('help from Piko is not failing', () => {
+  it('help from Piko is not failing: no level lost, but three such tasks in a row bring smaller numbers', () => {
     const l = childAt(2);
-    for (let i = 0; i < 6; i++) clean(l, 1, { difficulty: 2, maxHelp: HELP.TRY, mistakes: 2 });
+    for (let i = 0; i < 2; i++) clean(l, 1, { difficulty: 2, maxHelp: HELP.TRY, mistakes: 2 });
     expect(l.skills.count).toMatchObject({ level: 2, fails: 0, eased: false });
+    for (let i = 0; i < 4; i++) clean(l, 1, { difficulty: 2, maxHelp: HELP.TRY, mistakes: 2 });
+    expect(l.skills.count).toMatchObject({ level: 2, fails: 0, eased: true });
+  });
+
+  it('a clean task ends the struggles, and one mistake with a hint is no struggle', () => {
+    const l = childAt(2);
+    for (let i = 0; i < 2; i++) clean(l, 1, { difficulty: 2, maxHelp: HELP.TRY });
+    clean(l, 1, { difficulty: 2 });
+    expect(l.skills.count.struggles).toBe(0);
+    for (let i = 0; i < 6; i++) clean(l, 1, { difficulty: 2, maxHelp: HELP.HINT, mistakes: 1 });
+    expect(l.skills.count).toMatchObject({ struggles: 0, eased: false });
   });
 
   it('a task above the level costs nothing', () => {

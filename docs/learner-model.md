@@ -54,8 +54,10 @@ each level are in the task type's level table (`src/data/tasks/<type>.json`).
   clean ones than guessing gives (two standard deviations). A child who knows it is not slowed.
 - **Reviews** (`REVIEW_DAYS`): a learned level comes back after 2, 5 and 10 days, on the easy
   detour. When it no longer works, it is practised more often again.
-- **Eased** (`EASE_AFTER`): after 2 failed tasks (emergency solution or detour) the skill comes
-  with smaller numbers at the same level (task types with `eases: true`) or at the level below.
+- **Eased** (`EASE_AFTER`, `EASE_AFTER_STRUGGLES`): after 2 failed tasks (emergency solution or
+  detour), or after 3 tasks in a row that were solved only with trouble (Piko's try, or two
+  mistakes or more; `struggles`, reset by a clean task), the skill comes with smaller numbers at
+  the same level (task types with `eases: true`) or at the level below.
   A clean eased task does not move the child up and does not push a clean task out of the last four.
 - **Down** (`DROP_AFTER`): after 4 failed tasks the level goes down.
 - **A new kind of obstacle is learned first** (`NEW_KIND`): the first two tasks a child plays on a
@@ -129,12 +131,15 @@ round may hold a stretch with its detour.
 
 - Each round leaves a sign. **Tired:** the second half had more trouble than the first, or took more
   than twice as long per task, or the child left before arriving home after playing a task of it.
+  **Hard:** not tired, but a third of the tasks or more (at least two) had trouble, so the round
+  was too much from start to end, as for a child who struggles evenly and never looks tired.
   **Good:** no task with trouble. A task has trouble when it was not solved, needed Piko's try or
   more, had two mistakes or more, or was played hastily.
 - Time is measured against the child's own usual time on that kind of obstacle (a ball bridge takes
   several times as long as a locker wall); a kind played less than twice before is left out.
 - The size looks at the last three rounds at this size: it **grows** by one after a good round when
-  none of them was tired, and **shrinks** by one when two of them were tired, never below 2.
+  none of them was tired or hard, and **shrinks** by one when two of them were tired or hard, never
+  below 2.
 - The age sets only the upper limit (`maxByAge` in `src/data/missions/piko-lost.json`: 4 years
   five tasks, 5 years six, 6 years seven). How the way is built at each size is in
   [concept.md](concept.md), section 5.

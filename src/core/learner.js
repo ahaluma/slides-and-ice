@@ -27,6 +27,7 @@ import { noteAsked } from './asked.js';
  * - **Coming back.** A learned level returns after 2, then 5, then 10 days (`review`). When it
  *   no longer works, the count starts again from the shortest gap.
  * - **Struggling.** After two tasks that ended with the emergency solution or on the detour,
+ *   or three in a row that were solved only with trouble (Piko's try, or two mistakes or more),
  *   the same skill comes with smaller numbers (`eased`). Only after four such tasks the level
  *   goes down. A task above the child's level (a stretch) never costs anything. A task with
  *   smaller numbers that came out clean says nothing about the level: it does not move the
@@ -42,6 +43,7 @@ import { noteAsked } from './asked.js';
  *   recent: the last tasks at the current level, [{ clean, day, guess }], at most MASTERY.window
  *   tries:  the last tasks at the current level that could be guessed, [{ clean, guess }], at most GUESS.look
  *   fails:  failed tasks at the level since the last clean one
+ *   struggles: tasks at the level with trouble (failed, Piko's try, two mistakes) since the last clean one
  *   review: null or { level, step, due } - the learned level, which gap is next, the day it is due
  * Days are whole local days (see `dayNumber`).
  */
@@ -50,6 +52,8 @@ export const MASTERY = { window: 4, clean: 3, days: 2 };
 export const REVIEW_DAYS = [2, 5, 10];
 export const EASE_AFTER = 2;
 export const DROP_AFTER = 4;
+/** Tasks in a row at the level with trouble (failed, Piko's try, or two mistakes) before smaller numbers come. */
+export const EASE_AFTER_STRUGGLES = 3;
 /** The most that guessing alone may explain of the clean tasks that move a level up. */
 export const LUCK = 1 / 16;
 /**
@@ -79,6 +83,7 @@ const newSkill = () => ({
   recent: [],
   tries: [],
   fails: 0,
+  struggles: 0,
   eased: false,
   review: null,
   done: false,
@@ -216,11 +221,18 @@ export function recordTask(learner, skills, result, now = new Date()) {
     }
     if (clean) {
       st.fails = 0;
+      st.struggles = 0;
       st.eased = false;
-    } else if (failed && difficulty === st.level) {
-      st.fails += 1;
-      if (st.fails >= EASE_AFTER) st.eased = true;
-      if (st.fails >= DROP_AFTER) drop(st);
+    } else if (difficulty === st.level) {
+      // Solved, but only with Piko's try or two mistakes or more: a struggle. Several in a row
+      // bring smaller numbers too, though only failed tasks take a level away.
+      if (failed || maxHelp >= HELP.TRY || mistakes >= 2) st.struggles = (st.struggles ?? 0) + 1;
+      if (st.struggles >= EASE_AFTER_STRUGGLES) st.eased = true;
+      if (failed) {
+        st.fails += 1;
+        if (st.fails >= EASE_AFTER) st.eased = true;
+        if (st.fails >= DROP_AFTER) drop(st);
+      }
     }
     if (!isReview && hasLearned(st.recent, st.tries)) learned(st, maxLevel, day);
   }
@@ -319,11 +331,13 @@ function learned(st, maxLevel, day) {
   st.recent = [];
   st.tries = [];
   st.fails = 0;
+  st.struggles = 0;
   st.eased = false;
 }
 
 function drop(st) {
   st.fails = 0;
+  st.struggles = 0;
   if (st.level === 1) return; // nothing below: the numbers stay small
   st.level -= 1;
   st.done = false;

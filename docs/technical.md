@@ -926,7 +926,7 @@ it writes the new one, so it needs no extra room, and puts the old key back if a
 ```js
 { version, missionsCompleted, history: [result, ...] /* at most 300 */, kinds: { door: 3, ... },
   stamina: { size, round, log }, asked: { [group]: [key, ...] /* at most 6, oldest first */ },
-  skills: { [id]: { level, attempts, successes, cleanTasks, recent, tries, fails, eased,
+  skills: { [id]: { level, attempts, successes, cleanTasks, recent, tries, fails, struggles, eased,
                     review: null | { level, step, due }, done, traps } } }
 ```
 
@@ -1142,9 +1142,11 @@ The numbers that shape the game, each in one place:
 | `MASTERY` | window 4, clean 3, days 2 | `learner.js` | moving up a level |
 | `REVIEW_DAYS` | 2, 5, 10 | `learner.js` | when a learned level comes back |
 | `EASE_AFTER`, `DROP_AFTER` | 2, 4 | `learner.js` | smaller numbers, then a level down |
+| `EASE_AFTER_STRUGGLES` | 3 | `learner.js` | tasks in a row with trouble before smaller numbers |
 | `LUCK`, `GUESS` | 1/16; look 12, clear 2 | `learner.js` | guessing cannot move a level up |
 | `NEW_KIND` | 2 | `learner.js` | tasks for learning a new obstacle's controls |
 | `LOOK_BACK`, `SHRINK_AFTER`, `SLOWER` | 3, 2, 2 | `stamina.js` | round size growing and shrinking |
+| `HARD` | share 1/3, min 2 | `stamina.js` | a round with trouble all the way through |
 | `FAST_MS` | 1500 | `traps.js` | a wrong answer faster than this says nothing |
 | `TRAP_SEEN`, `TRAP_CLEAN`, `TRAP_CHECK_DAYS` | 2, 2, 5 | `traps.js` | when a trap is active, gone, checked |
 | `HASTY` | early 3, fastWrong 2 | `traps.js` | hasty play |

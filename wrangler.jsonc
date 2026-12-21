@@ -6,9 +6,8 @@
   "assets": {
     "directory": "./dist"
   },
-  // Every deploy puts the Worker on this domain (Cloudflare creates the DNS record and the
-  // certificate), so it comes back by itself if the Worker is ever deleted.
-  "routes": [{ "pattern": "slides-and-ice.ahaluma.org", "custom_domain": true }],
+  // No routes here: the custom domain slides-and-ice.ahaluma.org is set in the Cloudflare
+  // dashboard (Worker > Settings > Domains & Routes), and a deploy without routes leaves it alone.
   // The *.workers.dev address stays on as a second way in.
   "workers_dev": true
 }

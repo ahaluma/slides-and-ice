@@ -281,3 +281,144 @@ export async function playground(browser, url) {
   );
   await finish(page, errors);
 }
+
+/**
+ * The bubbles, alone: the hand shows how, an aim below the loaded bubble shoots nothing, a tap on the
+ * next bubble changes the two, and drags play a whole game of level 1 on a computer and of level 3
+ * on a phone. The game counts as one of the two of this round from its first shot.
+ */
+export const bubbles = (browser, url) => playBubbles(browser, url, 1, {});
+export const bubblesOnAPhone = (browser, url) =>
+  playBubbles(browser, url, 3, { phone: true, viewport: { width: 844, height: 390 } });
+
+async function playBubbles(browser, url, level, options) {
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 3, ...options });
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
+    'the greeting ends',
+    30000,
+  );
+  // The way to the tent is played in `playground`: here the child stands in front of it.
+  await page.evaluate(() => {
+    const map = globalThis.__slidesAndIce.game.scene.getScene('Map');
+    map.round.at = map.mission.nodes.find((n) => n.type === 'playground').id;
+    map.openPlayground();
+  });
+  await waitFor(page, () => globalThis.__slidesAndIce.game.scene.isActive('Playground'), 'the playground opens');
+  await page.waitForTimeout(400);
+  await shot(page, `bubbles-${level}-0-games`);
+  await tapIn(page, 'game-bubbles');
+  await waitFor(page, () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'who', 'how hard');
+  await frames(page);
+  check((await inPlayground(page, (pg) => pg.screenOf('level-friend-1'))) === null, 'the bubbles are for one');
+  await shot(page, `bubbles-${level}-1-who`);
+  await tapIn(page, `level-alone-${level}`);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').bubbles?.demo,
+    'the hand shows how',
+  );
+  await page.waitForTimeout(1300);
+  await shot(page, `bubbles-${level}-2-hand`);
+  const gamesLeft = () => inPlayground(page, (pg) => pg.round.gamesLeft());
+  const state = () =>
+    inPlayground(page, (pg) => ({
+      shots: pg.bubbles.game.shots,
+      loaded: pg.bubbles.game.loaded,
+      next: pg.bubbles.game.next,
+    }));
+  const at = (dx, dy) =>
+    inPlayground(page, (pg, [x, y]) => pg.pageOf({ x: pg.bubbles.home.x + x, y: pg.bubbles.home.y + y }), [dx, dy]);
+
+  // Down on the field, then let go below the loaded bubble: no shot.
+  const up = await at(-60, -200);
+  const below = await at(-60, 40);
+  await page.mouse.move(up.x, up.y);
+  await page.mouse.down();
+  await frames(page);
+  check(await inPlayground(page, (pg) => !pg.bubbles.demo), 'a touch ends the hand');
+  await shot(page, `bubbles-${level}-3-aim`);
+  await page.mouse.move(below.x, below.y);
+  await frames(page);
+  await page.mouse.up();
+  await frames(page);
+  const before = await state();
+  check(before.shots === 0 && (await gamesLeft()) === 2, 'let go below: no shot, and no game begun');
+
+  await tapIn(page, 'swap');
+  await waitFor(page, () => !globalThis.__slidesAndIce.game.scene.getScene('Playground').bubbles.busy, 'swapped');
+  const swapped = await state();
+  check(swapped.loaded === before.next && swapped.next === before.loaded, 'the two bubbles change places');
+
+  const until = Date.now() + 240000;
+  for (let n = 0; Date.now() < until; n++) {
+    await waitFor(
+      page,
+      () => {
+        const pg = globalThis.__slidesAndIce.game.scene.getScene('Playground');
+        return pg.screen === 'end' || !pg.bubbles.busy;
+      },
+      'the bubbles are still',
+    );
+    // Where a child who looks would aim: at what pops most, else at a bubble of the same kind.
+    const aim = await inPlayground(page, (pg) => {
+      if (pg.screen === 'end') return null;
+      const g = pg.bubbles.game;
+      let best = { score: -1 };
+      for (let a = -1.3; a <= 1.3; a += 0.02) {
+        const { cell } = g.trace(a);
+        const score = 10 * g.pops(cell, g.loaded).length + g.group(cell, g.loaded).length;
+        if (score > best.score) best = { score, a };
+      }
+      const { home } = pg.bubbles;
+      return pg.pageOf({ x: home.x + Math.sin(best.a) * 220, y: home.y - Math.cos(best.a) * 220 });
+    });
+    if (!aim) break;
+    const { shots } = await state();
+    const from = await at(0, -120);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(aim.x, aim.y, { steps: 3 });
+    await frames(page);
+    if (n === 2) await shot(page, `bubbles-${level}-4-play`);
+    await page.mouse.up();
+    await waitFor(
+      page,
+      `() => { const pg = globalThis.__slidesAndIce.game.scene.getScene('Playground'); return pg.screen === 'end' || pg.bubbles.game.shots > ${shots}; }`,
+      'the bubble flies',
+    );
+    if (n === 0) check((await gamesLeft()) === 1, 'the first shot counts the game');
+  }
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'end',
+    'no bubble is left',
+  );
+  await page.waitForTimeout(1800);
+  await shot(page, `bubbles-${level}-5-end`);
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.playground.x')));
+  check(kept.shot && kept.last.game === 'bubbles', 'the child has shot once: no hand next time');
+  await tapIn(page, 'next');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'who',
+    'back to the choice',
+  );
+  // Out of a running game: nothing of it goes on.
+  await tapIn(page, `level-alone-${level}`);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'bubbles',
+    'a second game',
+  );
+  await frames(page);
+  check(await inPlayground(page, (pg) => !pg.bubbles.demo), 'no hand the second time');
+  await page.mouse.click(up.x, up.y);
+  await tapBack(page);
+  await onTheMap(page, 'the second game was begun: the way back leads to the map');
+  await page.waitForTimeout(400);
+  await finish(page, errors);
+}

@@ -9,6 +9,8 @@ import { tapButton } from '../view/tapbutton.js';
 import { drawFace, drawStars } from '../view/playgroundart.js';
 import { EDGE } from '../view/place.js';
 import { BACK } from './CloseUp.js';
+import { BubbleTable } from './bubbletable.js';
+import { bubbleKey } from '../view/bubblesart.js';
 import { dealMemory, Memory } from '../playground/memory.js';
 import { dealPairs, nextPairs, isPair } from '../playground/pairs.js';
 import { strengthOf, afterGame, outcomeOf, friendMove, spotDelay } from '../playground/friend.js';
@@ -20,18 +22,18 @@ const FIGURE = 0.5;
 const FRIEND = 0.62;
 const CARD_BACK = 0x3f8fe6;
 const THINK_MS = 750; // how long the friend looks before it turns a card at memory
-const SHOW_MS = 1100;
-const LEFT_DISC = 424; // the middle of the left round card; the right one is its mirror // how long two different cards stay face up
+const SHOW_MS = 1100; // how long two different cards stay face up
+const LEFT_DISC = 424; // the middle of the left round card; the right one is its mirror
 
 /**
  * The playground: a dead end off the fork before the last village (generator.js, `WAY.playground`), where the
  * child plays for fun. Nothing here is measured for the learner model, and nothing is said: the
  * screens are pictures only.
  *
- * 1. Which game: memory (cards face down) or "find the pair" (two round cards with one picture in
- *    common). Pictures are shapes and digits (src/playground).
+ * 1. Which game: memory (cards face down), "find the pair" (two round cards with one picture in
+ *    common) or the bubbles (scenes/bubbletable.js). Pictures are shapes and digits (src/playground).
  * 2. Who plays and how hard: a row for the child alone and a row for the child with the friend,
- *    each with three buttons of one, two and three stars.
+ *    each with three buttons of one, two and three stars. The bubbles are for the child alone.
  * 3. The game. With the friend, the game plays the friend's moves, and the friend gets stronger
  *    or weaker so that the child wins about two games of three (src/playground/friend.js).
  *
@@ -55,7 +57,7 @@ export class PlaygroundScene extends Phaser.Scene {
 
   create() {
     this.memory = app.playgroundMemory();
-    this.screen = null; // 'games' | 'who' | 'memory' | 'pairs' | 'end'
+    this.screen = null; // 'games' | 'who' | 'memory' | 'pairs' | 'bubbles' | 'end'
     // The scene is the same object on every visit: without this, the way back stayed shut after the first.
     this.leaving = false;
     this.layer = null; // everything of the screen that shows now
@@ -116,6 +118,8 @@ export class PlaygroundScene extends Phaser.Scene {
   /** Clears the screen that showed: its things, its timers and its tweens. */
   clearScreen() {
     this.time.removeAllEvents();
+    this.bubbles?.destroy();
+    this.bubbles = null;
     if (this.layer) {
       for (const thing of this.layer.list) this.tweens.killTweensOf(thing);
       this.tweens.killTweensOf(this.layer);
@@ -157,24 +161,17 @@ export class PlaygroundScene extends Phaser.Scene {
     this.clearScreen();
     this.screen = 'games';
     this.setPlayers(null);
-    this.button(
-      450,
-      376,
-      340,
-      400,
-      () => this.memoryIcon(),
-      () => this.showWho('memory'),
-      { glow: this.memory.last?.game === 'memory' },
-    ).setName('game-memory');
-    this.button(
-      830,
-      376,
-      340,
-      400,
-      () => this.pairsIcon(),
-      () => this.showWho('pairs'),
-      { glow: this.memory.last?.game === 'pairs' },
-    ).setName('game-pairs');
+    const games = [
+      ['memory', () => this.memoryIcon()],
+      ['pairs', () => this.pairsIcon()],
+      ['bubbles', () => this.bubblesIcon()],
+    ];
+    games.forEach(([game, icon], i) => {
+      const draw = () => this.add.container(0, 0, icon()).setScale(0.76);
+      this.button(640 + (i - 1) * 284, 376, 262, 330, draw, () => this.showWho(game), {
+        glow: this.memory.last?.game === game,
+      }).setName(`game-${game}`);
+    });
   }
 
   /** The picture of memory: four cards, two face down and two the same, face up. */
@@ -216,6 +213,25 @@ export class PlaygroundScene extends Phaser.Scene {
     ];
   }
 
+  /** The picture of the bubbles: a row of them above, one flying up along its dots to two of its kind. */
+  bubblesIcon() {
+    const bubble = (kind, x, y) => this.add.image(x, y, bubbleKey(kind)).setDisplaySize(82, 82);
+    const line = this.add.graphics();
+    line.fillStyle(EDGE, 0.75);
+    for (const [x, y] of [
+      [0, 44],
+      [0, 20],
+      [0, -4],
+    ])
+      line.fillCircle(x, y, 6);
+    return [
+      line,
+      ...[1, 0, 3].map((kind, i) => bubble(kind, (i - 1) * 84, -140)),
+      ...[2, 2].map((kind, i) => bubble(kind, (i - 0.5) * 84, -67)),
+      bubble(2, 0, 110),
+    ];
+  }
+
   /** A card as a picture: face down (blue with a ring) or face up. */
   cardPicture(x, y, w, h, face) {
     const g = this.add.graphics();
@@ -242,10 +258,13 @@ export class PlaygroundScene extends Phaser.Scene {
     this.gameId = game;
     this.setPlayers(null);
     const last = this.memory.last?.game === game ? this.memory.last : null;
-    const rows = [
-      { together: false, y: 250, faces: [FACE] },
-      { together: true, y: 500, faces: [FACE, FRIEND_FACE] },
-    ];
+    const rows =
+      game === 'bubbles'
+        ? [{ together: false, y: 376, faces: [FACE] }]
+        : [
+            { together: false, y: 250, faces: [FACE] },
+            { together: true, y: 500, faces: [FACE, FRIEND_FACE] },
+          ];
     for (const row of rows) {
       // Who plays: the child's face, or the child's face and the friend's.
       const faces = row.faces.map((key, i) => {
@@ -285,7 +304,8 @@ export class PlaygroundScene extends Phaser.Scene {
     this.level = level;
     this.strength = strengthOf(this.memory, game, level);
     if (game === 'memory') this.startMemory(level, together);
-    else this.startPairs(level, together);
+    else if (game === 'pairs') this.startPairs(level, together);
+    else this.startBubbles(level);
   }
 
   /** The first move of a game: from now on it is one of the child's games of this round. */
@@ -580,6 +600,25 @@ export class PlaygroundScene extends Phaser.Scene {
     this.showCards();
   }
 
+  // ---------- the bubbles ----------
+
+  startBubbles(level) {
+    this.clearScreen();
+    this.screen = 'bubbles';
+    this.setPlayers(false);
+    this.gameId = 'bubbles';
+    this.bubbles = new BubbleTable(this, level, {
+      demo: !this.memory.shot, // the child never shot a bubble: a hand shows how
+      onShot: () => {
+        this.begin();
+        if (this.memory.shot) return;
+        this.memory = { ...this.memory, shot: true };
+        app.savePlaygroundMemory(this.memory);
+      },
+      onDone: () => this.endGame(),
+    });
+  }
+
   // ---------- the end of a game ----------
 
   /** Cards a player won fly to that player's pile. */
@@ -634,9 +673,11 @@ export class PlaygroundScene extends Phaser.Scene {
     }
     sfx.fanfare();
     for (const who of winners) {
-      const at = PILE[who];
-      const glow = paint.glow(this, at.x, at.y, 110).setDepth(9);
-      this.layer.add(glow);
+      if (this.piles.length) {
+        const at = PILE[who];
+        const glow = paint.glow(this, at.x, at.y, 110).setDepth(9);
+        this.layer.add(glow);
+      }
       this.hop(who === 'child' ? this.child : this.friend, 3);
     }
     this.confetti();
@@ -705,12 +746,17 @@ export class PlaygroundScene extends Phaser.Scene {
     };
     const thing = find(this.layer.list);
     if (!thing) return null;
+    return this.pageOf(thing);
+  }
+
+  /** A point of the stage in page pixels. */
+  pageOf({ x, y }) {
     const cam = this.cameras.main;
     const box = this.game.canvas.getBoundingClientRect();
     const k = box.width / this.scale.width;
     return {
-      x: box.left + (thing.x - cam.worldView.x) * cam.zoom * k,
-      y: box.top + (thing.y - cam.worldView.y) * cam.zoom * k,
+      x: box.left + (x - cam.worldView.x) * cam.zoom * k,
+      y: box.top + (y - cam.worldView.y) * cam.zoom * k,
     };
   }
 }

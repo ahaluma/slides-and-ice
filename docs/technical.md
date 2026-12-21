@@ -601,7 +601,7 @@ is allowed and play sequences through the director.
 | `Map` | `MapScene` | builds the round (`app.startRound()`, `app.newMission()`, `new Round(...)`), draws the world, handles taps, walks the figures, opens close-ups |
 | `Door`, `Flash`, ... `Pier` | one per obstacle, extends `CloseUp` (bridges with gaps extend `GapScene`, machines `MachineGapScene`) | the close-up of one obstacle |
 | `Gate` | `GateScene` | the question gate: opens its questions over the canvas (section 10) |
-| `Playground` | `PlaygroundScene` | memory and find-the-pair (section 11) |
+| `Playground` | `PlaygroundScene` | memory, find-the-pair and the bubbles (section 11) |
 | `IceCream` | `IceCreamScene` | the shop: the polar bear's cards, the scoops, the bench |
 | `GoodNight` | `GoodNightScene` | the picture when the day's play time is used up |
 
@@ -788,10 +788,13 @@ games in a round, all games and visits together; then the tent on the map is shu
 | --- | --- |
 | `playground/memory.js` | memory: `MEMORY_LEVELS`, `dealMemory`, the `Memory` class |
 | `playground/pairs.js` | find the pair: `PAIRS_LEVELS`, `dealPairs`, `nextPairs`, `isPair` |
+| `playground/bubbles.js` | the bubbles: `BUBBLES_LEVELS`, `dealBubbles`, the `Bubbles` class (`trace` the way of a shot, `shoot`, `swap`, `feed` the child's two bubbles), `RAINBOW_AFTER`, `TIDY_AFTER` |
+| `scenes/bubbletable.js` | the bubbles on the screen: aiming, flying, popping; pictures in `view/bubblesart.js` |
 | `playground/symbols.js` | shapes and digits on the cards, coloured from the `basic` colour set |
 | `playground/friend.js` | the friend as a player: its strength per game and level moves towards the child winning `TARGET = 2/3` of games (`STEP`, `START`, `afterGame`, `friendMove`, `spotDelay`) |
 
-The friend's strength is kept per child under `playground.<id>` (`app.playgroundMemory`).
+The friend's strength is kept per child under `playground.<id>` (`app.playgroundMemory`), with `shot`: the
+child has shot a bubble once, so the hand no longer shows how.
 
 ---
 

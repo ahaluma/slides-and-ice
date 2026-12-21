@@ -69,7 +69,7 @@ import {
   otherStages,
   sheetProbes,
 } from './scenarios/questions.mjs';
-import { playground } from './scenarios/playground.mjs';
+import { bubbles, bubblesOnAPhone, playground } from './scenarios/playground.mjs';
 import { sceneChecks } from './scenarios/scenes.mjs';
 
 const started = Date.now();
@@ -88,6 +88,8 @@ if (!existsSync('dist/index.html')) throw new Error('Build first: npm run build'
 // A new scenario without a time counts as a minute; add its time here once it has run.
 const SECONDS = {
   playground: 100,
+  bubbles: 60,
+  bubblesOnAPhone: 60,
   animalCorners: 15,
   sunSets: 3,
   cookieTray: 15,
@@ -163,6 +165,8 @@ const scenarios = {
   animalCorners,
   sunSets,
   playground,
+  bubbles,
+  bubblesOnAPhone,
   cookieTray,
   fiveFriendsHint,
   oneMoreTwoSteps,

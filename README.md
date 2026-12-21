@@ -32,7 +32,7 @@ the start nothing is said: the shop blinks three times, quickly and brightly, so
 - **Playground:** a dead end off the start, a striped tent. The child may play
   up to two games in a round (then the tent is shut):
   memory or "find the pair" (shapes and digits, three levels), alone or with the friend, who plays
-  so that the child wins about two games of three. Nothing there counts for the learner model.
+  so that the child wins about two games of three, or a bubble shooter for one that cannot be lost. Nothing there counts for the learner model.
 
 After each obstacle both climb a slide and slide down. At the shop the polar bear holds out two or
 three cards (1 to 10, as a digit or as dots); the child taps one and both get that many scoops,

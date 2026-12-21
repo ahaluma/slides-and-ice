@@ -11,6 +11,7 @@ export default {
   number: (n) => W(n),
   press: (n) => `Press the ${w(n)}.`,
   pressResult: (n) => `That is the ${w(n)}.`,
-  money: 'Put in just as much money as the label says.',
+  // The amount is said too: a child who cannot read the label yet still knows what to pay.
+  money: (n) => (n === 1 ? 'Put in one cent.' : `Put in ${w(n)} cents.`),
   moneyResult: (n) => `${W(n)} cents. Just what the label says.`,
 };

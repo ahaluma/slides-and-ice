@@ -13,6 +13,7 @@ export default {
   number: (n) => W(n),
   press: (n) => `Drück die ${digit(n)}.`,
   pressResult: (n) => `Das ist die ${digit(n)}.`,
-  money: 'Wirf genau so viel Geld ein, wie auf dem Schild steht.',
+  // The amount is said too: a child who cannot read the label yet still knows what to pay.
+  money: (n) => (n === 1 ? 'Wirf einen Cent ein.' : `Wirf ${w(n)} Cent ein.`),
   moneyResult: (n) => `${W(n)} Cent. Genau so viel steht auf dem Schild.`,
 };

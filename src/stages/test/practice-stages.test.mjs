@@ -264,7 +264,7 @@ test('every language has every line; every question is a question or a request b
   const sets = [
     [beadLines, ['sort', 'copy', 'next', 'gap', 'transfer', 'core']],
     [blockLines, ['mirror', 'slope', 'tower', 'more']],
-    [machineLines, ['money']],
+    [machineLines, []],
     [buttonLines, ['glance', 'fives', 'keepSame', 'keepMore', 'diff', 'guess']],
     [toyLines, ['first', 'then']],
   ];
@@ -280,6 +280,8 @@ test('every language has every line; every question is a question or a request b
     for (const line of [
       blockLines[code].can('x'),
       machineLines[code].press(3),
+      machineLines[code].money(1),
+      machineLines[code].money(7),
       busLines[code].on(2),
       busLines[code].back(1),
       busLines[code].clock(4),

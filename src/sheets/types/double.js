@@ -15,8 +15,10 @@ export const game = double;
 
 export function sheet(params, rng) {
   const { half, total } = params;
-  // Always the whole amount (the mirror forgotten), and one off.
-  const slip = rng.pick([half - 1, half + 1].filter((n) => n >= 1 && n !== total));
+  // Always the whole amount (the mirror forgotten), and one off. With one a side (two in all) neither
+  // one off fits (none, or the whole amount): three, so no card is empty.
+  const slips = [half - 1, half + 1].filter((n) => n >= 1 && n !== total);
+  const slip = slips.length ? rng.pick(slips) : total + 1;
   const cards = rng.shuffle([half, total, slip].filter((n, i, a) => a.indexOf(n) === i));
   return {
     prompt: 'uebung.double.ask',

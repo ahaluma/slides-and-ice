@@ -33,7 +33,7 @@ export default {
   copyResult: 'Jetzt sind beide Ketten gleich.',
   next: 'Welche Perle kommt als Nächste?',
   gap: 'Welche Perle fehlt in der Lücke?',
-  transfer: 'Leg das gleiche Muster mit Formen.',
+  transfer: 'Leg das Muster mit Formen weiter.',
   transferResult: 'Die Formen haben jetzt das gleiche Muster.',
   core: 'Welches Stück kommt immer wieder?',
   // Das Ergebnis liest nur die Kette vor, die da liegt.

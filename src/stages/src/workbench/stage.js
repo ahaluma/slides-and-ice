@@ -118,7 +118,9 @@ const CSS = `
 .wb-stage .vessel{position:absolute;border:5px solid ${INK};border-top:none;border-radius:0 0 18px 18px;box-sizing:content-box;background:rgba(255,255,255,.55);overflow:hidden;transform-origin:50% 0;transition:left .8s ease,top .8s ease,transform .7s ease;z-index:3}
 .wb-stage .vessel .water{position:absolute;left:0;right:0;bottom:0;background:#4FA8E8;transition:height 1.2s ease}
 .wb-stage .vessel .rim{position:absolute;left:0;right:0;top:0;height:8px}
-.wb-stage .jar{background:rgba(230,244,255,.8);z-index:2}
+/* The jar looks like a glass jar, not like one more cup: a glass shine and a rim at its top. */
+.wb-stage .jar{background:linear-gradient(90deg,rgba(230,244,255,.8) 0 14%,rgba(255,255,255,.95) 14% 24%,rgba(230,244,255,.8) 24%);z-index:2}
+.wb-stage .jarlip{height:14px;border-radius:8px;background:#C9D6DF;border:5px solid ${INK};z-index:4}
 .wb-stage .puddle{height:18px;border-radius:50%;background:#4FA8E8;opacity:.85;transition:width 1s ease,left 1s ease;z-index:1}
 .wb-stage .stream{width:14px;background:#4FA8E8;border-radius:7px;z-index:2;transition:height .3s}
 `;
@@ -683,6 +685,7 @@ export async function playWorkbench({
       '<div class="water" style="height:0"></div>',
       `width:${JAR.w}px;height:${JAR.h}px`,
     );
+    add('abs jarlip', jx - 9, jy - 12, '', `width:${JAR.w + 18}px`);
     const puddle = add('abs puddle', 640, FLOOR + 2, '', 'width:0');
     const colours = Object.keys(BOARD_COLOURS);
     const spots = task.cups.length === 2 ? [300, 980] : [250, 450, 1030];

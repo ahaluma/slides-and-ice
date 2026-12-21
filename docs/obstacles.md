@@ -1144,7 +1144,7 @@ Every obstacle has the same layers. Logic is pure (no Phaser, randomness only th
 | Pictures | `src/view/<kind>art.js` | SVG drawn in code, made into textures by `view/svg.js` |
 | Close-up | `src/scenes/<Kind>Scene.js` | extends `CloseUp` (or `GapScene`): shows and moves things, calls the model, gives `intro`, `showSteps`, `pikoTries`, `rescue` |
 | Registration | `src/data/obstacles.json`, `src/content.js`, `src/scenes/closeups.js`, `src/game.js` | where it stands (`at`), when it checks, its scene |
-| Tests | `test/obstacles.test.js`, `test/<task>.test.js`, `e2e/play.mjs` | a player for every obstacle: the question without sound, a wrong answer is possible and noticed, the right answer opens the way |
+| Tests | `test/obstacles.test.js`, `test/<task>.test.js`, `e2e/scenarios/<k>.mjs`, `e2e/scenarios/scenes.mjs` | a player for every obstacle: the question without sound, a wrong answer is possible and noticed, the right answer opens the way |
 
 Parents can play every obstacle on its own, at any level and with or without the magic machine:
 parent page, "Hindernis" (`src/ui/parents.js`, practise one obstacle).

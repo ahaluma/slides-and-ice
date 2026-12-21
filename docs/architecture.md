@@ -76,7 +76,10 @@ src/
   assets/kenney/     the CC0 animal heads for profile pictures
 public/              manifest, service worker, icons
 test/                vitest unit tests
-e2e/play.mjs         browser tests (Playwright with a local Chrome)
+e2e/play.mjs         runs the browser tests (Playwright with a local Chrome)
+  scenarios/         the scenarios, one file per obstacle or part of the game; scenes.mjs
+                     has one quick check for every close-up
+  lib/               what they share: page.mjs, map.mjs (a round), closeup.mjs (one obstacle)
 ```
 
 ## 3. How the game is built
@@ -145,7 +148,10 @@ activity with `help.activity()`, and the solution with `this.result = round.solv
       meadow and water before the PR ([ux-guide.md](ux-guide.md), colours).
 - [ ] `src/view/<k>art.js` (textures) and `src/scenes/<K>Scene.js` (extends `CloseUp` or `GapScene`).
 - [ ] One line in `src/scenes/closeups.js` and the class in `SCENES` in `src/game.js`.
-- [ ] A browser scenario in `e2e/play.mjs` that plays it wrong, then right.
+- [ ] Its scene in `CLOSE_UPS` and its player in `playOnTheWay` (`e2e/lib/map.mjs`), which also
+      gives it a scene check (`e2e/scenarios/scenes.mjs`).
+- [ ] A browser scenario in `e2e/scenarios/<k>.mjs` that plays it wrong, then right, listed in
+      `scenarios` in `e2e/play.mjs` with its time in `SECONDS`.
 - [ ] A section in [obstacles.md](obstacles.md): what happens, skill, levels, help, code.
 - [ ] For the parent page: its name `parent.practice.kind.<k>`, what the child does there
       `parent.tips.what.<k>` and a tip for everyday life `parent.tips.tip.<k>`, in every language
@@ -196,7 +202,8 @@ Rules are tested on what the game does, not on how the code is written.
   sound, a wrong answer is possible and noticed at once, the right answer opens the way.
 - `test/round.test.js` plays every generated round to the end, over the short ways and the detours;
   `test/witness.test.js` plays every task's solution on every level.
-- `npm run test:e2e` (after `npm run build`): the browser tests in `e2e/play.mjs` start the game
+- `npm run test:e2e` (after `npm run build`): the browser tests (`e2e/play.mjs` runs
+  the scenarios in `e2e/scenarios/`) start the game
   from a child's picture, play every obstacle wrong and then right, go home and start again, turn
   a phone upright mid-game, and try the game from the parent area. Chrome is taken from
   `CHROME_PATH` or the usual install paths.

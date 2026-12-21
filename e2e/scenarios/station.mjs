@@ -1,0 +1,276 @@
+/**
+ * The stations and the stages.
+ */
+import { readFileSync } from 'node:fs';
+import { check, finish, openPage, shot, waitFor } from '../lib/page.mjs';
+
+/** Every station sheet at every level opens from the parent page's address, and takes its right answer. */
+export async function stationProbes(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  // The page may still be starting (or reloading once for a new service worker): wait for the hook.
+  await page.waitForFunction(() => globalThis.__station?.types, null, { timeout: 20000 });
+  const types = await page.evaluate(() => globalThis.__station.types);
+  for (const type of types) {
+    for (const level of [1, type.maxLevel]) {
+      // With a scene the probe shows sheets also for a skill that has a stage (cookieStation plays those).
+      await page.evaluate(
+        ([s, l, scene]) => (location.hash = `#probe/${s}/${l}/${scene}`),
+        [type.skill, level, type.scenes[0]],
+      );
+      await page
+        .waitForSelector('.u-overlay .u-card:not([disabled])', { timeout: 10000 })
+        .catch(async () =>
+          check(
+            false,
+            `${type.skill} ${level}: the station's sheet wakes up ${await page.evaluate(() => JSON.stringify({ hash: location.hash, cards: [...document.querySelectorAll('.u-card')].map((c) => c.disabled), said: window.__said.slice(-3), body: document.body.className }))}`,
+          ),
+        );
+      const sheet = await page.evaluate(() => ({
+        answer: globalThis.__station.sheet.answer,
+        lay: !!globalThis.__station.sheet.lay,
+        more: globalThis.__station.moreSteps,
+      }));
+      if (!sheet.lay && !sheet.more) {
+        await page.click(`.u-card[data-i="${sheet.answer}"]`);
+        check(
+          await page.$eval(`.u-card[data-i="${sheet.answer}"]`, (c) => c.classList.contains('is-right')),
+          `${type.skill} ${level}: the right card is taken`,
+        );
+      }
+      await page.click('.u-overlay .u-home');
+      await waitFor(
+        page,
+        () => !document.querySelector('.u-overlay') && location.hash === '',
+        `${type.skill} ${level}: the way back leads to the landing page`,
+      );
+    }
+  }
+  await finish(page, errors);
+}
+
+/**
+ * Five friends at the cookie tray ask in two steps too: first how many lie on the red plate, then how
+ * many more fit; the answer then reads "x and y make 5".
+ */
+export async function friendsTwoSteps(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  await page.evaluate(() => (location.hash = '#probe/five-friends/1'));
+  await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
+  await waitFor(
+    page,
+    () => globalThis.__stage.tasks[0]?.step === 'fill5',
+    'the first question is how many more fit',
+    10000,
+  );
+  await page.waitForSelector('.ck-stage .ui.nums.on', { timeout: 20000 });
+  const red = await page.evaluate(() => document.querySelectorAll('.ck-stage .ck[data-loc="red"]').length);
+  const said = await page.evaluate(() => window.__said.slice(-2).join(' / '));
+  check(
+    /roten Teller|red plate/.test(said) && !/fit|passen|free|frei/.test(said),
+    `first it asks how many lie on the red plate (${said})`,
+  );
+  await shot(page, 'friends-1-how-many');
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${red}"]`);
+  // The stage may count the plate at the child's pace: every tap counts the next cookie.
+  const asksFit = () =>
+    /fit|passen|free|frei/.test(window.__said.at(-1)) && !!document.querySelector('.ck-stage .ui.nums.on');
+  for (let i = 0; i < 40 && !(await page.evaluate(asksFit)); i++) {
+    await page.mouse.click(640, 600);
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  await waitFor(page, asksFit, 'then it asks how many more fit', 20000);
+  check(
+    await page.evaluate(() => globalThis.__stage.answers.length === 0),
+    'the count before does not count as the answer',
+  );
+  await shot(page, 'friends-2-how-many-fit');
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${5 - red}"]`);
+  await waitFor(page, () => globalThis.__stage.answers.length === 1, 'the answer is taken', 20000);
+  check(await page.evaluate(() => globalThis.__stage.answers[0] === true), 'the places still free fit');
+  check(
+    await page.evaluate(() => window.__said.some((l) => /make five|sind fünf/.test(l))),
+    'and it says the bond to five',
+  );
+  await finish(page, errors);
+}
+
+/**
+ * One more at the cookie tray asks in two steps: first how many lie on the red plate, then one comes
+ * in under the cover, then how many now. Only the second answer counts.
+ */
+export async function oneMoreTwoSteps(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  await page.evaluate(() => (location.hash = '#probe/one-more/1'));
+  await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
+  await waitFor(page, () => globalThis.__stage.tasks[0]?.step === 'add', 'the first question is one more', 10000);
+  await page.waitForSelector('.ck-stage .ui.nums.on', { timeout: 20000 });
+  await shot(page, 'one-more-1-how-many');
+  const before = await page.evaluate(() => document.querySelectorAll('.ck-stage .ck[data-loc="red"]').length);
+  const said = await page.evaluate(() => window.__said.slice(-3).join(' / '));
+  check(/roten Teller|red plate/.test(said), `first it asks how many lie on the red plate (${said})`);
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${before}"]`);
+  const oneIn = () => window.__said.some((l) => /Einer kommt dazu|One more comes in/.test(l));
+  for (let i = 0; i < 40 && !(await page.evaluate(oneIn)); i++) {
+    await page.mouse.click(640, 600);
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  await waitFor(page, oneIn, 'then one comes in', 20000);
+  check(
+    await page.evaluate(() => globalThis.__stage.answers.length === 0),
+    'the count before does not count as the answer',
+  );
+  await waitFor(
+    page,
+    () => /Glocke|cover/.test(window.__said.at(-1)) && !!document.querySelector('.ck-stage .ui.nums.on'),
+    'then it asks how many now',
+    20000,
+  );
+  await shot(page, 'one-more-2-how-many-now');
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${before + 1}"]`);
+  for (let i = 0; i < 40 && !(await page.evaluate(() => globalThis.__stage.answers.length)); i++) {
+    await page.mouse.click(640, 600);
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  await waitFor(page, () => globalThis.__stage.answers.length === 1, 'the answer is taken', 20000);
+  check(await page.evaluate(() => globalThis.__stage.answers[0] === true), 'one more than before fits');
+  await finish(page, errors);
+}
+
+/**
+ * The cookie tray in a station (core/stages.js): the probe for counting opens the stage, not a
+ * sheet. The child counts the red plate and taps that number; the answer counts. The way back
+ * stops the stage at once and leads to the landing page.
+ */
+export async function cookieStation(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  await page.evaluate(() => (location.hash = '#probe/count/2'));
+  await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
+  check(
+    await page.evaluate(
+      () =>
+        globalThis.__stage.tasks.length === 4 &&
+        globalThis.__stage.tasks.every((t) => t.step === 'count' && t.level === 2),
+    ),
+    'the visit asks four times how many, at the level asked for',
+  );
+  await page.waitForSelector('.ck-stage .ui.nums.on', { timeout: 20000 });
+  await shot(page, 'stage-1-count');
+  const red = await page.evaluate(() => document.querySelectorAll('.ck-stage .ck[data-loc="red"]').length);
+  check(
+    red === (await page.evaluate(() => globalThis.__stage.tasks[0].cookies)),
+    'all the cookies of the question lie on the red plate',
+  );
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${red}"]`);
+  // The stage counts the plate at the child's pace: every tap anywhere counts the next cookie.
+  for (let i = 0; i < 40 && !(await page.evaluate(() => globalThis.__stage.answers.length)); i++) {
+    await page.mouse.click(640, 600);
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  await waitFor(page, () => globalThis.__stage.answers.length === 1, 'the answer is taken', 20000);
+  check(await page.evaluate(() => globalThis.__stage.answers[0] === true), 'the right number fits');
+  await page.click('.u-overlay .u-home');
+  await waitFor(
+    page,
+    () => !document.querySelector('.u-overlay') && !document.querySelector('.ck-stage') && location.hash === '',
+    'the way back closes the stage and leads to the landing page',
+  );
+  await finish(page, errors);
+}
+
+/**
+ * Friends of five on the cookie tray: a wrong number first is not yet an answer. The free places of the
+ * plate of five light up one after another, nothing is said, and the child answers again; right after
+ * the hint the answer fits (solved with help).
+ */
+export async function fiveFriendsHint(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  await page.evaluate(() => (location.hash = '#probe/five-friends/1'));
+  await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
+  await waitFor(
+    page,
+    () => globalThis.__stage.tasks[0]?.step === 'fill5',
+    'the first question asks how many more fit on the plate of five',
+    10000,
+  );
+  // First the plate is counted (how many lie on it); then comes the question how many more fit.
+  await page.waitForSelector('.ck-stage .ui.nums.on', { timeout: 20000 });
+  const lying = await page.evaluate(() => document.querySelectorAll('.ck-stage .ck[data-loc="red"]').length);
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${lying}"]`);
+  await waitFor(
+    page,
+    () => /fit|passen/i.test(window.__said.at(-1) ?? '') && !!document.querySelector('.ck-stage .ui.nums.on'),
+    'the stage asks how many more fit',
+    45000,
+  );
+  const free = 5 - lying;
+  const said = await page.evaluate(() => window.__said.length);
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${free === 1 ? 2 : free - 1}"]`);
+  const lit = new Set();
+  await waitFor(page, () => !document.querySelector('.ck-stage .ui.nums.on'), 'the first answer is taken in', 5000);
+  for (let i = 0; i < 60 && !(await page.evaluate(() => !!document.querySelector('.ck-stage .ui.nums.on'))); i++) {
+    for (const k of await page.evaluate(() =>
+      [...document.querySelectorAll('.ck-stage .pl.hint')].map((e) => e.dataset.i),
+    ))
+      lit.add(k);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await shot(page, 'stage-3-five-friends-hint');
+  check(lit.size === free, `the free places light up one after another (${lit.size} of ${free})`);
+  check(await page.evaluate(() => globalThis.__stage.answers.length === 0), 'the first miss is not yet an answer');
+  check(await page.evaluate((n) => window.__said.length === n, said), 'the hint is a picture: nothing is said');
+  await page.click(`.ck-stage .ui.nums.on .tile[data-a="${free}"]`);
+  await waitFor(page, () => globalThis.__stage.answers.length === 1, 'the second answer is taken', 20000);
+  check(await page.evaluate(() => globalThis.__stage.answers[0] === true), 'right after the hint, the answer fits');
+  await page.click('.u-overlay .u-home');
+  await finish(page, errors);
+}
+
+/**
+ * The other seven stages in a station (core/stages.js): every skill they play opens its stage at
+ * levels 1 and 3, asks at the stage level the game chose, and the way back stops it. One answer at
+ * the button box (both rows still have the same) is taken and fits.
+ */
+export async function otherStages(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  const STAGE_MAP = JSON.parse(readFileSync(new URL('../../src/data/stages.json', import.meta.url)));
+  const skills = Object.entries(STAGE_MAP).filter(([k, e]) => k !== '_' && e.stage !== 'cookies');
+  for (const [skill, entry] of skills) {
+    for (const level of [1, 3]) {
+      const said = await page.evaluate(() => window.__said.length);
+      await page.evaluate((h) => (location.hash = h), `#probe/${skill}/${level}`);
+      await page.waitForSelector(`.u-overlay[data-stage="${entry.stage}"]`, { timeout: 10000 });
+      const at = entry.levels[level - 1].at;
+      check(
+        await page.evaluate(
+          (a) => globalThis.__stage.tasks.length > 0 && globalThis.__stage.tasks.every((t) => t.at === a),
+          at,
+        ),
+        `${skill} ${level}: every question at stage level ${at}`,
+      );
+      await waitFor(
+        page,
+        `() => window.__said.slice(${said}).some((t) => t.length > 0)`,
+        `${skill} ${level}: the stage asks`,
+        20000,
+      );
+      if (skill === 'conserve' && level === 1) {
+        await shot(page, 'stage-2-buttons');
+        await page.waitForSelector('.u-stage .ui.yesno.on', { timeout: 20000 });
+        const yes = await page.evaluate(() => globalThis.__stage.answers.length === 0);
+        check(yes, 'no answer before the child answers');
+        // "Do both rows have the same?" is yes, "more in the long row?" is no.
+        const asksSame = await page.evaluate(() => /same|gleich viele/i.test(window.__said.at(-1)));
+        await page.click(`.u-stage .ui.yesno.on button[data-a="${asksSame ? 'yes' : 'no'}"]`);
+        await waitFor(page, () => globalThis.__stage.answers.length === 1, 'the answer is taken', 20000);
+        check(await page.evaluate(() => globalThis.__stage.answers[0] === true), 'the right answer fits');
+      }
+      await page.click('.u-overlay .u-home');
+      await waitFor(
+        page,
+        () => !document.querySelector('.u-overlay') && !document.querySelector('.u-stage') && location.hash === '',
+        `${skill} ${level}: the way back closes the stage`,
+      );
+    }
+  }
+  await finish(page, errors);
+}

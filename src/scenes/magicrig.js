@@ -16,7 +16,16 @@ export function sparkle(scene, lay) {
     for (let i = 0; i < 6; i++) {
       const star = scene.add.star(part.tool.x, part.tool.y, 4, 4, 10, 0xfff6b0).setDepth(Z.sign);
       const a = (i / 6) * Math.PI * 2;
-      scene.tweens.add({ targets: star, x: part.tool.x + Math.cos(a) * 70, y: part.tool.y + Math.sin(a) * 50 - 30, alpha: 0, angle: 180, duration: 700, ease: 'Quad.easeOut', onComplete: () => star.destroy() });
+      scene.tweens.add({
+        targets: star,
+        x: part.tool.x + Math.cos(a) * 70,
+        y: part.tool.y + Math.sin(a) * 50 - 30,
+        alpha: 0,
+        angle: 180,
+        duration: 700,
+        ease: 'Quad.easeOut',
+        onComplete: () => star.destroy(),
+      });
     }
 }
 
@@ -26,7 +35,11 @@ export function sparkle(scene, lay) {
  * it goes when it comes out; `scale` is its full scale, `tester` whether it is the test piece,
  * which shows itself a moment and then goes home with `home()` (a promise).
  */
-export function machineRun(scene, piece, { lay, machineImg, inside, at, scale, small = scale * 0.5, tester = false, home = null }) {
+export function machineRun(
+  scene,
+  piece,
+  { lay, machineImg, inside, at, scale, small = scale * 0.5, tester = false, home = null },
+) {
   return {
     name: 'magic machine',
     limit: 12000,
@@ -49,7 +62,10 @@ export function machineRun(scene, piece, { lay, machineImg, inside, at, scale, s
             }
             scene.tweens.add({ targets: machineImg, x: '+=5', duration: 55, yoyo: true, repeat: again ? 3 : 7 });
             scene.time.delayedCall(again ? 500 : 820, () => {
-              piece.setPosition(lay.mouth.x + 10, lay.mouth.y).setAlpha(1).setScale(small);
+              piece
+                .setPosition(lay.mouth.x + 10, lay.mouth.y)
+                .setAlpha(1)
+                .setScale(small);
               const to = at();
               scene.tweens.add({
                 targets: piece,

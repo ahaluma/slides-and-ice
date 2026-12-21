@@ -8,7 +8,8 @@ import { level, secure, record, planRun, pathTask, clockTask, handAngle } from '
 import { LINES } from './lines.js';
 import { SOURCE } from '../core/languages.js';
 
-const BUS = '<svg viewBox="0 0 170 90" width="170" height="90" aria-hidden="true"><rect x="6" y="8" width="158" height="62" rx="14" fill="#F2C230" stroke="#3B2A1A" stroke-width="5"/><rect x="20" y="18" width="30" height="24" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><rect x="58" y="18" width="30" height="24" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><rect x="96" y="18" width="30" height="24" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><rect x="134" y="18" width="24" height="40" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><circle cx="42" cy="72" r="13" fill="#3B2A1A"/><circle cx="128" cy="72" r="13" fill="#3B2A1A"/><circle cx="42" cy="72" r="5" fill="#ddd"/><circle cx="128" cy="72" r="5" fill="#ddd"/></svg>';
+const BUS =
+  '<svg viewBox="0 0 170 90" width="170" height="90" aria-hidden="true"><rect x="6" y="8" width="158" height="62" rx="14" fill="#F2C230" stroke="#3B2A1A" stroke-width="5"/><rect x="20" y="18" width="30" height="24" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><rect x="58" y="18" width="30" height="24" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><rect x="96" y="18" width="30" height="24" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><rect x="134" y="18" width="24" height="40" rx="4" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4"/><circle cx="42" cy="72" r="13" fill="#3B2A1A"/><circle cx="128" cy="72" r="13" fill="#3B2A1A"/><circle cx="42" cy="72" r="5" fill="#ddd"/><circle cx="128" cy="72" r="5" fill="#ddd"/></svg>';
 
 const STYLE = `
 .bs-stage .road{left:0;top:470px;width:1280px;height:90px;background:#5B6270;border-top:5px solid ${INK};border-bottom:5px solid ${INK};box-sizing:border-box;z-index:1}
@@ -23,9 +24,38 @@ const STYLE = `
 .bs-stage .hand{transform-origin:50% 100%;border-radius:8px;background:${INK};z-index:5;transition:transform 1.4s ease-in-out}
 `;
 
-export async function playBus({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null }) {
+export async function playBus({
+  root,
+  lang = SOURCE,
+  mute = false,
+  fast = false,
+  progress = {},
+  random = Math.random,
+  tasks = null,
+  onAnswer,
+  silentRight = false,
+  hints = false,
+  signal = null,
+}) {
   const L = LINES[lang] ?? LINES[SOURCE];
-  const k = createStage({ root, cls: 'bs-stage', style: STYLE, wall: '#7EC3EA', floor: '#9BC98A', lines: L, mute, fast, progress, lang, levels: { level, secure, record, planRun }, tasks, onAnswer, silentRight, hints, signal });
+  const k = createStage({
+    root,
+    cls: 'bs-stage',
+    style: STYLE,
+    wall: '#7EC3EA',
+    floor: '#9BC98A',
+    lines: L,
+    mute,
+    fast,
+    progress,
+    lang,
+    levels: { level, secure, record, planRun },
+    tasks,
+    onAnswer,
+    silentRight,
+    hints,
+    signal,
+  });
   const { add, say, sleep, ring, mark, wait, result, yesMark, answered, quick } = k;
   const close = async (skill, fits, text) => {
     if (quick(skill, fits)) await yesMark();
@@ -40,7 +70,9 @@ export async function playBus({ root, lang = SOURCE, mute = false, fast = false,
       const task = k.fresh('path', (s) => pathTask(s, random));
       k.open();
       add('abs road', 0, 470);
-      const n = task.last + 1, gap = task.last === 5 ? 200 : 108, x0 = Math.round(640 - ((n - 1) * gap) / 2);
+      const n = task.last + 1,
+        gap = task.last === 5 ? 200 : 108,
+        x0 = Math.round(640 - ((n - 1) * gap) / 2);
       const sx = (s) => x0 + s * gap;
       const stops = Array.from({ length: n }, (_, s) => {
         const el = add('abs stop', sx(s) - 35, 320, `<div class="sign">${s}</div><div class="pole"></div>`);
@@ -67,8 +99,15 @@ export async function playBus({ root, lang = SOURCE, mute = false, fast = false,
         await say(`${L.number(s)}${i < task.by ? ',' : '.'}`);
       }
       ring();
-      if (!fits) { stops[chosen].classList.add('glow', 'wobble'); await sleep(1100); }
-      await close('path', fits, task.dir > 0 ? L.onResult(task.from, task.by, task.to) : L.backResult(task.from, task.by, task.to));
+      if (!fits) {
+        stops[chosen].classList.add('glow', 'wobble');
+        await sleep(1100);
+      }
+      await close(
+        'path',
+        fits,
+        task.dir > 0 ? L.onResult(task.from, task.by, task.to) : L.backResult(task.from, task.by, task.to),
+      );
     },
 
     // The clock: a big clock face with the hour hand at some hour. The child taps the hour the bus comes; the
@@ -78,26 +117,50 @@ export async function playBus({ root, lang = SOURCE, mute = false, fast = false,
       const task = k.fresh('clock', (s) => clockTask(s, random));
       k.open();
       add('abs road', 0, 470);
-      const cx = 470, cy = 400, R = 190;
+      const cx = 470,
+        cy = 400,
+        R = 190;
       add('abs face', cx - R, cy - R, '', `width:${2 * R}px;height:${2 * R}px`);
       const hours = [];
       for (let h = 1; h <= 12; h++) {
-        const ang = (h * 30 - 90) * Math.PI / 180, r = R - 42;
+        const ang = ((h * 30 - 90) * Math.PI) / 180,
+          r = R - 42;
         const shown = task.all || h % 3 === 0;
-        const el = add(`abs hn${shown ? '' : ' stroke'}`, cx + r * Math.cos(ang) - 32, cy + r * Math.sin(ang) - 32, shown ? String(h) : '');
+        const el = add(
+          `abs hn${shown ? '' : ' stroke'}`,
+          cx + r * Math.cos(ang) - 32,
+          cy + r * Math.sin(ang) - 32,
+          shown ? String(h) : '',
+        );
         if (!shown) el.style.transform = `rotate(${h * 30}deg)`;
         el.dataset.pick = String(h);
         hours.push(el);
       }
       add('abs hand', cx - 6, cy - 100, '', 'width:12px;height:100px;opacity:.85');
-      const hand = add('abs hand', cx - 9, cy - 80, '', `width:18px;height:80px;transform:rotate(${handAngle(task.start)}deg)`);
+      const hand = add(
+        'abs hand',
+        cx - 9,
+        cy - 80,
+        '',
+        `width:18px;height:80px;transform:rotate(${handAngle(task.start)}deg)`,
+      );
       add('abs', cx - 16, cy - 16, '', `width:32px;height:32px;border-radius:50%;background:${INK};z-index:6`);
-      add('abs stop', 1060, 320, '<div class="sign" style="background:#F2C230;border-color:#2E9B47">H</div><div class="pole"></div>');
+      add(
+        'abs stop',
+        1060,
+        320,
+        '<div class="sign" style="background:#F2C230;border-color:#2E9B47">H</div><div class="pole"></div>',
+      );
       const bus = add('abs bus', 1300, 470, BUS);
       const line = choose(L.clock(task.hour), random);
       await say(line);
       // The hint: only the words name the hour, so the question is said once more.
-      const a = await k.again(await wait('pick'), (v) => Number(v.pick) === task.hour, () => say(line), 'pick');
+      const a = await k.again(
+        await wait('pick'),
+        (v) => Number(v.pick) === task.hour,
+        () => say(line),
+        'pick',
+      );
       const chosen = Number(a.pick);
       hours.forEach((h) => delete h.dataset.pick);
       const fits = chosen === task.hour;

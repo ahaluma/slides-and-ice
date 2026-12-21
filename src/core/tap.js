@@ -18,5 +18,9 @@ export function isTap(down, up, { maxMs = TAP.maxMs, slop = TAP.slop } = {}) {
 
 /** The same for a Phaser pointer that was just let go. */
 export function pointerTapped(pointer, options) {
-  return isTap({ time: pointer.downTime, x: pointer.downX, y: pointer.downY }, { time: pointer.upTime, x: pointer.upX, y: pointer.upY }, options);
+  return isTap(
+    { time: pointer.downTime, x: pointer.downX, y: pointer.downY },
+    { time: pointer.upTime, x: pointer.upX, y: pointer.upY },
+    options,
+  );
 }

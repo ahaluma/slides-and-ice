@@ -40,7 +40,10 @@ describe('which controls a child masters', () => {
 
 describe('a finger takes the nearest thing', () => {
   it('the nearest middle wins, not the one that lies on top', () => {
-    const things = [{ id: 'apple', x: 0, y: 0 }, { id: 'berry', x: 50, y: 0 }];
+    const things = [
+      { id: 'apple', x: 0, y: 0 },
+      { id: 'berry', x: 50, y: 0 },
+    ];
     expect(nearest(things, 20, 5, 60).id).toBe('apple');
     expect(nearest(things, 30, -5, 60).id).toBe('berry');
     expect(nearest(things, 200, 0, 60)).toBe(null);

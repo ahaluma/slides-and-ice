@@ -10,7 +10,9 @@ const throwMany = (door, n) => {
 const everyTask = (fn) => {
   for (const task of [matchAmount, matchNumeral, completeAmount])
     for (let level = 1; level <= skills[task.skills[0]].maxLevel; level++)
-      for (let seed = 0; seed < 100; seed++) for (const eased of [false, true]) fn(task.generate({ difficulty: level, rng: createRng(seed), eased }), { task, level, eased });
+      for (let seed = 0; seed < 100; seed++)
+        for (const eased of [false, true])
+          fn(task.generate({ difficulty: level, rng: createRng(seed), eased }), { task, level, eased });
 };
 
 describe('the automatic door', () => {
@@ -53,7 +55,7 @@ describe('the automatic door', () => {
     expect(door.mistakes).toBe(1);
   });
 
-  it('completing: the balls that were inside at the start stay, only the child\'s fall back', () => {
+  it("completing: the balls that were inside at the start stay, only the child's fall back", () => {
     const door = createDoor({ target: 5, already: 2, basket: 5 });
     expect(needed(door)).toBe(3);
     throwMany(door, 4);
@@ -125,7 +127,8 @@ describe('the amount tasks', () => {
   });
 
   it('counting: the machine starts empty', () => {
-    for (let level = 1; level <= 5; level++) expect(matchAmount.generate({ difficulty: level, rng: createRng(level) }).already).toBe(0);
+    for (let level = 1; level <= 5; level++)
+      expect(matchAmount.generate({ difficulty: level, rng: createRng(level) }).already).toBe(0);
   });
 
   it('digit and amount always come together: no task hides the amount or the digit', () => {
@@ -159,7 +162,9 @@ describe('the amount tasks', () => {
   });
 
   it('the picture changes with the level: a row, then the die and rows of five, at last scattered', () => {
-    const layouts = [1, 2, 3, 4, 5].map((level) => matchAmount.generate({ difficulty: level, rng: createRng(1) }).display.layout);
+    const layouts = [1, 2, 3, 4, 5].map(
+      (level) => matchAmount.generate({ difficulty: level, rng: createRng(1) }).display.layout,
+    );
     expect(layouts).toEqual(['row', 'dice', 'dice', 'fives', 'scattered']);
   });
 
@@ -169,7 +174,13 @@ describe('the amount tasks', () => {
   });
 
   it('eased tasks take the lower half of the numbers of the level', () => {
-    const targets = (eased) => new Set(Array.from({ length: 200 }, (_, seed) => matchAmount.generate({ difficulty: 2, rng: createRng(seed), eased }).target));
+    const targets = (eased) =>
+      new Set(
+        Array.from(
+          { length: 200 },
+          (_, seed) => matchAmount.generate({ difficulty: 2, rng: createRng(seed), eased }).target,
+        ),
+      );
     expect([...targets(false)].sort()).toEqual([2, 3, 4, 5]);
     expect([...targets(true)].sort()).toEqual([2, 3]);
   });

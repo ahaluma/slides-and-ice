@@ -31,5 +31,8 @@ export const LAMP = { r: 14, step: 38 };
 /** The lamps of a panel, in two rows of five, from the top left. */
 export function lampSpots(side) {
   const c = AT.panels[side];
-  return Array.from({ length: 10 }, (_, i) => ({ x: c.x + ((i % 5) - 2) * LAMP.step, y: c.y - 20 + Math.floor(i / 5) * 40 }));
+  return Array.from({ length: 10 }, (_, i) => ({
+    x: c.x + ((i % 5) - 2) * LAMP.step,
+    y: c.y - 20 + Math.floor(i / 5) * 40,
+  }));
 }

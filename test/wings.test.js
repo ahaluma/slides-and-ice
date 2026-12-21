@@ -8,7 +8,8 @@ import { wingsTextures, tileKey } from '../src/view/wingsart.js';
 import { colorSet, colorValue } from '../src/core/colors.js';
 
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 200; seed++) fn(symmetry.generate({ difficulty, rng: createRng(seed) }), difficulty);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 200; seed++) fn(symmetry.generate({ difficulty, rng: createRng(seed) }), difficulty);
 };
 const fits = (p, k) => p.tiles.filter((t) => symmetry.check(p, k, t.id));
 
@@ -44,7 +45,13 @@ describe('butterfly bridge: the task', () => {
         const row = p.left.slice(r * p.side, (r + 1) * p.side);
         // the copy puts the outer tile of the left wing next to the body on the right
         const copy = [...row].reverse();
-        expect(copy.every((kind, c) => p.tiles.some((t) => t.kind === kind && symmetry.check(p, r * p.side + c, t.id)) && p.kinds[kind].shape !== 'wedge')).toBe(false);
+        expect(
+          copy.every(
+            (kind, c) =>
+              p.tiles.some((t) => t.kind === kind && symmetry.check(p, r * p.side + c, t.id)) &&
+              p.kinds[kind].shape !== 'wedge',
+          ),
+        ).toBe(false);
       }
     });
   });
@@ -57,7 +64,12 @@ describe('butterfly bridge: the task', () => {
         const same = p.tiles.find((t) => t.kind === kind);
         if (same) expect(symmetry.check(p, k, same.id)).toBe(false);
       });
-      if (d === 2) expect(p.tiles.some((t) => p.kinds[t.kind].shape === 'wedge' && t.kind === p.left.find((k) => p.kinds[k].shape === 'wedge'))).toBe(true);
+      if (d === 2)
+        expect(
+          p.tiles.some(
+            (t) => p.kinds[t.kind].shape === 'wedge' && t.kind === p.left.find((k) => p.kinds[k].shape === 'wedge'),
+          ),
+        ).toBe(true);
     });
   });
 
@@ -97,6 +109,14 @@ describe('butterfly bridge: the layout and the pictures', () => {
       for (const k of p.kinds) expect(pics[tileKey(k)]).toContain('<svg');
     });
     const red = colorValue('red');
-    expect(wingsTextures({ rows: 1, kinds: [{ color: red, shape: 'wedge', lean: 'left' }, { color: red, shape: 'wedge', lean: 'right' }] })).toSatisfy((pics) => Object.keys(pics).length === 4);
+    expect(
+      wingsTextures({
+        rows: 1,
+        kinds: [
+          { color: red, shape: 'wedge', lean: 'left' },
+          { color: red, shape: 'wedge', lean: 'right' },
+        ],
+      }),
+    ).toSatisfy((pics) => Object.keys(pics).length === 4);
   });
 });

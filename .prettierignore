@@ -1,0 +1,8 @@
+# Prettier formats the code and data (JS, JSON). Left as written: the docs (hand-wrapped prose)
+# and the hand-laid CSS and HTML, whose exact text some tests check.
+dist/
+.wrangler/
+package-lock.json
+*.md
+*.css
+*.html

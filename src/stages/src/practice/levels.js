@@ -13,18 +13,29 @@ export function makeLevels(steps, name) {
   const SKILLS = steps.map((s) => s.skill);
   const of = (state, skill) => ({ fits: 0, misses: 0, level: 0, ...state?.[skill] });
   const level = (state, skill) => of(state, skill).level;
-  const secure = (state, skill) => { const s = of(state, skill); return s.level === LEVELS - 1 && s.fits >= UP_AFTER; };
+  const secure = (state, skill) => {
+    const s = of(state, skill);
+    return s.level === LEVELS - 1 && s.fits >= UP_AFTER;
+  };
   // The state after one answer. fits: whether it fitted; null keeps the state (doing nothing is no mistake).
   function record(state, skill, fits) {
     if (!SKILLS.includes(skill)) throw new Error(`No such skill at the ${name}: ${skill}`);
     if (fits === null || fits === undefined) return state;
     let { fits: f, misses: m, level: l } = of(state, skill);
     if (fits) {
-      f += 1; m = 0;
-      if (f >= UP_AFTER && l < LEVELS - 1) { l += 1; f = 0; }
+      f += 1;
+      m = 0;
+      if (f >= UP_AFTER && l < LEVELS - 1) {
+        l += 1;
+        f = 0;
+      }
     } else {
-      f = 0; m += 1;
-      if (m >= DOWN_AFTER && l > 0) { l -= 1; m = 0; }
+      f = 0;
+      m += 1;
+      if (m >= DOWN_AFTER && l > 0) {
+        l -= 1;
+        m = 0;
+      }
     }
     return { ...state, [skill]: { fits: f, misses: m, level: l } };
   }
@@ -42,6 +53,9 @@ export function makeLevels(steps, name) {
 export const any = (list, random) => list[Math.floor(random() * list.length)];
 export function shuffle(list, random) {
   const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
   return a;
 }

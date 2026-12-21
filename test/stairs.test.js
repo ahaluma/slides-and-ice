@@ -7,7 +7,9 @@ import { stairsTextures, blockKey } from '../src/view/stairsart.js';
 
 const type = content.catalog.taskType('order-size');
 const tasks = function* () {
-  for (let level = 1; level <= 3; level++) for (let seed = 0; seed < 80; seed++) yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
+  for (let level = 1; level <= 3; level++)
+    for (let seed = 0; seed < 80; seed++)
+      yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
 };
 
 describe('the stairs bridge: where things are', () => {
@@ -40,7 +42,8 @@ describe('the stairs bridge: where things are', () => {
       const s = stairLayout(p.lengths);
       const pictures = stairsTextures(p, s);
       const look = { unit: s.unit, width: s.width, dots: p.dots };
-      for (const len of [...p.lengths, ...p.blocks.map((b) => b.len)]) for (const up of [true, false]) expect(pictures[blockKey(len, up, look)]).toContain('<svg');
+      for (const len of [...p.lengths, ...p.blocks.map((b) => b.len)])
+        for (const up of [true, false]) expect(pictures[blockKey(len, up, look)]).toContain('<svg');
     }
     expect(STAGE.ground - AT.deck).toBeGreaterThan(200);
   });

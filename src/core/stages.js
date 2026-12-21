@@ -11,7 +11,10 @@ import data from '../data/stages.json';
 
 /** The stages a station can play, and the languages each speaks. */
 export const STAGES = Object.fromEntries(
-  ['cookies', 'buttons', 'bus', 'machine', 'toyroom', 'beads', 'workbench', 'blocks'].map((id) => [id, { languages: ['de', 'en', 'ne'] }]),
+  ['cookies', 'buttons', 'bus', 'machine', 'toyroom', 'beads', 'workbench', 'blocks'].map((id) => [
+    id,
+    { languages: ['de', 'en', 'ne'] },
+  ]),
 );
 
 const { _: note, ...MAP } = data;
@@ -32,16 +35,36 @@ const TWO_WAY = new Set(['same', 'compare', 'share']);
  * things in order, laying out a pattern or a mirror image hardly by chance.
  */
 const STEP_GUESS = {
-  glance: 1 / 6, fives: 1 / 10, keep: 1 / 2,
+  glance: 1 / 6,
+  fives: 1 / 10,
+  keep: 1 / 2,
   path: 1 / 6,
   numeral: 1 / 3,
-  ordinal: 1 / 4, where: 1 / 3, front: 1 / 3, side: 1 / 2,
-  next: 1 / 3, gap: 1 / 3, long: 1 / 3, core: 1 / 3,
-  fit: 1 / 3, compose: 1 / 3, order: 1 / 6, reach: 1 / 3, measure: 1 / 5,
-  mirror: 1 / 4, chance: 1 / 2,
+  ordinal: 1 / 4,
+  where: 1 / 3,
+  front: 1 / 3,
+  side: 1 / 2,
+  next: 1 / 3,
+  gap: 1 / 3,
+  long: 1 / 3,
+  core: 1 / 3,
+  fit: 1 / 3,
+  compose: 1 / 3,
+  order: 1 / 6,
+  reach: 1 / 3,
+  measure: 1 / 5,
+  mirror: 1 / 4,
+  chance: 1 / 2,
   // The stations' own skills (skills.json, `practice`).
-  weigh: 1 / 3, pour: 1 / 3, solids: 1 / 3, money: 1 / 6, clock: 1 / 6, diff: 1 / 4, guess: 1 / 3,
-  copy: 1 / 6, transfer: 1 / 6,
+  weigh: 1 / 3,
+  pour: 1 / 3,
+  solids: 1 / 3,
+  money: 1 / 6,
+  clock: 1 / 6,
+  diff: 1 / 4,
+  guess: 1 / 3,
+  copy: 1 / 6,
+  transfer: 1 / 6,
 };
 
 /**
@@ -71,11 +94,18 @@ function cookieQuestions(step, at, wide = false) {
   const out = [];
   const put = (key, task) => out.push({ key: `${step}:${key}`, task });
   const ns = at.red ? [] : span(at.cookies);
-  if (step === 'match') for (const red of wide ? span([1, 5]) : at.red ? span(at.red) : []) put(red, { cookies: 2 * red, red });
+  if (step === 'match')
+    for (const red of wide ? span([1, 5]) : at.red ? span(at.red) : []) put(red, { cookies: 2 * red, red });
   if (step === 'fill5' || step === 'fill10' || step === 'hidden5' || step === 'hidden10') {
     // While the bond is new, the stage leaves one or two places free (or brings one or two out); wide: any.
     const t = step.endsWith('10') ? 10 : 5;
-    const parts = step.startsWith('fill') ? (wide ? span([0, t - 1]) : [t - 1, t - 2]) : wide ? span([1, t - 1]) : [1, 2];
+    const parts = step.startsWith('fill')
+      ? wide
+        ? span([0, t - 1])
+        : [t - 1, t - 2]
+      : wide
+        ? span([1, t - 1])
+        : [1, 2];
     for (const part of parts) put(part, { cookies: t, part });
   }
   for (const n of ns) {
@@ -98,7 +128,8 @@ function cookieQuestions(step, at, wide = false) {
 }
 
 /** The levels tried for a new question: the item's own, then a level lower, a level higher, and so on. */
-const nearLevels = (level, max) => [0, -1, 1, -2, 2, -3, 3, -4, 4].map((d) => level + d).filter((l) => l >= 1 && l <= max);
+const nearLevels = (level, max) =>
+  [0, -1, 1, -2, 2, -3, 3, -4, 4].map((d) => level + d).filter((l) => l >= 1 && l <= max);
 
 /**
  * A question of the cookie tray that the visit has not asked yet (keys in `seen`). From the item's level first,
@@ -108,7 +139,10 @@ const nearLevels = (level, max) => [0, -1, 1, -2, 2, -3, 3, -4, 4].map((d) => le
 function freshCookies(entry, step, level, seen, random) {
   const pick = (list) => list[Math.floor(random() * list.length)];
   const wantSame = step === 'same' ? random() < 0.5 : null;
-  const tiers = [...nearLevels(level, entry.levels.length).map((l) => cookieQuestions(step, entry.levels[l - 1])), cookieQuestions(step, entry.levels[level - 1], true)];
+  const tiers = [
+    ...nearLevels(level, entry.levels.length).map((l) => cookieQuestions(step, entry.levels[l - 1])),
+    cookieQuestions(step, entry.levels[level - 1], true),
+  ];
   for (const tier of tiers) {
     const fresh = tier.filter((q) => !seen.has(q.key));
     if (!fresh.length) continue;
@@ -119,7 +153,11 @@ function freshCookies(entry, step, level, seen, random) {
     return pick(fresh.filter((q) => q.key === key)).task;
   }
   // Nothing new anywhere (no plan of the game gets here): the step's first question.
-  return cookieQuestions(step, entry.levels[level - 1], true)[0]?.task ?? { cookies: entry.levels[level - 1].cookies?.[0] ?? 5 };
+  return (
+    cookieQuestions(step, entry.levels[level - 1], true)[0]?.task ?? {
+      cookies: entry.levels[level - 1].cookies?.[0] ?? 5,
+    }
+  );
 }
 
 /**

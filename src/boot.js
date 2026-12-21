@@ -18,8 +18,10 @@ import { wantsShell, standsUpright, SKY_BAND, AUTO_ROTATE_SEEN } from './service
 const params = new URLSearchParams(location.search);
 
 const mm = (q) => Boolean(globalThis.matchMedia?.(q).matches);
-const installed = () => navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some((m) => mm(`(display-mode: ${m})`));
-const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installed = () =>
+  navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some((m) => mm(`(display-mode: ${m})`));
+const isIos = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const SHELL_CSS = `
 html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd3f4; }
@@ -72,7 +74,6 @@ function screenAngle() {
   const a = globalThis.screen?.orientation?.angle ?? globalThis.orientation ?? 0;
   return ((Number(a) % 360) + 360) % 360;
 }
-
 
 /**
  * iOS turned the page to landscape outside the parent page: auto-rotate is on. The parent page
@@ -129,5 +130,14 @@ function startShell() {
 
 // iOS can't lock landscape at all, so its home-screen app always takes the frame. (Asking for the
 // lock first and waiting for its answer was not reliable on a real iPhone.)
-if (wantsShell({ frame: params.has('frame'), shell: params.has('shell'), installed: installed(), ios: isIos(), locks: false })) startShell();
+if (
+  wantsShell({
+    frame: params.has('frame'),
+    shell: params.has('shell'),
+    installed: installed(),
+    ios: isIos(),
+    locks: false,
+  })
+)
+  startShell();
 else import('./main.js');

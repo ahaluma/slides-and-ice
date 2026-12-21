@@ -19,7 +19,15 @@ import skills from '../src/data/skills.json';
 const VISIT = 5;
 const PLANS = { buttons, bus, machine, toyroom, beads, workbench, blocks };
 const SEEDS = 150;
-const item = (difficulty, extra = {}) => ({ skill: 'x', difficulty, level: difficulty, eased: false, review: false, trap: null, ...extra });
+const item = (difficulty, extra = {}) => ({
+  skill: 'x',
+  difficulty,
+  level: difficulty,
+  eased: false,
+  review: false,
+  trap: null,
+  ...extra,
+});
 // Visits at a level: the child's level, and first aid (two eased first).
 const visits = (level) => [
   Array.from({ length: VISIT }, () => item(level)),
@@ -47,7 +55,8 @@ describe('a visit to a station: no question twice', () => {
             const keys = tasks.map(cookieKey);
             expect(new Set(keys).size, `${skill} ${level}: ${keys}`).toBe(5);
             for (const t of tasks) {
-              if (t.red !== undefined && t.blue !== undefined) expect(t.red + t.blue, skill).toBeLessThanOrEqual(t.cookies);
+              if (t.red !== undefined && t.blue !== undefined)
+                expect(t.red + t.blue, skill).toBeLessThanOrEqual(t.cookies);
               if (t.step === 'compare') expect(t.red).not.toBe(t.blue);
               if (t.step === 'add') expect(t.red).toBeLessThan(t.cookies);
               if (t.step === 'take') expect(t.red).toBeGreaterThanOrEqual(2);
@@ -71,7 +80,9 @@ describe('a visit to a station: no question twice', () => {
             // As the stage's frame does it (practice/kit.js, kit.fresh): one `seen` per visit.
             const seen = new Set();
             const keys = stageTasks(skill, visit, random).map((t) => {
-              const made = freshTask(seen, t.step, { [t.step]: { fits: 0, misses: 0, level: t.at } }, (s) => plan[`${t.step}Task`](s, random));
+              const made = freshTask(seen, t.step, { [t.step]: { fits: 0, misses: 0, level: t.at } }, (s) =>
+                plan[`${t.step}Task`](s, random),
+              );
               return taskKey(t.step, made);
             });
             expect(new Set(keys).size, `${skill} ${level}`).toBe(5);

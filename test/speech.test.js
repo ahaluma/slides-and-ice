@@ -155,7 +155,15 @@ describe('voices', () => {
   let heard;
   beforeEach(() => {
     vi.useFakeTimers();
-    setLanguage({ 'intro.lost': 'Piko hat sich verlaufen!', 'piko.myTry': 'Ich!', 'piko.sleepy': 'müde', 'ice.which': 'Welches?', 'ice.thanks': 'Danke!', 'funnels.another': 'Anders!', 'number.3': 'drei' });
+    setLanguage({
+      'intro.lost': 'Piko hat sich verlaufen!',
+      'piko.myTry': 'Ich!',
+      'piko.sleepy': 'müde',
+      'ice.which': 'Welches?',
+      'ice.thanks': 'Danke!',
+      'funnels.another': 'Anders!',
+      'number.3': 'drei',
+    });
     heard = [];
     globalThis.SpeechSynthesisUtterance = class {
       constructor(text) {
@@ -208,6 +216,15 @@ describe('voices', () => {
   });
 
   it('every speaker has a known voice', () => {
-    for (const key of ['intro.tap', 'piko.hello', 'end.thanks', 'lockers.where', 'ice.which', 'funnels.another', 'something.else']) expect(VOICES[speakerOf(key)]).toBeTruthy();
+    for (const key of [
+      'intro.tap',
+      'piko.hello',
+      'end.thanks',
+      'lockers.where',
+      'ice.which',
+      'funnels.another',
+      'something.else',
+    ])
+      expect(VOICES[speakerOf(key)]).toBeTruthy();
   });
 });

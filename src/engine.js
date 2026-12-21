@@ -42,8 +42,34 @@ import { director } from './game.js';
 import { watchScreen } from './services/screen.js';
 
 /** The class of every close-up scene, by the key that scenes/closeups.js names for its obstacle. */
-const SCENES = { Door: DoorScene, Flash: FlashScene, Funnels: FunnelsScene, Sorter: SorterScene, Scale: ScaleScene, Lockers: LockersScene, Change: ChangeScene, Gate: GateScene, Knock: KnockScene, Plugs: PlugsScene, Train: TrainScene, Lift: LiftScene, Eggs: EggsScene, Jars: JarsScene, Planks: PlanksScene, Seesaw: SeesawScene, Slope: SlopeScene, Stones: StonesScene, Plan: PlanScene, Wings: WingsScene, Balls: BallsScene, Stairs: StairsScene, Board: BoardScene, Pier: PierScene };
-for (const { scene } of Object.values(CLOSE_UPS)) if (!SCENES[scene]) throw new Error(`No scene class for the close-up ${scene}`);
+const SCENES = {
+  Door: DoorScene,
+  Flash: FlashScene,
+  Funnels: FunnelsScene,
+  Sorter: SorterScene,
+  Scale: ScaleScene,
+  Lockers: LockersScene,
+  Change: ChangeScene,
+  Gate: GateScene,
+  Knock: KnockScene,
+  Plugs: PlugsScene,
+  Train: TrainScene,
+  Lift: LiftScene,
+  Eggs: EggsScene,
+  Jars: JarsScene,
+  Planks: PlanksScene,
+  Seesaw: SeesawScene,
+  Slope: SlopeScene,
+  Stones: StonesScene,
+  Plan: PlanScene,
+  Wings: WingsScene,
+  Balls: BallsScene,
+  Stairs: StairsScene,
+  Board: BoardScene,
+  Pier: PierScene,
+};
+for (const { scene } of Object.values(CLOSE_UPS))
+  if (!SCENES[scene]) throw new Error(`No scene class for the close-up ${scene}`);
 
 let game = null;
 let screen = null;
@@ -51,7 +77,10 @@ const container = () => document.getElementById('game');
 
 export function launch(faces) {
   // The faces, and what the map shows from the start: the ice-cream shop and the scenery of the corners.
-  const setFaces = () => setFace(FACE, faces[0]).then(() => setFace(FRIEND_FACE, faces[1])).then(() => makeTextures(game.textures, { ...iceTextures(), ...sceneryTextures() }, FINE));
+  const setFaces = () =>
+    setFace(FACE, faces[0])
+      .then(() => setFace(FRIEND_FACE, faces[1]))
+      .then(() => makeTextures(game.textures, { ...iceTextures(), ...sceneryTextures() }, FINE));
   if (game) {
     fit();
     setFaces().then(() => {
@@ -116,7 +145,9 @@ function fit() {
   const s = game.scale;
   const changed = s.getParentBounds();
   // EXPAND fills the box in at least one direction; if neither fits, the canvas is stale (0 x 0).
-  const stale = Math.round(s.displaySize.width) !== Math.round(s.parentSize.width) && Math.round(s.displaySize.height) !== Math.round(s.parentSize.height);
+  const stale =
+    Math.round(s.displaySize.width) !== Math.round(s.parentSize.width) &&
+    Math.round(s.displaySize.height) !== Math.round(s.parentSize.height);
   if (changed || stale) s.refresh();
 }
 

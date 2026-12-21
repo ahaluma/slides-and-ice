@@ -30,8 +30,17 @@ describe('witness: every task is solvable before it is shown', () => {
         for (let level = 1; level <= skills[type.skills[0]].maxLevel; level++)
           for (const eased of [false, true])
             for (let seed = 0; seed < 60; seed++) {
-              const p = type.generate({ difficulty: level, rng: createRng(seed), eased, region: regions.meadow, obstacle: kind });
-              expect(solves(kind, type, p), `${type.id} on ${kind}, level ${level}${eased ? ' eased' : ''}, seed ${seed}`).toBe(true);
+              const p = type.generate({
+                difficulty: level,
+                rng: createRng(seed),
+                eased,
+                region: regions.meadow,
+                obstacle: kind,
+              });
+              expect(
+                solves(kind, type, p),
+                `${type.id} on ${kind}, level ${level}${eased ? ' eased' : ''}, seed ${seed}`,
+              ).toBe(true);
             }
   });
 
@@ -46,8 +55,19 @@ describe('witness: every task is solvable before it is shown', () => {
             for (const digits of [false, true])
               for (const trap of traps)
                 for (let seed = 0; seed < 12; seed++) {
-                  const p = type.generate({ difficulty: level, rng: createRng(seed), eased: seed % 3 === 0, digits, trap, region, obstacle: kind });
-                  expect(solves(kind, type, p), `${type.id} on ${kind}, level ${level}, ${digits ? 'digits' : 'no digits'}, trap ${trap}, seed ${seed}`).toBe(true);
+                  const p = type.generate({
+                    difficulty: level,
+                    rng: createRng(seed),
+                    eased: seed % 3 === 0,
+                    digits,
+                    trap,
+                    region,
+                    obstacle: kind,
+                  });
+                  expect(
+                    solves(kind, type, p),
+                    `${type.id} on ${kind}, level ${level}, ${digits ? 'digits' : 'no digits'}, trap ${trap}, seed ${seed}`,
+                  ).toBe(true);
                 }
     }
   });
@@ -59,8 +79,13 @@ describe('witness: every task is solvable before it is shown', () => {
     const p = lockers.generate({ difficulty: 1, rng: createRng(1) });
     expect(solves('lockers', lockers, broken(p))).toBe(false);
     let calls = 0;
-    const flaky = { ...lockers, generate: (args) => (calls++ === 0 ? broken(lockers.generate(args)) : lockers.generate(args)) };
-    expect(solves('lockers', lockers, solvableTask('lockers', flaky, { difficulty: 1, rng: createRng(1) }).params)).toBe(true);
+    const flaky = {
+      ...lockers,
+      generate: (args) => (calls++ === 0 ? broken(lockers.generate(args)) : lockers.generate(args)),
+    };
+    expect(
+      solves('lockers', lockers, solvableTask('lockers', flaky, { difficulty: 1, rng: createRng(1) }).params),
+    ).toBe(true);
     expect(calls).toBe(2);
   });
 
@@ -70,9 +95,21 @@ describe('witness: every task is solvable before it is shown', () => {
         for (let level = 1; level <= skills[type.skills[0]].maxLevel; level++)
           for (let ml = 1; ml <= 3; ml++)
             for (let seed = 0; seed < 60; seed++) {
-              const base = type.generate({ difficulty: level, rng: createRng(seed), age: 6, region: regions.meadow, obstacle: kind });
-              const p = type.withMachine(structuredClone(base), { level: ml, rng: createRng(seed + 7), kind: catalog.obstacles[kind].machine });
-              expect(solves(kind, type, p), `${type.id} on ${kind}, level ${level}, machine ${ml}, seed ${seed}`).toBe(true);
+              const base = type.generate({
+                difficulty: level,
+                rng: createRng(seed),
+                age: 6,
+                region: regions.meadow,
+                obstacle: kind,
+              });
+              const p = type.withMachine(structuredClone(base), {
+                level: ml,
+                rng: createRng(seed + 7),
+                kind: catalog.obstacles[kind].machine,
+              });
+              expect(solves(kind, type, p), `${type.id} on ${kind}, level ${level}, machine ${ml}, seed ${seed}`).toBe(
+                true,
+              );
             }
   });
 
@@ -80,7 +117,12 @@ describe('witness: every task is solvable before it is shown', () => {
     const stones = catalog.taskType('shapes');
     const spoil = { ...stones, withMachine: (p) => ({ ...p, stones: [], machine: { rules: [] } }) };
     const before = fallbacks.length;
-    const made = solvableTask('stones', spoil, { difficulty: 1, rng: createRng(3) }, { machine: { kind: 'magic', level: 1 } });
+    const made = solvableTask(
+      'stones',
+      spoil,
+      { difficulty: 1, rng: createRng(3) },
+      { machine: { kind: 'magic', level: 1 } },
+    );
     expect(made.machine).toBe(null);
     expect(made.params.machine).toBeUndefined();
     expect(solves('stones', stones, made.params)).toBe(true);
@@ -99,7 +141,12 @@ describe('witness: every task is solvable before it is shown', () => {
 function trapsOf(type, max) {
   const found = new Set([null]);
   for (let level = 1; level <= max; level++)
-    for (let seed = 0; seed < 40; seed++) for (const t of trapsOpen(type, type.generate({ difficulty: level, rng: createRng(seed), region: regions.meadow, obstacle: type.obstacles[0] }))) found.add(t);
+    for (let seed = 0; seed < 40; seed++)
+      for (const t of trapsOpen(
+        type,
+        type.generate({ difficulty: level, rng: createRng(seed), region: regions.meadow, obstacle: type.obstacles[0] }),
+      ))
+        found.add(t);
   return [...found];
 }
 
@@ -109,7 +156,13 @@ function* everyTask(seeds = 40) {
     for (const kind of type.obstacles)
       for (let level = 1; level <= skills[type.skills[0]].maxLevel; level++)
         for (let seed = 0; seed < seeds; seed++) {
-          const p = type.generate({ difficulty: level, rng: createRng(seed), eased: seed % 2 === 1, region: regions.meadow, obstacle: kind });
+          const p = type.generate({
+            difficulty: level,
+            rng: createRng(seed),
+            eased: seed % 2 === 1,
+            region: regions.meadow,
+            obstacle: kind,
+          });
           yield { type, kind, p, at: `${type.id} on ${kind}, level ${level}, seed ${seed}` };
         }
 }
@@ -131,7 +184,10 @@ function deadEnd(count, pieces, fits) {
       for (const id of free)
         if (fits(slot, id)) {
           moves = true;
-          const stuck = go(open.filter((s) => s !== slot), free.filter((x) => x !== id));
+          const stuck = go(
+            open.filter((s) => s !== slot),
+            free.filter((x) => x !== id),
+          );
           if (stuck) return stuck;
         }
     return moves ? null : { open, free };
@@ -162,14 +218,37 @@ describe('no way to get stuck: no move uses up what a later step needs (docs/ux-
     for (const { type, kind, p, at } of everyTask()) {
       if (!SLOTS[kind]) continue;
       const [count, objects, place = (q, k) => k] = SLOTS[kind];
-      expect(deadEnd(count(p), objects(p).map((x) => x.id), (k, id) => type.check(p, place(p, k), id)), at).toBe(null);
+      expect(
+        deadEnd(
+          count(p),
+          objects(p).map((x) => x.id),
+          (k, id) => type.check(p, place(p, k), id),
+        ),
+        at,
+      ).toBe(null);
     }
   });
 
   it('every order of right links fills the plugs and the jars', () => {
     for (const { type, kind, p, at } of everyTask()) {
-      if (kind === 'plugs') expect(deadEnd(p.left.length, p.right.map((_, j) => j), (i, j) => type.check(p, i, j)), at).toBe(null);
-      if (kind === 'jars') expect(deadEnd(p.jars.length, p.bowls.map((_, i) => i), (j, i) => type.check(p, i, j)), at).toBe(null);
+      if (kind === 'plugs')
+        expect(
+          deadEnd(
+            p.left.length,
+            p.right.map((_, j) => j),
+            (i, j) => type.check(p, i, j),
+          ),
+          at,
+        ).toBe(null);
+      if (kind === 'jars')
+        expect(
+          deadEnd(
+            p.jars.length,
+            p.bowls.map((_, i) => i),
+            (j, i) => type.check(p, i, j),
+          ),
+          at,
+        ).toBe(null);
     }
   });
 });
@@ -179,10 +258,14 @@ describe('every right answer counts: the obstacle accepts exactly what the rule 
     for (const { type, kind, p, at } of everyTask()) {
       if (kind === 'plugs')
         for (let i = 0; i < p.left.length; i++)
-          for (let j = 0; j < p.right.length; j++) expect(plugIn(createPlugs(p), i, j)?.result === 'in', `${at}, plug ${i} to ${j}`).toBe(type.check(p, i, j));
+          for (let j = 0; j < p.right.length; j++)
+            expect(plugIn(createPlugs(p), i, j)?.result === 'in', `${at}, plug ${i} to ${j}`).toBe(type.check(p, i, j));
       if (kind === 'jars')
         for (let b = 0; b < p.bowls.length; b++)
-          for (let j = 0; j < p.jars.length; j++) expect(Boolean(pour(createJars(p), b, j)?.fits), `${at}, bowl ${b} into jar ${j}`).toBe(type.check(p, b, j));
+          for (let j = 0; j < p.jars.length; j++)
+            expect(Boolean(pour(createJars(p), b, j)?.fits), `${at}, bowl ${b} into jar ${j}`).toBe(
+              type.check(p, b, j),
+            );
     }
   });
 
@@ -210,7 +293,10 @@ describe('witness of the practice sheets: every sheet can be solved before it is
           for (const trap of traps)
             for (let seed = 0; seed < 20; seed++) {
               const before = fallbacks.length;
-              const sheet = makeSheet({ skill, scene: scene.id, difficulty: level, eased: seed % 2 === 1, ...(trap ? { trap } : {}) }, createRng(seed));
+              const sheet = makeSheet(
+                { skill, scene: scene.id, difficulty: level, eased: seed % 2 === 1, ...(trap ? { trap } : {}) },
+                createRng(seed),
+              );
               expect(sheetSolvable(sheet), `${scene.id}, level ${level}, trap ${trap}, seed ${seed}`).toBe(true);
               expect(fallbacks.length, `${scene.id}: the safe way out was needed`).toBe(before);
             }

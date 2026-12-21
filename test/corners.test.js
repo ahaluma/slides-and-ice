@@ -42,13 +42,24 @@ describe('the animal corners of the map', () => {
 
   it("the friend's own animal is never scenery: the mountain corner takes its place", () => {
     const m = MISSIONS[0];
-    expect(cornersOf(m, 'dino').map((c) => c.kind).sort()).toEqual(['ice', 'mountain', 'orchard', 'outback']);
-    expect(cornersOf(m, 'penguin').map((c) => c.kind).sort()).toEqual(['dino', 'mountain', 'orchard', 'outback']);
+    expect(
+      cornersOf(m, 'dino')
+        .map((c) => c.kind)
+        .sort(),
+    ).toEqual(['ice', 'mountain', 'orchard', 'outback']);
+    expect(
+      cornersOf(m, 'penguin')
+        .map((c) => c.kind)
+        .sort(),
+    ).toEqual(['dino', 'mountain', 'orchard', 'outback']);
     // No other animal the parents can choose is drawn in a corner.
     const drawn = Object.values(CORNERS).flatMap((c) => c.animals.map(([picture]) => picture));
     for (const animal of ANIMALS) {
       const seen = cornersOf(m, animal).flatMap((c) => CORNERS[c.kind].animals.map(([picture]) => picture));
-      expect(seen.some((picture) => picture.startsWith(animal)), animal).toBe(false);
+      expect(
+        seen.some((picture) => picture.startsWith(animal)),
+        animal,
+      ).toBe(false);
     }
     expect(drawn).not.toContain('hedgehog');
   });
@@ -62,7 +73,8 @@ describe('the animal corners of the map', () => {
           expect(clearance(m, p, ways), `${m.seed} ${c.kind}`).toBeGreaterThanOrEqual(CORNER.room);
         }
       }
-      for (const a of animalsOf(cornersOf(m))) for (const n of m.nodes) expect(Math.hypot(placeOf(n).x - a.x, placeOf(n).y - a.y)).toBeGreaterThan(TAP + 80);
+      for (const a of animalsOf(cornersOf(m)))
+        for (const n of m.nodes) expect(Math.hypot(placeOf(n).x - a.x, placeOf(n).y - a.y)).toBeGreaterThan(TAP + 80);
     }
   });
 
@@ -110,7 +122,10 @@ describe('the background of a close-up', () => {
 
   it("with a dino or a penguin as the friend, no close-up shows that animal's corner", () => {
     const m = MISSIONS[5];
-    for (const [animal, kind] of [['dino', 'dino'], ['penguin', 'ice']]) {
+    for (const [animal, kind] of [
+      ['dino', 'dino'],
+      ['penguin', 'ice'],
+    ]) {
       const corners = cornersOf(m, animal);
       for (const v of m.nodes) expect(sceneryOf(m, v.id, corners)).not.toBe(kind);
     }
@@ -141,7 +156,8 @@ describe('the scenery pictures', () => {
 
   it('no scenery uses one of the task colours, and the rainbow is pastel', () => {
     const task = Object.values(colors.colors).map((c) => c.toLowerCase());
-    for (const [key, text] of Object.entries(pictures)) for (const c of hexes(text)) expect(task, `${key}: ${c}`).not.toContain(c);
+    for (const [key, text] of Object.entries(pictures))
+      for (const c of hexes(text)) expect(task, `${key}: ${c}`).not.toContain(c);
     expect(RAINBOW).toHaveLength(6);
     for (const c of RAINBOW) {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));

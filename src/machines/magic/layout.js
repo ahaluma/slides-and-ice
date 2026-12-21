@@ -17,7 +17,11 @@ export function magicLayout({ x = 180, width = 172, stacked = false } = {}) {
   const parts = (stacked ? [0, 1] : [0]).map((k) => {
     const top = y + k * half;
     // Stacked, each part has its picture and its tool side by side, so both fit with the mouth.
-    if (stacked) return { sign: { x: x + 66, y: top + 48, width: 116, height: 60 }, tool: { x: x + width - 26, y: top + 48, r: 18 } };
+    if (stacked)
+      return {
+        sign: { x: x + 66, y: top + 48, width: 116, height: 60 },
+        tool: { x: x + width - 26, y: top + 48, r: 18 },
+      };
     return { sign: { x: cx, y: top + 48, width: width - 24, height: 74 }, tool: { x: cx, y: top + 128, r: 32 } };
   });
   return {
@@ -37,4 +41,5 @@ export function magicLayout({ x = 180, width = 172, stacked = false } = {}) {
 }
 
 /** Is the point (x, y) over the machine, where a piece let go goes in? */
-export const overMachine = (lay, x, y) => x >= lay.drop.left && x <= lay.drop.right && y >= lay.drop.top && y <= lay.drop.bottom;
+export const overMachine = (lay, x, y) =>
+  x >= lay.drop.left && x <= lay.drop.right && y >= lay.drop.top && y <= lay.drop.bottom;

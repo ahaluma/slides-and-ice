@@ -85,9 +85,25 @@ export class PierScene extends GapScene {
     g.fillRect(pier - half + 6, top + 10, half * 2, bottom - top);
     // The body, wider at the foot.
     g.fillStyle(0x8e99a4, 1);
-    g.fillPoints([{ x: pier - half, y: top + 8 }, { x: pier + half, y: top + 8 }, { x: pier + foot, y: bottom }, { x: pier - foot, y: bottom }], true);
+    g.fillPoints(
+      [
+        { x: pier - half, y: top + 8 },
+        { x: pier + half, y: top + 8 },
+        { x: pier + foot, y: bottom },
+        { x: pier - foot, y: bottom },
+      ],
+      true,
+    );
     g.fillStyle(0x76818c, 1);
-    g.fillPoints([{ x: pier + half - 11, y: top + 8 }, { x: pier + half, y: top + 8 }, { x: pier + foot, y: bottom }, { x: pier + foot - 13, y: bottom }], true);
+    g.fillPoints(
+      [
+        { x: pier + half - 11, y: top + 8 },
+        { x: pier + half, y: top + 8 },
+        { x: pier + foot, y: bottom },
+        { x: pier + foot - 13, y: bottom },
+      ],
+      true,
+    );
     // The joints between the stone blocks, every other row offset.
     g.lineStyle(2, 0x5f6973, 0.85);
     for (let y = top + 24, r = 0; y < bottom; y += 16, r++) {
@@ -103,14 +119,25 @@ export class PierScene extends GapScene {
     // The water round the pier.
     const water = 676;
     g.fillStyle(0x2f8fe0, 0.4);
-    g.fillPoints([{ x: pier - half - 3, y: water }, { x: pier + half + 3, y: water }, { x: pier + foot, y: bottom }, { x: pier - foot, y: bottom }], true);
+    g.fillPoints(
+      [
+        { x: pier - half - 3, y: water },
+        { x: pier + half + 3, y: water },
+        { x: pier + foot, y: bottom },
+        { x: pier - foot, y: bottom },
+      ],
+      true,
+    );
     g.lineStyle(4, 0xffffff, 0.8);
     g.strokeEllipse(pier, water, half * 2 + 30, 12);
     g.lineStyle(3, 0xffffff, 0.5);
     g.lineBetween(pier + half + 20, water + 10, pier + half + 44, water + 10);
     g.lineBetween(pier - half - 40, water + 14, pier - half - 22, water + 14);
     // A low stone edge on each bank where a plank end lies.
-    for (const [x, dir] of [[left, -1], [right, 1]]) {
+    for (const [x, dir] of [
+      [left, -1],
+      [right, 1],
+    ]) {
       const x0 = dir < 0 ? x - 30 : x;
       g.fillStyle(0x7d8892, 1);
       g.fillRoundedRect(x0, top - 2, 30, 30, 5);
@@ -163,7 +190,11 @@ export class PierScene extends GapScene {
     for (const x of [left + 2, right - 2]) g.lineBetween(x, y - 12, x, y + 12);
     const x = (left + right) / 2;
     const top = this.board.shelf + 18;
-    const sign = this.add.image(x, top + 14, signKey(p.total, p.digits)).setOrigin(0.5, 0).setScale(HALF).setDepth(Z.machine);
+    const sign = this.add
+      .image(x, top + 14, signKey(p.total, p.digits))
+      .setOrigin(0.5, 0)
+      .setScale(HALF)
+      .setDepth(Z.machine);
     const strings = this.add.graphics().setDepth(Z.machine);
     strings.lineStyle(3, 0xb9783f, 1);
     strings.lineBetween(x - 30, top, x - 30, top + 18);
@@ -233,14 +264,25 @@ export class PierScene extends GapScene {
   /** The planks that are left and the sign fade, and both walk over the two planks. */
   crossing() {
     const { right } = this.AT;
-    return [() => this.tweens.add({ targets: [...this.choices, ...(this.signs ?? [])], alpha: 0, duration: 400 }), this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 })];
+    return [
+      () => this.tweens.add({ targets: [...this.choices, ...(this.signs ?? [])], alpha: 0, duration: 400 }),
+      this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 }),
+    ];
   }
 
   /** A few drops jump up where the plank touched the water. */
   splash(x, y) {
     for (const dx of [-22, 0, 22]) {
       const d = this.add.circle(x + dx, y, dx ? 6 : 8, 0xffffff, 0.9).setDepth(Z.sign);
-      this.tweens.add({ targets: d, y: y - 34 + Math.abs(dx) / 2, x: x + dx * 1.5, alpha: 0, duration: 520, ease: 'Quad.easeOut', onComplete: () => d.destroy() });
+      this.tweens.add({
+        targets: d,
+        y: y - 34 + Math.abs(dx) / 2,
+        x: x + dx * 1.5,
+        alpha: 0,
+        duration: 520,
+        ease: 'Quad.easeOut',
+        onComplete: () => d.destroy(),
+      });
     }
   }
 }

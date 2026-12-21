@@ -36,7 +36,9 @@ export function cells() {
   const t = AT.tray;
   const step = BALL.step * TRAY;
   const mid = t.x + t.width / 2;
-  return [0, 1].map((row) => Array.from({ length: 5 }, (_, c) => ({ x: mid + (c - 2) * step, y: t.y + (row === 0 ? 42 : 122) })));
+  return [0, 1].map((row) =>
+    Array.from({ length: 5 }, (_, c) => ({ x: mid + (c - 2) * step, y: t.y + (row === 0 ? 42 : 122) })),
+  );
 }
 
 /** Where the pieces lie on the shelf: rods on the upper board, singles on the lower, well apart. */
@@ -45,8 +47,14 @@ export function shelfSpots(rods, ones) {
   const rodStep = ROD.width + 22;
   const oneStep = Math.min(84, (sh.width - 2 * GRAB) / Math.max(1, ones - 1));
   return {
-    rods: Array.from({ length: rods }, (_, i) => ({ x: sh.x + (i - (rods - 1) / 2) * rodStep, y: sh.boards[0] - ROD.height / 2 - 4 })),
-    ones: Array.from({ length: ones }, (_, i) => ({ x: sh.x + (i - (ones - 1) / 2) * oneStep, y: sh.boards[1] - BALL.one - 4 })),
+    rods: Array.from({ length: rods }, (_, i) => ({
+      x: sh.x + (i - (rods - 1) / 2) * rodStep,
+      y: sh.boards[0] - ROD.height / 2 - 4,
+    })),
+    ones: Array.from({ length: ones }, (_, i) => ({
+      x: sh.x + (i - (ones - 1) / 2) * oneStep,
+      y: sh.boards[1] - BALL.one - 4,
+    })),
   };
 }
 

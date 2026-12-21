@@ -23,13 +23,31 @@ export function drawDoorway(scene, at) {
   scene.add.image(d.x, d.top, 'door-inside').setOrigin(0.5, 0).setScale(0.5).setDepth(Z.inside);
   // Each leaf is fixed at its outer edge and gets narrow when the door opens.
   scene.leaves = [
-    scene.add.image(d.x - d.width / 2, d.top, 'door-leaf').setOrigin(0, 0).setScale(0.5).setDepth(Z.leaf),
-    scene.add.image(d.x + d.width / 2, d.top, 'door-leaf').setOrigin(0, 0).setScale(-0.5, 0.5).setDepth(Z.leaf),
+    scene.add
+      .image(d.x - d.width / 2, d.top, 'door-leaf')
+      .setOrigin(0, 0)
+      .setScale(0.5)
+      .setDepth(Z.leaf),
+    scene.add
+      .image(d.x + d.width / 2, d.top, 'door-leaf')
+      .setOrigin(0, 0)
+      .setScale(-0.5, 0.5)
+      .setDepth(Z.leaf),
   ];
-  scene.add.image(d.x, STAGE.ground + 10, 'door-frame').setOrigin(0.5, 1).setScale(0.5).setDepth(Z.frame);
-  scene.lamp = scene.add.image(at.lamp.x, at.lamp.y, 'door-lamp-red').setScale(0.5).setDepth(Z.frame + 1);
+  scene.add
+    .image(d.x, STAGE.ground + 10, 'door-frame')
+    .setOrigin(0.5, 1)
+    .setScale(0.5)
+    .setDepth(Z.frame);
+  scene.lamp = scene.add
+    .image(at.lamp.x, at.lamp.y, 'door-lamp-red')
+    .setScale(0.5)
+    .setDepth(Z.frame + 1);
   // The sign shows which slide waits behind the door.
-  scene.add.image(at.sign.x, at.sign.y, slideKeys(scene.kind).sign).setScale(0.5).setDepth(Z.frame + 1);
+  scene.add
+    .image(at.sign.x, at.sign.y, slideKeys(scene.kind).sign)
+    .setScale(0.5)
+    .setDepth(Z.frame + 1);
 }
 
 /** The door opens, both walk through, climb up and slide down. Steps for the director. */
@@ -45,7 +63,13 @@ export function openDoorAndSlide(scene, at) {
           scene.back?.setVisible(false);
           scene.lamp.setTexture('door-lamp-green');
           scene.tweens.add({ targets: scene.leaves[0], scaleX: 0.06, duration: 620, ease: 'Sine.easeInOut' });
-          scene.tweens.add({ targets: scene.leaves[1], scaleX: -0.06, duration: 620, ease: 'Sine.easeInOut', onComplete: resolve });
+          scene.tweens.add({
+            targets: scene.leaves[1],
+            scaleX: -0.06,
+            duration: 620,
+            ease: 'Sine.easeInOut',
+            onComplete: resolve,
+          });
         }),
     },
     scene.wait(200),

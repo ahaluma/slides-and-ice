@@ -64,7 +64,14 @@ export class HudScene extends Phaser.Scene {
       app.onExit();
       return;
     }
-    this.armed = this.tweens.add({ targets: this.home, scale: 1.3, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.armed = this.tweens.add({
+      targets: this.home,
+      scale: 1.3,
+      duration: 260,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
     this.armTimer = this.time.delayedCall(HOME.armMs, () => this.disarm());
   }
 
@@ -89,7 +96,15 @@ export class HudScene extends Phaser.Scene {
       this.next = null;
       onNext();
     });
-    this.tweens.add({ targets: c, scale: 1, duration: 400, ease: 'Back.easeOut', onComplete: () => c.active && this.tweens.add({ targets: c, scale: 1.1, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }) });
+    this.tweens.add({
+      targets: c,
+      scale: 1,
+      duration: 400,
+      ease: 'Back.easeOut',
+      onComplete: () =>
+        c.active &&
+        this.tweens.add({ targets: c, scale: 1.1, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }),
+    });
     this.next = c;
     const move = () => c.active && c.setPosition(...place());
     this.scale.on('resize', move);

@@ -33,7 +33,9 @@ export function trainSpots(wagons, from) {
   const length = ENGINE.width + wagons * (WAGON.width + WAGON.gap);
   const left = (AT.rails.from + AT.rails.to) / 2 - length / 2;
   const firstWagon = from === 'left' ? left + ENGINE.width + WAGON.gap : left;
-  const list = Array.from({ length: wagons }, (_, i) => ({ x: firstWagon + WAGON.width / 2 + i * (WAGON.width + WAGON.gap) }));
+  const list = Array.from({ length: wagons }, (_, i) => ({
+    x: firstWagon + WAGON.width / 2 + i * (WAGON.width + WAGON.gap),
+  }));
   const engine = { x: from === 'left' ? left + ENGINE.width / 2 : left + length - ENGINE.width / 2 };
   return { engine, wagons: list };
 }

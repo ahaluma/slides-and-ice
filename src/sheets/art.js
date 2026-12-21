@@ -55,8 +55,14 @@ export function spread(spots, draw, { x = 0, y = 0, w = 120, h = 60, max = 26 } 
 
 /** The flower that grows in the row of dots for a sheet: `full` for a clean sheet, else a bud. */
 export function flower(full = true) {
-  if (!full) return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 18 V2" stroke="#43a047" stroke-width="3"/><ellipse cx="0" cy="-4" rx="7" ry="10" fill="#f8bbd0" stroke="#ad1457" stroke-width="2"/></svg>`;
-  const petals = [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-10" rx="6" ry="9" fill="#f48fb1" stroke="#ad1457" stroke-width="1.5" transform="rotate(${a})"/>`).join('');
+  if (!full)
+    return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 18 V2" stroke="#43a047" stroke-width="3"/><ellipse cx="0" cy="-4" rx="7" ry="10" fill="#f8bbd0" stroke="#ad1457" stroke-width="2"/></svg>`;
+  const petals = [0, 72, 144, 216, 288]
+    .map(
+      (a) =>
+        `<ellipse cx="0" cy="-10" rx="6" ry="9" fill="#f48fb1" stroke="#ad1457" stroke-width="1.5" transform="rotate(${a})"/>`,
+    )
+    .join('');
   return `<svg viewBox="-20 -20 40 40" aria-hidden="true">${petals}<circle r="6" fill="#ffca28" stroke="#f57f17" stroke-width="1.5"/></svg>`;
 }
 
@@ -71,7 +77,12 @@ export const cup = (x, y, s = 12, color = '#4fc3f7') =>
 /** A ladybug seen from above with dots at `spots` (units of core/amounts.js), `r` its radius. */
 export function ladybug(spots, r = 60) {
   const u = Math.min(r * 0.3, (r * 0.62) / (Math.max(0.5, ...spots.map((s) => Math.hypot(s.x, s.y))) + 0.5));
-  const dots = spots.map((s) => `<circle cx="${(s.x * u).toFixed(1)}" cy="${(s.y * u + r * 0.12).toFixed(1)}" r="${(u * 0.55).toFixed(1)}" fill="#1b1b1b"/>`).join('');
+  const dots = spots
+    .map(
+      (s) =>
+        `<circle cx="${(s.x * u).toFixed(1)}" cy="${(s.y * u + r * 0.12).toFixed(1)}" r="${(u * 0.55).toFixed(1)}" fill="#1b1b1b"/>`,
+    )
+    .join('');
   return `<g><circle cx="0" cy="${-r * 0.9}" r="${r * 0.32}" fill="#1b1b1b"/><circle cx="${-r * 0.12}" cy="${-r * 1.02}" r="${r * 0.06}" fill="#fff"/><circle cx="${r * 0.12}" cy="${-r * 1.02}" r="${r * 0.06}" fill="#fff"/><ellipse cx="0" cy="${r * 0.12}" rx="${r}" ry="${r * 0.95}" fill="#e53935" stroke="#1b1b1b" stroke-width="${r * 0.05}"/>${dots}</g>`;
 }
 
@@ -112,9 +123,19 @@ export function box(n, u = 30, { cols = 5, color = '#bcaaa4' } = {}) {
   const rows = Math.ceil(n / cols);
   const w = Math.min(n, cols) * u + u * 0.4;
   const h = rows * u + u * 0.4;
-  const spots = Array.from({ length: n }, (_, i) => ({ x: -w / 2 + u * 0.7 + (i % cols) * u, y: -h / 2 + u * 0.7 + Math.floor(i / cols) * u }));
-  const hollows = spots.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${u * 0.4}" fill="#8d6e63" opacity=".45"/>`).join('');
-  return { svg: `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${u * 0.2}" fill="${color}" stroke="#6d4c41" stroke-width="3"/>${hollows}`, spots, w, h };
+  const spots = Array.from({ length: n }, (_, i) => ({
+    x: -w / 2 + u * 0.7 + (i % cols) * u,
+    y: -h / 2 + u * 0.7 + Math.floor(i / cols) * u,
+  }));
+  const hollows = spots
+    .map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${u * 0.4}" fill="#8d6e63" opacity=".45"/>`)
+    .join('');
+  return {
+    svg: `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${u * 0.2}" fill="${color}" stroke="#6d4c41" stroke-width="3"/>${hollows}`,
+    spots,
+    w,
+    h,
+  };
 }
 
 /** An arrow pointing down at (x, y), its tip there: "this one". */

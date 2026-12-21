@@ -73,18 +73,30 @@ export class BallsScene extends CloseUp {
     g.fillRoundedRect(x - width / 2, shelf, width, 8, 4);
     const colors = this.task.params.colors;
     this.bodies = machines.map((m, i) => {
-      const body = this.add.image(m.body.x + 10, m.body.y, MACHINE_KEY).setScale(HALF).setDepth(Z.machine);
+      const body = this.add
+        .image(m.body.x + 10, m.body.y, MACHINE_KEY)
+        .setScale(HALF)
+        .setDepth(Z.machine);
       const balls = [];
       const content = Object.entries(this.balls.machines[i]).flatMap(([c, n]) => Array(n).fill(Number(c)));
       // Mixed, so the colours do not lie in layers.
       content.sort((a, b) => ((a * 7 + 3) % 5) - ((b * 7 + 3) % 5));
-      globeSpots(content.length, m.globe).forEach((s, k) => balls.push({ color: content[k], image: this.add.image(s.x, s.y, ballKey(colors[content[k]])).setScale(IN_GLOBE).setDepth(Z.ball) }));
+      globeSpots(content.length, m.globe).forEach((s, k) =>
+        balls.push({
+          color: content[k],
+          image: this.add.image(s.x, s.y, ballKey(colors[content[k]])).setScale(IN_GLOBE).setDepth(Z.ball),
+        }),
+      );
       this.globes.push(balls);
       // The inside of the globe is light, so the colours of the balls stand out; the glass lies over them.
       g.fillStyle(0xf4fbff, 1);
       g.fillCircle(m.globe.x, m.globe.y, MACHINE.globe - 2);
-      const glass = this.add.image(m.globe.x, m.globe.y, GLASS_KEY).setScale(HALF).setDepth(Z.glass + 10);
-      for (const part of [body, glass]) part.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tapMachine(i));
+      const glass = this.add
+        .image(m.globe.x, m.globe.y, GLASS_KEY)
+        .setScale(HALF)
+        .setDepth(Z.glass + 10);
+      for (const part of [body, glass])
+        part.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tapMachine(i));
       return body;
     });
   }
@@ -95,7 +107,10 @@ export class BallsScene extends CloseUp {
   intro() {
     director.play([
       this.wait(450),
-      ...this.lightUp([...this.lay.spots.map((s) => [s.x, s.y, 50]), ...this.mach.machines.map((m) => [m.globe.x, m.globe.y, MACHINE.globe + 12])]),
+      ...this.lightUp([
+        ...this.lay.spots.map((s) => [s.x, s.y, 50]),
+        ...this.mach.machines.map((m) => [m.globe.x, m.globe.y, MACHINE.globe + 12]),
+      ]),
       () => {
         this.pointArrow();
         this.busy = false;
@@ -108,8 +123,20 @@ export class BallsScene extends CloseUp {
     this.arrow = null;
     if (!this.guide || wanted(this.balls) === null) return;
     const s = this.lay.spots[this.balls.next];
-    this.arrow = this.add.image(s.x, s.y - BALL - 46, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(HALF).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 16, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(s.x, s.y - BALL - 46, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(HALF)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 16,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -138,7 +165,14 @@ export class BallsScene extends CloseUp {
   /** An empty machine only wobbles: nothing comes out, and that is no mistake. */
   shake(i) {
     sfx.boing();
-    this.tweens.add({ targets: this.bodies[i], angle: { from: -4, to: 4 }, duration: 90, yoyo: true, repeat: 2, onComplete: () => this.bodies[i].setAngle(0) });
+    this.tweens.add({
+      targets: this.bodies[i],
+      angle: { from: -4, to: 4 },
+      duration: 90,
+      yoyo: true,
+      repeat: 2,
+      onComplete: () => this.bodies[i].setAngle(0),
+    });
   }
 
   /** The machine turns its crank and jiggles. */
@@ -149,8 +183,16 @@ export class BallsScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           sfx.tap();
-          for (const b of this.globes[i]) this.tweens.add({ targets: b.image, y: b.image.y - 6, duration: 90, yoyo: true, repeat: 1 });
-          this.tweens.add({ targets: this.bodies[i], scaleY: HALF * 0.95, duration: 120, yoyo: true, repeat: 1, onComplete: resolve });
+          for (const b of this.globes[i])
+            this.tweens.add({ targets: b.image, y: b.image.y - 6, duration: 90, yoyo: true, repeat: 1 });
+          this.tweens.add({
+            targets: this.bodies[i],
+            scaleY: HALF * 0.95,
+            duration: 120,
+            yoyo: true,
+            repeat: 1,
+            onComplete: resolve,
+          });
         }),
     };
   }
@@ -251,8 +293,15 @@ export class BallsScene extends CloseUp {
             const first = this.mach.machines[0].globe;
             const hand = this.hand(first.x, first.y + 20);
             const tweens = [];
-            for (const m of this.mach.machines) tweens.push({ x: m.globe.x + 6, y: m.globe.y + 20, duration: 600, ease: 'Sine.easeInOut' }, { y: '-=20', duration: 180, yoyo: true, repeat: 1 });
-            tweens.push({ x: s.x + 6, y: s.y - 6, duration: 900, ease: 'Sine.easeInOut' }, { y: '-=22', duration: 200, yoyo: true, repeat: 2 });
+            for (const m of this.mach.machines)
+              tweens.push(
+                { x: m.globe.x + 6, y: m.globe.y + 20, duration: 600, ease: 'Sine.easeInOut' },
+                { y: '-=20', duration: 180, yoyo: true, repeat: 1 },
+              );
+            tweens.push(
+              { x: s.x + 6, y: s.y - 6, duration: 900, ease: 'Sine.easeInOut' },
+              { y: '-=22', duration: 200, yoyo: true, repeat: 2 },
+            );
             this.tweens.chain({ targets: hand, tweens, onComplete: () => (hand.destroy(), resolve()) });
           }),
       },
@@ -292,7 +341,9 @@ export class BallsScene extends CloseUp {
 
   /** Level 3, only where there is no other way: the better machine gives the wanted colour. */
   rescue() {
-    return [{ name: 'rescue', limit: 14000, run: () => this.helperTurns(rescueChooses(this.balls), { force: true }).run() }];
+    return [
+      { name: 'rescue', limit: 14000, run: () => this.helperTurns(rescueChooses(this.balls), { force: true }).run() },
+    ];
   }
 
   otherWay() {
@@ -318,14 +369,33 @@ export class BallsScene extends CloseUp {
         sfx.chime();
       },
       this.wait(350),
-      this.move(this.child, { x: AT.right - 30, duration: 2300, bob: 14 }, this.piko, { x: AT.right - 150, delay: 260 }),
+      this.move(this.child, { x: AT.right - 30, duration: 2300, bob: 14 }, this.piko, {
+        x: AT.right - 150,
+        delay: 260,
+      }),
       {
         name: 'to the ladder',
         limit: 6000,
         run: () =>
           new Promise((resolve) => {
-            this.tweens.add({ targets: this.child, x: base.x, y: base.y, scale: CHILD * SMALL, duration: 700, ease: 'Sine.easeInOut', onUpdate: () => this.stepSound() });
-            this.tweens.add({ targets: this.piko, x: base.x - 30, y: base.y - 54 * PIKO * SMALL, scale: PIKO * SMALL, duration: 800, ease: 'Sine.easeInOut', onComplete: resolve });
+            this.tweens.add({
+              targets: this.child,
+              x: base.x,
+              y: base.y,
+              scale: CHILD * SMALL,
+              duration: 700,
+              ease: 'Sine.easeInOut',
+              onUpdate: () => this.stepSound(),
+            });
+            this.tweens.add({
+              targets: this.piko,
+              x: base.x - 30,
+              y: base.y - 54 * PIKO * SMALL,
+              scale: PIKO * SMALL,
+              duration: 800,
+              ease: 'Sine.easeInOut',
+              onComplete: resolve,
+            });
           }),
       },
       ...this.slideSteps(),
@@ -339,7 +409,14 @@ export class BallsScene extends CloseUp {
     const best = better(this.balls);
     const at = (i) => (i === undefined || i < 0 ? null : this.mach.machines[i].body);
     if (what === 'better') return this.onScreen(at(best[0]));
-    if (what === 'worse') return this.onScreen(at(this.mach.machines.findIndex((m, i) => !best.includes(i) && Object.values(this.balls.machines[i]).some((n) => n > 0))));
+    if (what === 'worse')
+      return this.onScreen(
+        at(
+          this.mach.machines.findIndex(
+            (m, i) => !best.includes(i) && Object.values(this.balls.machines[i]).some((n) => n > 0),
+          ),
+        ),
+      );
     if (what === 'gap') return this.onScreen(wanted(this.balls) === null ? null : this.lay.spots[this.balls.next]);
     return this.onScreen(what === 'back' ? this.back : null);
   }

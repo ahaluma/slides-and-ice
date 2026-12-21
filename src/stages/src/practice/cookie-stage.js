@@ -23,7 +23,22 @@
 import { toStage } from '../core/stage-point.js';
 import { tick, cross, buttonCss } from '../stage/marks.js';
 import { Speaker } from '../stage/speech.js';
-import { planRun, record, secure, goesOn, pairs, fairShare, shapesFor, thingFor, checksRight, finishRun, cookiesForRun, notePace, countWait, nudgeAfter } from './plan.js';
+import {
+  planRun,
+  record,
+  secure,
+  goesOn,
+  pairs,
+  fairShare,
+  shapesFor,
+  thingFor,
+  checksRight,
+  finishRun,
+  cookiesForRun,
+  notePace,
+  countWait,
+  nudgeAfter,
+} from './plan.js';
 import { LINES, linesFor } from './lines.js';
 import { SOURCE } from '../core/languages.js';
 
@@ -35,25 +50,39 @@ export class GameVoice extends Speaker {
   }
 }
 
-const W = 1280, H = 720;
+const W = 1280,
+  H = 720;
 // The tray and both plates are grids of five a row, like a ten frame: 5x1 for up to 5 cookies, 5x2 for up to
 // 10, 5x4 for up to 20. Every place is a clear placeholder with its numeral, 1 to 5 in the first row, 6 to 10
 // in the second. A cookie on a plate takes the next free place, so its place shows how many lie there.
 export const gridRows = (n) => (n <= 5 ? 1 : n <= 10 ? 2 : 4);
 // The tray stands on top of the table, the red and the blue plate side by side below it.
 export const COOKIE = 72;
-const HOLLOW = 80, CELL_X = 98, CELL_Y = 86, TRAY_PAD = 18, PLATE_PAD = 26, TABLE_Y = 176;
+const HOLLOW = 80,
+  CELL_X = 98,
+  CELL_Y = 86,
+  TRAY_PAD = 18,
+  PLATE_PAD = 26,
+  TABLE_Y = 176;
 function geometry(n) {
   const rows = gridRows(n);
-  const gw = 4 * CELL_X + HOLLOW, gh = (rows - 1) * CELL_Y + HOLLOW;
-  const tw = gw + 2 * TRAY_PAD, pw = gw + 2 * PLATE_PAD, gap = 48;
+  const gw = 4 * CELL_X + HOLLOW,
+    gh = (rows - 1) * CELL_Y + HOLLOW;
+  const tw = gw + 2 * TRAY_PAD,
+    pw = gw + 2 * PLATE_PAD,
+    gap = 48;
   const tray = { x: Math.round((W - tw) / 2), y: TABLE_Y + 20, w: tw, h: gh + 2 * TRAY_PAD };
-  const py = tray.y + tray.h + 40, ph = gh + 2 * PLATE_PAD, px = Math.round((W - 2 * pw - gap) / 2);
-  const red = { x: px, y: py, w: pw, h: ph }, blue = { x: px + pw + gap, y: py, w: pw, h: ph };
+  const py = tray.y + tray.h + 40,
+    ph = gh + 2 * PLATE_PAD,
+    px = Math.round((W - 2 * pw - gap) / 2);
+  const red = { x: px, y: py, w: pw, h: ph },
+    blue = { x: px + pw + gap, y: py, w: pw, h: ph };
   // Where the cookie of place i (from 0) lies; its hollow is a little bigger, around it.
   const inset = (HOLLOW - COOKIE) / 2;
   const cell = (loc, i) => {
-    const c = i % 5, r = Math.floor(i / 5), z = loc === 'tray' ? tray : loc === 'red' ? red : blue;
+    const c = i % 5,
+      r = Math.floor(i / 5),
+      z = loc === 'tray' ? tray : loc === 'red' ? red : blue;
     const pad = loc === 'tray' ? TRAY_PAD : PLATE_PAD;
     return [z.x + pad + inset + c * CELL_X, z.y + pad + inset + r * CELL_Y];
   };
@@ -64,27 +93,80 @@ const MAGNET = 90;
 // Cookies in other geometric shapes (shapesFor in plan.js): the same dough, rim and chocolate chips as a round one.
 const chips = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#4A2A10"/>`).join('');
 const dough = 'fill="#F5C766" stroke="#6B3D17" stroke-width="3" stroke-linejoin="round"';
-const SHAPE_SVG = Object.fromEntries(Object.entries({
-  square: `<rect x="3" y="3" width="54" height="54" rx="6" ${dough}/>${chips([[20, 21, 5], [39, 19, 4], [33, 41, 5]])}`,
-  triangle: `<path d="M30 3 L58 55 L2 55 Z" ${dough}/>${chips([[30, 26, 4], [21, 45, 5], [40, 44, 4]])}`,
-  rectangle: `<rect x="1" y="13" width="58" height="34" rx="5" ${dough}/>${chips([[16, 26, 4], [31, 35, 5], [45, 24, 4]])}`,
-  hexagon: `<path d="M30 2 L55 16 L55 44 L30 58 L5 44 L5 16 Z" ${dough}/>${chips([[21, 23, 5], [39, 22, 4], [31, 40, 5]])}`,
-}).map(([k, v]) => [k, `<svg width="${COOKIE}" height="${COOKIE}" viewBox="0 0 60 60" aria-hidden="true">${v}</svg>`]));
+const SHAPE_SVG = Object.fromEntries(
+  Object.entries({
+    square: `<rect x="3" y="3" width="54" height="54" rx="6" ${dough}/>${chips([
+      [20, 21, 5],
+      [39, 19, 4],
+      [33, 41, 5],
+    ])}`,
+    triangle: `<path d="M30 3 L58 55 L2 55 Z" ${dough}/>${chips([
+      [30, 26, 4],
+      [21, 45, 5],
+      [40, 44, 4],
+    ])}`,
+    rectangle: `<rect x="1" y="13" width="58" height="34" rx="5" ${dough}/>${chips([
+      [16, 26, 4],
+      [31, 35, 5],
+      [45, 24, 4],
+    ])}`,
+    hexagon: `<path d="M30 2 L55 16 L55 44 L30 58 L5 44 L5 16 Z" ${dough}/>${chips([
+      [21, 23, 5],
+      [39, 22, 4],
+      [31, 40, 5],
+    ])}`,
+  }).map(([k, v]) => [
+    k,
+    `<svg width="${COOKIE}" height="${COOKIE}" viewBox="0 0 60 60" aria-hidden="true">${v}</svg>`,
+  ]),
+);
 
 // Fruit instead of cookies, for a change (thingFor in plan.js): the same size and the same dark outline, so the
 // rings, glows and pairs look the same on them.
 const line = 'stroke="#3B2A1A" stroke-width="3" stroke-linejoin="round"';
-const grape = (x, y) => `<circle cx="${x}" cy="${y}" r="8.5" fill="#8E44AD" ${line}/><circle cx="${x - 3}" cy="${y - 3}" r="2.3" fill="#C59BDD"/>`;
-const FRUIT_SVG = Object.fromEntries(Object.entries({
-  apple: `<path d="M30 15 C20 8 5 12 5 30 C5 47 17 58 30 54 C43 58 55 47 55 30 C55 12 40 8 30 15 Z" fill="#E53935" ${line}/><path d="M30 15 Q31 7 35 3" fill="none" stroke="#5A3A20" stroke-width="4" stroke-linecap="round"/><path d="M33 10 Q42 2 50 7 Q42 15 33 10 Z" fill="#4CAF50" ${line}/><ellipse cx="17" cy="27" rx="4" ry="7" fill="#FF8A80" transform="rotate(20 17 27)"/>`,
-  strawberry: `<path d="M30 57 C14 47 5 30 9 21 C14 13 46 13 51 21 C55 30 46 47 30 57 Z" fill="#E8283B" ${line}/>${[[20, 27], [30, 25], [40, 27], [24, 37], [36, 37], [30, 46]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.4" fill="#FFE27A"/>`).join('')}<path d="M14 18 L22 13 L26 4 L30 12 L34 4 L38 13 L46 18 L37 21 L30 18 L23 21 Z" fill="#43A047" ${line}/>`,
-  grape: `<path d="M30 6 Q30 2 34 1" fill="none" stroke="#5A3A20" stroke-width="3.5" stroke-linecap="round"/>${[[20, 14], [30, 12], [40, 14], [15, 28], [25, 27], [35, 27], [45, 28], [20, 41], [30, 41], [40, 41], [30, 54]].map(([x, y]) => grape(x, y)).join('')}`,
-}).map(([k, v]) => [k, `<svg width="${COOKIE}" height="${COOKIE}" viewBox="0 0 60 60" aria-hidden="true">${v}</svg>`]));
+const grape = (x, y) =>
+  `<circle cx="${x}" cy="${y}" r="8.5" fill="#8E44AD" ${line}/><circle cx="${x - 3}" cy="${y - 3}" r="2.3" fill="#C59BDD"/>`;
+const FRUIT_SVG = Object.fromEntries(
+  Object.entries({
+    apple: `<path d="M30 15 C20 8 5 12 5 30 C5 47 17 58 30 54 C43 58 55 47 55 30 C55 12 40 8 30 15 Z" fill="#E53935" ${line}/><path d="M30 15 Q31 7 35 3" fill="none" stroke="#5A3A20" stroke-width="4" stroke-linecap="round"/><path d="M33 10 Q42 2 50 7 Q42 15 33 10 Z" fill="#4CAF50" ${line}/><ellipse cx="17" cy="27" rx="4" ry="7" fill="#FF8A80" transform="rotate(20 17 27)"/>`,
+    strawberry: `<path d="M30 57 C14 47 5 30 9 21 C14 13 46 13 51 21 C55 30 46 47 30 57 Z" fill="#E8283B" ${line}/>${[
+      [20, 27],
+      [30, 25],
+      [40, 27],
+      [24, 37],
+      [36, 37],
+      [30, 46],
+    ]
+      .map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.4" fill="#FFE27A"/>`)
+      .join(
+        '',
+      )}<path d="M14 18 L22 13 L26 4 L30 12 L34 4 L38 13 L46 18 L37 21 L30 18 L23 21 Z" fill="#43A047" ${line}/>`,
+    grape: `<path d="M30 6 Q30 2 34 1" fill="none" stroke="#5A3A20" stroke-width="3.5" stroke-linecap="round"/>${[
+      [20, 14],
+      [30, 12],
+      [40, 14],
+      [15, 28],
+      [25, 27],
+      [35, 27],
+      [45, 28],
+      [20, 41],
+      [30, 41],
+      [40, 41],
+      [30, 54],
+    ]
+      .map(([x, y]) => grape(x, y))
+      .join('')}`,
+  }).map(([k, v]) => [
+    k,
+    `<svg width="${COOKIE}" height="${COOKIE}" viewBox="0 0 60 60" aria-hidden="true">${v}</svg>`,
+  ]),
+);
 
 // The buttons share the game's marks (src/stage/marks.js): a green circle with a white tick, a white one with a red cross.
 const TICK = tick();
 const CROSS = cross();
-const BIRD = '<svg viewBox="0 0 110 80" aria-hidden="true"><ellipse cx="55" cy="45" rx="34" ry="26" fill="#4A6FA5"/><path d="M40 40 Q20 5 70 28 Z" fill="#6D93C9"/><circle cx="82" cy="32" r="16" fill="#4A6FA5"/><circle cx="87" cy="29" r="4" fill="#fff"/><circle cx="88" cy="29" r="2" fill="#222"/><path d="M97 32 L110 36 L97 40 Z" fill="#F2A93B"/></svg>';
+const BIRD =
+  '<svg viewBox="0 0 110 80" aria-hidden="true"><ellipse cx="55" cy="45" rx="34" ry="26" fill="#4A6FA5"/><path d="M40 40 Q20 5 70 28 Z" fill="#6D93C9"/><circle cx="82" cy="32" r="16" fill="#4A6FA5"/><circle cx="87" cy="29" r="4" fill="#fff"/><circle cx="88" cy="29" r="2" fill="#222"/><path d="M97 32 L110 36 L97 40 Z" fill="#F2A93B"/></svg>';
 
 const CSS = `
 .ck-stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;overflow:hidden;background:#A6DBFA;font-family:Fredoka,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -160,7 +242,20 @@ ${buttonCss('ck-stage')}
 
 const pick = (list, random) => (Array.isArray(list) ? list[Math.floor(random() * list.length)] : list);
 
-export async function playCookies({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer = () => {}, silentRight = false, hints = false, signal = null, thing = thingFor(random) }) {
+export async function playCookies({
+  root,
+  lang = SOURCE,
+  mute = false,
+  fast = false,
+  progress = {},
+  random = Math.random,
+  tasks = null,
+  onAnswer = () => {},
+  silentRight = false,
+  hints = false,
+  signal = null,
+  thing = thingFor(random),
+}) {
   const L = linesFor(lang, thing) ?? linesFor(SOURCE, thing) ?? LINES[SOURCE];
   const k = fast ? 0.1 : 1;
   // Once stopped, every wait stays open, so a question that was running when the child left goes no further.
@@ -173,7 +268,9 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   S.className = 'ck-stage';
   const steps = tasks ? tasks.map((t) => t.step) : planRun(progress, random);
   const count0 = tasks ? Math.max(...tasks.map((t) => t.cookies)) : cookiesForRun(progress, steps, random);
-  const G = geometry(count0), zones = G.zones, Z = (z) => `left:${zones[z].x}px;top:${zones[z].y}px;width:${zones[z].w}px;height:${zones[z].h}px`;
+  const G = geometry(count0),
+    zones = G.zones,
+    Z = (z) => `left:${zones[z].x}px;top:${zones[z].y}px;width:${zones[z].w}px;height:${zones[z].h}px`;
   let hollows = '';
   for (let i = 0; i < G.places; i++) {
     for (const loc of ['tray', 'red', 'blue']) {
@@ -182,7 +279,12 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     }
   }
   const most = Math.max(6, count0);
-  const tiles = Array.from({ length: most }, (_, i) => i + 1).map((n) => `<button class="tile" data-a="${n}" aria-label="${n}"><b>${n}</b><i>${'<span></span>'.repeat(n)}</i></button>`).join('');
+  const tiles = Array.from({ length: most }, (_, i) => i + 1)
+    .map(
+      (n) =>
+        `<button class="tile" data-a="${n}" aria-label="${n}"><b>${n}</b><i>${'<span></span>'.repeat(n)}</i></button>`,
+    )
+    .join('');
   S.innerHTML = `<style>${CSS}</style>
     <div class="abs" style="left:0;top:${G.table.y - 30}px;width:${W}px;height:${H - G.table.y + 30}px;background:#8CCF6B"></div>
     <div class="abs" style="left:${zones.red.x - 30}px;top:${G.table.y}px;width:${W - 2 * (zones.red.x - 30)}px;height:${G.table.h}px;border-radius:28px;background:#FFF3D6"></div>
@@ -205,7 +307,8 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   const caption = $('.caption span');
   let scale = 1;
   const fit = () => {
-    const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
+    const w = root.clientWidth || innerWidth,
+      h = root.clientHeight || innerHeight;
     scale = Math.min(w / W, h / H);
     S.style.transform = `translate(${(w - W * scale) / 2}px, ${(h - H * scale) / 2}px) scale(${scale})`;
   };
@@ -235,10 +338,22 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   const slot = (loc, i) => G.cell(loc, i);
   const on = (loc) => cookies.filter((c) => c.loc === loc);
   const layout = () => {
-    for (const l of ['tray', 'red', 'blue']) on(l).forEach((c, i) => { const [x, y] = slot(l, i); c.el.style.left = `${x}px`; c.el.style.top = `${y}px`; c.el.dataset.loc = l; });
+    for (const l of ['tray', 'red', 'blue'])
+      on(l).forEach((c, i) => {
+        const [x, y] = slot(l, i);
+        c.el.style.left = `${x}px`;
+        c.el.style.top = `${y}px`;
+        c.el.dataset.loc = l;
+      });
   };
   let onChange = null;
-  const move = (c, loc) => { cookies.splice(cookies.indexOf(c), 1); cookies.push(c); c.loc = loc; layout(); onChange?.(); };
+  const move = (c, loc) => {
+    cookies.splice(cookies.indexOf(c), 1);
+    cookies.push(c);
+    c.loc = loc;
+    layout();
+    onChange?.();
+  };
   // A new tray of n cookies: the old ones go.
   const restock = (n) => {
     cookies.forEach((c) => c.el.remove());
@@ -248,7 +363,14 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
       const el = document.createElement('div');
       el.className = 'ck';
       el.dataset.thing = thing;
-      if (FRUIT_SVG[shapes[i]]) { el.classList.add('shaped'); el.innerHTML = FRUIT_SVG[shapes[i]]; } else if (shapes[i] !== 'round') { el.classList.add('shaped'); el.dataset.shape = shapes[i]; el.innerHTML = SHAPE_SVG[shapes[i]]; }
+      if (FRUIT_SVG[shapes[i]]) {
+        el.classList.add('shaped');
+        el.innerHTML = FRUIT_SVG[shapes[i]];
+      } else if (shapes[i] !== 'round') {
+        el.classList.add('shaped');
+        el.dataset.shape = shapes[i];
+        el.innerHTML = SHAPE_SVG[shapes[i]];
+      }
       S.insertBefore(el, $('.cover'));
       const c = { el, loc: 'tray' };
       el._c = c;
@@ -258,11 +380,19 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   };
   restock(tasks ? tasks[0].cookies : count0);
   const arrange = async (r, b) => {
-    cookies.forEach((c) => { c.loc = 'tray'; });
+    cookies.forEach((c) => {
+      c.loc = 'tray';
+    });
     layout();
     await sleep(250);
-    for (let i = 0; i < r; i++) { move(on('tray')[0], 'red'); await sleep(120); }
-    for (let i = 0; i < b; i++) { move(on('tray')[0], 'blue'); await sleep(120); }
+    for (let i = 0; i < r; i++) {
+      move(on('tray')[0], 'red');
+      await sleep(120);
+    }
+    for (let i = 0; i < b; i++) {
+      move(on('tray')[0], 'blue');
+      await sleep(120);
+    }
     await sleep(200);
   };
 
@@ -284,19 +414,31 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   };
   const showPairs = () => {
     clearMarks();
-    const r = on('red'), b = on('blue'), p = pairs(r.length, b.length);
+    const r = on('red'),
+      b = on('blue'),
+      p = pairs(r.length, b.length);
     // The plates stand side by side as two equal grids: a red and a blue cookie in the same place are a pair
     // and get a dark ring; the cookies without one glow.
-    for (let i = 0; i < p.paired; i++) { r[i].el.classList.add('pair'); b[i].el.classList.add('pair'); }
+    for (let i = 0; i < p.paired; i++) {
+      r[i].el.classList.add('pair');
+      b[i].el.classList.add('pair');
+    }
     (p.more === 'red' ? r : b).slice(p.paired).forEach((c) => c.el.classList.add('glow'));
     return { r: r.length, b: b.length };
   };
 
   const zone = (z) => S.querySelector(`[data-zone="${z}"]`);
-  const flashPlates = async () => { ['red', 'blue'].forEach((z) => zone(z).classList.add('flash')); await sleep(600); ['red', 'blue'].forEach((z) => zone(z).classList.remove('flash')); };
+  const flashPlates = async () => {
+    ['red', 'blue'].forEach((z) => zone(z).classList.add('flash'));
+    await sleep(600);
+    ['red', 'blue'].forEach((z) => zone(z).classList.remove('flash'));
+  };
   // The child's number card stays in the sky while the stage counts, so answer and result stand side by side.
   const card = $('.card');
-  const showCard = (n) => { card.innerHTML = `<b>${n}</b><i>${'<span></span>'.repeat(n)}</i>`; card.classList.add('on'); };
+  const showCard = (n) => {
+    card.innerHTML = `<b>${n}</b><i>${'<span></span>'.repeat(n)}</i>`;
+    card.classList.add('on');
+  };
   const hideCard = () => card.classList.remove('on');
   // Numbers over cookies for a moment, instead of saying how many there are.
   // The first step of one more and one less, and of the fives and tens: the child counts the red plate before anything moves.
@@ -314,53 +456,102 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
 
   // A red circle shows the place a question is about (a plate, the tray, the cover), so the question
   // needs no words for it. The laser dot points at single cookies.
-  const PLACES = { ...zones, cover: { x: zones.red.x - 10, y: zones.red.y - 34, w: zones.red.w + 20, h: zones.red.h + 34 } };
+  const PLACES = {
+    ...zones,
+    cover: { x: zones.red.x - 10, y: zones.red.y - 34, w: zones.red.w + 20, h: zones.red.h + 34 },
+  };
   const ring = (...places) => {
     S.querySelectorAll('.ring').forEach((e) => e.remove());
     for (const p of places) {
-      const r = PLACES[p], d = document.createElement('div');
+      const r = PLACES[p],
+        d = document.createElement('div');
       d.className = 'abs ring';
-      Object.assign(d.style, { left: `${r.x - 16}px`, top: `${r.y - 16}px`, width: `${r.w + 32}px`, height: `${r.h + 32}px` });
+      Object.assign(d.style, {
+        left: `${r.x - 16}px`,
+        top: `${r.y - 16}px`,
+        width: `${r.w + 32}px`,
+        height: `${r.h + 32}px`,
+      });
       S.appendChild(d);
     }
   };
   const laser = $('.laser');
   const laserAt = (x, y) => {
-    if (x == null) { laser.style.opacity = 0; return; }
+    if (x == null) {
+      laser.style.opacity = 0;
+      return;
+    }
     laser.style.left = `${x}px`;
     laser.style.top = `${y}px`;
     laser.style.opacity = 1;
   };
 
   // Touch: select and tap, or drag; and the answers.
-  let drag = { from: [], to: [] }, sel = null, dragC = null, start = null, moved = false, counting = null, resolver = null, asking = null;
+  let drag = { from: [], to: [] },
+    sel = null,
+    dragC = null,
+    start = null,
+    moved = false,
+    counting = null,
+    resolver = null,
+    asking = null;
   const pt = (e) => toStage(root, W, H, scale, e.clientX, e.clientY);
   const zoneAt = (p, m) => {
-    let best = null, bd = Infinity;
+    let best = null,
+      bd = Infinity;
     for (const [key, r] of Object.entries(zones)) {
       const d = Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.w), Math.max(r.y - p.y, 0, p.y - r.y - r.h));
-      if (d <= m && d < bd) { bd = d; best = key; }
+      if (d <= m && d < bd) {
+        bd = d;
+        best = key;
+      }
     }
     return best;
   };
   const hot = (z) => S.querySelectorAll('[data-zone]').forEach((e) => e.classList.toggle('hot', e.dataset.zone === z));
-  const allow = (from, to) => { drag = { from, to }; };
-  const lock = () => { drag = { from: [], to: [] }; if (sel) { sel.el.classList.remove('sel'); sel = null; } };
+  const allow = (from, to) => {
+    drag = { from, to };
+  };
+  const lock = () => {
+    drag = { from: [], to: [] };
+    if (sel) {
+      sel.el.classList.remove('sel');
+      sel = null;
+    }
+  };
   S.addEventListener('pointerdown', (e) => {
     const p = pt(e);
-    if (counting) { counting(); return; }
+    if (counting) {
+      counting();
+      return;
+    }
     const t = e.target.closest('.ck');
     if (t && drag.from.includes(t._c.loc)) {
       e.preventDefault();
-      dragC = t._c; start = p; moved = false;
-      try { S.setPointerCapture(e.pointerId); } catch { /* not every browser */ }
+      dragC = t._c;
+      start = p;
+      moved = false;
+      try {
+        S.setPointerCapture(e.pointerId);
+      } catch {
+        /* not every browser */
+      }
       return;
     }
     if (e.target.closest('button')) return;
-    if (asking === 'plate') { const z = zoneAt(p, 30); if (z === 'red' || z === 'blue') answer(z); return; }
+    if (asking === 'plate') {
+      const z = zoneAt(p, 30);
+      if (z === 'red' || z === 'blue') answer(z);
+      return;
+    }
     if (sel) {
       const z = zoneAt(p, 40);
-      if (z && drag.to.includes(z) && z !== sel.loc) { const c = sel; c.el.classList.remove('sel'); sel = null; move(c, z); }
+      if (z && drag.to.includes(z) && z !== sel.loc) {
+        const c = sel;
+        c.el.classList.remove('sel');
+        sel = null;
+        move(c, z);
+      }
     }
   });
   S.addEventListener('pointermove', (e) => {
@@ -369,7 +560,10 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     if (!moved && Math.hypot(p.x - start.x, p.y - start.y) > 8) {
       moved = true;
       dragC.el.classList.add('drag');
-      if (sel) { sel.el.classList.remove('sel'); sel = null; }
+      if (sel) {
+        sel.el.classList.remove('sel');
+        sel = null;
+      }
     }
     if (moved) {
       dragC.el.style.left = `${p.x - COOKIE / 2}px`;
@@ -386,15 +580,29 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     hot(null);
     if (moved) {
       const z = zoneAt(pt(e), MAGNET);
-      if (z && drag.to.includes(z) && z !== c.loc) move(c, z); else layout();
-    } else if (sel === c) { c.el.classList.remove('sel'); sel = null; } else { sel?.el.classList.remove('sel'); sel = c; c.el.classList.add('sel'); }
+      if (z && drag.to.includes(z) && z !== c.loc) move(c, z);
+      else layout();
+    } else if (sel === c) {
+      c.el.classList.remove('sel');
+      sel = null;
+    } else {
+      sel?.el.classList.remove('sel');
+      sel = c;
+      c.el.classList.add('sel');
+    }
   };
   S.addEventListener('pointerup', endDrag);
   S.addEventListener('pointercancel', endDrag);
-  S.querySelectorAll('.ui').forEach((u) => u.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); }));
+  S.querySelectorAll('.ui').forEach((u) =>
+    u.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) answer(b.dataset.a);
+    }),
+  );
   // A question's answer: the time until it comes is measured (not for "done" after laying cookies, which takes
   // as long as the laying), and when the child takes about twice its usual time the buttons pulse softly.
-  let askedAt = 0, nudge = null;
+  let askedAt = 0,
+    nudge = null;
   const wait = (kind) => {
     asking = kind;
     $('.yn').classList.toggle('on', kind === 'yn');
@@ -402,8 +610,14 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     $('.done').classList.toggle('on', kind === 'done');
     askedAt = performance.now();
     const after = kind === 'done' ? null : nudgeAfter(progress);
-    if (after != null) nudge = setTimeout(() => S.querySelectorAll('.ui.on button, .ring').forEach((b) => b.classList.add('nudge')), after * k);
-    return new Promise((r) => { resolver = r; });
+    if (after != null)
+      nudge = setTimeout(
+        () => S.querySelectorAll('.ui.on button, .ring').forEach((b) => b.classList.add('nudge')),
+        after * k,
+      );
+    return new Promise((r) => {
+      resolver = r;
+    });
   };
   function answer(v) {
     if (!resolver) return;
@@ -411,38 +625,53 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     if (asking !== 'done') progress = notePace(progress, 'answer', (performance.now() - askedAt) / k);
     clearTimeout(nudge);
     S.querySelectorAll('.nudge').forEach((b) => b.classList.remove('nudge'));
-    resolver = null; asking = null;
+    resolver = null;
+    asking = null;
     S.querySelectorAll('.ui').forEach((u) => u.classList.remove('on'));
     r(/^\d+$/.test(v) ? Number(v) : v);
   }
 
   // Counting: the child sets the pace with a tap anywhere; the stage counts on alone after a while.
-  const count = (list) => new Promise((done) => {
-    if (!list.length) { done(0); return; }
-    let i = 0, busy = false, timer = null, readyAt = performance.now();
-    const hint = $('.tap-hint');
-    hint.classList.add('on');
-    const step = async () => {
-      if (busy) return;
-      busy = true;
-      hint.classList.remove('on');
-      clearTimeout(timer);
-      const c = list[i];
-      c.el.classList.remove('cnt');
-      void c.el.offsetWidth;
-      c.el.classList.add('cnt');
-      mark('num', parseFloat(c.el.style.left) + 14, parseFloat(c.el.style.top) - 54, i + 1);
-      await say(`${L.number(i + 1)}${i + 1 < list.length ? ',' : '.'}`);
-      i++;
-      busy = false;
-      readyAt = performance.now();
-      if (i >= list.length) { counting = null; done(list.length); } else timer = setTimeout(step, countWait(progress) * k);
-    };
-    // A tap of the child: its distance from the moment the stage was ready is the child's tapping pace. When
-    // the stage counts on by itself nothing is measured.
-    counting = () => { if (busy) return; progress = notePace(progress, 'tap', (performance.now() - readyAt) / k); step(); };
-    timer = setTimeout(step, countWait(progress) * k);
-  });
+  const count = (list) =>
+    new Promise((done) => {
+      if (!list.length) {
+        done(0);
+        return;
+      }
+      let i = 0,
+        busy = false,
+        timer = null,
+        readyAt = performance.now();
+      const hint = $('.tap-hint');
+      hint.classList.add('on');
+      const step = async () => {
+        if (busy) return;
+        busy = true;
+        hint.classList.remove('on');
+        clearTimeout(timer);
+        const c = list[i];
+        c.el.classList.remove('cnt');
+        void c.el.offsetWidth;
+        c.el.classList.add('cnt');
+        mark('num', parseFloat(c.el.style.left) + 14, parseFloat(c.el.style.top) - 54, i + 1);
+        await say(`${L.number(i + 1)}${i + 1 < list.length ? ',' : '.'}`);
+        i++;
+        busy = false;
+        readyAt = performance.now();
+        if (i >= list.length) {
+          counting = null;
+          done(list.length);
+        } else timer = setTimeout(step, countWait(progress) * k);
+      };
+      // A tap of the child: its distance from the moment the stage was ready is the child's tapping pace. When
+      // the stage counts on by itself nothing is measured.
+      counting = () => {
+        if (busy) return;
+        progress = notePace(progress, 'tap', (performance.now() - readyAt) / k);
+        step();
+      };
+      timer = setTimeout(step, countWait(progress) * k);
+    });
 
   const results = [];
   let misses = 0;
@@ -453,10 +682,20 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   // the opening door says it.
   const quiet = (fits) => fits && (silentRight || !checksRight(progress));
   const quick = (skill, fits) => fits && (quiet(fits) || secure(progress, skill));
-  const result = async (fits, text) => { if (!quiet(fits)) await say(text); };
-  const yesMark = async () => { const m = $('.yes-mark'); m.classList.add('on'); await sleep(600); m.classList.remove('on'); };
+  const result = async (fits, text) => {
+    if (!quiet(fits)) await say(text);
+  };
+  const yesMark = async () => {
+    const m = $('.yes-mark');
+    m.classList.add('on');
+    await sleep(600);
+    m.classList.remove('on');
+  };
   const countOrTick = async (skill, a, list) => {
-    if (quick(skill, a === list.length)) { await yesMark(); return list.length; }
+    if (quick(skill, a === list.length)) {
+      await yesMark();
+      return list.length;
+    }
     showCard(a);
     return count(list);
   };
@@ -465,7 +704,8 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     await arrange(0, 0);
     for (let i = 0; i < each; i++) {
       for (const z of ['red', 'blue']) {
-        const c = on('tray')[0], [x, y] = slot(z, on(z).length);
+        const c = on('tray')[0],
+          [x, y] = slot(z, on(z).length);
         laserAt(parseFloat(c.el.style.left) + COOKIE / 2 - 8, parseFloat(c.el.style.top) + COOKIE / 2 - 8);
         await sleep(350);
         move(c, z);
@@ -476,7 +716,8 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     laserAt(null);
     await sleep(300);
   };
-  let task = null, taskAt = 0;
+  let task = null,
+    taskAt = 0;
   // Whether this question needed the hint before its second try (`again`).
   let hinted = false;
   const answered = (skill, fits) => {
@@ -492,7 +733,12 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   // after another, the free places light up one by one, the cover turns see-through for a moment. Only where no
   // picture can show it is the question said again. The second answer is the one that counts.
   const blink = async (els, cls = 'glow') => {
-    for (const el of els) { el.classList.add(cls); await sleep(550); el.classList.remove(cls); await sleep(120); }
+    for (const el of els) {
+      el.classList.add(cls);
+      await sleep(550);
+      el.classList.remove(cls);
+      await sleep(120);
+    }
   };
   const peek = async (list) => {
     const cover = $('.cover');
@@ -510,7 +756,10 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   };
 
   // Bonds to 5 and to 10 use the red plate as a frame of 5 or 10 places; places beyond it are hidden meanwhile.
-  const frame = (t) => S.querySelectorAll('.pl[data-loc="red"]').forEach((e) => { e.style.opacity = Number(e.dataset.i) < t ? '' : '0'; });
+  const frame = (t) =>
+    S.querySelectorAll('.pl[data-loc="red"]').forEach((e) => {
+      e.style.opacity = Number(e.dataset.i) < t ? '' : '0';
+    });
   // How many lie there at the start: fewer missing while the skill is new, any amount once it is secure.
   const part = (skill, t) => t - 1 - Math.floor(random() * (secure(progress, skill) ? t - 1 : 2));
 
@@ -519,25 +768,45 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   // has no place left rolls back to the tray.
   // In the game the task says how many (task.part); an empty plate is not counted first.
   const fill = async (t) => {
-    const skill = `fill${t}`, k = task?.part ?? part(skill, t), free = t - k;
+    const skill = `fill${t}`,
+      k = task?.part ?? part(skill, t),
+      free = t - k;
     await arrange(k, 0);
     frame(t);
     if (k) await countBefore();
     ring('red');
     await say(pick(L.fill, random));
-    const places = [...S.querySelectorAll('.pl[data-loc="red"]')].filter((e) => Number(e.dataset.i) >= k && Number(e.dataset.i) < t);
-    const a = await again(await wait('num'), (v) => v === free, () => blink(places.sort((x, y) => x.dataset.i - y.dataset.i), 'hint'), 'num');
+    const places = [...S.querySelectorAll('.pl[data-loc="red"]')].filter(
+      (e) => Number(e.dataset.i) >= k && Number(e.dataset.i) < t,
+    );
+    const a = await again(
+      await wait('num'),
+      (v) => v === free,
+      () =>
+        blink(
+          places.sort((x, y) => x.dataset.i - y.dataset.i),
+          'hint',
+        ),
+      'num',
+    );
     ring();
     const fits = a === free;
-    const lay = async () => { move(on('tray')[0], 'red'); await sleep(450); };
+    const lay = async () => {
+      move(on('tray')[0], 'red');
+      await sleep(450);
+    };
     if (quick(skill, fits)) {
       await yesMark();
       if (!quiet(fits)) while (on('red').length < t && on('tray').length) await lay();
     } else {
       showCard(a);
       for (let i = 0; i < a && on('tray').length; i++) {
-        if (on('red').length < t) { await lay(); continue; }
-        const c = on('tray')[0], [x, y] = slot('red', t - 1);
+        if (on('red').length < t) {
+          await lay();
+          continue;
+        }
+        const c = on('tray')[0],
+          [x, y] = slot('red', t - 1);
         Object.assign(c.el.style, { left: `${x + CELL_X}px`, top: `${y}px` });
         c.el.classList.add('glow');
         await sleep(700);
@@ -559,21 +828,36 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   // What is hidden: the red plate is full (5 or 10), the cover comes down, and some cookies come out onto the
   // blue plate. How many are still under the cover? Then the cover lifts.
   const hidden = async (t) => {
-    const skill = `hidden${t}`, out = task?.part ?? t - part(skill, t);
+    const skill = `hidden${t}`,
+      out = task?.part ?? t - part(skill, t);
     await arrange(t, 0);
     frame(t);
     await countBefore();
     const cover = $('.cover');
-    Object.assign(cover.style, { left: `${PLACES.cover.x}px`, width: `${PLACES.cover.w}px`, height: `${PLACES.cover.h}px`, top: `${PLACES.cover.y}px` });
+    Object.assign(cover.style, {
+      left: `${PLACES.cover.x}px`,
+      width: `${PLACES.cover.w}px`,
+      height: `${PLACES.cover.h}px`,
+      top: `${PLACES.cover.y}px`,
+    });
     await sleep(800);
-    for (let i = 0; i < out; i++) { move(on('red').at(-1), 'blue'); await sleep(400); }
+    for (let i = 0; i < out; i++) {
+      move(on('red').at(-1), 'blue');
+      await sleep(400);
+    }
     ring('cover');
     await say(pick(L.hidden, random));
-    const a = await again(await wait('num'), (v) => v === t - out, () => peek(on('red')), 'num');
+    const a = await again(
+      await wait('num'),
+      (v) => v === t - out,
+      () => peek(on('red')),
+      'num',
+    );
     ring();
     cover.style.top = '-420px';
     await sleep(800);
-    const under = t - out, fits = a === under;
+    const under = t - out,
+      fits = a === under;
     await countOrTick(skill, a, on('red'));
     await result(fits, L.bond(under, out, t));
     hideCard();
@@ -589,7 +873,15 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
       await say(pick(L.distribute, random));
       ring();
       allow(['tray', 'red', 'blue'], ['tray', 'red', 'blue']);
-      await new Promise((r) => { onChange = () => { if (!on('tray').length) { onChange = null; r(); } }; onChange(); });
+      await new Promise((r) => {
+        onChange = () => {
+          if (!on('tray').length) {
+            onChange = null;
+            r();
+          }
+        };
+        onChange();
+      });
       lock();
       await sleep(200);
       await flashPlates();
@@ -598,7 +890,12 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
       const z = on('red').length ? 'red' : 'blue';
       ring(z);
       await say(pick(L.howMany(L.plate[z]), random));
-      const a = await again(await wait('num'), (v) => v === on(z).length, () => blink(on(z).map((c) => c.el)), 'num');
+      const a = await again(
+        await wait('num'),
+        (v) => v === on(z).length,
+        () => blink(on(z).map((c) => c.el)),
+        'num',
+      );
       ring();
       const n = await countOrTick('count', a, on(z));
       await result(a === n, L.total(n));
@@ -609,8 +906,18 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     async same() {
       ring('red', 'blue');
       await say(pick(L.same, random));
-      const r = on('red').length, b = on('blue').length;
-      const a = await again(await wait('yn'), (v) => (v === 'yes') === (r === b), async () => { showPairs(); await sleep(1600); clearMarks(); }, 'yn');
+      const r = on('red').length,
+        b = on('blue').length;
+      const a = await again(
+        await wait('yn'),
+        (v) => (v === 'yes') === (r === b),
+        async () => {
+          showPairs();
+          await sleep(1600);
+          clearMarks();
+        },
+        'yn',
+      );
       ring();
       if (quick('same', (a === 'yes') === (r === b))) await yesMark();
       else {
@@ -622,14 +929,25 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
       clearMarks();
     },
     async compare() {
-      const r = on('red').length, b = on('blue').length;
+      const r = on('red').length,
+        b = on('blue').length;
       if (r === b) return;
       const more = task?.more ?? random() < 0.5;
       ring('red', 'blue');
       await say(pick(more ? L.more : L.fewer, random));
       ring('red', 'blue');
-      const right = (r > b) === more ? 'red' : 'blue';
-      const a = await again(await wait('plate'), (v) => v === right, async () => { showPairs(); await sleep(1600); clearMarks(); ring('red', 'blue'); }, 'plate');
+      const right = r > b === more ? 'red' : 'blue';
+      const a = await again(
+        await wait('plate'),
+        (v) => v === right,
+        async () => {
+          showPairs();
+          await sleep(1600);
+          clearMarks();
+          ring('red', 'blue');
+        },
+        'plate',
+      );
       ring();
       if (quick(more ? 'more' : 'fewer', a === right)) await yesMark();
       else {
@@ -651,12 +969,19 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
       for (;;) {
         await wait('done');
         lock();
-        if (first && quick('match', on('red').length === on('blue').length)) { await yesMark(); break; }
+        if (first && quick('match', on('red').length === on('blue').length)) {
+          await yesMark();
+          break;
+        }
         const { r, b } = showPairs();
         await sleep(800);
         if (r === b) break;
         // At the gate the free places on blue are the hint, and the child goes on: not yet a miss.
-        if (first) { if (hints) hinted = true; else answered('match', false); first = false; }
+        if (first) {
+          if (hints) hinted = true;
+          else answered('match', false);
+          first = false;
+        }
         if (b > r) {
           await sleep(600);
           for (const c of on('blue').slice(r)) move(c, 'tray');
@@ -669,18 +994,28 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
         cookies.forEach((c) => c.el.classList.remove('glow', 'pair'));
         allow(['tray', 'blue'], ['tray', 'blue']);
       }
-      if (!quick('match', first)) { showPairs(); await sleep(600); }
+      if (!quick('match', first)) {
+        showPairs();
+        await sleep(600);
+      }
       await result(first || hinted, L.matchResult(on('red').length));
       if (first || hinted) answered('match', true);
       clearMarks();
     },
     async left() {
-      const r = on('red').length, b = on('blue').length, t = on('tray').length;
+      const r = on('red').length,
+        b = on('blue').length,
+        t = on('tray').length;
       const half = Math.max(1, Math.min(2, Math.floor((cookies.length - 1) / 2)));
       if (!(r === b && r > 0 && t > 0)) await arrange(half, half);
       ring('tray');
       await say(pick(L.left, random));
-      const a = await again(await wait('num'), (v) => v === on('tray').length, () => blink(on('tray').map((c) => c.el)), 'num');
+      const a = await again(
+        await wait('num'),
+        (v) => v === on('tray').length,
+        () => blink(on('tray').map((c) => c.el)),
+        'num',
+      );
       ring();
       const n = await countOrTick('left', a, on('tray'));
       await result(a === n, L.leftResult(n));
@@ -690,17 +1025,28 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
     },
     async add() {
       const n0 = cookies.length;
-      if (!on('red').length || !on('tray').length || on('red').length > 4) await arrange(Math.min(2, n0 - 1), Math.min(2, Math.max(0, n0 - 3)));
+      if (!on('red').length || !on('tray').length || on('red').length > 4)
+        await arrange(Math.min(2, n0 - 1), Math.min(2, Math.max(0, n0 - 3)));
       await countBefore();
       const cover = $('.cover');
-      Object.assign(cover.style, { left: `${PLACES.cover.x}px`, width: `${PLACES.cover.w}px`, height: `${PLACES.cover.h}px`, top: `${PLACES.cover.y}px` });
+      Object.assign(cover.style, {
+        left: `${PLACES.cover.x}px`,
+        width: `${PLACES.cover.w}px`,
+        height: `${PLACES.cover.h}px`,
+        top: `${PLACES.cover.y}px`,
+      });
       await sleep(800);
       move(on('tray')[0], 'red');
       await sleep(500);
       await say(L.oneIn);
       ring('cover');
       await say(pick(L.add, random));
-      const a = await again(await wait('num'), (v) => v === on('red').length, () => peek(on('red')), 'num');
+      const a = await again(
+        await wait('num'),
+        (v) => v === on('red').length,
+        () => peek(on('red')),
+        'num',
+      );
       ring();
       cover.style.top = '-420px';
       await sleep(800);
@@ -714,22 +1060,34 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
       const n0 = cookies.length;
       if (on('red').length < 2) await arrange(Math.min(3, n0), Math.min(2, n0 - Math.min(3, n0)));
       await countBefore();
-      const bird = $('.bird'), c = on('red').at(-1);
-      const x = parseFloat(c.el.style.left), y = parseFloat(c.el.style.top);
+      const bird = $('.bird'),
+        c = on('red').at(-1);
+      const x = parseFloat(c.el.style.left),
+        y = parseFloat(c.el.style.top);
       bird.style.left = `${x - 30}px`;
       bird.style.top = `${y - 60}px`;
       await sleep(1300);
       cookies.splice(cookies.indexOf(c), 1);
       c.el.style.transition = 'left 1.2s ease,top 1.2s ease';
-      bird.style.left = '1400px'; bird.style.top = '40px';
-      c.el.style.left = '1430px'; c.el.style.top = '90px';
+      bird.style.left = '1400px';
+      bird.style.top = '40px';
+      c.el.style.left = '1430px';
+      c.el.style.top = '90px';
       await sleep(1300);
       c.el.remove();
-      bird.style.transition = 'none'; bird.style.top = '60px'; void bird.offsetWidth; bird.style.transition = '';
+      bird.style.transition = 'none';
+      bird.style.top = '60px';
+      void bird.offsetWidth;
+      bird.style.transition = '';
       await say(L.oneOut);
       ring('red');
       await say(pick(L.take, random));
-      const a = await again(await wait('num'), (v) => v === on('red').length, () => blink(on('red').map((c) => c.el)), 'num');
+      const a = await again(
+        await wait('num'),
+        (v) => v === on('red').length,
+        () => blink(on('red').map((c) => c.el)),
+        'num',
+      );
       ring();
       const n = await countOrTick('take', a, on('red'));
       await result(a === n, L.total(n));
@@ -737,17 +1095,31 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
       answered('take', a === n);
       clearMarks();
     },
-    async fill5() { await fill(5); },
-    async fill10() { await fill(10); },
-    async hidden5() { await hidden(5); },
-    async hidden10() { await hidden(10); },
+    async fill5() {
+      await fill(5);
+    },
+    async fill10() {
+      await fill(10);
+    },
+    async hidden5() {
+      await hidden(5);
+    },
+    async hidden10() {
+      await hidden(10);
+    },
     async share() {
       await arrange(0, 0);
-      const n = cookies.length, { each, over } = fairShare(n);
+      const n = cookies.length,
+        { each, over } = fairShare(n);
       await sleep(200);
       const ask = pick(L.share, random);
       await say(ask);
-      const a = await again(await wait('yn'), (v) => (v === 'yes') === (over === 0), () => say(ask), 'yn');
+      const a = await again(
+        await wait('yn'),
+        (v) => (v === 'yes') === (over === 0),
+        () => say(ask),
+        'yn',
+      );
       const fits = (a === 'yes') === (over === 0);
       if (quick('share', fits)) {
         await yesMark();
@@ -762,7 +1134,10 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
         clearMarks();
         if (!(on('red').length === each && on('blue').length === each)) await arrange(each, each);
       } else await shareOut(each);
-      if (!quick('share', fits)) { showPairs(); await sleep(600); }
+      if (!quick('share', fits)) {
+        showPairs();
+        await sleep(600);
+      }
       if (!quiet(fits)) on('tray').forEach((c) => c.el.classList.add('glow'));
       await result(fits, L.shareResult(each, over));
       answered('share', fits);
@@ -787,8 +1162,15 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   };
   // The child left: everything stops where it is.
   let halt = null;
-  const stopping = new Promise((resolve) => { halt = resolve; });
-  const stop = () => { if (stopped) return; stopped = true; voice.hush(); halt('stopped'); };
+  const stopping = new Promise((resolve) => {
+    halt = resolve;
+  });
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    voice.hush();
+    halt('stopped');
+  };
   if (signal?.aborted) stop();
   signal?.addEventListener('abort', stop, { once: true });
   const run = async () => {
@@ -829,4 +1211,3 @@ export async function playCookies({ root, lang = SOURCE, mute = false, fast = fa
   }
   return { results, progress };
 }
-

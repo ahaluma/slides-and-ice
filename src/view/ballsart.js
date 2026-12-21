@@ -61,10 +61,19 @@ function machine() {
 const glass = () => {
   const s = GLASS_SIDE;
   const r = MACHINE.globe;
-  return svg(s, s, `<circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="#3a4a5a" stroke-width="6"/><path d="M${s / 2 - r * 0.72} ${s / 2 - r * 0.25} Q${s / 2 - r * 0.6} ${s / 2 - r * 0.75} ${s / 2 - r * 0.15} ${s / 2 - r * 0.85}" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".85"/>`);
+  return svg(
+    s,
+    s,
+    `<circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="#3a4a5a" stroke-width="6"/><path d="M${s / 2 - r * 0.72} ${s / 2 - r * 0.25} Q${s / 2 - r * 0.6} ${s / 2 - r * 0.75} ${s / 2 - r * 0.15} ${s / 2 - r * 0.85}" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".85"/>`,
+  );
 };
 
-const tray = () => svg(112, 48, '<path d="M4 8 h104 l-12 34 h-80Z" fill="#d99a5b" stroke="#8a5a2f" stroke-width="5" stroke-linejoin="round"/>');
+const tray = () =>
+  svg(
+    112,
+    48,
+    '<path d="M4 8 h104 l-12 34 h-80Z" fill="#d99a5b" stroke="#8a5a2f" stroke-width="5" stroke-linejoin="round"/>',
+  );
 
 /** The pictures a task needs, as { key: svg } for makeTextures. */
 export function ballsTextures(params) {

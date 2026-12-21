@@ -2,11 +2,26 @@ import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/random.js';
 import { compareJars } from '../src/tasks/compare-jars/logic.js';
 import { createJars, pour, rescuePair, rankOf } from '../src/obstacles/jars/logic.js';
-import { AT, BALL, BOWL, JAR_SIZES, jars, jarSpot, bowlSpots, bowlRoom, jarAt, jarParts, JAR_WALL, boardOf } from '../src/obstacles/jars/layout.js';
+import {
+  AT,
+  BALL,
+  BOWL,
+  JAR_SIZES,
+  jars,
+  jarSpot,
+  bowlSpots,
+  bowlRoom,
+  jarAt,
+  jarParts,
+  JAR_WALL,
+  boardOf,
+} from '../src/obstacles/jars/layout.js';
 import { jarsTextures, machineKey, bowlKey } from '../src/view/jarsart.js';
 
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 300; seed++) fn(compareJars.generate({ difficulty, rng: createRng(seed) }), difficulty, seed);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 300; seed++)
+      fn(compareJars.generate({ difficulty, rng: createRng(seed) }), difficulty, seed);
 };
 const amounts = (p) => p.bowls.map((b) => b.n);
 
@@ -15,7 +30,11 @@ describe('jar automat: the task', () => {
     each((p, d) => {
       expect(p.bowls.length).toBe(d === 3 ? 3 : 2);
       expect(new Set(amounts(p)).size).toBe(p.bowls.length);
-      expect(p.jars).toEqual(amounts(p).slice().sort((a, b) => a - b));
+      expect(p.jars).toEqual(
+        amounts(p)
+          .slice()
+          .sort((a, b) => a - b),
+      );
       for (const b of p.bowls) expect(b.balls.length).toBe(b.n);
     });
   });
@@ -64,7 +83,11 @@ describe('jar automat: the task', () => {
           expect(q.y - BALL.bowl / 2).toBeGreaterThanOrEqual(BOWL_ROOM.top - 1);
           expect(q.y + BALL.bowl / 2).toBeLessThanOrEqual(BOWL_ROOM.bottom + 1);
         }
-        for (let i = 0; i < b.balls.length; i++) for (let k = i + 1; k < b.balls.length; k++) expect(Math.hypot(b.balls[i].x - b.balls[k].x, b.balls[i].y - b.balls[k].y)).toBeGreaterThanOrEqual(BALL.bowl - 4);
+        for (let i = 0; i < b.balls.length; i++)
+          for (let k = i + 1; k < b.balls.length; k++)
+            expect(Math.hypot(b.balls[i].x - b.balls[k].x, b.balls[i].y - b.balls[k].y)).toBeGreaterThanOrEqual(
+              BALL.bowl - 4,
+            );
       }
     });
   });
@@ -79,7 +102,14 @@ describe('jar automat: the task', () => {
 });
 
 describe('jar automat: the machine', () => {
-  const p = { bowls: [{ n: 5, balls: [] }, { n: 2, balls: [] }, { n: 7, balls: [] }], jars: [2, 5, 7] };
+  const p = {
+    bowls: [
+      { n: 5, balls: [] },
+      { n: 2, balls: [] },
+      { n: 7, balls: [] },
+    ],
+    jars: [2, 5, 7],
+  };
 
   it('the right bowl stays in its jar; when every jar is full the door opens', () => {
     const g = createJars(p);
@@ -164,7 +194,13 @@ describe('jar automat: where things stand', () => {
         expect(p.left).toBeLessThan(j.x - j.width / 2 - JAR_WALL);
         expect(p.right).toBeGreaterThan(j.x + j.width / 2 + JAR_WALL);
         expect(p.top).toBeLessThan(AT.machine.y - 60);
-        for (const [x, y] of [[p.left + 1, p.top + 1], [p.right - 1, p.bottom], [j.x, j.top - 150], [j.x, j.bottom]]) expect(jarAt(x, y, count)).toBe(i);
+        for (const [x, y] of [
+          [p.left + 1, p.top + 1],
+          [p.right - 1, p.bottom],
+          [j.x, j.top - 150],
+          [j.x, j.bottom],
+        ])
+          expect(jarAt(x, y, count)).toBe(i);
       });
       // A bowl still on the board, or beside the machine, pours into nothing.
       for (const s of bowlSpots(count)) expect(jarAt(s.x, s.y - BOWL.height / 2, count)).toBe(-1);
@@ -176,7 +212,17 @@ describe('jar automat: where things stand', () => {
   it('has a picture for everything a task needs', () => {
     each((p) => {
       const t = jarsTextures(p);
-      for (const key of [machineKey(p.jars.length), bowlKey(p.bowls.length), 'jars-ring', 'jars-lamp-on', 'jars-lamp-off', 'jars-jar-small', 'jars-jar-large', 'jars-shine-small']) expect(t[key]).toMatch(/^<svg/);
+      for (const key of [
+        machineKey(p.jars.length),
+        bowlKey(p.bowls.length),
+        'jars-ring',
+        'jars-lamp-on',
+        'jars-lamp-off',
+        'jars-jar-small',
+        'jars-jar-large',
+        'jars-shine-small',
+      ])
+        expect(t[key]).toMatch(/^<svg/);
     });
   });
 });

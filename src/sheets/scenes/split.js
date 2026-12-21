@@ -18,7 +18,11 @@ export const say = {
   game,
   sheet(params, rng) {
     const s = type.sheet(params, rng);
-    return { ...s, prompt: s.join ? 'uebung.scene.split.join' : 'uebung.scene.split.napkin', hint: s.join ? 'uebung.split.joinHint' : 'uebung.scene.split.napkinHint' };
+    return {
+      ...s,
+      prompt: s.join ? 'uebung.scene.split.join' : 'uebung.scene.split.napkin',
+      hint: s.join ? 'uebung.split.joinHint' : 'uebung.scene.split.napkinHint',
+    };
   },
   scene: type.scene,
   card: type.card,

@@ -9,7 +9,11 @@ export const NO = '#D2453D';
 export const RIM = '#3B2A1A';
 
 // The tick and the cross in a box of 100 x 100.
-export const TICK_POINTS = [[28, 52], [44, 68], [73, 35]];
+export const TICK_POINTS = [
+  [28, 52],
+  [44, 68],
+  [73, 35],
+];
 const TICK_D = `M${TICK_POINTS.map((p) => p.join(' ')).join(' L')}`;
 const CROSS_D = 'M33 33 L67 67 M67 33 L33 67';
 

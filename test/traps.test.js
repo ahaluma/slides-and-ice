@@ -1,5 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { recordTraps, activeTrap, wakeTraps, trapsForParents, isHasty, hastyNow, hastyWeek, fasterNow, answerReport, SLIP, TRAP_CHECK_DAYS, TRAP_CLOSED, TRAP_SEEN, FAST_MS } from '../src/core/traps.js';
+import {
+  recordTraps,
+  activeTrap,
+  wakeTraps,
+  trapsForParents,
+  isHasty,
+  hastyNow,
+  hastyWeek,
+  fasterNow,
+  answerReport,
+  SLIP,
+  TRAP_CHECK_DAYS,
+  TRAP_CLOSED,
+  TRAP_SEEN,
+  FAST_MS,
+} from '../src/core/traps.js';
 import { completeAmount, matchAmount } from '../src/tasks/amounts/logic.js';
 import { compareJars } from '../src/tasks/compare-jars/logic.js';
 import { createRng } from '../src/core/random.js';
@@ -134,8 +149,16 @@ describe('a trap per skill (core/traps.js)', () => {
   });
 
   it('shows the parents active traps, and gone ones for two weeks', () => {
-    const s = { traps: { total: { seen: 2, days: [], state: 'active', clean: 0, due: null }, start: { seen: 2, days: [], state: 'gone', clean: 2, due: D + TRAP_CHECK_DAYS } } };
-    expect(trapsForParents(s, D + 1)).toEqual([{ id: 'total', state: 'active' }, { id: 'start', state: 'gone' }]);
+    const s = {
+      traps: {
+        total: { seen: 2, days: [], state: 'active', clean: 0, due: null },
+        start: { seen: 2, days: [], state: 'gone', clean: 2, due: D + TRAP_CHECK_DAYS },
+      },
+    };
+    expect(trapsForParents(s, D + 1)).toEqual([
+      { id: 'total', state: 'active' },
+      { id: 'start', state: 'gone' },
+    ]);
     expect(trapsForParents(s, D + 20)).toEqual([{ id: 'total', state: 'active' }]);
   });
 });
@@ -204,12 +227,47 @@ describe('the task types name the wrong answer', () => {
 describe('the round keeps how the child answered', () => {
   const setup = () => {
     let now = 0;
-    const task = { id: 't1', type: 'complete-amount', skill: 'complete', difficulty: 2, role: 'village', params: { target: 6, already: 2, basket: 7 }, open: ['total'] };
-    const mission = { start: 'a', goal: 'b', nodes: [{ id: 'a', type: 'start' }, { id: 'b', type: 'village', obstacles: [{ id: 'o1', kind: 'door', taskId: 't1' }] }], edges: [{ id: 'e1', from: 'a', to: 'b', type: 'path', requires: [] }], tasks: { t1: task } };
+    const task = {
+      id: 't1',
+      type: 'complete-amount',
+      skill: 'complete',
+      difficulty: 2,
+      role: 'village',
+      params: { target: 6, already: 2, basket: 7 },
+      open: ['total'],
+    };
+    const mission = {
+      start: 'a',
+      goal: 'b',
+      nodes: [
+        { id: 'a', type: 'start' },
+        { id: 'b', type: 'village', obstacles: [{ id: 'o1', kind: 'door', taskId: 't1' }] },
+      ],
+      edges: [{ id: 'e1', from: 'a', to: 'b', type: 'path', requires: [] }],
+      tasks: { t1: task },
+    };
     const results = [];
-    const round = new Round(mission, { onResult: (r) => results.push(r), now: () => now, taskType: (id) => content.catalog.taskType(id) });
+    const round = new Round(mission, {
+      onResult: (r) => results.push(r),
+      now: () => now,
+      taskType: (id) => content.catalog.taskType(id),
+    });
     round.phase = 'obstacle';
-    round.active = { obstacle: mission.nodes[1].obstacles[0], task, edge: null, from: 'a', to: 'b', mistakes: 0, maxHelp: 0, since: 0, readyAt: null, ms: null, traps: [], fastWrong: 0, early: 0 };
+    round.active = {
+      obstacle: mission.nodes[1].obstacles[0],
+      task,
+      edge: null,
+      from: 'a',
+      to: 'b',
+      mistakes: 0,
+      maxHelp: 0,
+      since: 0,
+      readyAt: null,
+      ms: null,
+      traps: [],
+      fastWrong: 0,
+      early: 0,
+    };
     return { round, results, tick: (ms) => (now += ms) };
   };
 
@@ -273,7 +331,18 @@ describe('the learner model and the traps', () => {
   it('keeps the traps in the history and in the skill', () => {
     const l = createLearner(skills);
     l.kinds = { hatch: 5 };
-    const r = { skill: 'take-away', taskType: 'take-away', difficulty: 1, solved: true, mistakes: 1, maxHelp: 0, obstacle: 'hatch', traps: [{ id: 'fell-out' }], open: ['fell-out'], ms: 3000 };
+    const r = {
+      skill: 'take-away',
+      taskType: 'take-away',
+      difficulty: 1,
+      solved: true,
+      mistakes: 1,
+      maxHelp: 0,
+      obstacle: 'hatch',
+      traps: [{ id: 'fell-out' }],
+      open: ['fell-out'],
+      ms: 3000,
+    };
     recordTask(l, skills, r, new Date(2026, 0, 10));
     recordTask(l, skills, r, new Date(2026, 0, 11));
     expect(l.history.at(-1)).toMatchObject({ traps: [{ id: 'fell-out' }], open: ['fell-out'], ms: 3000 });
@@ -283,11 +352,35 @@ describe('the learner model and the traps', () => {
   it('passes the control task from the round to the skill', () => {
     const l = createLearner(skills);
     l.kinds = { jars: 5 };
-    const wrong = { skill: 'compare-sets', taskType: 'compare-jars', difficulty: 2, solved: true, mistakes: 1, maxHelp: 0, obstacle: 'jars', traps: [{ id: 'longer-row' }], open: ['longer-row'] };
+    const wrong = {
+      skill: 'compare-sets',
+      taskType: 'compare-jars',
+      difficulty: 2,
+      solved: true,
+      mistakes: 1,
+      maxHelp: 0,
+      obstacle: 'jars',
+      traps: [{ id: 'longer-row' }],
+      open: ['longer-row'],
+    };
     recordTask(l, skills, wrong, new Date(2026, 0, 10));
     recordTask(l, skills, wrong, new Date(2026, 0, 11));
     expect(l.skills['compare-sets'].traps['longer-row'].state).toBe('watch');
-    recordTask(l, skills, { skill: 'compare-sets', taskType: 'compare-jars', difficulty: 2, solved: true, mistakes: 0, maxHelp: 0, obstacle: 'jars', control: ['longer-row'] }, new Date(2026, 0, 12));
+    recordTask(
+      l,
+      skills,
+      {
+        skill: 'compare-sets',
+        taskType: 'compare-jars',
+        difficulty: 2,
+        solved: true,
+        mistakes: 0,
+        maxHelp: 0,
+        obstacle: 'jars',
+        control: ['longer-row'],
+      },
+      new Date(2026, 0, 12),
+    );
     expect(l.skills['compare-sets'].traps['longer-row'].state).toBe('active');
   });
 
@@ -307,10 +400,17 @@ describe('one trap task per round (generator.js)', () => {
     const l = createLearner(skills);
     l.missionsCompleted = 12;
     l.stamina.size = 3;
-    for (const [id, s] of Object.entries(skills)) Object.assign(l.skills[id], { level: s.maxLevel ?? 3, done: true, attempts: 10, cleanTasks: 10 });
+    for (const [id, s] of Object.entries(skills))
+      Object.assign(l.skills[id], { level: s.maxLevel ?? 3, done: true, attempts: 10, cleanTasks: 10 });
     Object.assign(l.skills.complete, { level: 2, done: false, attempts: 4 });
     l.skills.complete.traps = { total: { seen: 2, days: [D], state: 'active', clean: 0, due: null } };
-    if (hasty) l.history = Array.from({ length: 4 }, () => ({ skill: 'count', taskType: 'match-amount', fastWrong: 2, solved: true }));
+    if (hasty)
+      l.history = Array.from({ length: 4 }, () => ({
+        skill: 'count',
+        taskType: 'match-amount',
+        fastWrong: 2,
+        solved: true,
+      }));
     return l;
   };
   const trapTasks = (m) => Object.values(m.tasks).filter((t) => t.trap);
@@ -325,12 +425,22 @@ describe('one trap task per round (generator.js)', () => {
         expect(tt[0].open).toContain('total');
       }
     }
-    const withOne = Array.from({ length: 40 }, (_, seed) => trapTasks(generateMission({ template, regions, learner: learner(), catalog, skills, seed, age: 6, day: D })).length).filter((n) => n === 1).length;
+    const withOne = Array.from(
+      { length: 40 },
+      (_, seed) =>
+        trapTasks(generateMission({ template, regions, learner: learner(), catalog, skills, seed, age: 6, day: D }))
+          .length,
+    ).filter((n) => n === 1).length;
     expect(withOne).toBeGreaterThan(30);
   });
 
   it('makes none after hasty play', () => {
-    for (let seed = 0; seed < 20; seed++) expect(trapTasks(generateMission({ template, regions, learner: learner(true), catalog, skills, seed, age: 6, day: D }))).toHaveLength(0);
+    for (let seed = 0; seed < 20; seed++)
+      expect(
+        trapTasks(
+          generateMission({ template, regions, learner: learner(true), catalog, skills, seed, age: 6, day: D }),
+        ),
+      ).toHaveLength(0);
   });
 });
 
@@ -362,7 +472,12 @@ describe('hasty or careful', () => {
     const t = (ms) => ({ taskType: 'flash-amount', skill: 'subitize', ms, mistakes: 0, maxHelp: 0 });
     const slowThenFast = [...Array.from({ length: 10 }, () => t(6000)), ...Array.from({ length: 5 }, () => t(2500))];
     expect(fasterNow(slowThenFast, 'flash-amount')).toBe(true);
-    expect(fasterNow(Array.from({ length: 15 }, () => t(6000)), 'flash-amount')).toBe(false);
+    expect(
+      fasterNow(
+        Array.from({ length: 15 }, () => t(6000)),
+        'flash-amount',
+      ),
+    ).toBe(false);
     const l = createLearner(skills);
     l.history = slowThenFast;
     expect(answerReport(l, Object.keys(skills), D).faster).toEqual(['subitize']);

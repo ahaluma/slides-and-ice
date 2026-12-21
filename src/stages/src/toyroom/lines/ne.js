@@ -2,10 +2,16 @@
 import N from '../../../content/lang/ne/numbers.js';
 
 const AT = {
-  'table.on': 'टेबलमाथि', 'table.under': 'टेबलमुनि', 'table.beside': 'टेबलको छेउमा',
-  'box.on': 'बाकसमाथि', 'box.beside': 'बाकसको छेउमा',
-  'red.front': 'रातो बाकसको अगाडि', 'red.behind': 'रातो बाकसको पछाडि',
-  'blue.front': 'निलो बाकसको अगाडि', 'blue.behind': 'निलो बाकसको पछाडि', 'both.between': 'दुई बाकसको बीचमा',
+  'table.on': 'टेबलमाथि',
+  'table.under': 'टेबलमुनि',
+  'table.beside': 'टेबलको छेउमा',
+  'box.on': 'बाकसमाथि',
+  'box.beside': 'बाकसको छेउमा',
+  'red.front': 'रातो बाकसको अगाडि',
+  'red.behind': 'रातो बाकसको पछाडि',
+  'blue.front': 'निलो बाकसको अगाडि',
+  'blue.behind': 'निलो बाकसको पछाडि',
+  'both.between': 'दुई बाकसको बीचमा',
 };
 const one = (s, single) => (single ? s.replace('रातो ', '') : s);
 const ORD = ['', 'पहिलो', 'दोस्रो', 'तेस्रो', 'चौथो', 'पाँचौँ'];

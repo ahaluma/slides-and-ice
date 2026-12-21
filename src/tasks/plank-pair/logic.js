@@ -33,7 +33,8 @@ export const plankPair = {
       lengths.push(len);
     }
     // Small wholes leave few near lengths: then any other length that is not there yet.
-    for (let len = 1; lengths.length < lvl.planks && len < total + 2; len++) if (!lengths.includes(len)) lengths.push(len);
+    for (let len = 1; lengths.length < lvl.planks && len < total + 2; len++)
+      if (!lengths.includes(len)) lengths.push(len);
     const planks = rng.shuffle(lengths).map((len, id) => ({ id, len }));
     return { total, parts, planks, marks: lvl.marks, sign: lvl.sign, digits: lvl.digits };
   },

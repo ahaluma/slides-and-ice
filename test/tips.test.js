@@ -18,7 +18,9 @@ describe('what the child learns at each obstacle (parent area)', () => {
       expect(o.skills.length, o.kind).toBeGreaterThan(0);
       for (const id of o.skills) expect(skills[id].tool, `${o.kind} ${id}`).toBeFalsy();
     }
-    expect(list.find((o) => o.kind === 'door').skills).toEqual(expect.arrayContaining(['count', 'numeral-set', 'complete']));
+    expect(list.find((o) => o.kind === 'door').skills).toEqual(
+      expect.arrayContaining(['count', 'numeral-set', 'complete']),
+    );
     expect(list.find((o) => o.kind === 'pier').skills).toEqual(['split']);
   });
 

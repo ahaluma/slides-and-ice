@@ -19,7 +19,26 @@ import { farKey, sceneryKey } from '../view/sceneryart.js';
 /** How far a thing taken with a finger rides over the fingertip, in page pixels (about a finger and a half). */
 export const LIFT = 64;
 
-export const Z = { sky: 0, slide: 10, rider: 12, slideFront: 14, inside: 20, leaf: 21, frame: 22, machine: 30, tube: 31, glass: 32, slot: 33, shown: 34, ball: 40, basket: 41, figure: 45, compare: 55, sign: 58, drag: 60 };
+export const Z = {
+  sky: 0,
+  slide: 10,
+  rider: 12,
+  slideFront: 14,
+  inside: 20,
+  leaf: 21,
+  frame: 22,
+  machine: 30,
+  tube: 31,
+  glass: 32,
+  slot: 33,
+  shown: 34,
+  ball: 40,
+  basket: 41,
+  figure: 45,
+  compare: 55,
+  sign: 58,
+  drag: 60,
+};
 export const CHILD = 0.7; // size of the child's figure in a close-up
 export const PIKO = 0.56;
 export const SMALL = 0.42; // how much smaller both are on the slide, which stands further back
@@ -69,7 +88,14 @@ export class CloseUp extends Phaser.Scene {
   }
 
   init(data) {
-    Object.assign(this, { task: data.task, obstacle: data.obstacle, round: data.round, onDone: data.onDone, onLeave: data.onLeave, scenery: data.scenery ?? MEADOW });
+    Object.assign(this, {
+      task: data.task,
+      obstacle: data.obstacle,
+      round: data.round,
+      onDone: data.onDone,
+      onLeave: data.onLeave,
+      scenery: data.scenery ?? MEADOW,
+    });
   }
 
   /** Call first in create(): the state every close-up has. */
@@ -88,7 +114,11 @@ export class CloseUp extends Phaser.Scene {
     this.guide = app.needsGuide(this.obstacle.kind);
     this.tour = []; // the parts that light up, kept for the help button (see `showControls`)
     this.helpButton = null;
-    this.help = new HelpLadder({ idleMs: IDLE, canFail: this.round.canAvoid(), onLevel: (level) => this.giveHelp(level) });
+    this.help = new HelpLadder({
+      idleMs: IDLE,
+      canFail: this.round.canAvoid(),
+      onLevel: (level) => this.giveHelp(level),
+    });
   }
 
   /** Call last in create(): the camera, and the picture fades in. */
@@ -121,7 +151,10 @@ export class CloseUp extends Phaser.Scene {
     cam.setZoom(Math.min(this.scale.width / STAGE.width, this.scale.height / STAGE.height, 1.3));
     cam.centerOn(STAGE.width / 2, STAGE.height / 2);
     // The way back keeps its place under the home button, however wide the screen is.
-    const at = (p) => [STAGE.width / 2 + (p.x - this.scale.width / 2) / cam.zoom, STAGE.height / 2 + (p.y - this.scale.height / 2) / cam.zoom];
+    const at = (p) => [
+      STAGE.width / 2 + (p.x - this.scale.width / 2) / cam.zoom,
+      STAGE.height / 2 + (p.y - this.scale.height / 2) / cam.zoom,
+    ];
     this.back?.setPosition(...at(BACK)).setScale(BACK.scale / cam.zoom);
     this.helpButton?.setPosition(...at(HELP_BUTTON)).setScale(HELP_BUTTON.scale / cam.zoom);
   }
@@ -145,18 +178,48 @@ export class CloseUp extends Phaser.Scene {
     // The rainbow on the far horizon (only where a scene asks for it): behind every hill, so only its bow shows.
     if (this.farRainbow) {
       const { x, radius, top } = this.farRainbow;
-      this.add.image(x, top + (310 * radius) / 300, sceneryKey('rainbow')).setOrigin(0.5, 1).setScale((0.5 * radius) / 300).setDepth(Z.sky);
+      this.add
+        .image(x, top + (310 * radius) / 300, sceneryKey('rainbow'))
+        .setOrigin(0.5, 1)
+        .setScale((0.5 * radius) / 300)
+        .setDepth(Z.sky);
     }
     // The far layer: pale hills, and on them the corner's own things as pale shapes.
-    if (set.peaks) for (const [x, y, s] of [[230, 548, 1.5], [1120, 548, 1.1], [-420, 560, 1.3], [1760, 560, 1.4]]) this.add.image(x, y, sceneryKey('peak')).setOrigin(0.5, 1).setScale(0.5 * s).setAlpha(0.6).setDepth(Z.sky);
+    if (set.peaks)
+      for (const [x, y, s] of [
+        [230, 548, 1.5],
+        [1120, 548, 1.1],
+        [-420, 560, 1.3],
+        [1760, 560, 1.4],
+      ])
+        this.add
+          .image(x, y, sceneryKey('peak'))
+          .setOrigin(0.5, 1)
+          .setScale(0.5 * s)
+          .setAlpha(0.6)
+          .setDepth(Z.sky);
     const hills = this.add.graphics().setDepth(Z.sky);
     hills.fillStyle(set.hill, 1);
     hills.fillEllipse(160, 600, 1050, 380, 48);
     hills.fillEllipse(1040, 572, 1000, 170, 48);
     hills.fillEllipse(1700, 566, 900, 220, 48);
     hills.fillEllipse(-620, 566, 900, 220, 48);
-    for (const [x, y, s] of [[170, 120, 0.9], [560, 80, 0.7], [860, 150, 0.6], [-260, 170, 1], [1500, 190, 0.9]]) this.add.image(x, y, 'door-cloud').setScale(s).setAlpha(0.92).setDepth(Z.sky);
-    for (const [picture, x, y, s, flip] of set.far) this.add.image(x, y, farKey(picture)).setOrigin(0.5, 1).setScale(0.5 * s).setFlipX(Boolean(flip)).setAlpha(0.85).setDepth(Z.sky);
+    for (const [x, y, s] of [
+      [170, 120, 0.9],
+      [560, 80, 0.7],
+      [860, 150, 0.6],
+      [-260, 170, 1],
+      [1500, 190, 0.9],
+    ])
+      this.add.image(x, y, 'door-cloud').setScale(s).setAlpha(0.92).setDepth(Z.sky);
+    for (const [picture, x, y, s, flip] of set.far)
+      this.add
+        .image(x, y, farKey(picture))
+        .setOrigin(0.5, 1)
+        .setScale(0.5 * s)
+        .setFlipX(Boolean(flip))
+        .setAlpha(0.85)
+        .setDepth(Z.sky);
     // The middle layer, and the ground the obstacle draws on.
     const g = this.add.graphics().setDepth(Z.sky);
     g.fillStyle(set.mid[0], 1);
@@ -165,7 +228,11 @@ export class CloseUp extends Phaser.Scene {
     g.fillStyle(set.mid[1], 1);
     g.fillEllipse(-700, 610, 1500, 260, 32);
     g.fillEllipse(2100, 610, 1500, 260, 32);
-    const trees = [['pine', -160, 560, 0.9], ['tree', 1420, 560, 0.9], ['bush', 1560, 600, 1]];
+    const trees = [
+      ['pine', -160, 560, 0.9],
+      ['tree', 1420, 560, 0.9],
+      ['bush', 1560, 600, 1],
+    ];
     if (set.trees) trees.push(['tree', 60, 548, 0.8], ['pine', 300, 536, 0.6], ['tree', 470, 540, 0.55]);
     for (const [kind, x, y, s] of trees) paint[kind](this, x, y, s).setDepth(Z.sky + 1);
     return g;
@@ -186,7 +253,10 @@ export class CloseUp extends Phaser.Scene {
     g.fillRect(left - 30, top + 10, right - left + 60, 420);
     g.fillStyle(0x2f8fe0, 1);
     g.fillRect(left - 30, top + 430, right - left + 60, 1500);
-    for (const [from, to] of [[-far, left], [right, far + STAGE.width]]) {
+    for (const [from, to] of [
+      [-far, left],
+      [right, far + STAGE.width],
+    ]) {
       g.fillStyle(0x5fb552, 1);
       g.fillRect(from, top, to - from, 34);
       g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
@@ -199,7 +269,16 @@ export class CloseUp extends Phaser.Scene {
     g.fillCircle(left - 4, top + 17, 17);
     g.fillCircle(right + 4, top + 17, 17);
     g.lineStyle(4, 0xffffff, 0.7);
-    for (const [x, y] of [[left + 80, 692], [left + 220, 706], [left + 360, 690], [left + 480, 704]].filter(([x]) => x + 40 < right - 10)) g.strokePoints(paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10), false);
+    for (const [x, y] of [
+      [left + 80, 692],
+      [left + 220, 706],
+      [left + 360, 690],
+      [left + 480, 704],
+    ].filter(([x]) => x + 40 < right - 10))
+      g.strokePoints(
+        paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10),
+        false,
+      );
     // The sandy way to the bridge, and from it to the slide.
     g.fillStyle(0xf2d7a0, 1);
     g.fillRoundedRect(-far, STAGE.ground - 22, far + left - 22, 44, 20);
@@ -219,7 +298,19 @@ export class CloseUp extends Phaser.Scene {
       g.fillCircle(x, ground - 120, 12);
     }
     g.lineStyle(7, 0xc98a4c, 1);
-    for (const [y, sag] of [[ground - 102, 30], [ground - 67, 26]]) g.strokePoints(paint.curve({ x: left + 5, y }, { x: left + 180, y: y + sag }, { x: right - 180, y: y + sag }, { x: right - 5, y }), false);
+    for (const [y, sag] of [
+      [ground - 102, 30],
+      [ground - 67, 26],
+    ])
+      g.strokePoints(
+        paint.curve(
+          { x: left + 5, y },
+          { x: left + 180, y: y + sag },
+          { x: right - 180, y: y + sag },
+          { x: right - 5, y },
+        ),
+        false,
+      );
     g.fillStyle(0x8a5a2f, 1);
     g.fillRoundedRect(left - 5, deck, right - left + 10, 10, 5);
     return g;
@@ -228,12 +319,23 @@ export class CloseUp extends Phaser.Scene {
   drawSlide() {
     const keys = slideKeys(this.kind);
     this.add.image(this.slideAt.x, this.slideAt.y, keys.back).setOrigin(0).setScale(0.5).setDepth(Z.slide);
-    if (keys.front) this.add.image(this.slideAt.x, this.slideAt.y, keys.front).setOrigin(0).setScale(0.5).setDepth(Z.slideFront);
+    if (keys.front)
+      this.add.image(this.slideAt.x, this.slideAt.y, keys.front).setOrigin(0).setScale(0.5).setDepth(Z.slideFront);
   }
 
   placeFigures() {
-    this.child = paint.child(this, this.figuresAt.child.x, this.figuresAt.child.y, { scale: CHILD, shirt: shirtColor(app.guest ? null : app.profile?.avatar) }).setDepth(Z.figure);
-    this.piko = paint.friend(this, this.figuresAt.piko.x, this.figuresAt.piko.y - 54 * PIKO, { scale: PIKO, animal: app.friend().animal }).setDepth(Z.figure);
+    this.child = paint
+      .child(this, this.figuresAt.child.x, this.figuresAt.child.y, {
+        scale: CHILD,
+        shirt: shirtColor(app.guest ? null : app.profile?.avatar),
+      })
+      .setDepth(Z.figure);
+    this.piko = paint
+      .friend(this, this.figuresAt.piko.x, this.figuresAt.piko.y - 54 * PIKO, {
+        scale: PIKO,
+        animal: app.friend().animal,
+      })
+      .setDepth(Z.figure);
   }
 
   // ---------- signs and help ----------
@@ -263,7 +365,15 @@ export class CloseUp extends Phaser.Scene {
           g.lineStyle(8, 0xffffff, 0.9);
           g.strokeCircle(0, 0, r);
           sfx.tap();
-          this.tweens.add({ targets: g, alpha: 1, scale: { from: 0.7, to: 1.08 }, duration: 300, yoyo: true, hold: 160, onComplete: () => (g.destroy(), resolve()) });
+          this.tweens.add({
+            targets: g,
+            alpha: 1,
+            scale: { from: 0.7, to: 1.08 },
+            duration: 300,
+            yoyo: true,
+            hold: 160,
+            onComplete: () => (g.destroy(), resolve()),
+          });
         }),
     };
   }
@@ -273,7 +383,12 @@ export class CloseUp extends Phaser.Scene {
     this.guide = true;
     this.busy = true;
     this.clearSigns();
-    const steps = { [HELP.HINT]: () => this.showSteps(), [HELP.TRY]: () => this.pikoTries(), [HELP.SOLVE]: () => this.rescue(), [HELP.AVOID]: () => this.otherWay() }[level]();
+    const steps = {
+      [HELP.HINT]: () => this.showSteps(),
+      [HELP.TRY]: () => this.pikoTries(),
+      [HELP.SOLVE]: () => this.rescue(),
+      [HELP.AVOID]: () => this.otherWay(),
+    }[level]();
     director.play([...steps, () => (this.busy = false)]);
   }
 
@@ -301,7 +416,8 @@ export class CloseUp extends Phaser.Scene {
    */
   dragInput({ lift = false } = {}) {
     const inHand = (thing) => thing.held || thing === this.held;
-    const rise = (pointer) => (lift && pointer.wasTouch ? LIFT / (this.game.canvas.getBoundingClientRect().width / this.scale.width || 1) : 0);
+    const rise = (pointer) =>
+      lift && pointer.wasTouch ? LIFT / (this.game.canvas.getBoundingClientRect().width / this.scale.width || 1) : 0;
     this.input.on('dragstart', (pointer, thing) => {
       this.pickUp(thing, pointer);
       thing.lift = inHand(thing) ? rise(pointer) : 0;
@@ -324,7 +440,7 @@ export class CloseUp extends Phaser.Scene {
    * with more than one place says which with `aimOf(thing)`: { x, y, r } of the place, or null.
    */
   aim(thing) {
-    const spot = thing && !this.busy && !this.resting ? this.aimOf?.(thing) ?? null : null;
+    const spot = thing && !this.busy && !this.resting ? (this.aimOf?.(thing) ?? null) : null;
     const key = spot ? `${Math.round(spot.x)},${Math.round(spot.y)}` : null;
     if (key === this.aimKey) return;
     this.aimKey = key;
@@ -346,7 +462,10 @@ export class CloseUp extends Phaser.Scene {
    * plays and the child holds nothing.
    */
   addHelpButton() {
-    this.helpButton = this.add.image(HELP_BUTTON.x, HELP_BUTTON.y, 'door-help').setScale(HELP_BUTTON.scale).setDepth(Z.sign);
+    this.helpButton = this.add
+      .image(HELP_BUTTON.x, HELP_BUTTON.y, 'door-help')
+      .setScale(HELP_BUTTON.scale)
+      .setDepth(Z.sign);
     tapButton(this, this.helpButton, () => this.showControls());
   }
 
@@ -357,7 +476,13 @@ export class CloseUp extends Phaser.Scene {
     this.busy = true;
     this.clearSigns();
     this.guide = true; // from now on the arrow shows the way in this play, as for a child who learns
-    director.play([this.wait(150), ...this.tour.map(([x, y, r]) => this.light(x, y, r)), ...this.tourExtras(), () => this.pointTheWay(), () => (this.busy = false)]);
+    director.play([
+      this.wait(150),
+      ...this.tour.map(([x, y, r]) => this.light(x, y, r)),
+      ...this.tourExtras(),
+      () => this.pointTheWay(),
+      () => (this.busy = false),
+    ]);
   }
 
   /** What else the help button shows after the lights (a bridge's plan, a magic machine at work). */
@@ -385,7 +510,14 @@ export class CloseUp extends Phaser.Scene {
     return [
       ...steps,
       () => {
-        this.tweens.add({ targets: this.back, scale: this.back.scale * 1.25, duration: 260, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+        this.tweens.add({
+          targets: this.back,
+          scale: this.back.scale * 1.25,
+          duration: 260,
+          yoyo: true,
+          repeat: 1,
+          ease: 'Sine.easeInOut',
+        });
         this.pointAt(this.back.x, this.back.y - 34);
       },
     ];
@@ -420,10 +552,24 @@ export class CloseUp extends Phaser.Scene {
       () => {
         this.back?.setVisible(false);
         this.helpButton?.setVisible(false);
-        this.child.setScale(CHILD * SMALL).setPosition(base.x, base.y).setDepth(Z.rider + 1).setAlpha(1);
-        this.piko.setScale(PIKO * SMALL).setPosition(base.x, base.y - 54 * PIKO * SMALL).setDepth(Z.rider).setAlpha(0);
+        this.child
+          .setScale(CHILD * SMALL)
+          .setPosition(base.x, base.y)
+          .setDepth(Z.rider + 1)
+          .setAlpha(1);
+        this.piko
+          .setScale(PIKO * SMALL)
+          .setPosition(base.x, base.y - 54 * PIKO * SMALL)
+          .setDepth(Z.rider)
+          .setAlpha(0);
       },
-      this.together({ targets: this.child, y: top.y, duration: 1000, ease: 'Sine.easeInOut', onUpdate: () => this.stepSound() }),
+      this.together({
+        targets: this.child,
+        y: top.y,
+        duration: 1000,
+        ease: 'Sine.easeInOut',
+        onUpdate: () => this.stepSound(),
+      }),
     ];
     // Behind the last obstacle the slide lands at the ice-cream cart: the ride goes on there.
     if (this.round.isLast()) return [...climbUp, () => this.leave(true)];
@@ -436,7 +582,14 @@ export class CloseUp extends Phaser.Scene {
         this.child.setPosition(sand.x + 14, sand.y).setAngle(0);
         this.piko.setPosition(sand.x - 24, sand.y - 54 * PIKO * SMALL).setAngle(0);
       },
-      this.together({ targets: [this.child.body, this.piko.body], y: '-=50', duration: 190, yoyo: true, repeat: 1, ease: 'Quad.easeOut' }),
+      this.together({
+        targets: [this.child.body, this.piko.body],
+        y: '-=50',
+        duration: 190,
+        yoyo: true,
+        repeat: 1,
+        ease: 'Quad.easeOut',
+      }),
       this.wait(450),
       () => this.leave(),
     ];
@@ -504,7 +657,13 @@ export class CloseUp extends Phaser.Scene {
         new Promise((resolve) => {
           const lift = 54 * PIKO * SMALL;
           along(child, way, 0, 150);
-          this.tweens.add({ targets: piko, y: top.y - lift, duration: 800, ease: 'Sine.easeInOut', onComplete: () => along(piko, pikoWay, lift, 100, resolve) });
+          this.tweens.add({
+            targets: piko,
+            y: top.y - lift,
+            duration: 800,
+            ease: 'Sine.easeInOut',
+            onComplete: () => along(piko, pikoWay, lift, 100, resolve),
+          });
         }),
     };
   }
@@ -526,7 +685,11 @@ export class CloseUp extends Phaser.Scene {
   // ---------- steps for the director ----------
 
   wait(ms) {
-    return { name: `wait ${ms}`, run: () => new Promise((resolve) => this.time.delayedCall(ms, resolve)), limit: ms * 3 + 5000 };
+    return {
+      name: `wait ${ms}`,
+      run: () => new Promise((resolve) => this.time.delayedCall(ms, resolve)),
+      limit: ms * 3 + 5000,
+    };
   }
 
   /**
@@ -538,14 +701,25 @@ export class CloseUp extends Phaser.Scene {
     return {
       name: 'tween',
       limit: (config.duration ?? 300) * 12 + 5000,
-      run: () => new Promise((resolve) => this.tweens.add({ ...config, targets: typeof config.targets === 'function' ? config.targets() : config.targets, onComplete: resolve })),
+      run: () =>
+        new Promise((resolve) =>
+          this.tweens.add({
+            ...config,
+            targets: typeof config.targets === 'function' ? config.targets() : config.targets,
+            onComplete: resolve,
+          }),
+        ),
     };
   }
 
   /** `key` is a key of the language file, or { key, params }. */
   /** A line, in the voice of its speaker (core/voices.js), or of `voice` when given. */
   say(key, voice) {
-    return { name: `say ${key.key ?? key}`, run: () => new Promise((resolve) => speak(key, { voice, onEnd: resolve })), limit: 15000 };
+    return {
+      name: `say ${key.key ?? key}`,
+      run: () => new Promise((resolve) => speak(key, { voice, onEnd: resolve })),
+      limit: 15000,
+    };
   }
 
   /** Where a point of the stage is on the screen, in page pixels (for the browser tests). */
@@ -554,6 +728,9 @@ export class CloseUp extends Phaser.Scene {
     const cam = this.cameras.main;
     const box = this.game.canvas.getBoundingClientRect();
     const k = box.width / this.scale.width;
-    return { x: box.left + (p.x - cam.worldView.x) * cam.zoom * k, y: box.top + (p.y - cam.worldView.y) * cam.zoom * k };
+    return {
+      x: box.left + (p.x - cam.worldView.x) * cam.zoom * k,
+      y: box.top + (p.y - cam.worldView.y) * cam.zoom * k,
+    };
   }
 }

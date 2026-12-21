@@ -12,7 +12,19 @@ const play = (learner, tasks, age = 6) => {
   const start = learner.stamina.round.since;
   tasks.forEach((t, i) => {
     const trouble = t.trouble ?? false;
-    recordTask(learner, skills, { skill: 'sort', solved: true, mistakes: trouble ? 2 : 0, maxHelp: HELP.NONE, role: t.role ?? 'village', seconds: t.seconds ?? 30 }, new Date(start + (i + 1) * 60e3));
+    recordTask(
+      learner,
+      skills,
+      {
+        skill: 'sort',
+        solved: true,
+        mistakes: trouble ? 2 : 0,
+        maxHelp: HELP.NONE,
+        role: t.role ?? 'village',
+        seconds: t.seconds ?? 30,
+      },
+      new Date(start + (i + 1) * 60e3),
+    );
   });
   learner.missionsCompleted += 1;
   return endRound(learner, template, age);
@@ -41,7 +53,12 @@ describe('round size, measured in play', () => {
     for (let i = 0; i < 3; i++) {
       beginRound(l, template, 6, T0 + i * 3600e3);
       playing(l, 1); // a first round: one village, whatever the size says
-      recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, seconds: 30 }, new Date(T0 + i * 3600e3 + 60e3));
+      recordTask(
+        l,
+        skills,
+        { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, seconds: 30 },
+        new Date(T0 + i * 3600e3 + 60e3),
+      );
       endRound(l, template, 6);
     }
     expect(l.stamina.size).toBe(2);
@@ -94,7 +111,8 @@ describe('round size, measured in play', () => {
 
   it('time is measured against the usual time on that kind of obstacle, not in plain seconds', () => {
     const l = createLearner(skills);
-    const task = (obstacle, seconds, at) => recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, seconds, obstacle }, new Date(at));
+    const task = (obstacle, seconds, at) =>
+      recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, seconds, obstacle }, new Date(at));
     // Earlier days: the ball bridge takes this child about 90 seconds, the locker wall about 20.
     for (let i = 0; i < 4; i++) {
       task('balls', 90, T0 - 86400e3 + i * 60e3);
@@ -122,8 +140,18 @@ describe('round size, measured in play', () => {
     const l = createLearner(skills);
     l.stamina.size = 2;
     beginRound(l, template, 6, T0);
-    recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, seconds: 20, obstacle: 'sorter' }, new Date(T0 + 60e3));
-    recordTask(l, skills, { skill: 'sort', solved: true, mistakes: 3, maxHelp: HELP.TRY, seconds: 200, obstacle: 'sorter' }, new Date(T0 + 120e3));
+    recordTask(
+      l,
+      skills,
+      { skill: 'sort', solved: true, mistakes: 0, maxHelp: 0, seconds: 20, obstacle: 'sorter' },
+      new Date(T0 + 60e3),
+    );
+    recordTask(
+      l,
+      skills,
+      { skill: 'sort', solved: true, mistakes: 3, maxHelp: HELP.TRY, seconds: 200, obstacle: 'sorter' },
+      new Date(T0 + 120e3),
+    );
     expect(endRound(l, template, 6)).toBe('grow');
   });
 
@@ -161,8 +189,18 @@ describe('round size, measured in play', () => {
     l.stamina.size = 2;
     beginRound(l, template, 6, T0);
     recordTask(l, skills, { skill: 'shapes', solved: true, mistakes: 0, maxHelp: 0, seconds: 30 }, new Date(T0 + 60e3));
-    recordTask(l, skills, { skill: 'shapes', solved: true, mistakes: 0, maxHelp: 0, seconds: 30 }, new Date(T0 + 120e3));
-    recordTask(l, skills, { skill: 'transform', solved: true, mistakes: 2, maxHelp: 0, seconds: 30 }, new Date(T0 + 120e3));
+    recordTask(
+      l,
+      skills,
+      { skill: 'shapes', solved: true, mistakes: 0, maxHelp: 0, seconds: 30 },
+      new Date(T0 + 120e3),
+    );
+    recordTask(
+      l,
+      skills,
+      { skill: 'transform', solved: true, mistakes: 2, maxHelp: 0, seconds: 30 },
+      new Date(T0 + 120e3),
+    );
     expect(endRound(l, template, 6)).toBe('grow');
   });
 

@@ -101,19 +101,28 @@ export const shapes = {
     // has (form machine), or the other size (both).
     const odd = { size: holes[picked[0]].size, angle: 0 };
     const otherSize = Object.keys(config.sizes).find((z) => z !== odd.size);
-    if (shape != null && color != null) Object.assign(odd, { shape: rng.pick(FORMS.filter((f) => f !== shape)), size: otherSize });
+    if (shape != null && color != null)
+      Object.assign(odd, { shape: rng.pick(FORMS.filter((f) => f !== shape)), size: otherSize });
     else if (shape != null) odd.shape = rng.pick(FORMS.filter((f) => f !== shape));
     else {
       const free = FORMS.filter((f) => !holes.some((h) => h.shape === f && h.size === odd.size));
       Object.assign(odd, free.length ? { shape: rng.pick(free) } : { shape: holes[picked[0]].shape, size: otherSize });
     }
     // Its colour fits no hole of its form or of the machine's form in its size, before or after.
-    const clash = (c) => holes.some((h) => (h.shape === odd.shape || h.shape === shape) && h.size === odd.size && h.color === c);
+    const clash = (c) =>
+      holes.some((h) => (h.shape === odd.shape || h.shape === shape) && h.size === odd.size && h.color === c);
     odd.color = rng.pick(COLORS.filter((c) => c !== color && !clash(c)));
     const all = rng.shuffle([...stones, odd]).map((s, id) => ({ ...s, id }));
     // With two machines the size is all that stays, so small is clearly small: half of big.
-    const sizes = shape != null && color != null ? { ...params.sizes, small: Math.round(params.sizes.big / 2) } : params.sizes;
-    const tester = { id: 'tester', size: shape != null && color != null ? 'big' : 'small', angle: 0, shape: shape != null ? rng.pick(FORMS.filter((f) => f !== shape)) : rng.pick(FORMS), color: rng.pick(COLORS.filter((c) => c !== color)) };
+    const sizes =
+      shape != null && color != null ? { ...params.sizes, small: Math.round(params.sizes.big / 2) } : params.sizes;
+    const tester = {
+      id: 'tester',
+      size: shape != null && color != null ? 'big' : 'small',
+      angle: 0,
+      shape: shape != null ? rng.pick(FORMS.filter((f) => f !== shape)) : rng.pick(FORMS),
+      color: rng.pick(COLORS.filter((c) => c !== color)),
+    };
     return { ...params, sizes, holes, stones: all, machine: { level, rules, tester } };
   },
 };

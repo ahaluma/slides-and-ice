@@ -2,7 +2,10 @@
 import N from '../../../content/lang/de/numbers.js';
 
 const w = (n) => N[n] ?? String(n);
-const W = (n) => { const s = w(n); return s[0].toUpperCase() + s.slice(1); };
+const W = (n) => {
+  const s = w(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
 const knopf = (n) => (n === 1 ? 'Ein Knopf' : `${W(n)} Knöpfe`);
 
 export default {

@@ -47,8 +47,11 @@ export function nearestSocket(cards, x, y, reach = REACH) {
   let dist = reach;
   cards.forEach((c, j) => {
     const s = socketOf(c, 'right');
-    const d = Math.min(Math.hypot(s.x - x, s.y - y), Math.abs(c.x - x) < CARD.width / 2 + 10 && Math.abs(c.y - y) < CARD.height / 2 + 10 ? 0 : Infinity);
-    if (d < dist) (dist = d), (best = j);
+    const d = Math.min(
+      Math.hypot(s.x - x, s.y - y),
+      Math.abs(c.x - x) < CARD.width / 2 + 10 && Math.abs(c.y - y) < CARD.height / 2 + 10 ? 0 : Infinity,
+    );
+    if (d < dist) ((dist = d), (best = j));
   });
   return best;
 }

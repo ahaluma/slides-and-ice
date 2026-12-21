@@ -66,18 +66,37 @@ export class TrainScene extends CloseUp {
     g.lineStyle(5, 0xb9783f, 1);
     for (const dx of [-b.width / 2 + 40, b.width / 2 - 40]) g.lineBetween(b.x + dx, -1500, b.x + dx, b.y + 10);
     const sh = AT.shelf;
-    for (const dx of [-sh.width / 2 + 20, sh.width / 2 - 20]) g.lineBetween(sh.x + dx, b.y + b.height - 10, sh.x + dx, sh.board + 4);
-    this.add.image(b.x - b.width / 2, b.y, 'train-board').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    for (const dx of [-sh.width / 2 + 20, sh.width / 2 - 20])
+      g.lineBetween(sh.x + dx, b.y + b.height - 10, sh.x + dx, sh.board + 4);
+    this.add
+      .image(b.x - b.width / 2, b.y, 'train-board')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     const mid = { x: b.x, y: b.y + b.height / 2 };
     if (p.display === 'train') {
-      this.add.image(mid.x, mid.y, miniKey(p)).setScale(0.5 * 1.4).setDepth(Z.shown);
+      this.add
+        .image(mid.x, mid.y, miniKey(p))
+        .setScale(0.5 * 1.4)
+        .setDepth(Z.shown);
       return;
     }
     // The engine on the side it is on, then the digit and its dots, counted from the engine.
     const left = p.from === 'left';
-    const engine = this.add.image(left ? b.x - 124 : b.x + 124, mid.y, 'train-board-engine').setScale(0.5 * 1.3).setDepth(Z.shown);
+    const engine = this.add
+      .image(left ? b.x - 124 : b.x + 124, mid.y, 'train-board-engine')
+      .setScale(0.5 * 1.3)
+      .setDepth(Z.shown);
     if (!left) engine.setFlipX(true);
-    this.add.text(left ? b.x - 52 : b.x + 52, mid.y + 2, digits(p.place), { fontFamily: FONT, fontSize: '64px', fontStyle: 'bold', color: '#12343b' }).setOrigin(0.5).setDepth(Z.shown);
+    this.add
+      .text(left ? b.x - 52 : b.x + 52, mid.y + 2, digits(p.place), {
+        fontFamily: FONT,
+        fontSize: '64px',
+        fontStyle: 'bold',
+        color: '#12343b',
+      })
+      .setOrigin(0.5)
+      .setDepth(Z.shown);
     const step = 26;
     for (let i = 0; i < p.place; i++) {
       const x = left ? b.x - 6 + i * step : b.x + 6 - i * step;
@@ -88,18 +107,39 @@ export class TrainScene extends CloseUp {
   drawTrain() {
     const p = this.task.params;
     const r = AT.rails;
-    this.add.image(r.from - 60, r.y - 8, 'train-rails').setOrigin(0).setScale(0.5).setDepth(Z.inside + 0.5);
-    this.engine = this.add.image(this.spots.engine.x, r.y + 8, 'train-engine').setOrigin(0.5, 1).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(r.from - 60, r.y - 8, 'train-rails')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.inside + 0.5);
+    this.engine = this.add
+      .image(this.spots.engine.x, r.y + 8, 'train-engine')
+      .setOrigin(0.5, 1)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     if (p.from === 'right') this.engine.setFlipX(true);
-    this.wagons = this.spots.wagons.map((w) => this.add.image(w.x, r.y + 8, 'train-wagon').setOrigin(0.5, 1).setScale(0.5).setDepth(Z.machine));
+    this.wagons = this.spots.wagons.map((w) =>
+      this.add
+        .image(w.x, r.y + 8, 'train-wagon')
+        .setOrigin(0.5, 1)
+        .setScale(0.5)
+        .setDepth(Z.machine),
+    );
   }
 
   drawParcel() {
-    drawHangingBoard(this, { x: AT.shelf.x, width: AT.shelf.width, top: AT.shelf.board }, Z.basket - 1, { ropes: false });
+    drawHangingBoard(this, { x: AT.shelf.x, width: AT.shelf.width, top: AT.shelf.board }, Z.basket - 1, {
+      ropes: false,
+    });
     const home = parcelHome();
     this.parcel = this.add.image(home.x, home.y, 'train-parcel').setScale(0.5).setDepth(Z.ball);
     this.parcel.home = home;
-    this.parcel.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(this.parcel.width / 2, this.parcel.height / 2, PARCEL.grab * 2), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+    this.parcel.setInteractive({
+      draggable: true,
+      hitArea: new Phaser.Geom.Circle(this.parcel.width / 2, this.parcel.height / 2, PARCEL.grab * 2),
+      hitAreaCallback: Phaser.Geom.Circle.Contains,
+      useHandCursor: true,
+    });
   }
 
   // ---------- the question shows itself ----------
@@ -125,10 +165,20 @@ export class TrainScene extends CloseUp {
     this.arrowAtParcel();
   }
 
-
   arrowAtParcel() {
-    this.arrow = this.add.image(this.parcel.x + 100, this.parcel.y - 6, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(-0.5, 0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(this.parcel.x + 100, this.parcel.y - 6, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(-0.5, 0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hand ----------
@@ -145,7 +195,15 @@ export class TrainScene extends CloseUp {
   goHome(duration = 300) {
     return new Promise((resolve) => {
       this.parcel.setDepth(Z.ball);
-      this.tweens.add({ targets: this.parcel, x: this.parcel.home.x, y: this.parcel.home.y, angle: 0, duration, ease: 'Quad.easeOut', onComplete: resolve });
+      this.tweens.add({
+        targets: this.parcel,
+        x: this.parcel.home.x,
+        y: this.parcel.home.y,
+        angle: 0,
+        duration,
+        ease: 'Quad.easeOut',
+        onComplete: resolve,
+      });
     });
   }
 
@@ -182,7 +240,14 @@ export class TrainScene extends CloseUp {
         run: () =>
           new Promise((resolve) => {
             sfx.boing();
-            this.tweens.add({ targets: wagon, angle: { from: -5, to: 5 }, duration: 90, yoyo: true, repeat: 3, onComplete: () => (wagon.setAngle(0), resolve()) });
+            this.tweens.add({
+              targets: wagon,
+              angle: { from: -5, to: 5 },
+              duration: 90,
+              yoyo: true,
+              repeat: 3,
+              onComplete: () => (wagon.setAngle(0), resolve()),
+            });
             this.tweens.add({ targets: parcel, y: parcel.y - 50, angle: 30, duration: 200, yoyo: true });
           }),
       },
@@ -205,7 +270,14 @@ export class TrainScene extends CloseUp {
           sfx.horn();
           const dx = this.task.params.from === 'left' ? -1700 : 1700;
           const all = [this.engine, ...this.wagons, this.parcel];
-          this.tweens.add({ targets: all, x: `+=${dx}`, duration: 2200, delay: 500, ease: 'Quad.easeIn', onComplete: resolve });
+          this.tweens.add({
+            targets: all,
+            x: `+=${dx}`,
+            duration: 2200,
+            delay: 500,
+            ease: 'Quad.easeIn',
+            onComplete: resolve,
+          });
         }),
     };
   }
@@ -258,7 +330,10 @@ export class TrainScene extends CloseUp {
   pikoTries() {
     const p = this.task.params;
     const order = this.fromEngine();
-    const pick = guessChoice(p.answer, this.wagons.map((_, i) => i).filter((i) => !this.train.tried.includes(i) || i === p.answer));
+    const pick = guessChoice(
+      p.answer,
+      this.wagons.map((_, i) => i).filter((i) => !this.train.tried.includes(i) || i === p.answer),
+    );
     const upTo = order.indexOf(this.wagons[pick]) + 1;
     const counts = order.slice(0, upTo).map((w, k) => ({
       name: `piko counts ${k + 1}`,
@@ -269,7 +344,11 @@ export class TrainScene extends CloseUp {
           speakNumber(k + 1, { onEnd: resolve });
         }),
     }));
-    return [this.say('piko.myTry'), ...counts, () => (this.wagons.forEach((w) => w.clearTint()), this.pointAt(this.wagons[pick].x, AT.rails.y - 100))];
+    return [
+      this.say('piko.myTry'),
+      ...counts,
+      () => (this.wagons.forEach((w) => w.clearTint()), this.pointAt(this.wagons[pick].x, AT.rails.y - 100)),
+    ];
   }
 
   /** Level 3, only where there is no other way: the wagons light up one by one from the engine, and the right one blinks. */
@@ -278,9 +357,18 @@ export class TrainScene extends CloseUp {
     const order = this.fromEngine();
     const right = this.wagons[p.answer];
     return [
-      ...order.slice(0, order.indexOf(right) + 1).map((w) => this.together({ targets: w, scale: 0.56, duration: 200, yoyo: true, onStart: () => sfx.tap() })),
+      ...order
+        .slice(0, order.indexOf(right) + 1)
+        .map((w) => this.together({ targets: w, scale: 0.56, duration: 200, yoyo: true, onStart: () => sfx.tap() })),
       () => {
-        this.blink = this.tweens.add({ targets: right, scale: { from: 0.5, to: 0.58 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: right,
+          scale: { from: 0.5, to: 0.58 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

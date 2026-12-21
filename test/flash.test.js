@@ -6,7 +6,10 @@ import { AT, CUP, cupSpots, windowBalls, compareRows, cupDots } from '../src/obs
 import { STAGE } from '../src/obstacles/stage.js';
 
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 200; seed++) for (const eased of [false, true]) fn(flashAmount.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 200; seed++)
+      for (const eased of [false, true])
+        fn(flashAmount.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
 };
 
 describe('flash window: the task', () => {
@@ -96,12 +99,18 @@ describe('flash window: where things are', () => {
         expect(b.y + b.r).toBeLessThanOrEqual(w.y + w.height);
         expect(b.r).toBeGreaterThanOrEqual(12);
       }
-      for (let i = 0; i < balls.length; i++) for (let k = i + 1; k < balls.length; k++) expect(Math.hypot(balls[i].x - balls[k].x, balls[i].y - balls[k].y)).toBeGreaterThan(balls[i].r + balls[k].r);
+      for (let i = 0; i < balls.length; i++)
+        for (let k = i + 1; k < balls.length; k++)
+          expect(Math.hypot(balls[i].x - balls[k].x, balls[i].y - balls[k].y)).toBeGreaterThan(balls[i].r + balls[k].r);
     });
   });
 
   it('pairs balls and dots one under the other, inside the window', () => {
-    for (const [t, a] of [[5, 6], [1, 3], [4, 2]]) {
+    for (const [t, a] of [
+      [5, 6],
+      [1, 3],
+      [4, 2],
+    ]) {
       const { balls, dots } = compareRows(t, a);
       expect(balls).toHaveLength(t);
       expect(dots).toHaveLength(a);
@@ -111,10 +120,15 @@ describe('flash window: where things are', () => {
   });
 
   it('the dots of a cup stay on the cup', () => {
-    for (const [look, most] of [['dice', 6], ['fingers', 5]]) for (let n = 1; n <= most; n++) for (const d of cupDots(look, n)) {
-      expect(Math.abs(d.x) + d.r).toBeLessThan(CUP.width / 2 - 10);
-      expect(d.r).toBeGreaterThanOrEqual(12);
-      expect(-d.y + d.r).toBeLessThan(CUP.height);
-    }
+    for (const [look, most] of [
+      ['dice', 6],
+      ['fingers', 5],
+    ])
+      for (let n = 1; n <= most; n++)
+        for (const d of cupDots(look, n)) {
+          expect(Math.abs(d.x) + d.r).toBeLessThan(CUP.width / 2 - 10);
+          expect(d.r).toBeGreaterThanOrEqual(12);
+          expect(-d.y + d.r).toBeLessThan(CUP.height);
+        }
   });
 });

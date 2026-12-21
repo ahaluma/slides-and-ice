@@ -60,7 +60,10 @@ export function curve(...four) {
   return Array.from({ length: n + 1 }, (_, i) => {
     const t = i / n;
     const u = 1 - t;
-    return { x: u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], y: u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1] };
+    return {
+      x: u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      y: u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+    };
   });
 }
 
@@ -75,7 +78,10 @@ function slideRibbon(g, points, width) {
   points.forEach((p, i) => {
     const t = i / (points.length - 1);
     const mix = (a, b) => Math.round(a + (b - a) * t);
-    const color = (mix((C.slideA >> 16) & 255, (C.slideB >> 16) & 255) << 16) | (mix((C.slideA >> 8) & 255, (C.slideB >> 8) & 255) << 8) | mix(C.slideA & 255, C.slideB & 255);
+    const color =
+      (mix((C.slideA >> 16) & 255, (C.slideB >> 16) & 255) << 16) |
+      (mix((C.slideA >> 8) & 255, (C.slideB >> 8) & 255) << 8) |
+      mix(C.slideA & 255, C.slideB & 255);
     g.fillStyle(color, 1);
     g.fillCircle(p.x, p.y, width / 2);
   });
@@ -97,7 +103,11 @@ export function bake(scene, g, box, key) {
   g.setScale(k).setPosition(-box.x * k, -box.y * k);
   g.generateTexture(key, Math.floor(box.width * k), Math.floor(box.height * k));
   g.destroy();
-  return scene.add.image(box.x, box.y, key).setOrigin(0).setScale(1 / k).setDepth(depth);
+  return scene.add
+    .image(box.x, box.y, key)
+    .setOrigin(0)
+    .setScale(1 / k)
+    .setDepth(depth);
 }
 
 export function tree(scene, x, y, s = 1) {
@@ -122,7 +132,10 @@ export function pine(scene, x, y, s = 1) {
   g.fillStyle(0x9a6336, 1);
   g.fillRoundedRect(-6, -24, 12, 28, 4);
   g.fillStyle(C.pine, 1);
-  for (const [top, half, bottom] of [[-156, 44, -82], [-112, 56, -30]]) {
+  for (const [top, half, bottom] of [
+    [-156, 44, -82],
+    [-112, 56, -30],
+  ]) {
     g.fillTriangle(-half, bottom, 0, top, half, bottom);
     g.fillRoundedRect(-half - 3, bottom - 8, half * 2 + 6, 12, 6);
   }
@@ -156,7 +169,12 @@ export const CORNER_GROUND = {
 export function cornerGround(g, kind, x, y, rx, ry) {
   const [outer, inner] = CORNER_GROUND[kind];
   // A soft edge: the same shape a little smaller each time, each one more solid.
-  for (const [k, alpha] of [[1, 0.28], [0.93, 0.4], [0.86, 0.6], [0.79, 1]]) {
+  for (const [k, alpha] of [
+    [1, 0.28],
+    [0.93, 0.4],
+    [0.86, 0.6],
+    [0.79, 1],
+  ]) {
     g.fillStyle(outer, alpha);
     g.fillEllipse(x, y, rx * 2 * k, ry * 2 * k, 48);
   }
@@ -172,7 +190,12 @@ export function cornerGround(g, kind, x, y, rx, ry) {
   }
   if (kind === 'outback') {
     g.fillStyle(0xe2bf8a, 0.7);
-    for (const [dx, dy, w] of [[-60, 60, 150], [120, 20, 110], [10, -70, 130]]) g.fillEllipse(x + dx, y + dy, w, w * 0.22, 24);
+    for (const [dx, dy, w] of [
+      [-60, 60, 150],
+      [120, 20, 110],
+      [10, -70, 130],
+    ])
+      g.fillEllipse(x + dx, y + dy, w, w * 0.22, 24);
   }
 }
 
@@ -214,7 +237,13 @@ export function river(g, from, to, width) {
   ribbon(g, points, width, C.water);
   g.fillStyle(C.water, 1);
   g.fillEllipse(to.x, to.y, width * 1.75, width * 1.15, 32);
-  ribbon(g, points.filter((_, i) => i % 2 === 0), width * 0.5, C.waterDeep, 0.35);
+  ribbon(
+    g,
+    points.filter((_, i) => i % 2 === 0),
+    width * 0.5,
+    C.waterDeep,
+    0.35,
+  );
   g.lineStyle(5, 0xffffff, 0.75);
   for (let i = 8; i < points.length - 4; i += 22) {
     const p = points[i];
@@ -253,13 +282,34 @@ export function village(scene, x, y, { open = false, look = 0 } = {}) {
   back.fillRoundedRect(64, -90, 8, 72, 4);
   back.fillRoundedRect(24, -76, 52, 9, 4);
   triangleRoof(back, 50, -92, 30, 30, C.roofs[look % C.roofs.length]);
-  slideRibbon(back, [...curve([74, -72], [112, -74], [112, -48], [86, -42], 14), ...curve([86, -42], [64, -36], [80, -18], [112, -16], 14)], 17);
+  slideRibbon(
+    back,
+    [
+      ...curve([74, -72], [112, -74], [112, -48], [86, -42], 14),
+      ...curve([86, -42], [64, -36], [80, -18], [112, -16], 14),
+    ],
+    17,
+  );
   // the hedge in front
   const front = scene.add.graphics();
   front.fillStyle(C.hedge, 1);
-  for (const [bx, by, r] of [[-98, 6, 20], [-74, 18, 21], [-50, 24, 20], [50, 24, 20], [74, 18, 21], [98, 6, 20]]) front.fillCircle(bx, by, r);
+  for (const [bx, by, r] of [
+    [-98, 6, 20],
+    [-74, 18, 21],
+    [-50, 24, 20],
+    [50, 24, 20],
+    [74, 18, 21],
+    [98, 6, 20],
+  ])
+    front.fillCircle(bx, by, r);
   front.fillStyle(0x62c36b, 1);
-  for (const [bx, by] of [[-80, 10], [-54, 16], [48, 16], [72, 10]]) front.fillCircle(bx, by, 9);
+  for (const [bx, by] of [
+    [-80, 10],
+    [-54, 16],
+    [48, 16],
+    [72, 10],
+  ])
+    front.fillCircle(bx, by, 9);
   const door = scene.add.graphics();
   const c = scene.add.container(x, y, [back, front, door]);
   c.setOpen = (isOpen) => {
@@ -473,9 +523,23 @@ export function sheep(scene, x, y, { scale = 0.5, bow = null, collar = 0xff6f61,
   g.fillStyle(C.sheepDark, 1);
   for (const dx of [-30, -8, 18, 38]) g.fillRoundedRect(dx - 7, 10, 14, 44, 7);
   g.fillStyle(C.wool, 1);
-  for (const [dx, dy, r] of [[-40, -6, 30], [-10, -22, 34], [26, -18, 32], [46, 2, 26], [-22, 12, 30], [14, 14, 32], [-52, 10, 20]]) g.fillCircle(dx, dy, r);
+  for (const [dx, dy, r] of [
+    [-40, -6, 30],
+    [-10, -22, 34],
+    [26, -18, 32],
+    [46, 2, 26],
+    [-22, 12, 30],
+    [14, 14, 32],
+    [-52, 10, 20],
+  ])
+    g.fillCircle(dx, dy, r);
   g.fillStyle(C.woolShade, 0.8);
-  for (const [dx, dy, r] of [[-14, -26, 14], [20, -20, 12], [-30, 6, 10]]) g.fillCircle(dx, dy, r);
+  for (const [dx, dy, r] of [
+    [-14, -26, 14],
+    [20, -20, 12],
+    [-30, 6, 10],
+  ])
+    g.fillCircle(dx, dy, r);
   const fx = 62;
   const fy = -34;
   g.fillStyle(C.sheepDark, 1);
@@ -484,7 +548,12 @@ export function sheep(scene, x, y, { scale = 0.5, bow = null, collar = 0xff6f61,
   g.fillStyle(C.sheepFace, 1);
   g.fillEllipse(fx, fy, 68, 76, 32);
   g.fillStyle(C.wool, 1);
-  for (const [dx, dy, r] of [[-18, -34, 15], [2, -40, 17], [20, -32, 14]]) g.fillCircle(fx + dx, fy + dy, r);
+  for (const [dx, dy, r] of [
+    [-18, -34, 15],
+    [2, -40, 17],
+    [20, -32, 14],
+  ])
+    g.fillCircle(fx + dx, fy + dy, r);
   if (asleep) {
     // Closed eyes: two small arcs that hang down, and a small calm mouth.
     g.lineStyle(3.5, 0x2a1f1b, 1);
@@ -532,7 +601,9 @@ export function sheep(scene, x, y, { scale = 0.5, bow = null, collar = 0xff6f61,
 
 /** A colour a little darker, for legs. */
 function darker(c, k = 0.8) {
-  return (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k);
+  return (
+    (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k)
+  );
 }
 
 /** Body colours of the friend's animals (the head is the animal's face, see view/face.js). */
@@ -568,7 +639,13 @@ export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = fa
     g.fillStyle(fur, 1);
     g.fillTriangle(-50, -10, -50, 26, -118, 34);
     g.fillStyle(0xff8a65, 1);
-    for (const [dx, dy] of [[-40, -40], [-14, -50], [12, -48], [-76, 8]]) g.fillTriangle(dx - 12, dy + 12, dx, dy - 12, dx + 12, dy + 12);
+    for (const [dx, dy] of [
+      [-40, -40],
+      [-14, -50],
+      [12, -48],
+      [-76, 8],
+    ])
+      g.fillTriangle(dx - 12, dy + 12, dx, dy - 12, dx + 12, dy + 12);
   } else if (animal !== 'snake') {
     g.fillStyle(fur, 1);
     g.fillCircle(-58, -4, 12);
@@ -662,7 +739,15 @@ export function glow(scene, x, y, r = 200) {
     g.fillCircle(0, 0, (r * i) / 6);
   }
   g.setPosition(x, y);
-  scene.tweens.add({ targets: g, scale: 1.12, alpha: 0.75, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  scene.tweens.add({
+    targets: g,
+    scale: 1.12,
+    alpha: 0.75,
+    duration: 900,
+    yoyo: true,
+    repeat: -1,
+    ease: 'Sine.easeInOut',
+  });
   return g;
 }
 

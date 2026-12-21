@@ -65,7 +65,7 @@ export function basketEggs(n) {
   return Array.from({ length: n }, (_, i) => {
     const row = Math.floor(i / 5);
     const inRow = Math.min(5, n - row * 5);
-    return { x: (i % 5 - (inRow - 1) / 2) * step, y: -30 - (rows - 1 - row) * 32 };
+    return { x: ((i % 5) - (inRow - 1) / 2) * step, y: -30 - (rows - 1 - row) * 32 };
   });
 }
 

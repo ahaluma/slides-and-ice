@@ -25,7 +25,13 @@ export const ordinalWagon = {
   generate({ difficulty, rng, eased = false }) {
     const lvl = levels.levels[difficulty] ?? levels.levels[1];
     const place = rng.int(1, eased ? Math.min(3, lvl.max) : lvl.max);
-    return { wagons: lvl.wagons, place, from: lvl.from, display: lvl.display, answer: answerOf(lvl.wagons, place, lvl.from) };
+    return {
+      wagons: lvl.wagons,
+      place,
+      from: lvl.from,
+      display: lvl.display,
+      answer: answerOf(lvl.wagons, place, lvl.from),
+    };
   },
   /** Guessing picks one wagon of all. */
   guess: (params) => 1 / params.wagons,

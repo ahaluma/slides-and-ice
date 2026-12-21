@@ -31,7 +31,10 @@ const eggPath = (cx, cy, w, h) => {
 const egg = (cx, cy, scale = 1) => {
   const w = EGG.width * scale;
   const h = EGG.height * scale;
-  return `<path d="${eggPath(cx, cy, w, h)}" fill="${SHELL}" stroke="${SHELL_EDGE}" stroke-width="${2.6 * scale}"/>` + `<ellipse cx="${cx - w * 0.18}" cy="${cy - h * 0.16}" rx="${w * 0.12}" ry="${h * 0.16}" fill="#fff"/>`;
+  return (
+    `<path d="${eggPath(cx, cy, w, h)}" fill="${SHELL}" stroke="${SHELL_EDGE}" stroke-width="${2.6 * scale}"/>` +
+    `<ellipse cx="${cx - w * 0.18}" cy="${cy - h * 0.16}" rx="${w * 0.12}" ry="${h * 0.16}" fill="#fff"/>`
+  );
 };
 
 /** The machine with the carton in its front: 250 x 460, its body starts at 10, 60 and is 230 x 390. */
@@ -44,7 +47,9 @@ function machine(whole, withEye) {
   let s =
     `<defs><linearGradient id="em" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#f4a321"/></linearGradient></defs>` +
     // the seat of the eye, on top, only where there is an eye
-    (withEye ? `<rect x="111" y="40" width="28" height="30" rx="8" fill="${EDGE}"/><circle cx="125" cy="40" r="40" fill="${INK}"/>` : '') +
+    (withEye
+      ? `<rect x="111" y="40" width="28" height="30" rx="8" fill="${EDGE}"/><circle cx="125" cy="40" r="40" fill="${INK}"/>`
+      : '') +
     `<rect x="10" y="60" width="230" height="390" rx="36" fill="url(#em)"/>` +
     `<rect x="10" y="60" width="230" height="390" rx="36" fill="none" stroke="${EDGE}" stroke-width="6"/>` +
     `<rect x="24" y="74" width="24" height="362" rx="12" fill="#fff" opacity=".2"/>` +
@@ -69,13 +74,18 @@ function lid(whole) {
   const w = c.width + 14;
   const h = c.height + 14;
   let s = `<rect width="${w}" height="${h}" rx="18" fill="#a9b8c1" stroke="${INK}" stroke-width="5"/>`;
-  for (const p of places(whole)) s += `<ellipse cx="${p.x - c.x + 7}" cy="${p.y - c.y + 7}" rx="${EGG.width / 2 + 2}" ry="${EGG.height / 2 - 3}" fill="#bfcbd2" stroke="#8597a2" stroke-width="2"/>`;
+  for (const p of places(whole))
+    s += `<ellipse cx="${p.x - c.x + 7}" cy="${p.y - c.y + 7}" rx="${EGG.width / 2 + 2}" ry="${EGG.height / 2 - 3}" fill="#bfcbd2" stroke="#8597a2" stroke-width="2"/>`;
   return svg(w, h, s);
 }
 
 /** The label on the lid: the number of eggs inside, as a big dark digit on a white disc. 84 x 84. */
 const label = (n) =>
-  svg(84, 84, `<circle cx="42" cy="42" r="39" fill="#fff" stroke="${INK}" stroke-width="5"/><text x="42" y="${42 + 20}" text-anchor="middle" ${FONT} font-size="58" fill="${INK}">${n}</text>`);
+  svg(
+    84,
+    84,
+    `<circle cx="42" cy="42" r="39" fill="#fff" stroke="${INK}" stroke-width="5"/><text x="42" y="${42 + 20}" text-anchor="middle" ${FONT} font-size="58" fill="${INK}">${n}</text>`,
+  );
 
 /** The high shelf the baskets stand on: as wide as the bench, its board on top at 4, its posts down to the ground. */
 function bench() {
@@ -101,7 +111,8 @@ function basket(n) {
   for (const e of basketEggs(n)) s += egg(cx + e.x, b + e.y, EGG.small);
   // the low front lip, woven
   s += `<rect x="${cx - w / 2 + 4}" y="${b - 13}" width="${w - 8}" height="13" rx="6" fill="#c98a4b" stroke="#9a6a36" stroke-width="3"/>`;
-  for (let k = 1; k < 7; k++) s += `<path d="M${cx - w / 2 + 4 + (k * (w - 8)) / 7} ${b - 12} v11" stroke="#9a6a36" stroke-width="2"/>`;
+  for (let k = 1; k < 7; k++)
+    s += `<path d="M${cx - w / 2 + 4 + (k * (w - 8)) / 7} ${b - 12} v11" stroke="#9a6a36" stroke-width="2"/>`;
   return svg(BASKET_PICTURE.width, BASKET_PICTURE.height, s);
 }
 
@@ -114,7 +125,12 @@ const pictures = {
   'eggs-bench': bench,
   'eggs-egg': () => svg(EGG_PICTURE.width, EGG_PICTURE.height, egg(EGG_PICTURE.width / 2, EGG_PICTURE.height / 2)),
   // An empty place that is still missing: a thick yellow ring with a dark edge, seen on the grey carton.
-  'eggs-ring': () => svg(48, 56, `<ellipse cx="24" cy="28" rx="20" ry="24" fill="none" stroke="${INK}" stroke-width="9"/><ellipse cx="24" cy="28" rx="20" ry="24" fill="none" stroke="#ffeb3b" stroke-width="5"/>`),
+  'eggs-ring': () =>
+    svg(
+      48,
+      56,
+      `<ellipse cx="24" cy="28" rx="20" ry="24" fill="none" stroke="${INK}" stroke-width="9"/><ellipse cx="24" cy="28" rx="20" ry="24" fill="none" stroke="#ffeb3b" stroke-width="5"/>`,
+    ),
 };
 
 /** The pictures a task needs, as { key: svg } for makeTextures. */

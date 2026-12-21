@@ -1,12 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/random.js';
 import { sortPieces } from '../src/tasks/sort/logic.js';
-import { createSorter, putIn, homeOf, stillWanted, showOne, pikoPicks, rescuePieces } from '../src/obstacles/sorter/logic.js';
+import {
+  createSorter,
+  putIn,
+  homeOf,
+  stillWanted,
+  showOne,
+  pikoPicks,
+  rescuePieces,
+} from '../src/obstacles/sorter/logic.js';
 import { AT, SIZE, compartmentSpots, boardSpots, boardOf, catchSlot, GRAB } from '../src/obstacles/sorter/layout.js';
 import { crossedWays } from '../src/core/drop.js';
 
 const each = (fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 200; seed++) for (const eased of [false, true]) fn(sortPieces.generate({ difficulty, rng: createRng(seed), eased }), difficulty);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 200; seed++)
+      for (const eased of [false, true])
+        fn(sortPieces.generate({ difficulty, rng: createRng(seed), eased }), difficulty);
 };
 
 describe('sorting: the task', () => {
@@ -43,7 +54,7 @@ describe('sorting: the machine', () => {
 
   it('takes a piece in the slot of its kind, and opens when all compartments are full', () => {
     const s = createSorter(p);
-    const order = p.pieces.filter((x) => true);
+    const order = [...p.pieces];
     let opened = false;
     for (const x of order) {
       const r = putIn(s, x.id, homeOf(s, x.id));
@@ -88,7 +99,9 @@ describe('sorting: where things are', () => {
   it('the pieces on the board keep clear gaps between their grab areas, and no funnel catches them there', () => {
     for (const r of [SIZE.tray.small, SIZE.tray.medium, SIZE.tray.big]) {
       const s = boardSpots(Array(7).fill(r));
-      for (let i = 0; i < s.length; i++) for (let k = i + 1; k < s.length; k++) expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(2 * GRAB + 2);
+      for (let i = 0; i < s.length; i++)
+        for (let k = i + 1; k < s.length; k++)
+          expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(2 * GRAB + 2);
       for (const q of s) {
         expect(q.y - r).toBeGreaterThan(10);
         expect(catchSlot(q.x, q.y)).toBe(-1);
@@ -106,7 +119,8 @@ describe('sorting: where things are', () => {
 
   it('no funnel lies on the way to another one, from any piece, whatever its size', () => {
     const aims = AT.slots.map((s) => ({ x: s.x, y: AT.funnel.y }));
-    for (const r of [SIZE.tray.small, SIZE.tray.medium, SIZE.tray.big]) for (const n of [4, 7]) expect(crossedWays(boardSpots(Array(n).fill(r)), aims, catchSlot)).toEqual([]);
+    for (const r of [SIZE.tray.small, SIZE.tray.medium, SIZE.tray.big])
+      for (const n of [4, 7]) expect(crossedWays(boardSpots(Array(n).fill(r)), aims, catchSlot)).toEqual([]);
   });
 
   it('even a small piece is big enough to see, and the sizes stay easy to tell apart', () => {
@@ -129,7 +143,8 @@ describe('sorting: where things are', () => {
     AT.slots.forEach((s, i) => expect(catchSlot(s.x + 10, AT.mark.y)).toBe(i));
     // Each slot takes its whole column, from the mark down to the bottom of its compartment.
     AT.slots.forEach((s, i) => {
-      for (const y of [AT.mark.y - AT.mark.r, AT.slot.y, AT.compartment.bottom]) for (const dx of [-50, 50]) expect(catchSlot(s.x + dx, y)).toBe(i);
+      for (const y of [AT.mark.y - AT.mark.r, AT.slot.y, AT.compartment.bottom])
+        for (const dx of [-50, 50]) expect(catchSlot(s.x + dx, y)).toBe(i);
     });
     AT.slots.forEach((s, i) => expect(catchSlot(s.x, AT.funnel.y - 40)).toBe(i));
     for (let i = 1; i < 3; i++) expect(catchSlot((AT.slots[i - 1].x + AT.slots[i].x) / 2, AT.slot.y)).toBe(-1);

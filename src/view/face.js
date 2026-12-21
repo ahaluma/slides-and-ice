@@ -46,13 +46,17 @@ export function faceDataUrl(avatar, size = 192) {
     };
     img.onload = done;
     img.onerror = done;
-    if (avatar?.type === 'photo' && typeof avatar.data === 'string' && avatar.data.startsWith('data:image/')) img.src = avatar.data;
+    if (avatar?.type === 'photo' && typeof avatar.data === 'string' && avatar.data.startsWith('data:image/'))
+      img.src = avatar.data;
     else if (pic) img.src = pic;
-    else img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(animalSvg(avatar?.id ?? 'fox').replace('<svg ', `<svg width="${size}" height="${size}" `));
+    else
+      img.src =
+        'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent(animalSvg(avatar?.id ?? 'fox').replace('<svg ', `<svg width="${size}" height="${size}" `));
   });
 }
 
 /** Shirt colour of the child's figure, matching the animal. */
 export function shirtColor(avatar) {
-  return avatar?.type === 'animal' ? BODY_COLORS[avatar.id] ?? 0xffcf40 : 0xffcf40;
+  return avatar?.type === 'animal' ? (BODY_COLORS[avatar.id] ?? 0xffcf40) : 0xffcf40;
 }

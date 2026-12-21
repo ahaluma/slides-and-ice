@@ -13,8 +13,17 @@ import { thumbs, numberNote } from './kit.js';
 
 const game = matchNumeral;
 const SWEETS = ['#ab47bc', '#ef5350', '#29b6f6', '#66bb6a', '#ffa726'];
-const sweets = (spots, w, h, y = 0) => counted(spread(spots, (x, yy, r) => candy(x, yy, r * 0.5, SWEETS[Math.abs(Math.round(x * 7 + yy * 3)) % SWEETS.length]), { y, w, h, max: 20 }));
-const tag = (n, x, y, s = 36) => `<g><rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="${s / 6}" fill="#fff" stroke="#f9a825" stroke-width="3"/><g transform="translate(${x} ${y})">${digit(n, { size: s * 0.75 })}</g></g>`;
+const sweets = (spots, w, h, y = 0) =>
+  counted(
+    spread(spots, (x, yy, r) => candy(x, yy, r * 0.5, SWEETS[Math.abs(Math.round(x * 7 + yy * 3)) % SWEETS.length]), {
+      y,
+      w,
+      h,
+      max: 20,
+    }),
+  );
+const tag = (n, x, y, s = 36) =>
+  `<g><rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="${s / 6}" fill="#fff" stroke="#f9a825" stroke-width="3"/><g transform="translate(${x} ${y})">${digit(n, { size: s * 0.75 })}</g></g>`;
 const near = (n, rng) => {
   const a = rng.pick([n - 1, n + 1].filter((x) => x >= 1 && x <= 10));
   const b = rng.pick([...Array(10).keys()].map((i) => i + 1).filter((x) => x !== n && x !== a && Math.abs(x - n) <= 3));
@@ -78,7 +87,10 @@ export const say = {
   card: (step, i) =>
     step.toDigit
       ? svg('-40 -40 80 80', tag(step.cards[i], 0, 0, 68))
-      : svg('-70 -80 140 160', bag(0, 0, 120, sweets(arrange(step.cards[i], step.cards[i] <= 5 ? 'dice' : 'fives'), 84, 74, -5))),
+      : svg(
+          '-70 -80 140 160',
+          bag(0, 0, 120, sweets(arrange(step.cards[i], step.cards[i] <= 5 ? 'dice' : 'fives'), 84, 74, -5)),
+        ),
 };
 
 export const check = {
@@ -90,9 +102,19 @@ export const check = {
     const n = params.target;
     const truth = rng.next() < 0.5;
     const said = truth ? n : rng.pick([n - 1, n + 1].filter((x) => x >= 1 && x <= 10));
-    return { prompt: 'uebung.scene.numeralSet.check', hint: 'uebung.numeralSet.hint', spots: params.display.spots, said, ...thumbs(truth) };
+    return {
+      prompt: 'uebung.scene.numeralSet.check',
+      hint: 'uebung.numeralSet.hint',
+      spots: params.display.spots,
+      said,
+      ...thumbs(truth),
+    };
   },
-  scene: (step) => svg('-90 -80 240 160', `${bag(0, 0, 130, sweets(step.spots, 90, 80, -5))}${numberNote(claim, 110, -40, step.said, 56)}`),
+  scene: (step) =>
+    svg(
+      '-90 -80 240 160',
+      `${bag(0, 0, 130, sweets(step.spots, 90, 80, -5))}${numberNote(claim, 110, -40, step.said, 56)}`,
+    ),
 };
 
 export const scenes = [apply, say, check];

@@ -16,6 +16,7 @@ describe('the one list of close-ups', () => {
 describe('the story: friends who want ice cream', () => {
   const de = JSON.parse(readFileSync(new URL('../src/data/lang/de.json', import.meta.url)));
   it('says nothing at the start and nothing at the end of a round', () => {
-    for (const key of Object.keys(de)) expect(key.startsWith('intro.') || key.startsWith('end.') || key.startsWith('ice.'), key).toBe(false);
+    for (const key of Object.keys(de))
+      expect(key.startsWith('intro.') || key.startsWith('end.') || key.startsWith('ice.'), key).toBe(false);
   });
 });

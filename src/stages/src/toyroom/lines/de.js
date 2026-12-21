@@ -1,19 +1,34 @@
 // Das Spielzimmer auf Deutsch. Zahlwörter aus content/lang/de/numbers.js.
 import N from '../../../content/lang/de/numbers.js';
 
-const W = (n) => { const s = N[n] ?? String(n); return s[0].toUpperCase() + s.slice(1); };
+const W = (n) => {
+  const s = N[n] ?? String(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
 // Wohin (Akkusativ) und wo (Dativ).
 const TO = {
-  'table.on': 'auf den Tisch', 'table.under': 'unter den Tisch', 'table.beside': 'neben den Tisch',
-  'box.on': 'auf die Kiste', 'box.beside': 'neben die Kiste',
-  'red.front': 'vor die rote Kiste', 'red.behind': 'hinter die rote Kiste',
-  'blue.front': 'vor die blaue Kiste', 'blue.behind': 'hinter die blaue Kiste', 'both.between': 'zwischen die Kisten',
+  'table.on': 'auf den Tisch',
+  'table.under': 'unter den Tisch',
+  'table.beside': 'neben den Tisch',
+  'box.on': 'auf die Kiste',
+  'box.beside': 'neben die Kiste',
+  'red.front': 'vor die rote Kiste',
+  'red.behind': 'hinter die rote Kiste',
+  'blue.front': 'vor die blaue Kiste',
+  'blue.behind': 'hinter die blaue Kiste',
+  'both.between': 'zwischen die Kisten',
 };
 const AT = {
-  'table.on': 'auf dem Tisch', 'table.under': 'unter dem Tisch', 'table.beside': 'neben dem Tisch',
-  'box.on': 'auf der Kiste', 'box.beside': 'neben der Kiste',
-  'red.front': 'vor der roten Kiste', 'red.behind': 'hinter der roten Kiste',
-  'blue.front': 'vor der blauen Kiste', 'blue.behind': 'hinter der blauen Kiste', 'both.between': 'zwischen den Kisten',
+  'table.on': 'auf dem Tisch',
+  'table.under': 'unter dem Tisch',
+  'table.beside': 'neben dem Tisch',
+  'box.on': 'auf der Kiste',
+  'box.beside': 'neben der Kiste',
+  'red.front': 'vor der roten Kiste',
+  'red.behind': 'hinter der roten Kiste',
+  'blue.front': 'vor der blauen Kiste',
+  'blue.behind': 'hinter der blauen Kiste',
+  'both.between': 'zwischen den Kisten',
 };
 // Bei nur einer Kiste heißt sie einfach "die Kiste".
 const one = (s, single) => (single ? s.replace(/rote[n]? /, '') : s);

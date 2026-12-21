@@ -24,9 +24,30 @@ import { questionGuess } from '../../core/stages.js';
  * difference, estimating, copying and moving a pattern, first and then). No automat plays them, so
  * the gate asks them on their stages; that way they come on the way like any other skill.
  */
-export const PRACTICE_SKILLS = ['weight', 'capacity', 'solids', 'money', 'clock', 'difference', 'estimate', 'pattern-copy', 'pattern-transfer', 'first-then'];
+export const PRACTICE_SKILLS = [
+  'weight',
+  'capacity',
+  'solids',
+  'money',
+  'clock',
+  'difference',
+  'estimate',
+  'pattern-copy',
+  'pattern-transfer',
+  'first-then',
+];
 
-export const GATE_SKILLS = ['one-to-one', 'take-away', 'one-more', 'share', 'conserve', 'double', 'match-sets', 'pattern-error', ...PRACTICE_SKILLS];
+export const GATE_SKILLS = [
+  'one-to-one',
+  'take-away',
+  'one-more',
+  'share',
+  'conserve',
+  'double',
+  'match-sets',
+  'pattern-error',
+  ...PRACTICE_SKILLS,
+];
 
 /** How many questions a gate asks: always one main question. */
 export const questionsFor = () => 1;
@@ -42,7 +63,11 @@ export function gateTask(skill) {
       return { skill, level, questions: questionsFor({ difficulty, eased }) };
     },
     /** Guessing the question right: its chance (one question, so not multiplied). */
-    guess: (params) => Array.from({ length: params.questions }, (_, i) => questionGuess(skill, params.level, i)).reduce((a, b) => a * b, 1),
+    guess: (params) =>
+      Array.from({ length: params.questions }, (_, i) => questionGuess(skill, params.level, i)).reduce(
+        (a, b) => a * b,
+        1,
+      ),
   };
 }
 

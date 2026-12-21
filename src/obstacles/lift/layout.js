@@ -68,7 +68,7 @@ export function gapAt(gaps, ys, x, y) {
   let dist = 70;
   gaps.forEach((g, k) => {
     const d = Math.abs(ys[g] - y);
-    if (d < dist) (dist = d), (best = k);
+    if (d < dist) ((dist = d), (best = k));
   });
   return best;
 }

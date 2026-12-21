@@ -69,10 +69,29 @@ export function dayNumber(date = new Date()) {
   return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
 }
 
-const newSkill = () => ({ level: 1, attempts: 0, successes: 0, cleanTasks: 0, recent: [], tries: [], fails: 0, eased: false, review: null, done: false, traps: {} });
+const newSkill = () => ({
+  level: 1,
+  attempts: 0,
+  successes: 0,
+  cleanTasks: 0,
+  recent: [],
+  tries: [],
+  fails: 0,
+  eased: false,
+  review: null,
+  done: false,
+  traps: {},
+});
 
 export function createLearner(skills) {
-  const learner = { version: LEARNER_VERSION, missionsCompleted: 0, skills: {}, history: [], stamina: { size: 2, round: null, log: [] }, kinds: {} };
+  const learner = {
+    version: LEARNER_VERSION,
+    missionsCompleted: 0,
+    skills: {},
+    history: [],
+    stamina: { size: 2, round: null, log: [] },
+    kinds: {},
+  };
   for (const id of Object.keys(skills)) learner.skills[id] = newSkill();
   return learner;
 }
@@ -93,18 +112,23 @@ export function migrateLearner(learner, skills) {
     const st = { ...newSkill(), ...old };
     if (!Array.isArray(st.recent)) st.recent = [];
     // Learners from before the guessable tasks were kept: those still among the last tasks.
-    if (!Array.isArray(old.tries)) st.tries = st.recent.filter((r) => r?.guess > 0).map((r) => ({ clean: Boolean(r.clean), guess: r.guess }));
+    if (!Array.isArray(old.tries))
+      st.tries = st.recent.filter((r) => r?.guess > 0).map((r) => ({ clean: Boolean(r.clean), guess: r.guess }));
     if (!isRecord(st.traps)) st.traps = {};
     if (st.review != null && !isRecord(st.review)) st.review = null;
     // Learners from before the count was kept: the clean tasks still in the history.
-    if (old.cleanTasks == null) st.cleanTasks = learner.history.filter((r) => r.skill === id && isClean(r) && !r.eased).length;
+    if (old.cleanTasks == null)
+      st.cleanTasks = learner.history.filter((r) => r.skill === id && isClean(r) && !r.eased).length;
     learner.skills[id] = st;
   }
   learner.missionsCompleted ??= 0;
   // Learners from before version 4 did not count tasks per obstacle kind: the history that has it.
   learner.kinds ??= countKinds(learner.history);
   // Learners from before rounds were sized in play (stamina.js): about the size they had reached.
-  learner.stamina ??= { size: learner.missionsCompleted >= 7 ? 4 : learner.missionsCompleted >= 4 ? 3 : 2, round: null };
+  learner.stamina ??= {
+    size: learner.missionsCompleted >= 7 ? 4 : learner.missionsCompleted >= 4 ? 3 : 2,
+    round: null,
+  };
   learner.version = LEARNER_VERSION;
   return learner;
 }
@@ -194,11 +218,37 @@ export function recordTask(learner, skills, result, now = new Date()) {
   }
 
   // The named wrong answers: which trap the child falls into, and which it no longer does.
-  if (result.count !== false) recordTraps(st, { traps: result.traps ?? [], open: result.open ?? [], control: result.control ?? [], clean, learning, day });
+  if (result.count !== false)
+    recordTraps(st, {
+      traps: result.traps ?? [],
+      open: result.open ?? [],
+      control: result.control ?? [],
+      clean,
+      learning,
+      day,
+    });
 
   // The round that last brought a learned level back: the next round without a detour skips it.
   if (result.review) learner.reviewRound = learner.missionsCompleted;
-  learner.history.push({ skill: result.skill, taskType: result.taskType, difficulty, solved, mistakes, maxHelp, role: result.role ?? null, eased: Boolean(result.eased), review: Boolean(result.review), ...(result.route ? { route: result.route } : {}), ...(result.seconds != null ? { seconds: result.seconds } : {}), ...(kind ? { obstacle: kind } : {}), ...(guess ? { guess } : {}), ...(learning ? { learning: true } : {}), ...extras(result), at: now.getTime(), day });
+  learner.history.push({
+    skill: result.skill,
+    taskType: result.taskType,
+    difficulty,
+    solved,
+    mistakes,
+    maxHelp,
+    role: result.role ?? null,
+    eased: Boolean(result.eased),
+    review: Boolean(result.review),
+    ...(result.route ? { route: result.route } : {}),
+    ...(result.seconds != null ? { seconds: result.seconds } : {}),
+    ...(kind ? { obstacle: kind } : {}),
+    ...(guess ? { guess } : {}),
+    ...(learning ? { learning: true } : {}),
+    ...extras(result),
+    at: now.getTime(),
+    day,
+  });
   if (learner.history.length > HISTORY_MAX) learner.history.splice(0, learner.history.length - HISTORY_MAX);
   return learner;
 }

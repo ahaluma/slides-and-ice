@@ -12,7 +12,10 @@ export const PACE = { start: 9000, min: 6000, max: 15000, factor: 2, sheets: 20,
 
 /** The times to the first tap of the last practice sheets, oldest first. */
 export function firstTaps(learner) {
-  return (learner?.history ?? []).filter((h) => (h.obstacle === 'station' || h.obstacle === 'blatt') && Number.isFinite(h.ms) && h.ms >= 0).slice(-PACE.sheets).map((h) => h.ms);
+  return (learner?.history ?? [])
+    .filter((h) => (h.obstacle === 'station' || h.obstacle === 'blatt') && Number.isFinite(h.ms) && h.ms >= 0)
+    .slice(-PACE.sheets)
+    .map((h) => h.ms);
 }
 
 /** Milliseconds without a tap before the help climbs one step. */

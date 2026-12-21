@@ -12,14 +12,17 @@ const PAL = {
   sky: ['#a9c8ff', '#6f7fe6', '#4f5cc0'],
 };
 
-const grad = (name) => `<linearGradient id="g-${name}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PAL[name][0]}"/><stop offset="1" stop-color="${PAL[name][1]}"/></linearGradient>`;
+const grad = (name) =>
+  `<linearGradient id="g-${name}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PAL[name][0]}"/><stop offset="1" stop-color="${PAL[name][1]}"/></linearGradient>`;
 
 function tower({ x, top, roof, width: w = 92 }) {
   const base = CELL.ground;
   let s = `<ellipse cx="${x}" cy="${base + 6}" rx="${w * 0.8}" ry="11" fill="#1d5a2a" opacity=".22"/>`;
-  for (const lx of [x - w / 2, x + w / 2 - 14]) s += `<rect x="${lx}" y="${top - 62}" width="14" height="${base - top + 62}" rx="6" fill="url(#wood)"/>`;
+  for (const lx of [x - w / 2, x + w / 2 - 14])
+    s += `<rect x="${lx}" y="${top - 62}" width="14" height="${base - top + 62}" rx="6" fill="url(#wood)"/>`;
   const n = Math.floor((base - top) / 30);
-  for (let i = 1; i <= n; i++) s += `<rect x="${x - w / 2 + 10}" y="${top + (i * (base - top)) / (n + 1) - 5}" width="${w - 20}" height="10" rx="5" fill="#f0c088"/>`;
+  for (let i = 1; i <= n; i++)
+    s += `<rect x="${x - w / 2 + 10}" y="${top + (i * (base - top)) / (n + 1) - 5}" width="${w - 20}" height="10" rx="5" fill="#f0c088"/>`;
   s += `<rect x="${x - w / 2 - 10}" y="${top}" width="${w + 20}" height="16" rx="8" fill="#c98a4c"/><rect x="${x - w / 2 - 10}" y="${top}" width="${w + 20}" height="6" rx="3" fill="#e7b077"/>`;
   s += `<rect x="${x - w / 2 - 6}" y="${top - 40}" width="${w + 12}" height="7" rx="3" fill="#e7b077"/>`;
   s += `<path d="M${x - w / 2 - 22} ${top - 62} L${x} ${top - 118} L${x + w / 2 + 22} ${top - 62}Z" fill="${roof}" stroke="${roof}" stroke-width="12" stroke-linejoin="round"/>`;
@@ -32,10 +35,18 @@ function tree() {
   let s = `<ellipse cx="110" cy="${B + 6}" rx="80" ry="12" fill="#1d5a2a" opacity=".22"/>`;
   s += `<path d="M92 ${B} C98 300 96 250 88 200 L134 200 C126 250 124 300 132 ${B}Z" fill="#a8703f"/>`;
   s += `<path d="M104 ${B - 10} C108 300 106 260 102 210" stroke="#8a5a2f" stroke-width="5" fill="none" opacity=".6"/>`;
-  for (const [cx, cy, r, c] of [[60, 120, 62, '#4fae57'], [160, 120, 66, '#4fae57'], [110, 70, 70, '#56b85e'], [30, 170, 44, '#4fae57'], [196, 172, 46, '#4fae57'], [120, 110, 58, '#3d9349']])
+  for (const [cx, cy, r, c] of [
+    [60, 120, 62, '#4fae57'],
+    [160, 120, 66, '#4fae57'],
+    [110, 70, 70, '#56b85e'],
+    [30, 170, 44, '#4fae57'],
+    [196, 172, 46, '#4fae57'],
+    [120, 110, 58, '#3d9349'],
+  ])
     s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" opacity="${c === '#3d9349' ? 0.6 : 1}"/>`;
   s += '<circle cx="84" cy="44" r="20" fill="#8fdc79" opacity=".6"/>';
-  s += '<rect x="62" y="150" width="100" height="62" rx="10" fill="#f0c088"/><path d="M48 152 L112 104 L176 152Z" fill="#ff6f61" stroke="#ff6f61" stroke-width="10" stroke-linejoin="round"/><rect x="78" y="166" width="26" height="26" rx="7" fill="#bfeaff" stroke="#2d5b6b" stroke-width="4"/><rect x="52" y="210" width="120" height="12" rx="6" fill="#c98a4c"/>';
+  s +=
+    '<rect x="62" y="150" width="100" height="62" rx="10" fill="#f0c088"/><path d="M48 152 L112 104 L176 152Z" fill="#ff6f61" stroke="#ff6f61" stroke-width="10" stroke-linejoin="round"/><rect x="78" y="166" width="26" height="26" rx="7" fill="#bfeaff" stroke="#2d5b6b" stroke-width="4"/><rect x="52" y="210" width="120" height="12" rx="6" fill="#c98a4c"/>';
   for (let i = 0; i < 5; i++) s += `<rect x="50" y="${238 + i * 28}" width="34" height="8" rx="4" fill="#f0c088"/>`;
   s += `<path d="M52 222 V${B} M82 222 V${B}" stroke="#b9783f" stroke-width="4"/>`;
   return s;
@@ -46,7 +57,8 @@ function chute({ path, color, width = 44, plain = false }) {
   let s = `<path d="${d}" fill="none" stroke="${PAL[color][2]}" stroke-width="${width + 4}" stroke-linecap="round" stroke-linejoin="round" opacity=".35" transform="translate(0,7)"/>`;
   s += `<path d="${d}" fill="none" stroke="url(#g-${color})" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
   s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${width * 0.45}" stroke-linecap="round" stroke-linejoin="round" opacity=".3"/>`;
-  if (!plain) s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 34" opacity=".8" transform="translate(0,-${Math.round(width * 0.33)})"/>`;
+  if (!plain)
+    s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 34" opacity=".8" transform="translate(0,-${Math.round(width * 0.33)})"/>`;
   return s;
 }
 
@@ -56,12 +68,14 @@ function tubeArt({ path, windows, mouth }) {
   s += `<path d="${d}" fill="none" stroke="url(#g-mint)" stroke-width="70" stroke-linecap="round"/>`;
   s += `<path d="${d}" fill="none" stroke="#1f8f80" stroke-width="70" stroke-linecap="butt" stroke-dasharray="7 30" opacity=".55"/>`;
   s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".35" transform="translate(-6,-18)"/>`;
-  for (const [cx, cy] of windows) s += `<circle cx="${cx}" cy="${cy}" r="15" fill="#12343b"/><circle cx="${cx}" cy="${cy}" r="10" fill="#bfeaff"/><circle cx="${cx - 3}" cy="${cy - 3}" r="3" fill="#fff"/>`;
+  for (const [cx, cy] of windows)
+    s += `<circle cx="${cx}" cy="${cy}" r="15" fill="#12343b"/><circle cx="${cx}" cy="${cy}" r="10" fill="#bfeaff"/><circle cx="${cx - 3}" cy="${cy - 3}" r="3" fill="#fff"/>`;
   s += `<ellipse cx="${mouth.x}" cy="${mouth.y}" rx="11" ry="33" fill="#12343b" transform="rotate(${mouth.angle} ${mouth.x} ${mouth.y})"/>`;
   return s;
 }
 
-const sand = ({ x, y, rx }) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="14" fill="#f7e2b0"/><ellipse cx="${x - 12}" cy="${y - 3}" rx="${rx * 0.45}" ry="5" fill="#fff3cf" opacity=".8"/>`;
+const sand = ({ x, y, rx }) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="14" fill="#f7e2b0"/><ellipse cx="${x - 12}" cy="${y - 3}" rx="${rx * 0.45}" ry="5" fill="#fff3cf" opacity=".8"/>`;
 
 /**
  * The pictures of a slide, each the size of the cell:
@@ -91,7 +105,11 @@ export function slideSign(kind) {
   return svg(100, 68, body);
 }
 
-export const slideKeys = (kind) => ({ back: `slide-${kind}`, front: SLIDES[kind].tube ? `slide-${kind}-front` : null, sign: `slide-sign-${kind}` });
+export const slideKeys = (kind) => ({
+  back: `slide-${kind}`,
+  front: SLIDES[kind].tube ? `slide-${kind}-front` : null,
+  sign: `slide-sign-${kind}`,
+});
 
 /** The textures a slide needs, as { key: svg } for makeTextures. */
 export function slideTextures(kind) {

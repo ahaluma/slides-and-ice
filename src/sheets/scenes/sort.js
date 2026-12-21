@@ -37,7 +37,9 @@ export const check = {
   // The piece on top, the three baskets below, and an arrow from the piece into one basket.
   scene: (step) => {
     const piece = type.drawPiece(step.piece, 260, 50, type.pieceR(step));
-    const baskets = step.baskets.map((_, i) => nest(type.card({ ...step, cards: step.baskets }, i), 10 + i * 170, 150, 160, 150)).join('');
+    const baskets = step.baskets
+      .map((_, i) => nest(type.card({ ...step, cards: step.baskets }, i), 10 + i * 170, 150, 160, 150))
+      .join('');
     const tx = 90 + step.pointAt * 170;
     const [x0, y0, x1, y1] = [260, 98, tx, 172];
     const len = Math.hypot(x1 - x0, y1 - y0);

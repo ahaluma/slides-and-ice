@@ -31,7 +31,20 @@ globalThis.__stage = { tasks: [], answers: [] };
  *   silentRight  a right answer gets only the tick, no result said (the question gate)
  *   hints     after a first miss a hint (a picture where there is one) and one more try
  */
-export async function playStage({ stage, skill, items, root, lang, memory = {}, keep = () => {}, onResult = () => {}, signal, random = Math.random, silentRight = false, hints = false }) {
+export async function playStage({
+  stage,
+  skill,
+  items,
+  root,
+  lang,
+  memory = {},
+  keep = () => {},
+  onResult = () => {},
+  signal,
+  random = Math.random,
+  silentRight = false,
+  hints = false,
+}) {
   const tasks = stageTasks(skill, items, random);
   globalThis.__stage = { tasks, answers: [] };
   const play = await PLAYERS[stage]();

@@ -2,8 +2,29 @@ import { director } from '../game.js';
 import { content } from '../content.js';
 import { sfx } from '../core/sfx.js';
 import { speakNumber } from '../core/i18n.js';
-import { createSeesaw, tilt, putIn, takeOut, difference, judge, emptyOut, pikoFills, rescueFills } from '../obstacles/seesaw/logic.js';
-import { AT, BOARD, BASKET, ITEM, PILE, angleOf, onBoard, basketSpots, pileLayout, pileCounts } from '../obstacles/seesaw/layout.js';
+import {
+  createSeesaw,
+  tilt,
+  putIn,
+  takeOut,
+  difference,
+  judge,
+  emptyOut,
+  pikoFills,
+  rescueFills,
+} from '../obstacles/seesaw/logic.js';
+import {
+  AT,
+  BOARD,
+  BASKET,
+  ITEM,
+  PILE,
+  angleOf,
+  onBoard,
+  basketSpots,
+  pileLayout,
+  pileCounts,
+} from '../obstacles/seesaw/layout.js';
 import { nearest } from '../core/drop.js';
 import { STAGE } from '../obstacles/stage.js';
 import { seesawSheet, itemKey, ITEM_ORIGIN } from '../view/seesawart.js';
@@ -76,7 +97,8 @@ export class SeesawScene extends CloseUp {
     const { key, frames } = seesawSheet(this.task.params);
     this.sheet = key;
     const texture = this.textures.get(key);
-    for (const [name, f] of Object.entries(frames)) if (!texture.has(name)) texture.add(name, 0, f.x * FINE, f.y * FINE, f.width * FINE, f.height * FINE);
+    for (const [name, f] of Object.entries(frames))
+      if (!texture.has(name)) texture.add(name, 0, f.x * FINE, f.y * FINE, f.width * FINE, f.height * FINE);
   }
 
   drawBackdrop() {
@@ -90,7 +112,10 @@ export class SeesawScene extends CloseUp {
     g.fillRect(left - 30, top + 10, right - left + 60, 420);
     g.fillStyle(0x2f8fe0, 1);
     g.fillRect(left - 30, top + 430, right - left + 60, 1500);
-    for (const [from, to] of [[-far, left], [right, far + STAGE.width]]) {
+    for (const [from, to] of [
+      [-far, left],
+      [right, far + STAGE.width],
+    ]) {
       g.fillStyle(0x5fb552, 1);
       g.fillRect(from, top, to - from, 34);
       g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
@@ -102,7 +127,16 @@ export class SeesawScene extends CloseUp {
     g.fillCircle(left - 4, top + 17, 17);
     g.fillCircle(right + 4, top + 17, 17);
     g.lineStyle(4, 0xffffff, 0.7);
-    for (const [x, y] of [[left + 60, 692], [left + 190, 706], [left + 380, 690], [left + 490, 704]]) g.strokePoints(paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10), false);
+    for (const [x, y] of [
+      [left + 60, 692],
+      [left + 190, 706],
+      [left + 380, 690],
+      [left + 490, 704],
+    ])
+      g.strokePoints(
+        paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10),
+        false,
+      );
     g.fillStyle(0xf2d7a0, 1);
     g.fillRoundedRect(-far, STAGE.ground - 22, far + left - 22, 44, 20);
     g.fillRoundedRect(right + 22, STAGE.ground - 22, 150, 44, 20);
@@ -119,9 +153,17 @@ export class SeesawScene extends CloseUp {
   }
 
   drawSeesaw() {
-    this.add.image(AT.pivot.x, AT.pivot.y + BOARD.thick - 6, this.sheet, 'seesaw-rock').setOrigin(0.5, 0).setScale(HALF * 1.5).setDepth(Z.inside);
+    this.add
+      .image(AT.pivot.x, AT.pivot.y + BOARD.thick - 6, this.sheet, 'seesaw-rock')
+      .setOrigin(0.5, 0)
+      .setScale(HALF * 1.5)
+      .setDepth(Z.inside);
     this.boardPart('seesaw-board', { x: 0, y: 0 }, { x: 0.5, y: 2 / 32 }, Z.leaf);
-    for (const side of ['near', 'far']) this.boardPart('seesaw-basket', { x: BASKET[side], y: BASKET.rim }, { x: 0.5, y: 2 / 46 }, Z.basket).setScale(HALF * BASKET_WIDE, HALF);
+    for (const side of ['near', 'far'])
+      this.boardPart('seesaw-basket', { x: BASKET[side], y: BASKET.rim }, { x: 0.5, y: 2 / 46 }, Z.basket).setScale(
+        HALF * BASKET_WIDE,
+        HALF,
+      );
     // What the far basket holds, kind by kind, each thing to be counted.
     const far = Object.entries(this.task.params.far).flatMap(([id, n]) => Array(n).fill(id));
     const spots = basketSpots('far', far.length);
@@ -145,7 +187,8 @@ export class SeesawScene extends CloseUp {
     g.fillStyle(0x000000, 0.13);
     g.fillEllipse(AT.pile.x, STAGE.ground + 4, 2 * half + 30, 22);
     g.fillStyle(0xb07a43, 1);
-    for (const x of [AT.pile.x - half + 4, AT.pile.x + half - 4]) g.fillRoundedRect(x - 5, top - 2 * PILE.r - 10, 10, STAGE.ground - top + 2 * PILE.r + 14, 4);
+    for (const x of [AT.pile.x - half + 4, AT.pile.x + half - 4])
+      g.fillRoundedRect(x - 5, top - 2 * PILE.r - 10, 10, STAGE.ground - top + 2 * PILE.r + 14, 4);
     for (const y of shelves) {
       g.fillStyle(0x8a5a2f, 1);
       g.fillRoundedRect(AT.pile.x - half, y, 2 * half, 10, 4);
@@ -153,7 +196,11 @@ export class SeesawScene extends CloseUp {
       g.fillRoundedRect(AT.pile.x - half, y, 2 * half, 5, 3);
     }
     for (const id of this.see.pile) {
-      const thing = this.add.image(0, 0, this.sheet, itemKey(id)).setOrigin(ITEM_ORIGIN.x, ITEM_ORIGIN.y).setScale(ON_PILE).setDepth(Z.ball);
+      const thing = this.add
+        .image(0, 0, this.sheet, itemKey(id))
+        .setOrigin(ITEM_ORIGIN.x, ITEM_ORIGIN.y)
+        .setScale(ON_PILE)
+        .setDepth(Z.ball);
       thing.id = id;
       this.pile.push(thing);
     }
@@ -190,7 +237,11 @@ export class SeesawScene extends CloseUp {
     const near = this.basketAt();
     director.play([
       this.wait(450),
-      ...this.lightUp([[far.x, far.y - 6, 112], [AT.pile.x, (AT.pile.y + this.pileTop) / 2 - 20, Math.max(100, (AT.pile.y - this.pileTop) / 2 + 40)], [near.x, near.y - 6, 112]]),
+      ...this.lightUp([
+        [far.x, far.y - 6, 112],
+        [AT.pile.x, (AT.pile.y + this.pileTop) / 2 - 20, Math.max(100, (AT.pile.y - this.pileTop) / 2 + 40)],
+        [near.x, near.y - 6, 112],
+      ]),
       () => {
         this.pointArrow();
         this.busy = false;
@@ -204,8 +255,20 @@ export class SeesawScene extends CloseUp {
     this.arrow = null;
     if (!this.guide || tilt(this.see) <= 0) return;
     const p = this.basketAt();
-    this.arrow = this.add.image(p.x, p.y - 48, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(HALF).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 16, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(p.x, p.y - 48, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(HALF)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 16,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -319,7 +382,15 @@ export class SeesawScene extends CloseUp {
     thing.flying = true;
     thing.setDepth(Z.basket + 1);
     if (sound) sfx.pop();
-    this.tweens.add({ targets: thing, x: p.x, y: p.y, scale: THING, duration: 170, ease: 'Quad.easeOut', onComplete: () => ((thing.flying = false), this.place()) });
+    this.tweens.add({
+      targets: thing,
+      x: p.x,
+      y: p.y,
+      scale: THING,
+      duration: 170,
+      ease: 'Quad.easeOut',
+      onComplete: () => ((thing.flying = false), this.place()),
+    });
   }
 
   /** Back to the stand, onto the shelf of its kind. */
@@ -344,7 +415,17 @@ export class SeesawScene extends CloseUp {
       if (thing === this.held || (thing.x === s.x && thing.y === s.y)) continue;
       thing.flying = true;
       this.tweens.killTweensOf(thing);
-      this.tweens.add({ targets: thing, x: s.x, y: s.y, angle: 0, scale: ON_PILE, delay, duration: 280, ease: 'Quad.easeOut', onComplete: () => ((thing.flying = false), thing.setDepth(Z.ball)) });
+      this.tweens.add({
+        targets: thing,
+        x: s.x,
+        y: s.y,
+        angle: 0,
+        scale: ON_PILE,
+        delay,
+        duration: 280,
+        ease: 'Quad.easeOut',
+        onComplete: () => ((thing.flying = false), thing.setDepth(Z.ball)),
+      });
     }
   }
 
@@ -376,7 +457,14 @@ export class SeesawScene extends CloseUp {
     const to = angleOf(tilt(this.see));
     this.tweens.killTweensOf(this);
     if (to === this.angle) return;
-    this.tweens.add({ targets: this, angle: to, duration: 700, ease: 'Back.easeOut', onUpdate: () => this.place(), onComplete: () => this.place() });
+    this.tweens.add({
+      targets: this,
+      angle: to,
+      duration: 700,
+      ease: 'Back.easeOut',
+      onUpdate: () => this.place(),
+      onComplete: () => this.place(),
+    });
   }
 
   // ---------- the board stands still: it is judged ----------
@@ -418,7 +506,15 @@ export class SeesawScene extends CloseUp {
           }
           if (!lonely.length) return resolve();
           sfx.boing();
-          this.tweens.add({ targets: lonely, scale: THING * 1.3, duration: 170, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => (lonely.forEach((t) => t.setScale(THING)), resolve()) });
+          this.tweens.add({
+            targets: lonely,
+            scale: THING * 1.3,
+            duration: 170,
+            yoyo: true,
+            repeat: 3,
+            ease: 'Sine.easeInOut',
+            onComplete: () => (lonely.forEach((t) => t.setScale(THING)), resolve()),
+          });
         }),
     };
   }
@@ -433,17 +529,36 @@ export class SeesawScene extends CloseUp {
         limit: 12000,
         run: () =>
           new Promise((resolve) => {
-            const from = this.pile.find((t) => this.see.type.fits(this.task.params, t.id)) ?? { x: AT.pile.x, y: AT.pile.y - 30, id: this.task.params.item.id };
+            const from = this.pile.find((t) => this.see.type.fits(this.task.params, t.id)) ?? {
+              x: AT.pile.x,
+              y: AT.pile.y - 30,
+              id: this.task.params.item.id,
+            };
             const near = this.basketAt();
             const far = this.basketAt('far');
             const hand = this.hand(from.x + 6, from.y - 4);
-            const ghost = this.add.image(from.x, from.y, this.sheet, itemKey(from.id)).setOrigin(ITEM_ORIGIN.x, ITEM_ORIGIN.y).setScale(ON_PILE).setAlpha(0.6).setDepth(Z.drag);
+            const ghost = this.add
+              .image(from.x, from.y, this.sheet, itemKey(from.id))
+              .setOrigin(ITEM_ORIGIN.x, ITEM_ORIGIN.y)
+              .setScale(ON_PILE)
+              .setAlpha(0.6)
+              .setDepth(Z.drag);
             this.tweens.chain({
               targets: hand,
               tweens: [
                 { y: '-=14', duration: 220, yoyo: true, repeat: 1 },
-                { x: near.x + 6, y: near.y - 30, duration: 900, ease: 'Sine.easeInOut', onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4) },
-                { y: '+=0', duration: 250, onStart: () => this.tweens.add({ targets: ghost, alpha: 0, duration: 240 }) },
+                {
+                  x: near.x + 6,
+                  y: near.y - 30,
+                  duration: 900,
+                  ease: 'Sine.easeInOut',
+                  onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4),
+                },
+                {
+                  y: '+=0',
+                  duration: 250,
+                  onStart: () => this.tweens.add({ targets: ghost, alpha: 0, duration: 240 }),
+                },
                 { x: far.x + 6, y: far.y - 44, duration: 800, ease: 'Sine.easeInOut' },
                 { y: '-=22', duration: 200, yoyo: true, repeat: 2 },
               ],
@@ -512,8 +627,12 @@ export class SeesawScene extends CloseUp {
         limit: 60000,
         run: async (signal) => {
           for (let i = 0; i < things.length && !signal.aborted; i++) {
-            if (aloud) this.tweens.add({ targets: this.piko.body, y: '-=34', duration: 160, yoyo: true, ease: 'Quad.easeOut' });
-            await Promise.all([this.flyIn(things[i]), aloud ? new Promise((resolve) => speakNumber(i + 1, { onEnd: resolve })) : null]);
+            if (aloud)
+              this.tweens.add({ targets: this.piko.body, y: '-=34', duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+            await Promise.all([
+              this.flyIn(things[i]),
+              aloud ? new Promise((resolve) => speakNumber(i + 1, { onEnd: resolve })) : null,
+            ]);
           }
         },
       },
@@ -546,7 +665,12 @@ export class SeesawScene extends CloseUp {
       this.tweens.chain({
         targets: figure,
         delay,
-        tweens: points.map((p) => ({ x: p.x, y: p.y - lift, duration: p.ms, onUpdate: (tween) => ((figure.body.y = rest - Math.abs(Math.sin(tween.progress * 9)) * 10), this.stepSound()) })),
+        tweens: points.map((p) => ({
+          x: p.x,
+          y: p.y - lift,
+          duration: p.ms,
+          onUpdate: (tween) => ((figure.body.y = rest - Math.abs(Math.sin(tween.progress * 9)) * 10), this.stepSound()),
+        })),
         onComplete: () => ((figure.body.y = rest), resolve()),
       });
     });
@@ -572,14 +696,43 @@ export class SeesawScene extends CloseUp {
         this.piko.setDepth(Z.leaf + 1);
       },
       this.wait(450),
-      { name: 'over the seesaw', limit: 16000, run: () => Promise.all([this.walkThrough(this.child, way, 0, 0), this.walkThrough(this.piko, way.map((p) => ({ ...p, x: p.x - 20 })), 54 * PIKO, 420)]) },
+      {
+        name: 'over the seesaw',
+        limit: 16000,
+        run: () =>
+          Promise.all([
+            this.walkThrough(this.child, way, 0, 0),
+            this.walkThrough(
+              this.piko,
+              way.map((p) => ({ ...p, x: p.x - 20 })),
+              54 * PIKO,
+              420,
+            ),
+          ]),
+      },
       {
         name: 'to the ladder',
         limit: 6000,
         run: () =>
           new Promise((resolve) => {
-            this.tweens.add({ targets: this.child, x: base.x, y: base.y, scale: CHILD * SMALL, duration: 600, ease: 'Sine.easeInOut', onUpdate: () => this.stepSound() });
-            this.tweens.add({ targets: this.piko, x: base.x - 30, y: base.y - 54 * PIKO * SMALL, scale: PIKO * SMALL, duration: 700, ease: 'Sine.easeInOut', onComplete: resolve });
+            this.tweens.add({
+              targets: this.child,
+              x: base.x,
+              y: base.y,
+              scale: CHILD * SMALL,
+              duration: 600,
+              ease: 'Sine.easeInOut',
+              onUpdate: () => this.stepSound(),
+            });
+            this.tweens.add({
+              targets: this.piko,
+              x: base.x - 30,
+              y: base.y - 54 * PIKO * SMALL,
+              scale: PIKO * SMALL,
+              duration: 700,
+              ease: 'Sine.easeInOut',
+              onComplete: resolve,
+            });
           }),
       },
       ...this.slideSteps(),

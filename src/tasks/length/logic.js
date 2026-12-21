@@ -22,7 +22,9 @@ export const compareLength = {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const gap = rng.int(lvl.gap[0], lvl.gap[1]);
     const rock = lvl.rock ? rng.int(lvl.rock[0], lvl.rock[1]) : null;
-    const lengths = rock ? [rng.int(gap + 2 * REST, gap + 2 * rock)] : [Math.max(gap + 2 * REST + 1, Math.round(gap * rng.range(lvl.long[0], lvl.long[1])))];
+    const lengths = rock
+      ? [rng.int(gap + 2 * REST, gap + 2 * rock)]
+      : [Math.max(gap + 2 * REST + 1, Math.round(gap * rng.range(lvl.long[0], lvl.long[1])))];
     if (rock) lengths.push(gap + 2 * rock + rng.int(lvl.tooLong[0], lvl.tooLong[1]));
     for (const [lo, hi] of lvl.short) {
       let len = Math.round(gap * rng.range(lo, hi));
@@ -38,6 +40,8 @@ export const compareLength = {
   /** Does board `id` hold over the stream? Long enough to lie on both banks, and not so long that it hits the stone. There is one place. */
   check(params, place, id) {
     const b = params.boards[id];
-    return place === 0 && !!b && b.len >= params.gap + 2 * REST && (!params.rock || b.len <= params.gap + 2 * params.rock);
+    return (
+      place === 0 && !!b && b.len >= params.gap + 2 * REST && (!params.rock || b.len <= params.gap + 2 * params.rock)
+    );
   },
 };

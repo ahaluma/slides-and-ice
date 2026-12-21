@@ -49,7 +49,10 @@ export const WINDOW = { x: 80, y: 220, width: 290, height: 145 };
 const SHOP_TOP = 90; // room above the shop picture for the giant ice cream
 export const WINDOW_MID = WINDOW.x + WINDOW.width / 2;
 // The tubs on the counter: where each flavour lies, measured from the middle of the window.
-export const TUBS = ['chocolate', 'vanilla', 'strawberry', 'lemon', 'blueberry'].map((flavor, i) => ({ flavor, dx: -108 + i * 54 }));
+export const TUBS = ['chocolate', 'vanilla', 'strawberry', 'lemon', 'blueberry'].map((flavor, i) => ({
+  flavor,
+  dx: -108 + i * 54,
+}));
 export const TUB = { width: 50, top: WINDOW.y + WINDOW.height - 8 }; // a tub's width, and where its scoop sits
 
 function scoop(cx, cy, r, flavor) {
@@ -116,13 +119,20 @@ function shopBody() {
   s += `<path d="${roof}" fill="#f0566a"/>`;
   s += '<g clip-path="url(#shoproof)">';
   for (let y = peak + 44, row = 0; y < eave + 28; y += 40, row++)
-    for (let x = (row % 2) * 28; x < width + 28; x += 56) s += `<path d="M${x - 28} ${y - 16} a28 28 0 0 0 56 0" fill="none" stroke="#c93a52" stroke-width="5"/>`;
+    for (let x = (row % 2) * 28; x < width + 28; x += 56)
+      s += `<path d="M${x - 28} ${y - 16} a28 28 0 0 0 56 0" fill="none" stroke="#c93a52" stroke-width="5"/>`;
   s += '</g>';
   s += `<path d="${roof}" fill="none" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>`;
   // A round window in the gable with a scoop in it.
-  s += `<circle cx="${mid}" cy="${eave - 58}" r="32" fill="#fff4e0" stroke="#ffffff" stroke-width="11"/>` + scoop(mid, eave - 62, 17, 'lemon');
+  s +=
+    `<circle cx="${mid}" cy="${eave - 58}" r="32" fill="#fff4e0" stroke="#ffffff" stroke-width="11"/>` +
+    scoop(mid, eave - 62, 17, 'lemon');
   // The giant ice cream on the ridge.
-  s += cone(mid, peak - 18, 46, 58) + scoop(mid, peak - 24, 26, 'strawberry') + scoop(mid, peak - 54, 22, 'vanilla') + scoop(mid, peak - 80, 19, 'blueberry');
+  s +=
+    cone(mid, peak - 18, 46, 58) +
+    scoop(mid, peak - 24, 26, 'strawberry') +
+    scoop(mid, peak - 54, 22, 'vanilla') +
+    scoop(mid, peak - 80, 19, 'blueberry');
   s += `<circle cx="${mid + 3}" cy="${peak - 102}" r="8" fill="#e53935"/><path d="M${mid + 3} ${peak - 109} q5 -10 13 -12" stroke="#6d4c41" stroke-width="3" fill="none"/>`;
   // The serving window: a white frame, the counter with the tubs, and the awning above.
   s += `<rect x="${w.x - 10}" y="${w.y - 10}" width="${w.width + 20}" height="${w.height + 10}" rx="12" fill="none" stroke="#ffffff" stroke-width="12"/>`;
@@ -148,14 +158,20 @@ function shopBody() {
 function shop() {
   const { width, height, body } = shopBody();
   // The giant ice cream reaches over the top of the picture: give it room.
-  return svg(width, height + SHOP_TOP, `<g transform="translate(0,${SHOP_TOP})">${body}</g>`, `0 0 ${width} ${height + SHOP_TOP}`);
+  return svg(
+    width,
+    height + SHOP_TOP,
+    `<g transform="translate(0,${SHOP_TOP})">${body}</g>`,
+    `0 0 ${width} ${height + SHOP_TOP}`,
+  );
 }
 
 /** A wooden park bench, seen from the front. */
 function bench() {
   const { width, height } = ICE_SIZE.bench;
   let s = `<ellipse cx="${width / 2}" cy="${height - 6}" rx="${width / 2 - 10}" ry="6" fill="#000" opacity=".12"/>`;
-  for (const x of [26, width - 40]) s += `<rect x="${x}" y="60" width="14" height="${height - 64}" rx="5" fill="#6d4c41"/>`;
+  for (const x of [26, width - 40])
+    s += `<rect x="${x}" y="60" width="14" height="${height - 64}" rx="5" fill="#6d4c41"/>`;
   s += `<rect x="6" y="4" width="${width - 12}" height="20" rx="8" fill="url(#wood)"/><rect x="6" y="30" width="${width - 12}" height="20" rx="8" fill="url(#wood)"/>`;
   s += `<rect x="0" y="56" width="${width}" height="22" rx="9" fill="url(#wood)" stroke="#8d5a2b" stroke-width="3"/>`;
   return svg(width, height, s);
@@ -226,13 +242,20 @@ function onMap() {
   s += `<path d="${roof}" fill="#f0566a"/>`;
   s += '<g clip-path="url(#roofclip)">';
   for (let y = peak + 22, row = 0; y < eave + 14; y += 20, row++)
-    for (let x = 20 + (row % 2) * 14; x < width; x += 28) s += `<path d="M${x - 14} ${y - 8} a14 14 0 0 0 28 0" fill="none" stroke="#c93a52" stroke-width="3"/>`;
+    for (let x = 20 + (row % 2) * 14; x < width; x += 28)
+      s += `<path d="M${x - 14} ${y - 8} a14 14 0 0 0 28 0" fill="none" stroke="#c93a52" stroke-width="3"/>`;
   s += '</g>';
   s += `<path d="${roof}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>`;
   // A round window in the gable with a scoop in it.
-  s += `<circle cx="${mid}" cy="${eave - 34}" r="17" fill="#fff4e0" stroke="#ffffff" stroke-width="6"/>` + scoop(mid, eave - 36, 9, 'lemon');
+  s +=
+    `<circle cx="${mid}" cy="${eave - 34}" r="17" fill="#fff4e0" stroke="#ffffff" stroke-width="6"/>` +
+    scoop(mid, eave - 36, 9, 'lemon');
   // The giant ice cream on the ridge.
-  s += cone(mid, peak - 26, 34, 44) + scoop(mid, peak - 30, 18, 'strawberry') + scoop(mid, peak - 50, 15, 'vanilla') + scoop(mid, peak - 66, 12, 'blueberry');
+  s +=
+    cone(mid, peak - 26, 34, 44) +
+    scoop(mid, peak - 30, 18, 'strawberry') +
+    scoop(mid, peak - 50, 15, 'vanilla') +
+    scoop(mid, peak - 66, 12, 'blueberry');
   s += `<circle cx="${mid + 3}" cy="${peak - 80}" r="5" fill="#e53935"/><path d="M${mid + 3} ${peak - 84} q3 -6 8 -7" stroke="#6d4c41" stroke-width="2.5" fill="none"/>`;
   // The serving window: the bear looks out under a mint and white awning.
   const w = { x: 74, y: 204, width: 92, height: 50 };
@@ -244,7 +267,11 @@ function onMap() {
   s += `<circle cx="${bx - 8}" cy="${by - 22}" r="3.5" fill="#12343b"/><circle cx="${bx + 8}" cy="${by - 22}" r="3.5" fill="#12343b"/><ellipse cx="${bx}" cy="${by - 13}" rx="5" ry="4" fill="#12343b"/>`;
   s += `<rect x="${w.x - 5}" y="${w.y - 5}" width="${w.width + 10}" height="${w.height + 5}" rx="6" fill="none" stroke="#ffffff" stroke-width="6"/>`;
   s += `<rect x="${w.x - 12}" y="${w.y + w.height - 2}" width="${w.width + 24}" height="13" rx="5" fill="#fff" stroke="#e58aae" stroke-width="3"/>`;
-  for (const [dx, f] of [[-34, 'chocolate'], [34, 'lemon']]) s += scoop(bx + dx, w.y + w.height - 8, 8, f);
+  for (const [dx, f] of [
+    [-34, 'chocolate'],
+    [34, 'lemon'],
+  ])
+    s += scoop(bx + dx, w.y + w.height - 8, 8, f);
   const n = 5;
   const aw = (w.width + 20) / n;
   for (let k = 0; k < n; k++) {
@@ -257,7 +284,12 @@ function onMap() {
   s += `<circle cx="${d.x + d.width / 2}" cy="${d.top + 24}" r="9" fill="#bff3e7" stroke="#ffffff" stroke-width="3"/><circle cx="${d.x + d.width - 11}" cy="${base - 46}" r="4" fill="#ffcf33"/>`;
   // Flowers by the walls.
   for (const x of [52, width - 52])
-    for (const [dx, dy, c] of [[-10, 0, '#ff6f91'], [6, -6, '#ffd84d'], [14, 4, '#ff9ad5']]) s += `<circle cx="${x + dx}" cy="${base - 14 + dy}" r="7" fill="${c}"/><circle cx="${x + dx}" cy="${base - 14 + dy}" r="2.5" fill="#fff6c2"/>`;
+    for (const [dx, dy, c] of [
+      [-10, 0, '#ff6f91'],
+      [6, -6, '#ffd84d'],
+      [14, 4, '#ff9ad5'],
+    ])
+      s += `<circle cx="${x + dx}" cy="${base - 14 + dy}" r="7" fill="${c}"/><circle cx="${x + dx}" cy="${base - 14 + dy}" r="2.5" fill="#fff6c2"/>`;
   // Bunting under the eaves, and the two kingfishers sitting on them.
   s += bunting(40, eave + 2, width - 40, eave + 2, 5).replace(/M(\S+) (\S+) L(\S+) (\S+) L(\S+) (\S+)Z/g, (m, ...v) => {
     const [x1, y1, x2, y2, x3, y3] = v.slice(0, 6).map(Number);
@@ -270,8 +302,16 @@ function onMap() {
 
 /** The pictures of the shop scene, as { key: svg } for makeTextures. */
 export function iceTextures() {
-  const out = { [ICE.room]: room(), [ICE.shop]: shop(), [ICE.bear]: bear(), [ICE.bird]: bird(), [ICE.bench]: bench(), [ICE.map]: onMap() };
+  const out = {
+    [ICE.room]: room(),
+    [ICE.shop]: shop(),
+    [ICE.bear]: bear(),
+    [ICE.bird]: bird(),
+    [ICE.bench]: bench(),
+    [ICE.map]: onMap(),
+  };
   out[ICE.cone] = svg(ICE_SIZE.cone.width, ICE_SIZE.cone.height, cone(ICE_SIZE.cone.width / 2, 6, 50, 82));
-  for (const f of FLAVOR_NAMES) out[ICE.scoop(f)] = svg(ICE_SIZE.scoop.width, ICE_SIZE.scoop.height, scoop(36, 32, 28, f));
+  for (const f of FLAVOR_NAMES)
+    out[ICE.scoop(f)] = svg(ICE_SIZE.scoop.width, ICE_SIZE.scoop.height, scoop(36, 32, 28, f));
   return out;
 }

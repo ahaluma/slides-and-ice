@@ -58,7 +58,11 @@ export class LockersScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(w.x + w.width / 2, STAGE.ground + 4, w.width + 70, 30);
-    this.add.image(w.x - 10, w.y - 10, 'lockers-wall').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(w.x - 10, w.y - 10, 'lockers-wall')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     this.spots = lockerSpots(p.numbers.length);
     this.doors = p.numbers.map((n, i) => {
       const s = this.spots[i];
@@ -66,14 +70,30 @@ export class LockersScene extends CloseUp {
       // The door turns on its left edge: it gets narrow when it opens.
       const door = this.add.image(s.x, s.y, doorKey(s)).setOrigin(0).setScale(0.5).setDepth(Z.glass);
       const c = middle(s);
-      door.digit = this.add.text(c.x, c.y + 6, digits(n), { fontFamily: FONT, fontSize: `${digitSize(s, n)}px`, fontStyle: 'bold', color: '#4f339e' }).setOrigin(0.5).setDepth(Z.slot);
+      door.digit = this.add
+        .text(c.x, c.y + 6, digits(n), {
+          fontFamily: FONT,
+          fontSize: `${digitSize(s, n)}px`,
+          fontStyle: 'bold',
+          color: '#4f339e',
+        })
+        .setOrigin(0.5)
+        .setDepth(Z.slot);
       door.index = i;
       door.number = n;
-      door.setInteractive({ hitArea: new Phaser.Geom.Rectangle(-GRIP * 2, -GRIP * 2, door.width + GRIP * 4, door.height + GRIP * 4), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+      door.setInteractive({
+        hitArea: new Phaser.Geom.Rectangle(-GRIP * 2, -GRIP * 2, door.width + GRIP * 4, door.height + GRIP * 4),
+        hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+        useHandCursor: true,
+      });
       door.on('pointerup', () => this.tapped(door));
       return door;
     });
-    this.backpack = this.add.image(0, 0, 'lockers-backpack').setScale(0.5).setDepth(Z.tube + 0.5).setVisible(false);
+    this.backpack = this.add
+      .image(0, 0, 'lockers-backpack')
+      .setScale(0.5)
+      .setDepth(Z.tube + 0.5)
+      .setVisible(false);
     this.speaker = this.add.image(AT.speaker.x, AT.speaker.y, 'lockers-speaker').setScale(0.5).setDepth(Z.slot);
     this.add
       .zone(AT.speaker.x, AT.speaker.y, AT.speaker.r * 3, AT.speaker.r * 3)
@@ -118,7 +138,10 @@ export class LockersScene extends CloseUp {
         run: () =>
           new Promise((resolve) => {
             this.tweens.add({ targets: this.piko.body, y: '-=24', duration: 150, yoyo: true, ease: 'Quad.easeOut' });
-            speak({ key: 'lockers.where', params: { n: { key: `number.${this.task.params.target}` } } }, { onEnd: resolve });
+            speak(
+              { key: 'lockers.where', params: { n: { key: `number.${this.task.params.target}` } } },
+              { onEnd: resolve },
+            );
           }),
       },
       ...this.lightUp([
@@ -135,13 +158,18 @@ export class LockersScene extends CloseUp {
     this.arrowAtDoors();
   }
 
-
   arrowAtDoors() {
     // One small arrow under every column of doors, all alike: a single arrow beside the first door
     // would look like the answer (rule 26).
     const w = AT.wall;
     const columns = [...new Map(this.spots.map((s) => [s.x, s])).values()];
-    const arrows = columns.map((s) => this.add.image(s.x + s.width / 2, w.y + w.height - 16, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(-90).setScale(0.38));
+    const arrows = columns.map((s) =>
+      this.add
+        .image(s.x + s.width / 2, w.y + w.height - 16, 'door-arrow')
+        .setOrigin(84 / 90, 0.5)
+        .setAngle(-90)
+        .setScale(0.38),
+    );
     this.arrow = this.add.container(0, 0, arrows).setDepth(Z.sign);
     this.tweens.add({ targets: this.arrow, y: 10, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
@@ -189,7 +217,13 @@ export class LockersScene extends CloseUp {
           if (right) this.backpack.setPosition(c.x, c.y + 10).setVisible(true);
           door.digit.setVisible(false);
           sfx.pop();
-          this.tweens.add({ targets: door, scaleX: 0.5 * OPEN, duration: 320, ease: 'Quad.easeOut', onComplete: resolve });
+          this.tweens.add({
+            targets: door,
+            scaleX: 0.5 * OPEN,
+            duration: 320,
+            ease: 'Quad.easeOut',
+            onComplete: resolve,
+          });
         }),
     };
   }
@@ -225,11 +259,25 @@ export class LockersScene extends CloseUp {
           this.backpack.setDepth(Z.drag);
           const to = { x: this.piko.x - 6, y: this.piko.y - 34 };
           this.tweens.add({ targets: this.backpack, x: to.x, duration: 700, ease: 'Sine.easeInOut' });
-          this.tweens.add({ targets: this.backpack, y: { from: this.backpack.y, to: to.y }, scale: 0.36, duration: 700, ease: 'Back.easeIn' });
+          this.tweens.add({
+            targets: this.backpack,
+            y: { from: this.backpack.y, to: to.y },
+            scale: 0.36,
+            duration: 700,
+            ease: 'Back.easeIn',
+          });
           this.time.delayedCall(720, () => {
             sfx.pop();
             this.backpack.setVisible(false);
-            this.tweens.add({ targets: this.piko.body, y: '-=30', duration: 150, yoyo: true, repeat: 1, ease: 'Quad.easeOut', onComplete: resolve });
+            this.tweens.add({
+              targets: this.piko.body,
+              y: '-=30',
+              duration: 150,
+              yoyo: true,
+              repeat: 1,
+              ease: 'Quad.easeOut',
+              onComplete: resolve,
+            });
           });
         }),
     };
@@ -281,7 +329,10 @@ export class LockersScene extends CloseUp {
   /** Level 2: Piko listens once more and points at a door: right only about half the time, so the child checks it. */
   pikoTries() {
     const p = this.task.params;
-    const pick = guessChoice(p.answer, p.numbers.map((_, i) => i).filter((i) => !this.lockers.tried.includes(i) || i === p.answer));
+    const pick = guessChoice(
+      p.answer,
+      p.numbers.map((_, i) => i).filter((i) => !this.lockers.tried.includes(i) || i === p.answer),
+    );
     const s = this.spots[pick];
     return [
       this.say('piko.myTry'),
@@ -297,7 +348,14 @@ export class LockersScene extends CloseUp {
     return [
       this.sayNumber(),
       () => {
-        this.blink = this.tweens.add({ targets: door.digit, scale: { from: 1, to: 1.25 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: door.digit,
+          scale: { from: 1, to: 1.25 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

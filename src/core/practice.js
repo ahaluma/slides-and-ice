@@ -27,7 +27,17 @@ export function practiceOptions(catalog, skills) {
         const from = type.fromLevel?.[kind] ?? 1;
         const levels = Array.from({ length: max - from + 1 }, (_, i) => from + i);
         const machine = o.machine && type.withMachine ? machineLevels(o.machine) : [];
-        list.push({ id: `${kind}:${type.id}`, kind, at, type: type.id, skill, levels, machine, machineKind: machine.length ? o.machine : null, sound: !!o.sound });
+        list.push({
+          id: `${kind}:${type.id}`,
+          kind,
+          at,
+          type: type.id,
+          skill,
+          levels,
+          machine,
+          machineKind: machine.length ? o.machine : null,
+          sound: !!o.sound,
+        });
       }
     }
   }
@@ -58,21 +68,53 @@ export function practiceMission({ catalog, regions, template, kind, type: typeId
     return n;
   };
   const addEdge = (from, to, type = 'path', requires = []) => {
-    const e = { id: `e${edges.length + 1}`, from: from.id, to: to.id, type, length: Math.hypot(from.x - to.x, from.y - to.y), requires: [...requires] };
+    const e = {
+      id: `e${edges.length + 1}`,
+      from: from.id,
+      to: to.id,
+      type,
+      length: Math.hypot(from.x - to.x, from.y - to.y),
+      requires: [...requires],
+    };
     edges.push(e);
     return e;
   };
 
   const where = obstacle.at === 'node' ? 'v1' : 'e2';
   const taskId = `t-${where}`;
-  const task = { id: taskId, type: type.id, obstacle: kind, skill, difficulty: level, role: 'village', level, fresh: false, eased: false, review: false, practice: true, at: where, params: null };
+  const task = {
+    id: taskId,
+    type: type.id,
+    obstacle: kind,
+    skill,
+    difficulty: level,
+    role: 'village',
+    level,
+    fresh: false,
+    eased: false,
+    review: false,
+    practice: true,
+    at: where,
+    params: null,
+  };
   const wanted = machine && obstacle.machine && type.withMachine ? { kind: obstacle.machine, level: machine } : null;
-  const solvable = solvableTask(kind, type, { difficulty: level, eased: false, rng, region, obstacle: kind }, { machine: wanted });
+  const solvable = solvableTask(
+    kind,
+    type,
+    { difficulty: level, eased: false, rng, region, obstacle: kind },
+    { machine: wanted },
+  );
   task.params = solvable.params;
   task.guess = guessOf(type, solvable.params);
   if (solvable.machine) task.machine = solvable.machine;
   const reward = obstacle.reward ?? null;
-  const made = { id: `o-${where}`, kind, taskId, reward, slide: reward === 'slide' && slides.length ? rng.pick(slides) : null };
+  const made = {
+    id: `o-${where}`,
+    kind,
+    taskId,
+    reward,
+    slide: reward === 'slide' && slides.length ? rng.pick(slides) : null,
+  };
 
   const start = addNode('start', 'start', 0, 0);
   let goal;
@@ -91,7 +133,19 @@ export function practiceMission({ catalog, regions, template, kind, type: typeId
     addEdge(j, goal);
   }
 
-  const mission = { templateId: template.id, seed, day: dayNumber(), regionId, start: start.id, goal: goal.id, nodes, edges, tasks: { [taskId]: task }, choices: [], practice: true };
+  const mission = {
+    templateId: template.id,
+    seed,
+    day: dayNumber(),
+    regionId,
+    start: start.id,
+    goal: goal.id,
+    nodes,
+    edges,
+    tasks: { [taskId]: task },
+    choices: [],
+    practice: true,
+  };
   mission.minTasks = minTasks(mission);
   mission.size = 1;
   mission.stage = 0;

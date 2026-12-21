@@ -2,9 +2,18 @@
 import N from '../../../content/lang/ne/numbers.js';
 
 const w = (n) => N[n] ?? String(n);
-const name = { red: 'रातो', blue: 'निलो', yellow: 'पहेँलो', green: 'हरियो', circle: 'गोलो', square: 'वर्ग', triangle: 'त्रिकोण' };
+const name = {
+  red: 'रातो',
+  blue: 'निलो',
+  yellow: 'पहेँलो',
+  green: 'हरियो',
+  circle: 'गोलो',
+  square: 'वर्ग',
+  triangle: 'त्रिकोण',
+};
 // A chain read out: "रातो, निलो, रातो, निलो।" With groups, a full stop after each part.
-const say = (list, group = 0) => list.map((b, i) => name[b] + (i === list.length - 1 ? '।' : group && (i + 1) % group === 0 ? '।' : ',')).join(' ');
+const say = (list, group = 0) =>
+  list.map((b, i) => name[b] + (i === list.length - 1 ? '।' : group && (i + 1) % group === 0 ? '।' : ',')).join(' ');
 
 export default {
   number: (n) => w(n),

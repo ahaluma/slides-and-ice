@@ -5,12 +5,24 @@
 //
 //   playToyroom({ root, lang, mute, fast, progress, random }) resolves to { results, progress }
 import { createStage, INK, px, choose } from '../practice/kit.js';
-import { level, secure, record, planRun, whereTask, frontTask, sideTask, ordinalTask, orderTask, firstWrong } from './plan.js';
+import {
+  level,
+  secure,
+  record,
+  planRun,
+  whereTask,
+  frontTask,
+  sideTask,
+  ordinalTask,
+  orderTask,
+  firstWrong,
+} from './plan.js';
 import { LINES } from './lines.js';
 import { BALL, wherePlaces, frontPlaces, sidePlaces, ordinalPlaces, ballStart } from './places.js';
 import { SOURCE } from '../core/languages.js';
 
-const WOOD = '#C98A4B', COL = { red: '#E5534B', blue: '#3D7FD9', yellow: '#F2C230', green: '#3FA34D', purple: '#8E5CC4' };
+const WOOD = '#C98A4B',
+  COL = { red: '#E5534B', blue: '#3D7FD9', yellow: '#F2C230', green: '#3FA34D', purple: '#8E5CC4' };
 
 const STYLE = `
 .tr-stage .ball{width:${BALL}px;height:${BALL}px;border-radius:50%;border:5px solid ${INK};box-sizing:border-box;background:radial-gradient(circle at 35% 35%,#fff 0 12%,transparent 13%),linear-gradient(90deg,#E5534B 0 33%,#F2C230 33% 66%,#3D7FD9 66%);z-index:7;transition:left .8s ease-in-out,top .8s ease-in-out}
@@ -43,9 +55,38 @@ const ICON = {
   pour: `<svg viewBox="0 0 110 110"><path d="M20 30 H62 V92 H20 Z" fill="#F28C28" stroke="${INK}" stroke-width="5" transform="rotate(-30 40 60)"/><path d="M78 56 Q86 76 84 100" stroke="#F28C28" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`,
 };
 
-export async function playToyroom({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null }) {
+export async function playToyroom({
+  root,
+  lang = SOURCE,
+  mute = false,
+  fast = false,
+  progress = {},
+  random = Math.random,
+  tasks = null,
+  onAnswer,
+  silentRight = false,
+  hints = false,
+  signal = null,
+}) {
   const L = LINES[lang] ?? LINES[SOURCE];
-  const k = createStage({ root, cls: 'tr-stage', style: STYLE, wall: '#7A9E7E', floor: '#E8C9A0', lines: L, mute, fast, progress, lang, levels: { level, secure, record, planRun }, tasks, onAnswer, silentRight, hints, signal });
+  const k = createStage({
+    root,
+    cls: 'tr-stage',
+    style: STYLE,
+    wall: '#7A9E7E',
+    floor: '#E8C9A0',
+    lines: L,
+    mute,
+    fast,
+    progress,
+    lang,
+    levels: { level, secure, record, planRun },
+    tasks,
+    onAnswer,
+    silentRight,
+    hints,
+    signal,
+  });
   const { add, say, sleep, mark, wait, result, yesMark, answered, quick, laserAt } = k;
   const close = async (skill, fits, text) => {
     if (quick(skill, fits)) await yesMark();
@@ -54,7 +95,11 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
   };
   const centre = (r) => [r.x + r.w / 2 - BALL / 2, r.y + r.h / 2 - BALL / 2];
   // The ball waits up in the corner; the child drags it to a place, or taps the place.
-  const ballAt = (x = 1120, y = 60) => { const b = add('abs ball', x, y); b.dataset.pick = 'ball'; return b; };
+  const ballAt = (x = 1120, y = 60) => {
+    const b = add('abs ball', x, y);
+    b.dataset.pick = 'ball';
+    return b;
+  };
   // Put the ball where the child chose; when it is not the place asked for, it glows, the laser dot shows the
   // right place, and the ball goes there.
   const place = async (ball, places, chosen, right, z = () => 7) => {
@@ -82,7 +127,8 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
     add('abs wood', x + 20, 370, '', 'width:28px;height:250px;z-index:4');
     add('abs wood', x + 292, 370, '', 'width:28px;height:250px;z-index:4');
   };
-  const crate = (x, y, colour, w = 200, h = 200) => add('abs crate', x, y, '', `width:${w}px;height:${h}px;background-color:${colour}`);
+  const crate = (x, y, colour, w = 200, h = 200) =>
+    add('abs crate', x, y, '', `width:${w}px;height:${h}px;background-color:${colour}`);
 
   const ask = {
     // Where: a table (and a box at the top level).
@@ -145,9 +191,21 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
       add('abs rail', 0, 600);
       const { engineX, wagons } = ordinalPlaces(task.n, left);
       const flip = left ? '' : 'transform:scaleX(-1);';
-      add('abs engine', engineX, 432, `<svg viewBox="0 0 150 180" width="150" height="180"><rect x="10" y="80" width="130" height="80" rx="10" fill="#3FA34D" stroke="${INK}" stroke-width="6"/><rect x="70" y="30" width="70" height="60" rx="8" fill="#3FA34D" stroke="${INK}" stroke-width="6"/><rect x="82" y="42" width="44" height="30" rx="4" fill="#9FD8FF" stroke="${INK}" stroke-width="5"/><rect x="22" y="40" width="26" height="44" fill="${INK}"/><circle cx="40" cy="166" r="16" fill="${INK}"/><circle cx="110" cy="166" r="16" fill="${INK}"/></svg>`, `width:150px;height:180px;${flip}`);
+      add(
+        'abs engine',
+        engineX,
+        432,
+        `<svg viewBox="0 0 150 180" width="150" height="180"><rect x="10" y="80" width="130" height="80" rx="10" fill="#3FA34D" stroke="${INK}" stroke-width="6"/><rect x="70" y="30" width="70" height="60" rx="8" fill="#3FA34D" stroke="${INK}" stroke-width="6"/><rect x="82" y="42" width="44" height="30" rx="4" fill="#9FD8FF" stroke="${INK}" stroke-width="5"/><rect x="22" y="40" width="26" height="44" fill="${INK}"/><circle cx="40" cy="166" r="16" fill="${INK}"/><circle cx="110" cy="166" r="16" fill="${INK}"/></svg>`,
+        `width:150px;height:180px;${flip}`,
+      );
       const places = wagons.map((r, at) => {
-        add('abs wagon', r.x, 490, '', `background-color:${['#E5534B', '#3D7FD9', '#F2C230', '#8E5CC4', '#F28C28'][at]}`);
+        add(
+          'abs wagon',
+          r.x,
+          490,
+          '',
+          `background-color:${['#E5534B', '#3D7FD9', '#F2C230', '#8E5CC4', '#F28C28'][at]}`,
+        );
         add('abs wheel', r.x + 18, 572);
         add('abs wheel', r.x + 92, 572);
         return r;
@@ -165,7 +223,7 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
         // Counted from the engine, up to the wagon asked for.
         for (let i = 1; i <= task.nth; i++) {
           const at = left ? i - 1 : task.n - i;
-          mark('num', wagonX(at) + 53, 420, `${i}.`);
+          mark('num', wagons[at].x + 53, 420, `${i}.`);
           await say(`${L.ordinalWord(i)}${i < task.nth ? ',' : '.'}`);
         }
       }
@@ -187,7 +245,12 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
       const slotX = (i) => Math.round(640 - (n * 170 - 20) / 2) + i * 170;
       for (let i = 0; i < n; i++) add('abs slot', slotX(i), 40, String(i + 1));
       const cardX = (i) => Math.round(640 - (n * 190 - 40) / 2) + i * 190;
-      const cards = task.cards.map((s, i) => { const c = add('abs step', cardX(i), 230, ICON[s]); c.dataset.pick = s; c.dataset.step = s; return c; });
+      const cards = task.cards.map((s, i) => {
+        const c = add('abs step', cardX(i), 230, ICON[s]);
+        c.dataset.pick = s;
+        c.dataset.step = s;
+        return c;
+      });
       let chosen = [];
       const lay = async () => {
         chosen = [];
@@ -221,13 +284,27 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
       await lay();
       // At the gate the first try is the hint: the job is done in the chosen order and stops where it does not
       // work; then the cards go back to the table and the child lays them again.
-      await k.again(chosen, (v) => firstWrong(task.job, v) === null, async () => {
-        await play();
-        cards.forEach((c) => { c.classList.remove('glow', 'wobble'); c.dataset.pick = c.dataset.step; });
-        task.cards.forEach((st, i) => px(cards.find((c) => c.dataset.step === st), cardX(i), 230));
-        await job.reset();
-        await sleep(700);
-      }, null);
+      await k.again(
+        chosen,
+        (v) => firstWrong(task.job, v) === null,
+        async () => {
+          await play();
+          cards.forEach((c) => {
+            c.classList.remove('glow', 'wobble');
+            c.dataset.pick = c.dataset.step;
+          });
+          task.cards.forEach((st, i) =>
+            px(
+              cards.find((c) => c.dataset.step === st),
+              cardX(i),
+              230,
+            ),
+          );
+          await job.reset();
+          await sleep(700);
+        },
+        null,
+      );
       if (k.hinted) await lay();
       const wrong = firstWrong(task.job, chosen);
       const fits = wrong === null;
@@ -235,7 +312,13 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
       if (!fits) {
         // Again, in the right order, with the cards in their places.
         cards.forEach((c) => c.classList.remove('glow', 'wobble'));
-        task.steps.forEach((s, i) => px(cards.find((c) => c.dataset.step === s), slotX(i), 40));
+        task.steps.forEach((s, i) =>
+          px(
+            cards.find((c) => c.dataset.step === s),
+            slotX(i),
+            40,
+          ),
+        );
         await job.reset();
         for (const s of task.steps) await job.do(s);
       }
@@ -246,24 +329,42 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
   // The little jobs: each step does what it would really do, and answers whether it worked.
   const JOB = {
     box(add, sleep) {
-      let body, lid, ball, open, inside;
+      let lid, ball, open, inside;
       const draw = () => {
         k.S.querySelectorAll('.job').forEach((e) => e.remove());
-        body = add('abs job wood', 500, 470, '', 'width:280px;height:150px;z-index:5');
+        add('abs job wood', 500, 470, '', 'width:280px;height:150px;z-index:5');
         lid = add('abs job wood lid', 490, 450, '', 'width:300px;height:26px;background:#A86E35');
         ball = add('abs job ball', 180, 520);
-        open = false; inside = false;
+        open = false;
+        inside = false;
       };
       draw();
       return {
-        async reset() { draw(); await sleep(500); },
+        async reset() {
+          draw();
+          await sleep(500);
+        },
         async do(s) {
-          if (s === 'open') { lid.style.transform = 'rotate(-100deg)'; open = true; await sleep(900); return true; }
-          if (s === 'shut') { lid.style.transform = 'rotate(0deg)'; open = false; await sleep(900); return inside; }
+          if (s === 'open') {
+            lid.style.transform = 'rotate(-100deg)';
+            open = true;
+            await sleep(900);
+            return true;
+          }
+          if (s === 'shut') {
+            lid.style.transform = 'rotate(0deg)';
+            open = false;
+            await sleep(900);
+            return inside;
+          }
           // The ball: into the open box, or it bounces off the lid.
           px(ball, 595, open ? 470 : 362);
           await sleep(900);
-          if (open) { ball.style.zIndex = 4; inside = true; return true; }
+          if (open) {
+            ball.style.zIndex = 4;
+            inside = true;
+            return true;
+          }
           px(ball, 180, 520);
           await sleep(900);
           return false;
@@ -274,16 +375,35 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
       let big, small, down;
       const draw = () => {
         k.S.querySelectorAll('.job').forEach((e) => e.remove());
-        big = add('abs job block', 160, 500, ICON.big.replace('viewBox="0 0 110 110"', 'viewBox="12 40 86 60" width="220" height="150" preserveAspectRatio="none"'), 'width:220px;height:150px');
-        small = add('abs job block', 980, 530, ICON.small.replace('viewBox="0 0 110 110"', 'viewBox="35 60 40 40" width="100" height="100"'), 'width:100px;height:100px');
+        big = add(
+          'abs job block',
+          160,
+          500,
+          ICON.big.replace(
+            'viewBox="0 0 110 110"',
+            'viewBox="12 40 86 60" width="220" height="150" preserveAspectRatio="none"',
+          ),
+          'width:220px;height:150px',
+        );
+        small = add(
+          'abs job block',
+          980,
+          530,
+          ICON.small.replace('viewBox="0 0 110 110"', 'viewBox="35 60 40 40" width="100" height="100"'),
+          'width:100px;height:100px',
+        );
         down = [];
       };
       draw();
       return {
-        async reset() { draw(); await sleep(500); },
+        async reset() {
+          draw();
+          await sleep(500);
+        },
         async do(s) {
           const el = s === 'big' ? big : small;
-          const w = s === 'big' ? 220 : 100, h = s === 'big' ? 150 : 100;
+          const w = s === 'big' ? 220 : 100,
+            h = s === 'big' ? 150 : 100;
           const top = down.length ? (down[0] === 'big' ? 620 - 150 : 620 - 100) - h : 620 - h;
           px(el, 640 - w / 2, top);
           await sleep(900);
@@ -300,32 +420,54 @@ export async function playToyroom({ root, lang = SOURCE, mute = false, fast = fa
       };
     },
     cup(add, sleep) {
-      let cup, juice, jug, puddle, placed;
+      let cup, juice, jug, placed;
       const draw = () => {
         k.S.querySelectorAll('.job').forEach((e) => e.remove());
-        cup = add('abs job', 1000, 500, ICON.cup.replace('viewBox="0 0 110 110"', 'viewBox="28 38 54 64" width="120" height="140"'), 'width:120px;height:140px;z-index:5;transition:left .8s ease-in-out');
-        jug = add('abs job jug', 660, 280, `<svg viewBox="0 0 120 150" width="120" height="150"><path d="M10 20 H90 V140 H10 Z" fill="#F28C28" stroke="${INK}" stroke-width="6"/><path d="M90 40 Q118 70 90 110" stroke="${INK}" stroke-width="6" fill="none"/></svg>`, 'width:120px;height:150px');
-        juice = null; puddle = null; placed = false;
+        cup = add(
+          'abs job',
+          1000,
+          500,
+          ICON.cup.replace('viewBox="0 0 110 110"', 'viewBox="28 38 54 64" width="120" height="140"'),
+          'width:120px;height:140px;z-index:5;transition:left .8s ease-in-out',
+        );
+        jug = add(
+          'abs job jug',
+          660,
+          280,
+          `<svg viewBox="0 0 120 150" width="120" height="150"><path d="M10 20 H90 V140 H10 Z" fill="#F28C28" stroke="${INK}" stroke-width="6"/><path d="M90 40 Q118 70 90 110" stroke="${INK}" stroke-width="6" fill="none"/></svg>`,
+          'width:120px;height:150px',
+        );
+        juice = null;
+        placed = false;
       };
       draw();
       return {
-        async reset() { draw(); await sleep(500); },
+        async reset() {
+          draw();
+          await sleep(500);
+        },
         async do(s) {
-          if (s === 'cup') { px(cup, 520, 480); placed = true; await sleep(900); return true; }
+          if (s === 'cup') {
+            px(cup, 520, 480);
+            placed = true;
+            await sleep(900);
+            return true;
+          }
           jug.style.transform = 'rotate(-60deg)';
           await sleep(800);
           const stream = add('abs job stream', 578, 410, '', `height:${placed ? 80 : 200}px`);
           if (placed) {
             juice = add('abs job juice', 542, 610, '', 'width:76px;height:0');
             await sleep(50);
-            juice.style.height = '70px'; juice.style.top = '540px';
+            juice.style.height = '70px';
+            juice.style.top = '540px';
             await sleep(1100);
             stream.remove();
             jug.style.transform = 'rotate(0deg)';
             await sleep(600);
             return true;
           }
-          puddle = add('abs job puddle', 475, 595, '', 'width:220px;height:40px');
+          add('abs job puddle', 475, 595, '', 'width:220px;height:40px');
           await sleep(1000);
           stream.remove();
           jug.style.transform = 'rotate(0deg)';

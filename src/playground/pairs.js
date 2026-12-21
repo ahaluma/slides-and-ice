@@ -28,9 +28,19 @@ export function poolOf(level) {
 
 /** Where the pictures sit on a card of radius 1: one in the middle and the rest in a ring (3: a triangle). */
 export function slotsOf(n) {
-  if (n <= 3) return Array.from({ length: n }, (_, i) => ({ x: Math.cos((i * 2 * Math.PI) / n - Math.PI / 2) * 0.48, y: Math.sin((i * 2 * Math.PI) / n - Math.PI / 2) * 0.48 }));
+  if (n <= 3)
+    return Array.from({ length: n }, (_, i) => ({
+      x: Math.cos((i * 2 * Math.PI) / n - Math.PI / 2) * 0.48,
+      y: Math.sin((i * 2 * Math.PI) / n - Math.PI / 2) * 0.48,
+    }));
   const ring = n - 1;
-  return [{ x: 0, y: 0 }, ...Array.from({ length: ring }, (_, i) => ({ x: Math.cos((i * 2 * Math.PI) / ring - Math.PI / 2) * 0.62, y: Math.sin((i * 2 * Math.PI) / ring - Math.PI / 2) * 0.62 }))];
+  return [
+    { x: 0, y: 0 },
+    ...Array.from({ length: ring }, (_, i) => ({
+      x: Math.cos((i * 2 * Math.PI) / ring - Math.PI / 2) * 0.62,
+      y: Math.sin((i * 2 * Math.PI) / ring - Math.PI / 2) * 0.62,
+    })),
+  ];
 }
 
 /** A card: its pictures, each with a place (on a card of radius 1), a size and a turn. */
@@ -66,7 +76,14 @@ export function dealPairs(level, rng) {
   const plan = PAIRS_LEVELS[level - 1];
   const first = nextSymbols(level, rng, null);
   const { shared, symbols } = nextSymbols(level, rng, first);
-  return { level, rounds: plan.rounds, round: 1, left: cardOf(first, plan, rng), right: cardOf(symbols, plan, rng), shared: shared.id };
+  return {
+    level,
+    rounds: plan.rounds,
+    round: 1,
+    left: cardOf(first, plan, rng),
+    right: cardOf(symbols, plan, rng),
+    shared: shared.id,
+  };
 }
 
 /** The next two cards: the right card moves to the left, a new card comes on the right. */

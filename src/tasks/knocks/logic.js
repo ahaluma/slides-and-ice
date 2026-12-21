@@ -26,7 +26,8 @@ export const countKnocks = {
     const target = rng.int(lvl.min, max);
     const gap = eased ? Math.max(lvl.gapMs, 900) : lvl.gapMs;
     const beats = [0];
-    for (let i = 1; i < target; i++) beats.push(beats[i - 1] + Math.round(lvl.uneven && !eased ? gap * rng.range(0.65, 1.45) : gap));
+    for (let i = 1; i < target; i++)
+      beats.push(beats[i - 1] + Math.round(lvl.uneven && !eased ? gap * rng.range(0.65, 1.45) : gap));
     return { target, beats };
   },
   /** Did the child strike its bell as often? */

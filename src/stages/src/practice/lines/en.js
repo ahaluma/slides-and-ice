@@ -2,7 +2,10 @@
 import N from '../../../content/lang/en/numbers.js';
 
 const w = (n) => N[n] ?? String(n);
-const W = (n) => { const s = w(n); return s[0].toUpperCase() + s.slice(1); };
+const W = (n) => {
+  const s = w(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
 // What lies on the tray (THINGS in plan.js): one and many.
 export const THINGS = {
   cookie: { one: 'cookie', many: 'cookies' },
@@ -12,7 +15,8 @@ export const THINGS = {
 };
 
 export default (thing = 'cookie') => {
-  const T = THINGS[thing] ?? THINGS.cookie, K = T.many;
+  const T = THINGS[thing] ?? THINGS.cookie,
+    K = T.many;
   const cookies = (n) => (n === 0 ? `No ${K}` : n === 1 ? `One ${T.one}` : `${W(n)} ${K}`);
   return {
     number: (n) => W(n),
@@ -39,6 +43,8 @@ export default (thing = 'cookie') => {
     share: `Can you put the same number of ${K} on both plates?`,
     shareYourself: 'Share them out.',
     shareResult: (each, over) => `${W(each)} and ${w(each)}. ${over ? 'One is left over.' : 'The same.'}`,
-    yes: 'Yes', no: 'No', done: 'Done',
+    yes: 'Yes',
+    no: 'No',
+    done: 'Done',
   };
 };

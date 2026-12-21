@@ -13,13 +13,38 @@ import { languageCodes, defaultLanguage } from '../data/lang/index.js';
 
 // The first six are drawn in code; the others are pictures from Kenney's Animal Pack (CC0).
 // The dino is drawn in code too, last of them.
-export const ANIMALS = ['sheep', 'monkey', 'fox', 'rabbit', 'hedgehog', 'bear', 'dino', 'panda', 'pig', 'penguin', 'elephant', 'giraffe', 'hippo', 'parrot', 'snake'];
+export const ANIMALS = [
+  'sheep',
+  'monkey',
+  'fox',
+  'rabbit',
+  'hedgehog',
+  'bear',
+  'dino',
+  'panda',
+  'pig',
+  'penguin',
+  'elephant',
+  'giraffe',
+  'hippo',
+  'parrot',
+  'snake',
+];
 /** The friend of a guest, and of a profile that has none yet. */
 export const DEFAULT_FRIEND = { animal: 'sheep', name: '' };
 export const LIMITS = { age: [4, 6], dailyMinutes: [5, 120] };
 
 export function newProfile(id = randomId(), lang = defaultLanguage) {
-  return { id, name: '', age: 4, avatar: { type: 'animal', id: 'fox' }, friend: { animal: 'sheep', name: '' }, dailyMinutes: 20, lang, createdAt: Date.now() };
+  return {
+    id,
+    name: '',
+    age: 4,
+    avatar: { type: 'animal', id: 'fox' },
+    friend: { animal: 'sheep', name: '' },
+    dailyMinutes: 20,
+    lang,
+    createdAt: Date.now(),
+  };
 }
 
 /** Returns a list of problems (language keys); empty when the profile is valid. */

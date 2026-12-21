@@ -77,7 +77,10 @@ export class StonesScene extends MachineGapScene {
       g.fillRoundedRect(s.x - width / 2, s.y - height / 2, width, height, 18);
       g.lineStyle(5, 0x7d8a96, 1);
       g.strokeRoundedRect(s.x - width / 2, s.y - height / 2, width, height, 18);
-      this.marks[i] = this.add.image(s.x, s.y, holeKey(h)).setScale(HALF).setDepth(Z.leaf + 0.5);
+      this.marks[i] = this.add
+        .image(s.x, s.y, holeKey(h))
+        .setScale(HALF)
+        .setDepth(Z.leaf + 0.5);
     });
   }
 

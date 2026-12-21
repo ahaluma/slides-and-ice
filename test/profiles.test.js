@@ -16,14 +16,22 @@ describe('profiles', () => {
   it('the parents choose the friend: an animal, the dino too, and its name', () => {
     const p = { ...newProfile('a'), name: 'Mia', friend: { animal: 'dino', name: 'Grunosaurus' } };
     expect(validateProfile(p)).toEqual([]);
-    expect(validateProfile({ ...p, friend: { animal: 'dragon', name: 'Grunosaurus' } })).toEqual(['parent.error.friendAnimal']);
+    expect(validateProfile({ ...p, friend: { animal: 'dragon', name: 'Grunosaurus' } })).toEqual([
+      'parent.error.friendAnimal',
+    ]);
     expect(validateProfile({ ...p, friend: { animal: 'dino', name: '  ' } })).toEqual(['parent.error.friendName']);
-    expect(validateProfile({ ...p, friend: undefined })).toEqual(['parent.error.friendAnimal', 'parent.error.friendName']);
+    expect(validateProfile({ ...p, friend: undefined })).toEqual([
+      'parent.error.friendAnimal',
+      'parent.error.friendName',
+    ]);
   });
 
   it('a guest or a profile without a friend walks with a sheep', () => {
     expect(friendOf(null)).toEqual({ animal: 'sheep', name: '' });
-    expect(friendOf({ friend: { animal: 'dino', name: ' Grunosaurus ' } })).toEqual({ animal: 'dino', name: 'Grunosaurus' });
+    expect(friendOf({ friend: { animal: 'dino', name: ' Grunosaurus ' } })).toEqual({
+      animal: 'dino',
+      name: 'Grunosaurus',
+    });
   });
 
   it('rejects values out of range', () => {

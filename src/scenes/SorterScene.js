@@ -1,8 +1,27 @@
 import Phaser from 'phaser';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
-import { createSorter, putIn, homeOf, showOne, pikoPicks, rescuePieces, stillWanted, REST_MS } from '../obstacles/sorter/logic.js';
-import { AT, STAGE, SIZE, compartmentSpots, boardSpots, boardOf, catchSlot, MOUTH, GRAB } from '../obstacles/sorter/layout.js';
+import {
+  createSorter,
+  putIn,
+  homeOf,
+  showOne,
+  pikoPicks,
+  rescuePieces,
+  stillWanted,
+  REST_MS,
+} from '../obstacles/sorter/logic.js';
+import {
+  AT,
+  STAGE,
+  SIZE,
+  compartmentSpots,
+  boardSpots,
+  boardOf,
+  catchSlot,
+  MOUTH,
+  GRAB,
+} from '../obstacles/sorter/layout.js';
 import { pieceKey, markKey } from '../view/sorterart.js';
 import { drawHangingBoard } from '../view/hanging.js';
 import { CloseUp, Z } from './CloseUp.js';
@@ -60,12 +79,25 @@ export class SorterScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, STAGE.ground + 4, m.width + 80, 30);
-    this.add.image(m.x - 10, m.y - 10, 'sorter-machine').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(m.x - 10, m.y - 10, 'sorter-machine')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     // A yellow funnel on top over each slot, as on the other automats: the pieces go in there.
-    this.funnels = AT.slots.map((s) => this.add.image(s.x, AT.funnel.y, 'door-funnel').setOrigin(0.5, 16 / 60).setScale(AT.funnel.scale).setDepth(Z.slot));
+    this.funnels = AT.slots.map((s) =>
+      this.add
+        .image(s.x, AT.funnel.y, 'door-funnel')
+        .setOrigin(0.5, 16 / 60)
+        .setScale(AT.funnel.scale)
+        .setDepth(Z.slot),
+    );
     this.marks = p.values.map((v, i) => {
       const r = p.feature === 'size' ? SIZE.mark[v] : AT.mark.r - 8;
-      return this.add.image(AT.slots[i].x, AT.mark.y, markKey(p.feature, v)).setDisplaySize(r * 2.4, r * 2.4).setDepth(Z.slot);
+      return this.add
+        .image(AT.slots[i].x, AT.mark.y, markKey(p.feature, v))
+        .setDisplaySize(r * 2.4, r * 2.4)
+        .setDepth(Z.slot);
     });
     // The empty rings: how many each compartment still wants.
     this.rings = p.values.map((v, i) =>
@@ -86,10 +118,18 @@ export class SorterScene extends CloseUp {
     this.spots = boardSpots(p.pieces.map((x) => SIZE.tray[x.size]));
     this.pieces = p.pieces.map((x, i) => {
       const r = SIZE.tray[x.size];
-      const img = this.add.image(this.spots[i].x, this.spots[i].y, pieceKey(x.shape, x.color)).setDisplaySize(r * 2.4, r * 2.4).setDepth(Z.ball);
+      const img = this.add
+        .image(this.spots[i].x, this.spots[i].y, pieceKey(x.shape, x.color))
+        .setDisplaySize(r * 2.4, r * 2.4)
+        .setDepth(Z.ball);
       Object.assign(img, { id: x.id, spot: i, size: x.size, r });
       // Every piece, also a small one, is taken by a finger anywhere within GRAB of its middle.
-      img.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(img.width / 2, img.height / 2, GRAB / img.scaleX), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+      img.setInteractive({
+        draggable: true,
+        hitArea: new Phaser.Geom.Circle(img.width / 2, img.height / 2, GRAB / img.scaleX),
+        hitAreaCallback: Phaser.Geom.Circle.Contains,
+        useHandCursor: true,
+      });
       return img;
     });
   }
@@ -102,7 +142,11 @@ export class SorterScene extends CloseUp {
 
   /** The marks, the board and the compartments light up; an arrow stays over the slots. */
   intro() {
-    const lights = [...AT.slots.map((s) => [s.x, (AT.funnel.y + AT.mark.y) / 2, 70]), [AT.board.x, AT.board.top - 40, 150], ...AT.slots.map((s) => [s.x, (AT.compartment.top + AT.compartment.bottom) / 2, 60])];
+    const lights = [
+      ...AT.slots.map((s) => [s.x, (AT.funnel.y + AT.mark.y) / 2, 70]),
+      [AT.board.x, AT.board.top - 40, 150],
+      ...AT.slots.map((s) => [s.x, (AT.compartment.top + AT.compartment.bottom) / 2, 60]),
+    ];
     director.play([
       this.wait(450),
       ...this.lightUp(lights),
@@ -116,10 +160,21 @@ export class SorterScene extends CloseUp {
     this.arrowAtSlots();
   }
 
-
   arrowAtSlots() {
-    this.arrow = this.add.image(AT.slots[1].x, AT.funnel.y - 24, 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.slots[1].x, AT.funnel.y - 24, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -152,7 +207,19 @@ export class SorterScene extends CloseUp {
   backToBoard(piece, delay = 0) {
     const s = this.spots[piece.spot];
     piece.setDepth(Z.ball);
-    return new Promise((resolve) => this.tweens.add({ targets: piece, x: s.x, y: s.y, displayWidth: piece.r * 2.4, displayHeight: piece.r * 2.4, delay, duration: 280, ease: 'Quad.easeOut', onComplete: resolve }));
+    return new Promise((resolve) =>
+      this.tweens.add({
+        targets: piece,
+        x: s.x,
+        y: s.y,
+        displayWidth: piece.r * 2.4,
+        displayHeight: piece.r * 2.4,
+        delay,
+        duration: 280,
+        ease: 'Quad.easeOut',
+        onComplete: resolve,
+      }),
+    );
   }
 
   /** The piece goes into the slot at `index`. The child's wrong piece is a mistake; Piko's is not. */
@@ -165,7 +232,19 @@ export class SorterScene extends CloseUp {
     const toSlot = {
       name: 'to the slot',
       limit: 3000,
-      run: () => new Promise((resolve) => this.tweens.add({ targets: piece, x: slot.x, y: AT.funnel.y + 2, displayWidth: piece.r * 2.2, displayHeight: piece.r * 2.2, duration: 220, ease: 'Quad.easeOut', onComplete: resolve })),
+      run: () =>
+        new Promise((resolve) =>
+          this.tweens.add({
+            targets: piece,
+            x: slot.x,
+            y: AT.funnel.y + 2,
+            displayWidth: piece.r * 2.2,
+            displayHeight: piece.r * 2.2,
+            duration: 220,
+            ease: 'Quad.easeOut',
+            onComplete: resolve,
+          }),
+        ),
     };
     if (answer.result === 'in') {
       const k = this.sorter.inside[index].length - 1;
@@ -182,10 +261,21 @@ export class SorterScene extends CloseUp {
             new Promise((resolve) => {
               piece.setDepth(Z.tube);
               sfx.pop();
-              this.tweens.add({ targets: piece, x: place.x, y: place.y, displayWidth: r * 2.4, displayHeight: r * 2.4, duration: 380, ease: 'Bounce.easeOut', onComplete: resolve });
+              this.tweens.add({
+                targets: piece,
+                x: place.x,
+                y: place.y,
+                displayWidth: r * 2.4,
+                displayHeight: r * 2.4,
+                duration: 380,
+                ease: 'Bounce.easeOut',
+                onComplete: resolve,
+              });
             }),
         },
-        ...(answer.open ? [() => (this.result = this.round.solve()), this.wait(300), ...this.openAndSlide()] : [() => (this.busy = false)]),
+        ...(answer.open
+          ? [() => (this.result = this.round.solve()), this.wait(300), ...this.openAndSlide()]
+          : [() => (this.busy = false)]),
       ]);
     }
     // Not taken: it jumps out again and goes back.
@@ -199,7 +289,16 @@ export class SorterScene extends CloseUp {
           new Promise((resolve) => {
             sfx.boing();
             this.tweens.add({ targets: this.marks[index], scale: '*=1.2', duration: 150, yoyo: true, repeat: 1 });
-            this.tweens.add({ targets: piece, y: piece.y - 60, angle: { from: -16, to: 16 }, duration: 160, yoyo: true, repeat: 2, ease: 'Sine.easeInOut', onComplete: () => (piece.setAngle(0), resolve()) });
+            this.tweens.add({
+              targets: piece,
+              y: piece.y - 60,
+              angle: { from: -16, to: 16 },
+              duration: 160,
+              yoyo: true,
+              repeat: 2,
+              ease: 'Sine.easeInOut',
+              onComplete: () => (piece.setAngle(0), resolve()),
+            });
           }),
       },
       { name: 'back', limit: 3000, run: () => this.backToBoard(piece) },
@@ -248,13 +347,27 @@ export class SorterScene extends CloseUp {
         run: () =>
           new Promise((resolve) => {
             const hand = this.hand(piece.x + 6, piece.y - 4);
-            const ghost = this.add.image(piece.x, piece.y, piece.texture.key).setDisplaySize(piece.r * 2.4, piece.r * 2.4).setAlpha(0.6).setDepth(Z.drag);
+            const ghost = this.add
+              .image(piece.x, piece.y, piece.texture.key)
+              .setDisplaySize(piece.r * 2.4, piece.r * 2.4)
+              .setAlpha(0.6)
+              .setDepth(Z.drag);
             this.tweens.chain({
               targets: hand,
               tweens: [
                 { y: '-=14', duration: 220, yoyo: true, repeat: 1 },
-                { x: slot.x + 6, y: AT.funnel.y + 2, duration: 1000, ease: 'Sine.easeInOut', onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4) },
-                { y: '+=0', duration: 300, onStart: () => this.tweens.add({ targets: ghost, y: AT.funnel.y + 50, alpha: 0, duration: 280 }) },
+                {
+                  x: slot.x + 6,
+                  y: AT.funnel.y + 2,
+                  duration: 1000,
+                  ease: 'Sine.easeInOut',
+                  onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4),
+                },
+                {
+                  y: '+=0',
+                  duration: 300,
+                  onStart: () => this.tweens.add({ targets: ghost, y: AT.funnel.y + 50, alpha: 0, duration: 280 }),
+                },
               ],
               onComplete: () => (hand.destroy(), ghost.destroy(), resolve()),
             });
@@ -281,12 +394,23 @@ export class SorterScene extends CloseUp {
   rescue() {
     const plan = rescuePieces(this.sorter);
     return [
-      ...plan.map(({ id, index }) => ({ name: 'goes in', limit: 8000, run: () => this.drop(this.pieceOf(id), index, { byChild: false }) })),
+      ...plan.map(({ id, index }) => ({
+        name: 'goes in',
+        limit: 8000,
+        run: () => this.drop(this.pieceOf(id), index, { byChild: false }),
+      })),
       () => {
         const last = stillWanted(this.sorter)[0];
         if (last === undefined) return;
         const piece = this.pieceOf(last);
-        this.blink = this.tweens.add({ targets: piece, scale: { from: piece.scale, to: piece.scale * 1.18 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: piece,
+          scale: { from: piece.scale, to: piece.scale * 1.18 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

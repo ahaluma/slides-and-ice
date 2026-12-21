@@ -15,14 +15,21 @@ export const game = twoFunnels;
 
 export function sheet(params, rng) {
   const join = params.mode === 'join';
-  const parts = join ? params.parts : (params.given ?? (() => {
-    const left = rng.int(1, params.target - 1);
-    return [left, params.target - left];
-  })());
+  const parts = join
+    ? params.parts
+    : (params.given ??
+      (() => {
+        const left = rng.int(1, params.target - 1);
+        return [left, params.target - left];
+      })());
   const hidden = join ? null : rng.int(0, 1);
   const want = join ? params.target : parts[hidden];
   const near = rng.shuffle([want - 1, want + 1].filter((n) => n >= 1 && n !== params.target));
-  const cards = rng.shuffle([want, join ? near[0] : params.target, near[join ? 1 : 0] ?? want + 2].filter((n, i, a) => n >= 1 && a.indexOf(n) === i));
+  const cards = rng.shuffle(
+    [want, join ? near[0] : params.target, near[join ? 1 : 0] ?? want + 2].filter(
+      (n, i, a) => n >= 1 && a.indexOf(n) === i,
+    ),
+  );
   return {
     prompt: join ? 'uebung.split.join' : 'uebung.split.cloth',
     hint: join ? 'uebung.split.joinHint' : 'uebung.split.clothHint',
@@ -41,7 +48,8 @@ export function sheet(params, rng) {
 
 const part = (n, x, hidden) => {
   const plate = `<rect x="${x - 56}" y="20" width="112" height="72" rx="10" fill="#fff" stroke="#37474f" stroke-width="3"/>`;
-  if (!hidden) return `${plate}<g transform="translate(${x} 56)">${counted(balls(arrange(n, 'dice'), { w: 96, h: 60, color: '#1f3a9e' }))}</g>`;
+  if (!hidden)
+    return `${plate}<g transform="translate(${x} 56)">${counted(balls(arrange(n, 'dice'), { w: 96, h: 60, color: '#1f3a9e' }))}</g>`;
   // The cloth: a soft purple cover with folds.
   return `${plate}<path class="u-focus" d="M${x - 58} 24 Q${x} 6 ${x + 58} 24 L${x + 54} 94 Q${x + 30} 86 ${x} 96 Q${x - 30} 86 ${x - 54} 94 Z" fill="#8e24aa" stroke="#4a148c" stroke-width="3"/><path d="M${x - 20} 30 L${x - 26} 88 M${x + 18} 30 L${x + 24} 88" stroke="#6a1b9a" stroke-width="3"/>`;
 };

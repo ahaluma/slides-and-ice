@@ -21,12 +21,17 @@ describe('shape bridge', () => {
   });
 
   it('turned stones only on level 3; the colour says nothing about the form', () => {
-    for (let seed = 0; seed < 50; seed++) expect(shapes.generate({ difficulty: 2, rng: createRng(seed) }).stones.every((s) => s.angle === 0)).toBe(true);
-    const turned = Array.from({ length: 50 }, (_, seed) => shapes.generate({ difficulty: 3, rng: createRng(seed) })).some((p) => p.stones.some((s) => s.angle !== 0));
+    for (let seed = 0; seed < 50; seed++)
+      expect(shapes.generate({ difficulty: 2, rng: createRng(seed) }).stones.every((s) => s.angle === 0)).toBe(true);
+    const turned = Array.from({ length: 50 }, (_, seed) =>
+      shapes.generate({ difficulty: 3, rng: createRng(seed) }),
+    ).some((p) => p.stones.some((s) => s.angle !== 0));
     expect(turned).toBe(true);
     // Within one bridge, two stones of the same form need not share a colour, and colours are not tied to forms across bridges.
     const pairs = new Set();
-    for (let seed = 0; seed < 50; seed++) for (const s of shapes.generate({ difficulty: 1, rng: createRng(seed) }).stones) pairs.add(`${s.shape}:${s.color}`);
+    for (let seed = 0; seed < 50; seed++)
+      for (const s of shapes.generate({ difficulty: 1, rng: createRng(seed) }).stones)
+        pairs.add(`${s.shape}:${s.color}`);
     expect(pairs.size).toBeGreaterThan(6);
   });
 });
@@ -89,7 +94,10 @@ describe('ball bridge', () => {
   });
 
   it('the choice is measured, not the luck; three wrong balls in a row, and the better machine surely gives the colour', () => {
-    const machines = [{ 0: 1, 1: 3 }, { 0: 3, 1: 1 }];
+    const machines = [
+      { 0: 1, 1: 3 },
+      { 0: 3, 1: 1 },
+    ];
     expect(bestMachines(machines, 0)).toEqual([1]);
     expect(isMistake(machines, 0, 0)).toBe(true);
     expect(isMistake(machines, 1, 0)).toBe(false);
@@ -111,7 +119,8 @@ describe('board bridge', () => {
         const fit = p.boards.filter((b) => compareLength.check(p, 0, b.id));
         expect(fit, `seed ${seed} level ${d}`).toHaveLength(1);
         expect(fit[0].len).toBeGreaterThanOrEqual(p.gap + 2 * REST);
-        for (const b of p.boards) if (b !== fit[0]) expect(b.len < p.gap || (p.rock && b.len > p.gap + 2 * p.rock)).toBeTruthy();
+        for (const b of p.boards)
+          if (b !== fit[0]) expect(b.len < p.gap || (p.rock && b.len > p.gap + 2 * p.rock)).toBeTruthy();
         // On level 3 a stone stops a board that is too long, and there is one: the longest is not the answer.
         expect(Boolean(p.rock)).toBe(d === 3);
         if (d === 3) expect(Math.max(...p.boards.map((b) => b.len))).toBeGreaterThan(fit[0].len);

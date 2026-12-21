@@ -39,7 +39,12 @@ export function machineLayout(k) {
     machines: Array.from({ length: k }, (_, i) => {
       const x = first + i * PITCH;
       const body = { x, y: shelf - MACHINE.body / 2 };
-      return { x, body, globe: { x, y: shelf - MACHINE.body - MACHINE.globe + 12 }, spout: { x: x + MACHINE.width / 2 - 6, y: shelf - 30 } };
+      return {
+        x,
+        body,
+        globe: { x, y: shelf - MACHINE.body - MACHINE.globe + 12 },
+        spout: { x: x + MACHINE.width / 2 - 6, y: shelf - 30 },
+      };
     }),
   };
 }
@@ -52,7 +57,8 @@ export function globeSpots(n, globe) {
   let k = 0;
   for (let r = 0; k < n && r < rows.length; r++) {
     const inRow = Math.min(rows[r], n - k);
-    for (let i = 0; i < inRow; i++, k++) out.push({ x: globe.x + (i - (inRow - 1) / 2) * d, y: globe.y + MACHINE.globe - 16 - SMALL_BALL - r * (d - 5) });
+    for (let i = 0; i < inRow; i++, k++)
+      out.push({ x: globe.x + (i - (inRow - 1) / 2) * d, y: globe.y + MACHINE.globe - 16 - SMALL_BALL - r * (d - 5) });
   }
   return out;
 }

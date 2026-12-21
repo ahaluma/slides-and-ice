@@ -56,19 +56,36 @@ export class KnockScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(m.x + m.width / 2, STAGE.ground + 4, m.width + 70, 30);
-    this.add.image(m.x - 10, m.y - 10, 'knock-machine').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(m.x - 10, m.y - 10, 'knock-machine')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     this.flash = this.add.image(AT.flash.x, AT.flash.y, 'knock-flash-off').setScale(0.5).setDepth(Z.slot);
     this.drum = this.add.image(AT.drum.x, AT.drum.y, 'knock-drum').setScale(0.5).setDepth(Z.tube);
-    this.hammer = this.add.image(AT.hammer.x, AT.hammer.y, 'knock-hammer').setOrigin(8 / 120, 0.5).setScale(0.5).setAngle(UP).setDepth(Z.slot);
+    this.hammer = this.add
+      .image(AT.hammer.x, AT.hammer.y, 'knock-hammer')
+      .setOrigin(8 / 120, 0.5)
+      .setScale(0.5)
+      .setAngle(UP)
+      .setDepth(Z.slot);
     // The glass in front of drum and mallet: they are the automat's, not for tapping.
-    this.add.image(AT.window.x, AT.window.y, 'knock-glass').setOrigin(0).setScale(0.5).setDepth(Z.slot + 0.1);
+    this.add
+      .image(AT.window.x, AT.window.y, 'knock-glass')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.slot + 0.1);
     this.own = this.add.image(AT.own.x, AT.own.y, 'knock-own').setScale(0.5).setDepth(Z.tube);
     this.add
       .zone(AT.own.x, AT.own.y, AT.own.r * 2.6, AT.own.r * 2.6)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.tapOwn());
-    this.machineLamps = lampSpots('left').map((s) => this.add.image(s.x, s.y, 'knock-lamp-off').setScale(0.5).setDepth(Z.shown));
-    this.lamps = lampSpots('right').map((s) => this.add.image(s.x, s.y, 'knock-lamp-off').setScale(0.5).setDepth(Z.shown));
+    this.machineLamps = lampSpots('left').map((s) =>
+      this.add.image(s.x, s.y, 'knock-lamp-off').setScale(0.5).setDepth(Z.shown),
+    );
+    this.lamps = lampSpots('right').map((s) =>
+      this.add.image(s.x, s.y, 'knock-lamp-off').setScale(0.5).setDepth(Z.shown),
+    );
     this.add
       .zone(AT.panels.right.x, AT.panels.right.y, 5 * LAMP.step + 20, 100)
       .setInteractive({ useHandCursor: true })
@@ -103,7 +120,13 @@ export class KnockScene extends CloseUp {
       onComplete: () => {
         sfx.drum();
         this.flash.setTexture('knock-flash-on');
-        this.tweens.add({ targets: this.drum, scaleY: 0.46, duration: 70, yoyo: true, onComplete: () => this.drum.setScale(0.5) });
+        this.tweens.add({
+          targets: this.drum,
+          scaleY: 0.46,
+          duration: 70,
+          yoyo: true,
+          onComplete: () => this.drum.setScale(0.5),
+        });
         this.time.delayedCall(240, () => this.flash.setTexture('knock-flash-off'));
         this.tweens.add({ targets: this.hammer, angle: UP, duration: 200, ease: 'Quad.easeOut' });
       },
@@ -160,10 +183,20 @@ export class KnockScene extends CloseUp {
     this.arrowAtOwn();
   }
 
-
   arrowAtOwn() {
-    this.arrow = this.add.image(AT.own.x + AT.own.r + 36, AT.own.y, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(-0.5, 0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.own.x + AT.own.r + 36, AT.own.y, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(-0.5, 0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hand ----------
@@ -174,7 +207,14 @@ export class KnockScene extends CloseUp {
     this.help.activity();
     this.tweens.killTweensOf(this.own);
     this.own.setAngle(0);
-    this.tweens.add({ targets: this.own, angle: { from: -10, to: 10 }, duration: 70, yoyo: true, repeat: 1, onComplete: () => this.own.setAngle(0) });
+    this.tweens.add({
+      targets: this.own,
+      angle: { from: -10, to: 10 },
+      duration: 70,
+      yoyo: true,
+      repeat: 1,
+      onComplete: () => this.own.setAngle(0),
+    });
     if (!strike(this.knock)) return sfx.tap();
     sfx.bellLow();
     this.showLamps();
@@ -230,15 +270,25 @@ export class KnockScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           const target = this.task.params.target;
-          for (let i = 0; i < target; i++) this.time.delayedCall(i * 160, () => (sfx.tap(), this.machineLamps[i].setTexture('knock-lamp-on')));
+          for (let i = 0; i < target; i++)
+            this.time.delayedCall(i * 160, () => (sfx.tap(), this.machineLamps[i].setTexture('knock-lamp-on')));
           const after = target * 160 + 200;
           this.time.delayedCall(after, () => {
-            if (answer.open) return sfx.chime(), resolve();
+            if (answer.open) return (sfx.chime(), resolve());
             sfx.boing();
             const extra = this.lamps.slice(target, answer.knocks);
             const missing = this.machineLamps.slice(answer.knocks, target);
-            if (extra.length) this.tweens.add({ targets: extra, angle: { from: -20, to: 20 }, scale: 0.62, duration: 150, yoyo: true, repeat: 3 });
-            if (missing.length) this.tweens.add({ targets: missing, alpha: { from: 1, to: 0.2 }, duration: 220, yoyo: true, repeat: 3 });
+            if (extra.length)
+              this.tweens.add({
+                targets: extra,
+                angle: { from: -20, to: 20 },
+                scale: 0.62,
+                duration: 150,
+                yoyo: true,
+                repeat: 3,
+              });
+            if (missing.length)
+              this.tweens.add({ targets: missing, alpha: { from: 1, to: 0.2 }, duration: 220, yoyo: true, repeat: 3 });
             this.time.delayedCall(1500, () => {
               [...extra, ...missing].forEach((l) => l.setAngle(0).setScale(0.5).setAlpha(1));
               resolve();
@@ -302,7 +352,14 @@ export class KnockScene extends CloseUp {
             setKnocks(this.knock, i);
             sfx.bellLow();
             this.showLamps();
-            this.tweens.add({ targets: this.own, angle: { from: -10, to: 10 }, duration: 70, yoyo: true, repeat: 1, onComplete: () => this.own.setAngle(0) });
+            this.tweens.add({
+              targets: this.own,
+              angle: { from: -10, to: 10 },
+              duration: 70,
+              yoyo: true,
+              repeat: 1,
+              onComplete: () => this.own.setAngle(0),
+            });
             speakNumber(i, { onEnd: resolve });
           }),
       });
@@ -315,7 +372,14 @@ export class KnockScene extends CloseUp {
       () => {
         setKnocks(this.knock, this.task.params.target);
         this.showLamps();
-        this.blink = this.tweens.add({ targets: this.button, scale: { from: 0.5, to: 0.6 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: this.button,
+          scale: { from: 0.5, to: 0.6 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }

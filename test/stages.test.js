@@ -12,9 +12,26 @@ import skills from '../src/data/skills.json';
 import { createRng } from '../src/core/random.js';
 
 const ids = (steps) => new Set(steps.map((s) => s.id));
-const STAGE_STEPS = { cookies: ids(STEPS), buttons: ids(BUTTONS), bus: ids(BUS), machine: ids(MACHINE), toyroom: ids(TOYROOM), beads: ids(BEADS), workbench: ids(WORKBENCH), blocks: ids(BLOCKS) };
+const STAGE_STEPS = {
+  cookies: ids(STEPS),
+  buttons: ids(BUTTONS),
+  bus: ids(BUS),
+  machine: ids(MACHINE),
+  toyroom: ids(TOYROOM),
+  beads: ids(BEADS),
+  workbench: ids(WORKBENCH),
+  blocks: ids(BLOCKS),
+};
 const cookieEntries = () => Object.entries(STAGE_MAP).filter(([, e]) => e.stage === 'cookies');
-const item = (difficulty, extra = {}) => ({ skill: 'x', difficulty, level: difficulty, eased: false, review: false, trap: null, ...extra });
+const item = (difficulty, extra = {}) => ({
+  skill: 'x',
+  difficulty,
+  level: difficulty,
+  eased: false,
+  review: false,
+  trap: null,
+  ...extra,
+});
 
 describe('stages in a station', () => {
   it('every entry names a skill of the game, a level for each of its levels, and steps the stage has', () => {
@@ -34,7 +51,11 @@ describe('stages in a station', () => {
     for (const [skill, entry] of cookieEntries()) {
       for (let level = 1; level <= entry.levels.length; level++) {
         for (let n = 0; n < 30; n++) {
-          for (const t of stageTasks(skill, Array.from({ length: 6 }, () => item(level)), () => rng.next())) {
+          for (const t of stageTasks(
+            skill,
+            Array.from({ length: 6 }, () => item(level)),
+            () => rng.next(),
+          )) {
             expect(t.cookies, `${skill} ${level}`).toBeGreaterThanOrEqual(2);
             expect(t.cookies, `${skill} ${level}`).toBeLessThanOrEqual(10);
             if (t.step.endsWith('5')) expect(t.cookies).toBeGreaterThanOrEqual(5);
@@ -48,7 +69,11 @@ describe('stages in a station', () => {
   });
 
   it('one question per planned item, the steps in turn, first aid one level lower, never below the first', () => {
-    const tasks = stageTasks('five-friends', [item(2), item(2), item(2, { eased: true }), item(1, { eased: true })], () => 0);
+    const tasks = stageTasks(
+      'five-friends',
+      [item(2), item(2), item(2, { eased: true }), item(1, { eased: true })],
+      () => 0,
+    );
     expect(tasks.map((t) => t.step)).toEqual(['fill5', 'hidden5', 'fill5', 'hidden5']);
     expect(tasks.map((t) => t.level)).toEqual([2, 2, 1, 1]);
     expect(stageTasks('complete', [item(4)], () => 0)[0].step).toBe('fill10');
@@ -65,10 +90,23 @@ describe('stages in a station', () => {
 
   it('an answer counts like a sheet: clean when it fits, not solved when the stage had to show it', () => {
     const [task] = stageTasks('count', [item(2)], () => 0);
-    expect(stageResult('count', { fits: true, task, ms: 4200 })).toMatchObject({ skill: 'count', taskType: 'station.cookies.count', difficulty: 2, solved: true, mistakes: 0, maxHelp: 0, obstacle: 'station', seconds: 4 });
+    expect(stageResult('count', { fits: true, task, ms: 4200 })).toMatchObject({
+      skill: 'count',
+      taskType: 'station.cookies.count',
+      difficulty: 2,
+      solved: true,
+      mistakes: 0,
+      maxHelp: 0,
+      obstacle: 'station',
+      seconds: 4,
+    });
     expect(stageResult('count', { fits: false, task, ms: 900 })).toMatchObject({ solved: false, mistakes: 1 });
     // The answer time runs from the moment the child could answer, not from the start of the question.
-    expect(stageResult('count', { fits: true, hinted: true, task, ms: 9000, answerMs: 1200 })).toMatchObject({ ms: 1200, seconds: 9, mistakes: 1 });
+    expect(stageResult('count', { fits: true, hinted: true, task, ms: 9000, answerMs: 1200 })).toMatchObject({
+      ms: 1200,
+      seconds: 9,
+      mistakes: 1,
+    });
   });
 
   it('a stage is used only where it speaks the language; else the station shows sheets', () => {
@@ -83,7 +121,13 @@ describe('stages in a station', () => {
 
   it('the other stages get each question at their own level, from the game level', () => {
     const tasks = stageTasks('position', [item(1), item(1), item(2), item(2), item(3, { eased: true })], () => 0);
-    expect(tasks.map((t) => [t.step, t.at])).toEqual([['where', 0], ['side', 0], ['side', 1], ['where', 1], ['front', 1]]);
+    expect(tasks.map((t) => [t.step, t.at])).toEqual([
+      ['where', 0],
+      ['side', 0],
+      ['side', 1],
+      ['where', 1],
+      ['front', 1],
+    ]);
     expect(stageTasks('count-back', [item(1)], () => 0)[0]).toMatchObject({ step: 'path', at: 2 });
     for (const [skill] of Object.entries(STAGE_MAP).filter(([, e]) => e.stage !== 'cookies')) {
       for (const t of stageTasks(skill, [item(1), item(2), item(3)], () => 0)) {

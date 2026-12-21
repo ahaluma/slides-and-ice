@@ -72,10 +72,19 @@ taller screens (section 14).
 npm install          # or npm ci
 npm run dev          # Vite dev server with hot reload (no service worker in dev)
 npm test             # vitest run (test/), then npm run test:stages (src/stages/test/)
+npm run lint         # ESLint (mistakes) and Prettier --check (formatting); CI runs it on every PR
+npm run format       # Prettier --write, then eslint --fix
 npm run build        # static build in dist/
 npm run preview      # serves dist/ locally
 npm run test:e2e     # plays the built game in headless Chrome (needs npm run build first)
 ```
+
+**Lint and format:** ESLint (`eslint.config.js`) looks for mistakes such as unknown or unused
+names; Prettier (`.prettierrc.json`: single quotes, 120 columns) formats the JS and JSON. The docs,
+CSS and HTML are left as written (`.prettierignore`), because some tests check the exact text of the
+CSS and HTML. The one commit that formatted everything is listed in `.git-blame-ignore-revs`, so
+`git blame` skips it (GitHub does this on its own; locally run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once).
 
 ---
 
@@ -962,7 +971,7 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 
 | Workflow | When | Jobs |
 | --- | --- | --- |
-| `test.yml` | every pull request | `unit` (`npm ci`, `npm test`) and `e2e` (8 shards, `PARALLEL=2`) |
+| `test.yml` | every pull request | `unit` (`npm ci`, `npm run lint`, `npm test`) and `e2e` (8 shards, `PARALLEL=2`) |
 | `pages.yml` | every push to `main`, or by hand | `build` (`npm test`, `npm run build`, upload `dist`), `e2e` (8 shards), then, once both pass, `deploy` to GitHub Pages and `cloudflare` to Cloudflare Workers |
 
 **Cloudflare Workers** gets the same build: the job `cloudflare` downloads the `dist/` that the

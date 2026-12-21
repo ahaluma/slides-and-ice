@@ -5,11 +5,25 @@
 //
 //   playButtons({ root, lang, mute, fast, progress, random }) resolves to { results, progress }
 import { createStage, INK, px, choose } from '../practice/kit.js';
-import { level, secure, record, planRun, glanceTask, fivesTask, keepTask, diffTask, guessTask, DICE, inFives } from './plan.js';
+import {
+  level,
+  secure,
+  record,
+  planRun,
+  glanceTask,
+  fivesTask,
+  keepTask,
+  diffTask,
+  guessTask,
+  DICE,
+  inFives,
+} from './plan.js';
 import { LINES } from './lines.js';
 import { SOURCE } from '../core/languages.js';
 
-const RED = '#E5534B', BLUE = '#3D7FD9', COLOURS = ['#E5534B', '#3D7FD9', '#3FA34D', '#F2C230', '#8E5CC4', '#F28C28'];
+const RED = '#E5534B',
+  BLUE = '#3D7FD9',
+  COLOURS = ['#E5534B', '#3D7FD9', '#3FA34D', '#F2C230', '#8E5CC4', '#F28C28'];
 
 const STYLE = `
 .bt-stage .btn{border-radius:50%;border:4px solid ${INK};box-sizing:border-box;z-index:4;transition:left .8s ease-in-out,top .8s ease-in-out,opacity .4s;
@@ -25,16 +39,46 @@ const STYLE = `
 .bt-stage .jar::before{content:'';position:absolute;left:-18px;right:-18px;top:-20px;height:26px;border-radius:10px;background:#C9D6DF;border:6px solid ${INK}}
 `;
 
-export async function playButtons({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer, silentRight = false, hints = false, signal = null }) {
+export async function playButtons({
+  root,
+  lang = SOURCE,
+  mute = false,
+  fast = false,
+  progress = {},
+  random = Math.random,
+  tasks = null,
+  onAnswer,
+  silentRight = false,
+  hints = false,
+  signal = null,
+}) {
   const L = LINES[lang] ?? LINES[SOURCE];
-  const k = createStage({ root, cls: 'bt-stage', style: STYLE, wall: '#4C6A85', floor: '#E2B98A', lines: L, mute, fast, progress, lang, levels: { level, secure, record, planRun }, tasks, onAnswer, silentRight, hints, signal });
+  const k = createStage({
+    root,
+    cls: 'bt-stage',
+    style: STYLE,
+    wall: '#4C6A85',
+    floor: '#E2B98A',
+    lines: L,
+    mute,
+    fast,
+    progress,
+    lang,
+    levels: { level, secure, record, planRun },
+    tasks,
+    onAnswer,
+    silentRight,
+    hints,
+    signal,
+  });
   const { add, say, sleep, mark, wait, result, yesMark, answered, quick, count, cards, showCard } = k;
   const close = async (skill, fits, text) => {
     if (quick(skill, fits)) await yesMark();
     await result(fits, text);
     answered(skill, fits);
   };
-  const button = (x, y, colour, size = 70) => add('abs btn', x, y, '', `width:${size}px;height:${size}px;background-color:${colour}`);
+  const button = (x, y, colour, size = 70) =>
+    add('abs btn', x, y, '', `width:${size}px;height:${size}px;background-color:${colour}`);
   // The child's number; a number that fits gets only the tick when the skill is quick.
   const askNumber = async (lines, most, withDots = true) => {
     await say(choose(lines, random));
@@ -49,14 +93,19 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
     async glance() {
       const task = k.fresh('glance', (s) => glanceTask(s, random));
       k.open();
-      const tx = 330, ty = 300, tw = 620, th = 320;
+      const tx = 330,
+        ty = 300,
+        tw = 620,
+        th = 320;
       add('abs tin', tx, ty, '', `width:${tw}px;height:${th}px`);
       const colour = any(COLOURS);
       const list = [];
       const groups = task.groups;
       groups.forEach((g, gi) => {
         const cx = groups.length === 1 ? tx + tw / 2 : tx + (gi === 0 ? tw * 0.28 : tw * 0.72);
-        DICE[g].forEach((p) => list.push(button(cx - 135 + (p % 3) * 90 + 10, ty + 25 + Math.floor(p / 3) * 90, colour)));
+        DICE[g].forEach((p) =>
+          list.push(button(cx - 135 + (p % 3) * 90 + 10, ty + 25 + Math.floor(p / 3) * 90, colour)),
+        );
       });
       const lid = add('abs lid', tx - 10, ty - 10, '', `width:${tw + 20}px;height:${th + 20}px`);
       await sleep(700);
@@ -76,7 +125,8 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
     async fives() {
       const task = k.fresh('fives', (s) => fivesTask(s, random));
       k.open();
-      const fx = 415, fy = 330;
+      const fx = 415,
+        fy = 330;
       add('abs frame', fx, fy, '<i></i>'.repeat(10), 'width:462px;height:192px');
       const list = inFives(task.n).map(([c, r]) => button(fx + 6 + c * 90 + 10, fy + 6 + r * 90 + 10, BLUE));
       const cloth = add('abs cloth', -600, fy - 20, '', 'width:500px;height:232px');
@@ -96,29 +146,45 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
       const task = k.fresh('keep', (s) => keepTask(s, random));
       k.open();
       const row = (n, gap) => Array.from({ length: n }, (_, i) => Math.round(640 - ((n - 1) * gap) / 2) + i * gap - 35);
-      const yr = 320, yb = 480;
+      const yr = 320,
+        yb = 480;
       const red = row(task.n, 110).map((x) => button(x, yr, RED));
       const blue = row(task.n, 110).map((x) => button(x, yb, BLUE));
       await sleep(1500);
-      const wide = row(task.n, task.n > 5 ? 200 : 220), tight = row(task.n, 76);
+      const wide = row(task.n, task.n > 5 ? 200 : 220),
+        tight = row(task.n, 76);
       const [long, other] = task.spread === 'red' ? [red, blue] : [blue, red];
-      long.forEach((b, i) => { b.style.left = `${wide[i]}px`; });
-      if (task.squeeze) other.forEach((b, i) => { b.style.left = `${tight[i]}px`; });
+      long.forEach((b, i) => {
+        b.style.left = `${wide[i]}px`;
+      });
+      if (task.squeeze)
+        other.forEach((b, i) => {
+          b.style.left = `${tight[i]}px`;
+        });
       await sleep(1200);
       await say(choose(task.ask === 'same' ? L.keepSame : L.keepMore, random));
       // The hint: each red button lights up together with its blue one, pair by pair.
-      const a = await k.again(await wait('yesno'), (v) => v === task.answer, async () => {
-        for (let i = 0; i < task.n; i++) {
-          red[i].classList.add('glow'); blue[i].classList.add('glow');
-          await sleep(600);
-          red[i].classList.remove('glow'); blue[i].classList.remove('glow');
-          await sleep(120);
-        }
-      }, 'yesno');
+      const a = await k.again(
+        await wait('yesno'),
+        (v) => v === task.answer,
+        async () => {
+          for (let i = 0; i < task.n; i++) {
+            red[i].classList.add('glow');
+            blue[i].classList.add('glow');
+            await sleep(600);
+            red[i].classList.remove('glow');
+            blue[i].classList.remove('glow');
+            await sleep(120);
+          }
+        },
+        'yesno',
+      );
       const fits = a === task.answer;
       // The buttons slide back into pairs, one under the other.
       const back = row(task.n, 110);
-      [...red, ...blue].forEach((b, i) => { b.style.left = `${back[i % task.n]}px`; });
+      [...red, ...blue].forEach((b, i) => {
+        b.style.left = `${back[i % task.n]}px`;
+      });
       await sleep(1000);
       if (!quick('keep', fits)) {
         back.forEach((x) => add('abs pair', x + 31, yr + 70, '', `height:${yb - yr - 70}px`));
@@ -131,8 +197,10 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
     async diff() {
       const task = k.fresh('diff', (s) => diffTask(s, random));
       k.open();
-      const gap = 110, x0 = Math.round(640 - ((task.red - 1) * gap) / 2) - 35;
-      const yr = 320, yb = 480;
+      const gap = 110,
+        x0 = Math.round(640 - ((task.red - 1) * gap) / 2) - 35;
+      const yr = 320,
+        yb = 480;
       const red = Array.from({ length: task.red }, (_, i) => button(x0 + i * gap, yr, RED));
       const bgap = task.red <= 4 ? gap : Math.min(150, Math.floor(1000 / Math.max(1, task.blue - 1)));
       const bx0 = Math.round(640 - ((task.blue - 1) * bgap) / 2) - 35;
@@ -140,18 +208,29 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
       await sleep(800);
       let a = await askNumber(L.diff, Math.max(4, task.answer + 1));
       // The hint: the blue buttons slide under red ones, then the red buttons with no partner blink one by one.
-      a = await k.again(a, (v) => v === task.answer, async () => {
-        await sleep(400);
-        k.hideCard();
-        blue.forEach((b, i) => { b.style.left = `${x0 + i * gap}px`; });
-        await sleep(1000);
-        await k.blink(red.slice(task.blue));
-        blue.forEach((b, i) => { b.style.left = `${bx0 + i * bgap}px`; });
-        await sleep(800);
-      }, 'num');
+      a = await k.again(
+        a,
+        (v) => v === task.answer,
+        async () => {
+          await sleep(400);
+          k.hideCard();
+          blue.forEach((b, i) => {
+            b.style.left = `${x0 + i * gap}px`;
+          });
+          await sleep(1000);
+          await k.blink(red.slice(task.blue));
+          blue.forEach((b, i) => {
+            b.style.left = `${bx0 + i * bgap}px`;
+          });
+          await sleep(800);
+        },
+        'num',
+      );
       if (k.hinted) showCard(a);
       const fits = a === task.answer;
-      blue.forEach((b, i) => { b.style.left = `${x0 + i * gap}px`; });
+      blue.forEach((b, i) => {
+        b.style.left = `${x0 + i * gap}px`;
+      });
       await sleep(1000);
       if (!quick('diff', fits)) {
         blue.forEach((_, i) => add('abs pair', x0 + i * gap + 31, yr + 70, '', `height:${yb - yr - 70}px`));
@@ -167,7 +246,10 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
     async guess() {
       const task = k.fresh('guess', (s) => guessTask(s, random));
       k.open();
-      const jx = 500, jy = 290, jw = 280, jh = 330;
+      const jx = 500,
+        jy = 290,
+        jw = 280,
+        jh = 330;
       const jar = add('abs jar', jx, jy, '', `width:${jw}px;height:${jh}px`);
       const size = 46;
       const list = Array.from({ length: task.n }, (_, i) => {
@@ -182,22 +264,31 @@ export async function playButtons({ root, lang = SOURCE, mute = false, fast = fa
       await sleep(700);
       await say(choose(L.guess, random));
       const nums = k.$('.nums');
-      nums.innerHTML = task.cards.map((n) => `<button class="tile plain" data-a="${n}" aria-label="${n}"><b>${n}</b></button>`).join('');
+      nums.innerHTML = task.cards
+        .map((n) => `<button class="tile plain" data-a="${n}" aria-label="${n}"><b>${n}</b></button>`)
+        .join('');
       nums.style.left = `${Math.round((1280 - (task.cards.length * 116 - 16)) / 2)}px`;
       // The hint: the cloth lifts once more for a look.
-      const a = await k.again(await wait('num'), (v) => v === task.answer, async () => {
-        cloth.style.left = '1400px';
-        await sleep(600 + task.ms);
-        cloth.style.left = `${jx - 30}px`;
-        await sleep(700);
-      }, 'num');
+      const a = await k.again(
+        await wait('num'),
+        (v) => v === task.answer,
+        async () => {
+          cloth.style.left = '1400px';
+          await sleep(600 + task.ms);
+          cloth.style.left = `${jx - 30}px`;
+          await sleep(700);
+        },
+        'num',
+      );
       showCard(a, false);
       const fits = a === task.answer;
       cloth.style.left = '1400px';
       await sleep(600);
       // Poured out in rows of five, the rows side by side.
       jar.style.opacity = 0;
-      const blocks = Math.ceil(task.n / 5), bw = 5 * 50, x0 = Math.round(640 - (blocks * (bw + 40) - 40) / 2);
+      const blocks = Math.ceil(task.n / 5),
+        bw = 5 * 50,
+        x0 = Math.round(640 - (blocks * (bw + 40) - 40) / 2);
       list.forEach((b, i) => px(b, x0 + Math.floor(i / 5) * (bw + 40) + (i % 5) * 50, 520));
       await sleep(1100);
       if (!quick('guess', fits)) {

@@ -7,7 +7,9 @@ import { pierTextures, plankKey, signKey } from '../src/view/pierart.js';
 
 const type = content.catalog.taskType('plank-pair');
 const tasks = function* () {
-  for (let level = 1; level <= 4; level++) for (let seed = 0; seed < 200; seed++) yield { level, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
+  for (let level = 1; level <= 4; level++)
+    for (let seed = 0; seed < 200; seed++)
+      yield { level, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
 };
 
 describe('the pier bridge: two planks that meet on a pier', () => {
@@ -15,7 +17,8 @@ describe('the pier bridge: two planks that meet on a pier', () => {
     for (const { params: p } of tasks()) {
       expect(p.parts[0] + p.parts[1]).toBe(p.total);
       expect(Math.min(...p.parts)).toBeGreaterThanOrEqual(1);
-      for (const [i, part] of p.parts.entries()) for (const b of p.planks) expect(type.check(p, i, b.id)).toBe(b.len === part);
+      for (const [i, part] of p.parts.entries())
+        for (const b of p.planks) expect(type.check(p, i, b.id)).toBe(b.len === part);
       // There is a plank for each part, also when both parts are as long.
       const need = p.parts[0] === p.parts[1] ? 2 : 1;
       for (const part of p.parts) expect(p.planks.filter((b) => b.len === part).length).toBeGreaterThanOrEqual(need);
@@ -78,7 +81,8 @@ describe('the pier bridge: two planks that meet on a pier', () => {
       const pictures = pierTextures(p);
       for (const b of p.planks) expect(pictures[plankKey(b.len, at.unit, p.digits)]).toContain('<svg');
       expect(Boolean(pictures[signKey(p.total, p.digits)])).toBe(p.sign);
-      if (p.digits) for (const b of p.planks) expect(pictures[plankKey(b.len, at.unit, true)]).toContain(`>${b.len}</text>`);
+      if (p.digits)
+        for (const b of p.planks) expect(pictures[plankKey(b.len, at.unit, true)]).toContain(`>${b.len}</text>`);
     }
   });
 });

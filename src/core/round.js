@@ -113,7 +113,10 @@ export class Round {
     if (!edge?.obstacle) return null;
     const task = edge.obstacle.taskId;
     const ways = [edge.from, edge.to]
-      .map((bank) => ({ bank, path: this.graph.findPath(this.at, bank, { solved: this.solved, avoidTask: task, open: this.openWays() }) }))
+      .map((bank) => ({
+        bank,
+        path: this.graph.findPath(this.at, bank, { solved: this.solved, avoidTask: task, open: this.openWays() }),
+      }))
       .filter((w) => w.path && !this.graph.walkable(w.path, this.solved, this.openWays()).blockedBy)
       .sort((a, b) => this.graph.pathLength(a.path) - this.graph.pathLength(b.path));
     if (!ways.length) return this.walkTo(edge.from); // something else is in the way first
@@ -127,9 +130,12 @@ export class Round {
 
   /** The obstacle that keeps `edge` closed when walking from `a` to `b`, and where solving it leads. */
   blocker(edge, a, b) {
-    if (edge.obstacle && !this.solved.has(edge.obstacle.taskId)) return { obstacle: edge.obstacle, edge: edge.id, to: b };
+    if (edge.obstacle && !this.solved.has(edge.obstacle.taskId))
+      return { obstacle: edge.obstacle, edge: edge.id, to: b };
     for (const node of [a, b]) {
-      const own = this.graph.node(node).obstacles?.find((o) => edge.requires.includes(o.taskId) && !this.solved.has(o.taskId));
+      const own = this.graph
+        .node(node)
+        .obstacles?.find((o) => edge.requires.includes(o.taskId) && !this.solved.has(o.taskId));
       if (own) return { obstacle: own, edge: null, to: node };
     }
     return null;
@@ -145,12 +151,27 @@ export class Round {
     this.route = null;
     this.at = path[path.length - 1];
     // Into a closed village: remember the way in, the child may go back out of it.
-    if (then && !then.edge && then.to === this.at && path.length > 1) this.door = { node: this.at, edge: this.graph.edgeBetween(path[path.length - 2], this.at).id };
+    if (then && !then.edge && then.to === this.at && path.length > 1)
+      this.door = { node: this.at, edge: this.graph.edgeBetween(path[path.length - 2], this.at).id };
     if (!then) {
       this.phase = 'map';
       return this.phase;
     }
-    this.active = { obstacle: then.obstacle, task: this.mission.tasks[then.obstacle.taskId], edge: then.edge, from: this.at, to: then.to, mistakes: 0, maxHelp: HELP.NONE, since: this.now(), readyAt: null, ms: null, traps: [], fastWrong: 0, early: 0 };
+    this.active = {
+      obstacle: then.obstacle,
+      task: this.mission.tasks[then.obstacle.taskId],
+      edge: then.edge,
+      from: this.at,
+      to: then.to,
+      mistakes: 0,
+      maxHelp: HELP.NONE,
+      since: this.now(),
+      readyAt: null,
+      ms: null,
+      traps: [],
+      fastWrong: 0,
+      early: 0,
+    };
     this.phase = 'obstacle';
     return this.phase;
   }
@@ -241,7 +262,7 @@ export class Round {
     const fast = ms != null && ms < FAST_MS;
     if (fast) a.fastWrong = (a.fastWrong ?? 0) + 1;
     if (answer !== undefined && this.taskType) {
-      let type = null;
+      let type;
       try {
         type = this.taskType(a.task.type);
       } catch {
@@ -267,7 +288,10 @@ export class Round {
    */
   canAvoid() {
     if (this.phase !== 'obstacle') return false;
-    return this.graph.findPath(this.at, this.mission.goal, { avoidTask: this.active.task.id, open: this.openWays() }) !== null;
+    return (
+      this.graph.findPath(this.at, this.mission.goal, { avoidTask: this.active.task.id, open: this.openWays() }) !==
+      null
+    );
   }
 
   /** The obstacle is solved: its way stays open for the rest of the round. Returns the result. */
@@ -336,7 +360,20 @@ export class Round {
   finish(solved) {
     const { task, mistakes, maxHelp, since, ms = null, traps = [], fastWrong = 0, early = 0 } = this.active;
     const seconds = since != null ? Math.round((this.now() - since) / 1000) : undefined;
-    const result = { skill: task.skill, taskType: task.type, difficulty: task.difficulty, role: task.role, eased: task.eased, review: Boolean(task.review), solved, mistakes, maxHelp: solved ? maxHelp : Math.max(maxHelp, HELP.AVOID), seconds, obstacle: task.obstacle, guess: task.guess ?? 0 };
+    const result = {
+      skill: task.skill,
+      taskType: task.type,
+      difficulty: task.difficulty,
+      role: task.role,
+      eased: task.eased,
+      review: Boolean(task.review),
+      solved,
+      mistakes,
+      maxHelp: solved ? maxHelp : Math.max(maxHelp, HELP.AVOID),
+      seconds,
+      obstacle: task.obstacle,
+      guess: task.guess ?? 0,
+    };
     if (ms != null) result.ms = ms;
     if (traps.length) result.traps = traps;
     if (task.open?.length) result.open = task.open;
@@ -349,7 +386,21 @@ export class Round {
     this.results.push(result);
     this.onResult?.(result);
     // The magic machine counts besides, for its own skill (see machines/magic).
-    if (task.machine) this.onResult?.({ ...result, skill: 'transform', taskType: task.machine.kind, difficulty: task.machine.level, eased: false, review: false, guess: 0, count: false, traps: undefined, open: undefined, control: undefined, trap: undefined });
+    if (task.machine)
+      this.onResult?.({
+        ...result,
+        skill: 'transform',
+        taskType: task.machine.kind,
+        difficulty: task.machine.level,
+        eased: false,
+        review: false,
+        guess: 0,
+        count: false,
+        traps: undefined,
+        open: undefined,
+        control: undefined,
+        trap: undefined,
+      });
     return result;
   }
 

@@ -41,7 +41,9 @@ function amountTask({ id, skill, levels }) {
       const max = eased ? Math.max(lvl.min, Math.floor((lvl.min + lvl.max) / 2)) : lvl.max;
       const total = trap === 'total' && lvl.alreadyMax >= 2;
       const target = rng.int(total ? Math.max(lvl.min, 3) : lvl.min, Math.max(max, total ? 3 : 0));
-      const already = lvl.alreadyMax ? rng.int(total ? 2 : 1, Math.max(total ? 2 : 1, Math.min(lvl.alreadyMax, target - 1))) : 0;
+      const already = lvl.alreadyMax
+        ? rng.int(total ? 2 : 1, Math.max(total ? 2 : 1, Math.min(lvl.alreadyMax, target - 1)))
+        : 0;
       const basket = target - already + lvl.spare;
       return {
         target,
@@ -66,5 +68,13 @@ function amountTask({ id, skill, levels }) {
 }
 
 export const matchAmount = amountTask({ id: 'match-amount', skill: 'count', levels: matchAmountLevels.levels });
-export const matchNumeral = amountTask({ id: 'match-numeral', skill: 'numeral-set', levels: matchNumeralLevels.levels });
-export const completeAmount = amountTask({ id: 'complete-amount', skill: 'complete', levels: completeAmountLevels.levels });
+export const matchNumeral = amountTask({
+  id: 'match-numeral',
+  skill: 'numeral-set',
+  levels: matchNumeralLevels.levels,
+});
+export const completeAmount = amountTask({
+  id: 'complete-amount',
+  skill: 'complete',
+  levels: completeAmountLevels.levels,
+});

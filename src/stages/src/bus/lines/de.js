@@ -2,11 +2,17 @@
 import N from '../../../content/lang/de/numbers.js';
 
 const w = (n) => N[n] ?? String(n);
-const W = (n) => { const s = w(n); return s[0].toUpperCase() + s.slice(1); };
+const W = (n) => {
+  const s = w(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
 const stops = (n) => (n === 1 ? 'eine Haltestelle' : `${w(n)} Haltestellen`);
 // Bei der Uhr heißt es "ein Uhr", nicht "eins Uhr".
 const hour = (n) => (n === 1 ? 'ein' : w(n));
-const Hour = (n) => { const s = hour(n); return s[0].toUpperCase() + s.slice(1); };
+const Hour = (n) => {
+  const s = hour(n);
+  return s[0].toUpperCase() + s.slice(1);
+};
 
 export default {
   number: (n) => W(n),

@@ -41,7 +41,11 @@ export function sortTask(state, random = Math.random) {
 }
 
 // Copy: a chain to make again, bead by bead, from a few kinds.
-const COPY = [['AB', 4], ['ABB', 6], ['ABC', 6]];
+const COPY = [
+  ['AB', 4],
+  ['ABB', 6],
+  ['ABC', 6],
+];
 export function copyTask(state, random = Math.random) {
   const [core, n] = COPY[level(state, 'copy')];
   const kinds = kindsFor(core, COLOURS, random);
@@ -52,9 +56,17 @@ export function copyTask(state, random = Math.random) {
 
 // What comes next: the chain shows the core at least twice; the answer is the next bead. Level 0: AB; level 1:
 // AB, the chain ending in the middle of the core; level 2: ABB or AAB.
-const NEXT = [[['AB'], 4], [['AB'], 5], [['ABB', 'AAB'], 6]];
+const NEXT = [
+  [['AB'], 4],
+  [['AB'], 5],
+  [['ABB', 'AAB'], 6],
+];
 // Longer patterns: cores of three and four.
-const LONG = [[['ABC'], 6], [['AABB'], 8], [['ABCD', 'AABC'], 8]];
+const LONG = [
+  [['ABC'], 6],
+  [['AABB'], 8],
+  [['ABCD', 'AABC'], 8],
+];
 function nextLike(l, table, random) {
   const [cores, n] = table[l];
   const core = any(cores, random);
@@ -70,7 +82,11 @@ export const nextTask = (state, random = Math.random) => nextLike(level(state, '
 export const longTask = (state, random = Math.random) => nextLike(level(state, 'long'), LONG, random);
 
 // What is missing: a chain with one empty place in it, never the first.
-const GAP = [[['AB'], 6], [['ABB', 'AAB'], 6], [['ABC'], 7]];
+const GAP = [
+  [['AB'], 6],
+  [['ABB', 'AAB'], 6],
+  [['ABC'], 7],
+];
 export function gapTask(state, random = Math.random) {
   const [cores, n] = GAP[level(state, 'gap')];
   const core = any(cores, random);
@@ -83,7 +99,11 @@ export function gapTask(state, random = Math.random) {
 
 // The same pattern with other things: a chain of colours, made again with shapes. Any shapes fit, as long as
 // the pattern is the same: the same colour gets the same shape, another colour another shape.
-const TRANSFER = [['AB', 4], ['ABB', 6], ['ABC', 6]];
+const TRANSFER = [
+  ['AB', 4],
+  ['ABB', 6],
+  ['ABC', 6],
+];
 export function transferTask(state, random = Math.random) {
   const [core, n] = TRANSFER[level(state, 'transfer')];
   const kinds = kindsFor(core, COLOURS, random);
@@ -92,11 +112,19 @@ export function transferTask(state, random = Math.random) {
 // Whether `built` (shapes) has the pattern of `model` (colours): place by place, the same colour goes with the
 // same shape and another colour with another shape. Returns the places that break it (empty when it fits).
 export function patternBreaks(model, built) {
-  const map = new Map(), back = new Map(), bad = [];
+  const map = new Map(),
+    back = new Map(),
+    bad = [];
   model.forEach((m, i) => {
     const b = built[i];
-    if (b === undefined) { bad.push(i); return; }
-    if (!map.has(m) && !back.has(b)) { map.set(m, b); back.set(b, m); }
+    if (b === undefined) {
+      bad.push(i);
+      return;
+    }
+    if (!map.has(m) && !back.has(b)) {
+      map.set(m, b);
+      back.set(b, m);
+    }
     if (map.get(m) !== b || back.get(b) !== m) bad.push(i);
   });
   return bad;
@@ -113,4 +141,5 @@ export function coreTask(state, random = Math.random) {
   return { core, unit, shown, cards, right: cards.indexOf(unit) };
 }
 // The card repeated under the chain: the places where it does not match (empty when it is the part).
-export const coreBreaks = (shown, card) => shown.map((b, i) => (b === card[i % card.length] ? -1 : i)).filter((i) => i >= 0);
+export const coreBreaks = (shown, card) =>
+  shown.map((b, i) => (b === card[i % card.length] ? -1 : i)).filter((i) => i >= 0);

@@ -1,19 +1,56 @@
 import { describe, it, expect } from 'vitest';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
-import { createSeesaw, tilt, putIn, takeOut, difference, judge, emptyOut, pikoFills, rescueFills } from '../src/obstacles/seesaw/logic.js';
-import { AT, BOARD, BASKET, ITEM, PILE, MAX_ANGLE, angleOf, onBoard, basketSpots, pileLayout, pileCounts } from '../src/obstacles/seesaw/layout.js';
+import {
+  createSeesaw,
+  tilt,
+  putIn,
+  takeOut,
+  difference,
+  judge,
+  emptyOut,
+  pikoFills,
+  rescueFills,
+} from '../src/obstacles/seesaw/logic.js';
+import {
+  AT,
+  BOARD,
+  BASKET,
+  ITEM,
+  PILE,
+  MAX_ANGLE,
+  angleOf,
+  onBoard,
+  basketSpots,
+  pileLayout,
+  pileCounts,
+} from '../src/obstacles/seesaw/layout.js';
 import { STAGE } from '../src/obstacles/stage.js';
 import { seesawSheet, seesawTextures, itemKey } from '../src/view/seesawart.js';
 
 const type = content.catalog.taskType('balance');
 const tasks = function* () {
   for (let level = 1; level <= content.skills[type.skills[0]].maxLevel; level++)
-    for (let seed = 0; seed < 80; seed++) for (const region of Object.values(content.regions)) yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed), region, age: 6 }) };
+    for (let seed = 0; seed < 80; seed++)
+      for (const region of Object.values(content.regions))
+        yield { level, seed, params: type.generate({ difficulty: level, rng: createRng(seed), region, age: 6 }) };
 };
 const items = { apple: { id: 'apple', shape: 'apple', color: 1 }, berry: { id: 'berry', shape: 'berry', color: 2 } };
-const one = () => createSeesaw({ far: { apple: 3 }, count: 3, items, pile: ['apple', 'apple', 'berry', 'apple', 'apple', 'apple', 'berry'] }, type);
-const two = () => createSeesaw({ far: { apple: 2, berry: 3 }, count: 5, items, pile: ['apple', 'apple', 'apple', 'apple', 'berry', 'berry', 'berry', 'berry', 'berry'] }, type);
+const one = () =>
+  createSeesaw(
+    { far: { apple: 3 }, count: 3, items, pile: ['apple', 'apple', 'berry', 'apple', 'apple', 'apple', 'berry'] },
+    type,
+  );
+const two = () =>
+  createSeesaw(
+    {
+      far: { apple: 2, berry: 3 },
+      count: 5,
+      items,
+      pile: ['apple', 'apple', 'apple', 'apple', 'berry', 'berry', 'berry', 'berry', 'berry'],
+    },
+    type,
+  );
 
 describe('the seesaw bridge: weighing', () => {
   it('at the start the far side is down and nothing is judged a mistake', () => {
@@ -183,16 +220,25 @@ describe('the seesaw bridge: where things lie', () => {
 
   it('on the stand no thing touches another, and they are bigger than in the basket', () => {
     expect(PILE.r).toBeGreaterThan(ITEM);
-    const all = Object.values(pileLayout([['apple', 7], ['berry', 5]]).spots).flat();
+    const all = Object.values(
+      pileLayout([
+        ['apple', 7],
+        ['berry', 5],
+      ]).spots,
+    ).flat();
     for (let i = 0; i < all.length; i++)
-      for (let k = i + 1; k < all.length; k++) expect(Math.hypot(all[i].x - all[k].x, all[i].y - all[k].y)).toBeGreaterThanOrEqual(2 * PILE.r + 10);
+      for (let k = i + 1; k < all.length; k++)
+        expect(Math.hypot(all[i].x - all[k].x, all[i].y - all[k].y)).toBeGreaterThanOrEqual(2 * PILE.r + 10);
     // A finger always takes the thing it touches, never its neighbour.
     expect(PILE.reach).toBeLessThan(PILE.step);
   });
 
   it('every kind has its own shelves: what the far basket holds lies at the bottom', () => {
     const counts = pileCounts(['berry', 'apple', 'berry', 'apple', 'apple', 'apple'], ['apple']);
-    expect(counts).toEqual([['apple', 4], ['berry', 2]]);
+    expect(counts).toEqual([
+      ['apple', 4],
+      ['berry', 2],
+    ]);
     const { spots, shelves } = pileLayout(counts);
     expect(shelves).toHaveLength(3);
     const lowestBerry = Math.max(...spots.berry.map((s) => s.y));
@@ -205,10 +251,16 @@ describe('the seesaw bridge: pictures', () => {
     for (const { params } of tasks()) {
       const sheet = seesawSheet(params);
       expect(seesawTextures(params)[sheet.key]).toBe(sheet.svg);
-      const names = ['seesaw-board', 'seesaw-basket', 'seesaw-rock', ...new Set(params.pile.concat(Object.keys(params.far))).values()].map((n) => (n.startsWith('seesaw-') ? n : itemKey(n)));
+      const names = [
+        'seesaw-board',
+        'seesaw-basket',
+        'seesaw-rock',
+        ...new Set(params.pile.concat(Object.keys(params.far))).values(),
+      ].map((n) => (n.startsWith('seesaw-') ? n : itemKey(n)));
       for (const name of names) expect(sheet.frames[name], name).toBeTruthy();
       const rows = Object.values(sheet.frames).sort((a, b) => a.y - b.y);
-      for (let i = 1; i < rows.length; i++) expect(rows[i].y).toBeGreaterThanOrEqual(rows[i - 1].y + rows[i - 1].height);
+      for (let i = 1; i < rows.length; i++)
+        expect(rows[i].y).toBeGreaterThanOrEqual(rows[i - 1].y + rows[i - 1].height);
     }
   });
 

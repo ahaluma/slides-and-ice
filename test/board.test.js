@@ -7,7 +7,9 @@ import { boardTextures, boardKey } from '../src/view/boardart.js';
 
 const type = content.catalog.taskType('compare-length');
 const tasks = function* () {
-  for (let level = 1; level <= 3; level++) for (let seed = 0; seed < 100; seed++) yield { level, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
+  for (let level = 1; level <= 3; level++)
+    for (let seed = 0; seed < 100; seed++)
+      yield { level, params: type.generate({ difficulty: level, rng: createRng(seed) }) };
 };
 
 describe('the board bridge: where things are', () => {
@@ -23,7 +25,8 @@ describe('the board bridge: where things are', () => {
       if (p.rock) {
         // The board that fits stays off the stone, every longer one hits it; the stone stands before the slide.
         expect(deck.spots[0].x + (fit.len * UNIT) / 2).toBeLessThanOrEqual(at.rock);
-        for (const b of p.boards) if (b.len > fit.len) expect(deck.spots[0].x + (b.len * UNIT) / 2).toBeGreaterThan(at.rock);
+        for (const b of p.boards)
+          if (b.len > fit.len) expect(deck.spots[0].x + (b.len * UNIT) / 2).toBeGreaterThan(at.rock);
         expect(at.rock + ROCK.width).toBeLessThan(at.slide.x + 20);
       } else expect(at.rock).toBeNull();
     }

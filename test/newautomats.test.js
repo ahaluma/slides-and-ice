@@ -18,7 +18,10 @@ import { trainSpots, wagonAt, wagonTop, parcelHome, AT as TRAIN, PARCEL } from '
 import { floorYs, buttonR, gapAt, AT as LIFT } from '../src/obstacles/lift/layout.js';
 
 const each = (type, levels, fn) => {
-  for (const difficulty of levels) for (let seed = 0; seed < 150; seed++) for (const eased of [false, true]) fn(type.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
+  for (const difficulty of levels)
+    for (let seed = 0; seed < 150; seed++)
+      for (const eased of [false, true])
+        fn(type.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
 };
 
 describe('knocking automat', () => {
@@ -28,11 +31,12 @@ describe('knocking automat', () => {
       expect(p.target).toBeGreaterThanOrEqual(range[d][0]);
       expect(p.target).toBeLessThanOrEqual(range[d][1]);
       expect(p.beats).toHaveLength(p.target);
-      for (let i = 1; i < p.beats.length; i++) expect(p.beats[i] - p.beats[i - 1]).toBeGreaterThanOrEqual(eased ? 900 : 350);
+      for (let i = 1; i < p.beats.length; i++)
+        expect(p.beats[i] - p.beats[i - 1]).toBeGreaterThanOrEqual(eased ? 900 : 350);
     });
   });
 
-  it('counts the child\'s strikes, takes one back, and compares at the button', () => {
+  it("counts the child's strikes, takes one back, and compares at the button", () => {
     const k = createKnock({ target: 3 });
     expect(listen(k)).toBe(true);
     for (let i = 0; i < 4; i++) strike(k);
@@ -87,7 +91,13 @@ describe('plug automat', () => {
     for (const n of [3, 4]) {
       const lc = cardSpots('left', n);
       const rc = cardSpots('right', n);
-      expect(crossedWays(lc.map((c) => socketOf(c, 'left')), rc.map((c) => socketOf(c, 'right')), (x, y) => nearestSocket(rc, x, y))).toEqual([]);
+      expect(
+        crossedWays(
+          lc.map((c) => socketOf(c, 'left')),
+          rc.map((c) => socketOf(c, 'right')),
+          (x, y) => nearestSocket(rc, x, y),
+        ),
+      ).toEqual([]);
     }
   });
 });
@@ -125,10 +135,17 @@ describe('parcel train', () => {
   it('the parcel hangs under the board, over the train, and no wagon lies on the way to another one', () => {
     const home = parcelHome();
     expect(home.y - PARCEL.height / 2).toBeGreaterThan(TRAIN.board.y + TRAIN.board.height);
-    for (const n of [3, 5]) for (const from of ['left', 'right']) {
-      const spots = trainSpots(n, from);
-      expect(crossedWays([home], spots.wagons.map((w) => ({ x: w.x, y: wagonTop() + 8 })), (x, y) => wagonAt(spots, x, y))).toEqual([]);
-    }
+    for (const n of [3, 5])
+      for (const from of ['left', 'right']) {
+        const spots = trainSpots(n, from);
+        expect(
+          crossedWays(
+            [home],
+            spots.wagons.map((w) => ({ x: w.x, y: wagonTop() + 8 })),
+            (x, y) => wagonAt(spots, x, y),
+          ),
+        ).toEqual([]);
+      }
   });
 });
 

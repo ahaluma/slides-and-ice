@@ -52,7 +52,15 @@ export function sheet(params, rng) {
     const ss = shapes();
     return { items: cs.map((c, k) => ({ color: c, shape: ss[k], size: v })) };
   });
-  return { prompt: 'uebung.sort.which', hint: `uebung.sort.hint.${feature}`, feature, piece, cards, answer, guess: 1 / cards.length };
+  return {
+    prompt: 'uebung.sort.which',
+    hint: `uebung.sort.hint.${feature}`,
+    feature,
+    piece,
+    cards,
+    answer,
+    guess: 1 / cards.length,
+  };
 }
 
 const R = 34;
@@ -66,11 +74,17 @@ export const pieceR = (task) => (task.feature === 'size' ? R_IN : R);
 
 export function scene(task) {
   const r = pieceR(task);
-  return svg('0 0 200 120', `<g class="u-focus">${drawPiece(task.piece, 100, 60, r)}</g>`, { fixed: task.feature === 'size' });
+  return svg('0 0 200 120', `<g class="u-focus">${drawPiece(task.piece, 100, 60, r)}</g>`, {
+    fixed: task.feature === 'size',
+  });
 }
 
 /** Where the three pieces lie in a basket: two at the bottom, one on top of them. */
-const SPOTS = [[-32, 12], [32, 12], [0, -24]];
+const SPOTS = [
+  [-32, 12],
+  [32, 12],
+  [0, -24],
+];
 
 /** Answer card `i`: a basket with the pieces it already holds. */
 export function card(task, i) {

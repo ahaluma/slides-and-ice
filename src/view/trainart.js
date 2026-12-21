@@ -6,7 +6,8 @@ import { AT, WAGON, ENGINE, PARCEL } from '../obstacles/train/layout.js';
  * mirrors it), a wagon, the rails, the board, and a parcel. Sizes are in
  * stage pixels (see obstacles/train/layout.js). All wagons look the same: only their place counts.
  */
-const wheel = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2f3b42"/><circle cx="${cx}" cy="${cy}" r="${r * 0.4}" fill="#9fb0ba"/>`;
+const wheel = (cx, cy, r) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2f3b42"/><circle cx="${cx}" cy="${cy}" r="${r * 0.4}" fill="#9fb0ba"/>`;
 
 /** The engine, facing left: ENGINE in size plus the wheels below. */
 function engine() {
@@ -35,7 +36,12 @@ function wagon() {
     w,
     h + 16,
     `<rect x="4" y="10" width="${w - 8}" height="${h - 20}" rx="10" fill="#c98a2b" stroke="#8a5a14" stroke-width="5"/>` +
-      [0, 1, 2].map((k) => `<rect x="${16 + k * ((w - 32) / 3)}" y="18" width="${(w - 32) / 3 - 6}" height="${h - 38}" rx="4" fill="#b47820"/>`).join('') +
+      [0, 1, 2]
+        .map(
+          (k) =>
+            `<rect x="${16 + k * ((w - 32) / 3)}" y="18" width="${(w - 32) / 3 - 6}" height="${h - 38}" rx="4" fill="#b47820"/>`,
+        )
+        .join('') +
       `<rect x="0" y="${h - 14}" width="${w}" height="10" rx="5" fill="#5d3c0f"/>` +
       wheel(26, h, 14) +
       wheel(w - 26, h, 14),
@@ -47,7 +53,12 @@ function rails() {
   const w = r.to - r.from + 120;
   let s = '';
   for (let x = 10; x < w; x += 46) s += `<rect x="${x}" y="8" width="26" height="22" rx="4" fill="#8a5a2f"/>`;
-  return svg(w, 34, s + `<rect x="0" y="6" width="${w}" height="7" rx="3" fill="#9fb0ba"/><rect x="0" y="20" width="${w}" height="7" rx="3" fill="#9fb0ba"/>`);
+  return svg(
+    w,
+    34,
+    s +
+      `<rect x="0" y="6" width="${w}" height="7" rx="3" fill="#9fb0ba"/><rect x="0" y="20" width="${w}" height="7" rx="3" fill="#9fb0ba"/>`,
+  );
 }
 
 function board() {
@@ -79,8 +90,10 @@ export function miniTrain(n, from, mark) {
   let s = '';
   let x = 4;
   const part = (kind, i) => {
-    if (kind === 'engine') s += `<rect x="${x}" y="10" width="${ew}" height="40" rx="9" fill="#1f3a9e"/><rect x="${from === 'left' ? x + ew - 22 : x + 4}" y="0" width="18" height="16" rx="4" fill="#1f3a9e"/>`;
-    else s += `<rect x="${x}" y="16" width="${ww}" height="34" rx="6" fill="${i === mark ? '#ffc21a' : '#c98a2b'}" stroke="${i === mark ? '#c0392b' : '#8a5a14'}" stroke-width="${i === mark ? 6 : 3}"/>`;
+    if (kind === 'engine')
+      s += `<rect x="${x}" y="10" width="${ew}" height="40" rx="9" fill="#1f3a9e"/><rect x="${from === 'left' ? x + ew - 22 : x + 4}" y="0" width="18" height="16" rx="4" fill="#1f3a9e"/>`;
+    else
+      s += `<rect x="${x}" y="16" width="${ww}" height="34" rx="6" fill="${i === mark ? '#ffc21a' : '#c98a2b'}" stroke="${i === mark ? '#c0392b' : '#8a5a14'}" stroke-width="${i === mark ? 6 : 3}"/>`;
     x += (kind === 'engine' ? ew : ww) + gap;
   };
   if (from === 'left') part('engine');
@@ -90,13 +103,26 @@ export function miniTrain(n, from, mark) {
 }
 
 /** The engine on the board, small, facing away from the wagons. */
-const boardEngine = () => svg(64, 52, `<rect x="2" y="12" width="60" height="38" rx="10" fill="#1f3a9e"/><rect x="40" y="0" width="20" height="18" rx="5" fill="#1f3a9e"/><circle cx="14" cy="50" r="2" fill="#1f3a9e"/>`);
+const boardEngine = () =>
+  svg(
+    64,
+    52,
+    `<rect x="2" y="12" width="60" height="38" rx="10" fill="#1f3a9e"/><rect x="40" y="0" width="20" height="18" rx="5" fill="#1f3a9e"/><circle cx="14" cy="50" r="2" fill="#1f3a9e"/>`,
+  );
 
 /** The key of the small train on the board says which train it shows: pictures are kept between close-ups. */
 export const miniKey = (params) => `train-mini-${params.wagons}-${params.from}-${params.answer}`;
 
 export function trainTextures(params) {
-  const out = { 'train-engine': engine(), 'train-wagon': wagon(), 'train-rails': rails(), 'train-board': board(), 'train-parcel': parcel(), 'train-board-engine': boardEngine(), 'train-dot': svg(24, 24, `<circle cx="12" cy="12" r="11" fill="#ef3b2f"/>`) };
+  const out = {
+    'train-engine': engine(),
+    'train-wagon': wagon(),
+    'train-rails': rails(),
+    'train-board': board(),
+    'train-parcel': parcel(),
+    'train-board-engine': boardEngine(),
+    'train-dot': svg(24, 24, `<circle cx="12" cy="12" r="11" fill="#ef3b2f"/>`),
+  };
   if (params.display === 'train') out[miniKey(params)] = miniTrain(params.wagons, params.from, params.answer);
   return out;
 }

@@ -4,7 +4,9 @@ import { createRng } from '../src/core/random.js';
 
 const apart = (spots) => {
   let min = Infinity;
-  for (let i = 0; i < spots.length; i++) for (let k = i + 1; k < spots.length; k++) min = Math.min(min, Math.hypot(spots[i].x - spots[k].x, spots[i].y - spots[k].y));
+  for (let i = 0; i < spots.length; i++)
+    for (let k = i + 1; k < spots.length; k++)
+      min = Math.min(min, Math.hypot(spots[i].x - spots[k].x, spots[i].y - spots[k].y));
   return min;
 };
 
@@ -38,7 +40,10 @@ describe('amount pictures', () => {
       const rows = new Map();
       for (const s of arrange(n, 'fives')) rows.set(s.y, (rows.get(s.y) ?? 0) + 1);
       const sizes = [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, c]) => c);
-      expect(sizes.slice(0, -1).every((c) => c === 5), `${n}`).toBe(true);
+      expect(
+        sizes.slice(0, -1).every((c) => c === 5),
+        `${n}`,
+      ).toBe(true);
       expect(sizes.at(-1)).toBe(n % 5 || 5);
     }
   });

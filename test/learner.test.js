@@ -1,14 +1,32 @@
 import { describe, it, expect } from 'vitest';
-import { createLearner, recordTask, migrateLearner, dueReviews, dayNumber, isEased, MASTERY, REVIEW_DAYS, EASE_AFTER, DROP_AFTER, LUCK, NEW_KIND, GUESS, beatsGuessing } from '../src/core/learner.js';
+import {
+  createLearner,
+  recordTask,
+  migrateLearner,
+  dueReviews,
+  dayNumber,
+  isEased,
+  MASTERY,
+  REVIEW_DAYS,
+  EASE_AFTER,
+  DROP_AFTER,
+  LUCK,
+  NEW_KIND,
+  GUESS,
+  beatsGuessing,
+} from '../src/core/learner.js';
 import { HELP } from '../src/core/help.js';
 
 const skills = { count: { maxLevel: 3 }, pattern: { maxLevel: 3 } };
 const at = (day) => new Date(2026, 0, day, 10);
 const DAY1 = dayNumber(at(1));
 
-const clean = (l, day, extra = {}) => recordTask(l, skills, { skill: 'count', solved: true, mistakes: 0, maxHelp: 0, ...extra }, at(day));
-const rescued = (l, day, extra = {}) => recordTask(l, skills, { skill: 'count', solved: true, maxHelp: HELP.SOLVE, ...extra }, at(day));
-const avoided = (l, day, extra = {}) => recordTask(l, skills, { skill: 'count', solved: false, maxHelp: HELP.AVOID, ...extra }, at(day));
+const clean = (l, day, extra = {}) =>
+  recordTask(l, skills, { skill: 'count', solved: true, mistakes: 0, maxHelp: 0, ...extra }, at(day));
+const rescued = (l, day, extra = {}) =>
+  recordTask(l, skills, { skill: 'count', solved: true, maxHelp: HELP.SOLVE, ...extra }, at(day));
+const avoided = (l, day, extra = {}) =>
+  recordTask(l, skills, { skill: 'count', solved: false, maxHelp: HELP.AVOID, ...extra }, at(day));
 /** A child at `level` with nothing else recorded. */
 const childAt = (level) => {
   const l = createLearner(skills);
@@ -113,7 +131,13 @@ describe('moving up: three of the last four clean, on at least two days', () => 
     clean(l, 1, { eased: true });
     clean(l, 1, { mistakes: 1 });
     expect(l.skills.count.cleanTasks).toBe(1);
-    const old = { skills: { count: { level: 1 } }, history: [{ skill: 'count', solved: true, mistakes: 0, maxHelp: 0 }, { skill: 'count', solved: true, mistakes: 0, maxHelp: 0, eased: true }] };
+    const old = {
+      skills: { count: { level: 1 } },
+      history: [
+        { skill: 'count', solved: true, mistakes: 0, maxHelp: 0 },
+        { skill: 'count', solved: true, mistakes: 0, maxHelp: 0, eased: true },
+      ],
+    };
     expect(migrateLearner(old, skills).skills.count.cleanTasks).toBe(1);
   });
 });
@@ -237,7 +261,11 @@ describe('the record', () => {
     clean(l, 1);
     clean(l, 1, { maxHelp: 2 });
     avoided(l, 2);
-    expect(l.history.map((h) => [h.solved, h.maxHelp, h.day - DAY1])).toEqual([[true, 0, 0], [true, 2, 0], [false, 4, 1]]);
+    expect(l.history.map((h) => [h.solved, h.maxHelp, h.day - DAY1])).toEqual([
+      [true, 0, 0],
+      [true, 2, 0],
+      [false, 4, 1],
+    ]);
     expect(l.skills.count).toMatchObject({ attempts: 3, successes: 2 });
   });
 
@@ -256,9 +284,22 @@ describe('the record', () => {
   });
 
   it('brings a stored learner of the old game up to date', () => {
-    const old = { version: 1, missionsCompleted: 4, skills: { count: { level: 2, streak: 1, attempts: 7, successes: 5 } }, history: [{ skill: 'count', solved: true }] };
+    const old = {
+      version: 1,
+      missionsCompleted: 4,
+      skills: { count: { level: 2, streak: 1, attempts: 7, successes: 5 } },
+      history: [{ skill: 'count', solved: true }],
+    };
     const l = migrateLearner(old, skills);
-    expect(l.skills.count).toMatchObject({ level: 2, attempts: 7, successes: 5, recent: [], fails: 0, eased: false, review: null });
+    expect(l.skills.count).toMatchObject({
+      level: 2,
+      attempts: 7,
+      successes: 5,
+      recent: [],
+      fails: 0,
+      eased: false,
+      review: null,
+    });
     expect(l.skills.pattern.level).toBe(1);
     expect(l.missionsCompleted).toBe(4);
     clean(l, 1, { difficulty: 2 });
@@ -266,7 +307,16 @@ describe('the record', () => {
   });
 
   it('a damaged stored learner starts anew where it cannot be read, and the game goes on', () => {
-    for (const bad of [null, 'x', [], {}, { skills: null }, { skills: [], history: 'x' }, { skills: { count: 3 }, history: [null, 7], stamina: 2, kinds: [], missionsCompleted: 'many' }, { skills: { count: { level: 2, recent: 'x', traps: null, review: 5 } } }]) {
+    for (const bad of [
+      null,
+      'x',
+      [],
+      {},
+      { skills: null },
+      { skills: [], history: 'x' },
+      { skills: { count: 3 }, history: [null, 7], stamina: 2, kinds: [], missionsCompleted: 'many' },
+      { skills: { count: { level: 2, recent: 'x', traps: null, review: 5 } } },
+    ]) {
       const l = migrateLearner(bad, skills);
       expect(l.skills.pattern.level).toBe(1);
       expect(l.missionsCompleted).toBe(0);
@@ -321,7 +371,8 @@ describe('not by luck: tasks with few choices', () => {
     const tasksUntilLevel2 = () => {
       const l = createLearner(skills);
       let n = 0;
-      while (l.skills.count.level === 1 && n < 2000) clean(l, 1 + Math.floor(n++ / 3), { guess: 1 / 2, mistakes: random() < 0.5 ? 0 : 1 });
+      while (l.skills.count.level === 1 && n < 2000)
+        clean(l, 1 + Math.floor(n++ / 3), { guess: 1 / 2, mistakes: random() < 0.5 ? 0 : 1 });
       return n;
     };
     const runs = Array.from({ length: 200 }, tasksUntilLevel2);
@@ -329,7 +380,17 @@ describe('not by luck: tasks with few choices', () => {
   });
 
   it('a learner from before keeps its guessable tasks', () => {
-    const old = { skills: { count: { level: 1, recent: [{ clean: true, day: 1, guess: 0.5 }, { clean: false, day: 1, guess: 0 }] } } };
+    const old = {
+      skills: {
+        count: {
+          level: 1,
+          recent: [
+            { clean: true, day: 1, guess: 0.5 },
+            { clean: false, day: 1, guess: 0 },
+          ],
+        },
+      },
+    };
     expect(migrateLearner(old, skills).skills.count.tries).toEqual([{ clean: true, guess: 0.5 }]);
     expect(beatsGuessing([{ clean: true, guess: 0.5 }])).toBe(false);
   });

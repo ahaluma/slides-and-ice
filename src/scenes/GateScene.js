@@ -77,7 +77,14 @@ export class GateScene extends CloseUp {
     face.fillCircle(0, 0, b.r + 10);
     face.fillStyle(0xffe45c, 1);
     face.fillCircle(0, 0, b.r);
-    const mark = this.add.text(0, 6, '?', { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', fontSize: '150px', fontStyle: 'bold', color: '#2d5b6b' }).setOrigin(0.5);
+    const mark = this.add
+      .text(0, 6, '?', {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        fontSize: '150px',
+        fontStyle: 'bold',
+        color: '#2d5b6b',
+      })
+      .setOrigin(0.5);
     this.board.add([face, mark]);
   }
 
@@ -85,7 +92,12 @@ export class GateScene extends CloseUp {
 
   intro() {
     // The board lights up only while the child still learns the gate (rule 26), as the parts of an automat do.
-    director.play([this.wait(450), ...this.lightUp([[AT.board.x, AT.board.y, AT.board.r + 30]]), this.wait(150), () => this.ask()]);
+    director.play([
+      this.wait(450),
+      ...this.lightUp([[AT.board.x, AT.board.y, AT.board.r + 30]]),
+      this.wait(150),
+      () => this.ask(),
+    ]);
   }
 
   /** The questions of this pass, each from another angle (a step of the stage, a view of the sheets). */
@@ -147,7 +159,15 @@ export class GateScene extends CloseUp {
 
   /** The board shakes a little: not yet. */
   shake() {
-    return this.together({ targets: this.board, angle: { from: -8, to: 8 }, duration: 110, yoyo: true, repeat: 2, ease: 'Sine.easeInOut', onStart: () => sfx.tap() });
+    return this.together({
+      targets: this.board,
+      angle: { from: -8, to: 8 },
+      duration: 110,
+      yoyo: true,
+      repeat: 2,
+      ease: 'Sine.easeInOut',
+      onStart: () => sfx.tap(),
+    });
   }
 
   // The help ladder has nothing to show at the gate (see `update`).

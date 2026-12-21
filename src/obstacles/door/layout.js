@@ -33,7 +33,8 @@ export const AT = {
 export const CATCH_MARGIN = 28;
 export function catches(x, y) {
   const m = AT.machine;
-  const inside = x > m.x - CATCH_MARGIN && x < m.x + m.width + CATCH_MARGIN && y > m.y - 60 - CATCH_MARGIN && y < STAGE.ground + 10;
+  const inside =
+    x > m.x - CATCH_MARGIN && x < m.x + m.width + CATCH_MARGIN && y > m.y - 60 - CATCH_MARGIN && y < STAGE.ground + 10;
   return inside || Math.hypot(x - AT.slot.x, y - AT.slot.y) < AT.slot.reach;
 }
 
@@ -44,7 +45,8 @@ export const BASKET_BALL = 23; // radius
 export function basketSpots() {
   const spots = [];
   [5, 4, 3, 2].forEach((n, row) => {
-    for (let i = 0; i < n; i++) spots.push({ x: AT.basket.x + (i - (n - 1) / 2) * 43, y: AT.basket.rim - 9 - row * 29 });
+    for (let i = 0; i < n; i++)
+      spots.push({ x: AT.basket.x + (i - (n - 1) / 2) * 43, y: AT.basket.rim - 9 - row * 29 });
   });
   return spots;
 }
@@ -59,8 +61,18 @@ export function tubeSpots(room) {
   const cx = t.x + t.width / 2;
   const floor = t.y + t.height - 4;
   if (room <= 4) return { r: 17, spots: Array.from({ length: 4 }, (_, i) => ({ x: cx, y: floor - 17 - i * 35 })) };
-  if (room <= 8) return { r: 13, spots: Array.from({ length: 8 }, (_, i) => ({ x: cx + (i % 2 ? 9 : -9), y: floor - 13 - i * 16.5 })) };
-  return { r: 10.5, spots: Array.from({ length: 14 }, (_, i) => ({ x: cx + (i % 2 ? 11.5 : -11.5), y: floor - 10.5 - Math.floor(i / 2) * 20.5 })) };
+  if (room <= 8)
+    return {
+      r: 13,
+      spots: Array.from({ length: 8 }, (_, i) => ({ x: cx + (i % 2 ? 9 : -9), y: floor - 13 - i * 16.5 })),
+    };
+  return {
+    r: 10.5,
+    spots: Array.from({ length: 14 }, (_, i) => ({
+      x: cx + (i % 2 ? 11.5 : -11.5),
+      y: floor - 10.5 - Math.floor(i / 2) * 20.5,
+    })),
+  };
 }
 export const TUBE_ROOM = 14;
 
@@ -71,7 +83,10 @@ export const TUBE_ROOM = 14;
 export function counterSpots(room = 10) {
   const c = AT.counter;
   const n = Math.max(10, Math.ceil(room / c.perRow) * c.perRow);
-  return Array.from({ length: n }, (_, i) => ({ x: c.x + (i % c.perRow) * c.step.x, y: c.y + Math.floor(i / c.perRow) * c.step.y }));
+  return Array.from({ length: n }, (_, i) => ({
+    x: c.x + (i % c.perRow) * c.step.x,
+    y: c.y + Math.floor(i / c.perRow) * c.step.y,
+  }));
 }
 
 /**
@@ -84,7 +99,12 @@ export function displayLayout(params) {
   const d = AT.display;
   const pad = 5;
   const digitWidth = params.target >= 10 ? 56 : 42;
-  const box = { x: d.x + pad + digitWidth, y: d.y + pad, width: d.width - 2 * pad - digitWidth, height: d.height - 2 * pad };
+  const box = {
+    x: d.x + pad + digitWidth,
+    y: d.y + pad,
+    width: d.width - 2 * pad - digitWidth,
+    height: d.height - 2 * pad,
+  };
   const ext = extent(params.display.spots);
   const size = Math.min(26, box.width / (2 * ext.x + 1), box.height / (2 * ext.y + 1));
   const cx = box.x + box.width / 2;

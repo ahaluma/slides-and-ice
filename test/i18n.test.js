@@ -23,7 +23,7 @@ describe('German sentences', () => {
 describe('spoken variants', () => {
   const spoken = Object.entries(de).filter(([k]) => isSpoken(k));
   const variants = (v) => (Array.isArray(v) ? v : [v]);
-  const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(",");
+  const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(',');
 
   it('has no sounds that a speech voice spells out letter by letter', () => {
     for (const [k, v] of spoken)

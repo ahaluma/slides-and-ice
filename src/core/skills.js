@@ -69,7 +69,8 @@ export function focusSkills(skills, learner, open = openSkills(skills, learner),
 /** Problems of the tree (empty when it is fine): one root, every skill below it, no loops, known names. */
 export function checkTree(skills) {
   const problems = [];
-  if (!skills[ROOT] || Object.keys(skills[ROOT].needs ?? {}).length) problems.push(`the root ${ROOT} must exist and need nothing`);
+  if (!skills[ROOT] || Object.keys(skills[ROOT].needs ?? {}).length)
+    problems.push(`the root ${ROOT} must exist and need nothing`);
   for (const [id, def] of Object.entries(skills)) {
     for (const [n, level] of Object.entries(def.needs ?? {})) {
       if (!skills[n]) problems.push(`${id} needs unknown skill ${n}`);

@@ -16,7 +16,8 @@ import { tick, cross, buttonCss } from '../stage/marks.js';
 import { GameVoice } from './cookie-stage.js';
 import { MAX_MISSES, checksRight, finishRun, notePace, countWait, nudgeAfter, freshTask } from './plan.js';
 
-export const W = 1280, H = 720;
+export const W = 1280,
+  H = 720;
 export const INK = '#3B2A1A';
 export { MAGNET };
 export const FLOOR_Y = 250;
@@ -25,7 +26,10 @@ export const TICK = tick('#fff', 96);
 const TICK_BTN = tick();
 const CROSS_BTN = cross();
 
-export const px = (el, x, y) => { el.style.left = `${x}px`; el.style.top = `${y}px`; };
+export const px = (el, x, y) => {
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+};
 export const choose = (list, random) => (Array.isArray(list) ? list[Math.floor(random() * list.length)] : list);
 const dots = (n) => '<span></span>'.repeat(n);
 
@@ -100,7 +104,24 @@ ${buttonCss(c)}
 //   signal    an AbortSignal: the child left; the stage stops at once and resolves with { stopped: true }
 // Then every task is asked, whatever the misses (the game decides how many). On its own the stage
 // keeps its rule: two misses end the run. Either way a run never asks the same question twice (kit.fresh).
-export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '#EAC98F', lines, mute = false, fast = false, progress = {}, levels, lang, tasks = null, onAnswer = () => {}, silentRight = false, hints = false, signal = null }) {
+export function createStage({
+  root,
+  cls,
+  style = '',
+  wall = '#2E4057',
+  floor = '#EAC98F',
+  lines,
+  mute = false,
+  fast = false,
+  progress = {},
+  levels,
+  lang,
+  tasks = null,
+  onAnswer = () => {},
+  silentRight = false,
+  hints = false,
+  signal = null,
+}) {
   const L = lines;
   const k = fast ? 0.1 : 1;
   // Once stopped, every wait stays open, so a question that was running when the child left goes no further.
@@ -128,7 +149,8 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   const caption = $('.caption span');
   let scale = 1;
   const fit = () => {
-    const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
+    const w = root.clientWidth || innerWidth,
+      h = root.clientHeight || innerHeight;
     scale = Math.min(w / W, h / H);
     S.style.transform = `translate(${(w - W * scale) / 2}px, ${(h - H * scale) / 2}px) scale(${scale})`;
   };
@@ -155,7 +177,11 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
 
   // One scene per question, drawn fresh each time, so every question starts calm and clear.
   const sceneEl = $('.scene');
-  const open = (html = '') => { sceneEl.innerHTML = html; clearMarks(); return sceneEl; };
+  const open = (html = '') => {
+    sceneEl.innerHTML = html;
+    clearMarks();
+    return sceneEl;
+  };
   const add = (c, x, y, html = '', st = '') => {
     const d = document.createElement('div');
     d.className = c;
@@ -172,7 +198,12 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
     S.appendChild(d);
     return d;
   };
-  function clearMarks() { S.querySelectorAll('.mk').forEach((e) => e.remove()); S.querySelectorAll('.glow,.cnt').forEach((e) => e.classList.remove('glow', 'cnt')); ring(); laserAt(null); }
+  function clearMarks() {
+    S.querySelectorAll('.mk').forEach((e) => e.remove());
+    S.querySelectorAll('.glow,.cnt').forEach((e) => e.classList.remove('glow', 'cnt'));
+    ring();
+    laserAt(null);
+  }
 
   // A red circle shows the place a question is about; the red laser dot points at single things.
   function ring(...rs) {
@@ -181,29 +212,53 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
       if (!r) continue;
       const d = document.createElement('div');
       d.className = 'abs ring';
-      Object.assign(d.style, { left: `${r.x - 16}px`, top: `${r.y - 16}px`, width: `${r.w + 32}px`, height: `${r.h + 32}px` });
+      Object.assign(d.style, {
+        left: `${r.x - 16}px`,
+        top: `${r.y - 16}px`,
+        width: `${r.w + 32}px`,
+        height: `${r.h + 32}px`,
+      });
       S.appendChild(d);
     }
   }
   const laser = $('.laser');
   function laserAt(x, y) {
-    if (x == null) { laser.style.opacity = 0; return; }
+    if (x == null) {
+      laser.style.opacity = 0;
+      return;
+    }
     px(laser, x - 8, y - 8);
     laser.style.opacity = 1;
   }
   const rel = (el) => boxOnStage(root, W, H, scale, el);
-  const laserOn = (el) => { const r = rel(el); laserAt(r.x + r.w / 2, r.y + r.h / 2); };
-  const box = (el) => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: el.offsetWidth || parseFloat(el.style.width) || 0, h: el.offsetHeight || parseFloat(el.style.height) || 0 });
+  const laserOn = (el) => {
+    const r = rel(el);
+    laserAt(r.x + r.w / 2, r.y + r.h / 2);
+  };
+  const box = (el) => ({
+    x: parseFloat(el.style.left),
+    y: parseFloat(el.style.top),
+    w: el.offsetWidth || parseFloat(el.style.width) || 0,
+    h: el.offsetHeight || parseFloat(el.style.height) || 0,
+  });
 
   // The child's number card stays in the sky while the stage checks, so answer and result stand side by side.
   const card = $('.card');
-  const showCard = (n, withDots = true) => { card.innerHTML = `<b>${n}</b>${withDots ? `<i>${dots(n)}</i>` : ''}`; card.classList.add('on'); };
+  const showCard = (n, withDots = true) => {
+    card.innerHTML = `<b>${n}</b>${withDots ? `<i>${dots(n)}</i>` : ''}`;
+    card.classList.add('on');
+  };
   const hideCard = () => card.classList.remove('on');
   const nums = $('.nums');
   // Number cards from `from` to `to`; withDots false shows the digit alone.
   const cards = (to, { from = 1, withDots = true } = {}) => {
     const list = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-    nums.innerHTML = list.map((n) => `<button class="tile${withDots ? '' : ' plain'}" data-a="${n}" aria-label="${n}"><b>${n}</b>${withDots ? `<i>${dots(n)}</i>` : ''}</button>`).join('');
+    nums.innerHTML = list
+      .map(
+        (n) =>
+          `<button class="tile${withDots ? '' : ' plain'}" data-a="${n}" aria-label="${n}"><b>${n}</b>${withDots ? `<i>${dots(n)}</i>` : ''}</button>`,
+      )
+      .join('');
     nums.style.left = `${Math.round((W - (list.length * 116 - 16)) / 2)}px`;
   };
 
@@ -211,46 +266,84 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   // also be dragged to a target, which pulls it in from a generous distance, and a tap on a target chooses that
   // target. Everything is read in stage units, however the page is turned.
   const pt = (e) => toStage(root, W, H, scale, e.clientX, e.clientY);
-  let asking = null, resolver = null, counting = null, targets = null, dragEl = null, start = null, grab = null, moved = false;
+  let asking = null,
+    resolver = null,
+    counting = null,
+    targets = null,
+    dragEl = null,
+    start = null,
+    grab = null,
+    moved = false;
   const targetAt = (p, m) => nearestTarget(targets, p, m);
   // The place that would take the thing if it were let go now glows, as the plates of the cookie tray do.
   let aimEl = null;
   const aim = (i) => {
-    if (i === null || i === undefined) { aimEl?.remove(); aimEl = null; return; }
+    if (i === null || i === undefined) {
+      aimEl?.remove();
+      aimEl = null;
+      return;
+    }
     const r = targets[i];
-    if (!aimEl) { aimEl = document.createElement('div'); aimEl.className = 'aim'; }
+    if (!aimEl) {
+      aimEl = document.createElement('div');
+      aimEl.className = 'aim';
+    }
     aimEl.style.cssText = `left:${r.x - 8}px;top:${r.y - 8}px;width:${r.w + 16}px;height:${r.h + 16}px`;
     if (!aimEl.parentNode) $('.scene').appendChild(aimEl);
   };
   S.addEventListener('pointerdown', (e) => {
-    if (counting) { counting(); return; }
+    if (counting) {
+      counting();
+      return;
+    }
     if (asking !== 'pick') return;
     const t = e.target.closest('[data-pick]');
     if (!t) {
       // A tap on a target chooses it (when the thing to move is a single one, like a letter or a bead).
-      if (targets && !e.target.closest('button')) { const i = targetAt(pt(e), 0); if (i !== null) answer({ to: i }); }
+      if (targets && !e.target.closest('button')) {
+        const i = targetAt(pt(e), 0);
+        if (i !== null) answer({ to: i });
+      }
       return;
     }
     e.preventDefault();
-    dragEl = t; start = pt(e); moved = false;
+    dragEl = t;
+    start = pt(e);
+    moved = false;
     const b = box(t);
     grab = { x: start.x - b.x, y: start.y - b.y, home: [b.x, b.y] };
-    try { S.setPointerCapture(e.pointerId); } catch { /* not every browser */ }
+    try {
+      S.setPointerCapture(e.pointerId);
+    } catch {
+      /* not every browser */
+    }
   });
   S.addEventListener('pointermove', (e) => {
     if (!dragEl) return;
     const p = pt(e);
-    if (!moved && Math.hypot(p.x - start.x, p.y - start.y) > 8) { moved = true; dragEl.classList.add('drag'); }
-    if (moved && targets) { px(dragEl, p.x - grab.x, p.y - grab.y); aim(targetAt(p, pullOf(targets))); }
+    if (!moved && Math.hypot(p.x - start.x, p.y - start.y) > 8) {
+      moved = true;
+      dragEl.classList.add('drag');
+    }
+    if (moved && targets) {
+      px(dragEl, p.x - grab.x, p.y - grab.y);
+      aim(targetAt(p, pullOf(targets)));
+    }
   });
   const endDrag = (e) => {
     if (!dragEl) return;
     const el = dragEl;
     dragEl = null;
     el.classList.remove('drag');
-    if (!targets) { answer({ pick: el.dataset.pick, to: null }); return; }
+    if (!targets) {
+      answer({ pick: el.dataset.pick, to: null });
+      return;
+    }
     // A tap on the thing chooses it when there is one place to go; with several, the place must be chosen.
-    if (!moved) { if (targets.length === 1) answer({ pick: el.dataset.pick, to: 0 }); return; }
+    if (!moved) {
+      if (targets.length === 1) answer({ pick: el.dataset.pick, to: 0 });
+      return;
+    }
     aim(null);
     const i = targetAt(pt(e), pullOf(targets));
     if (i !== null) answer({ pick: el.dataset.pick, to: i });
@@ -258,25 +351,41 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   };
   S.addEventListener('pointerup', endDrag);
   S.addEventListener('pointercancel', endDrag);
-  S.querySelectorAll('.ui').forEach((u) => u.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); }));
+  S.querySelectorAll('.ui').forEach((u) =>
+    u.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) answer(b.dataset.a);
+    }),
+  );
 
   // Waiting for an answer: 'num' (number cards), 'yesno' (tick and cross), 'done' (the tick after laying),
   // 'pick' (a thing with data-pick; with opts.targets also a drag to, or a tap on, a target; with opts.done the
   // tick shows too, and answers 'done'). When the child
   // takes about twice its usual time, the buttons or the things to choose pulse softly, without a word.
   // `lastMs`: how long the child took for the last answer, from the moment it could answer (the game's answer clock).
-  let askedAt = 0, nudge = null, lastMs = null;
+  let askedAt = 0,
+    nudge = null,
+    lastMs = null;
   const wait = (kind, opts = {}) => {
     if (stopped) return hang();
     asking = kind;
-    targets = kind === 'pick' ? opts.targets ?? null : null;
+    targets = kind === 'pick' ? (opts.targets ?? null) : null;
     $('.nums').classList.toggle('on', kind === 'num');
     $('.done').classList.toggle('on', kind === 'done' || (kind === 'pick' && !!opts.done));
     $('.yesno').classList.toggle('on', kind === 'yesno');
     askedAt = performance.now();
     const after = kind === 'done' ? null : nudgeAfter(progress);
-    if (after != null) nudge = setTimeout(() => S.querySelectorAll(kind === 'pick' ? '[data-pick]' : '.ui.on button').forEach((b) => b.classList.add('nudge')), after * k);
-    return new Promise((r) => { resolver = r; });
+    if (after != null)
+      nudge = setTimeout(
+        () =>
+          S.querySelectorAll(kind === 'pick' ? '[data-pick]' : '.ui.on button').forEach((b) =>
+            b.classList.add('nudge'),
+          ),
+        after * k,
+      );
+    return new Promise((r) => {
+      resolver = r;
+    });
   };
   function answer(v) {
     if (!resolver) return;
@@ -285,38 +394,54 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
     if (asking !== 'done') progress = notePace(progress, 'answer', (performance.now() - askedAt) / k);
     clearTimeout(nudge);
     S.querySelectorAll('.nudge').forEach((b) => b.classList.remove('nudge'));
-    resolver = null; asking = null; targets = null;
+    resolver = null;
+    asking = null;
+    targets = null;
     S.querySelectorAll('.ui').forEach((u) => u.classList.remove('on'));
     r(typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v);
   }
 
   // Counting: the child sets the pace with a tap anywhere; the stage counts on alone after a while. Each thing
   // blinks and gets its number over it; the number word sounds.
-  const count = (list) => new Promise((done) => {
-    if (!list.length) { done(0); return; }
-    let i = 0, busy = false, timer = null, readyAt = performance.now();
-    const hint = $('.tap-hint');
-    hint.classList.add('on');
-    const step = async () => {
-      if (busy) return;
-      busy = true;
-      hint.classList.remove('on');
-      clearTimeout(timer);
-      const c = list[i];
-      c.classList.remove('cnt');
-      void c.offsetWidth;
-      c.classList.add('cnt');
-      const b = rel(c);
-      mark('num', b.x + b.w / 2 - 22, b.y - 52, i + 1);
-      await say(`${L.number(i + 1)}${i + 1 < list.length ? ',' : '.'}`);
-      i++;
-      busy = false;
-      readyAt = performance.now();
-      if (i >= list.length) { counting = null; done(list.length); } else timer = setTimeout(step, countWait(progress) * k);
-    };
-    counting = () => { if (busy) return; progress = notePace(progress, 'tap', (performance.now() - readyAt) / k); step(); };
-    timer = setTimeout(step, countWait(progress) * k);
-  });
+  const count = (list) =>
+    new Promise((done) => {
+      if (!list.length) {
+        done(0);
+        return;
+      }
+      let i = 0,
+        busy = false,
+        timer = null,
+        readyAt = performance.now();
+      const hint = $('.tap-hint');
+      hint.classList.add('on');
+      const step = async () => {
+        if (busy) return;
+        busy = true;
+        hint.classList.remove('on');
+        clearTimeout(timer);
+        const c = list[i];
+        c.classList.remove('cnt');
+        void c.offsetWidth;
+        c.classList.add('cnt');
+        const b = rel(c);
+        mark('num', b.x + b.w / 2 - 22, b.y - 52, i + 1);
+        await say(`${L.number(i + 1)}${i + 1 < list.length ? ',' : '.'}`);
+        i++;
+        busy = false;
+        readyAt = performance.now();
+        if (i >= list.length) {
+          counting = null;
+          done(list.length);
+        } else timer = setTimeout(step, countWait(progress) * k);
+      };
+      counting = () => {
+        if (busy) return;
+        progress = notePace(progress, 'tap', (performance.now() - readyAt) / k);
+        step();
+      };
+      timer = setTimeout(step, countWait(progress) * k);
+    });
 
   // The cookie tray's rule for right answers: in the first two runs a right answer is played out and its result
   // said (once the skill is secure, only a tick and the result); from the third run a right answer gets only the
@@ -326,9 +451,17 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   let misses = 0;
   const quiet = (fits) => fits && (silentRight || !checksRight(progress));
   const quick = (skill, fits) => fits && (quiet(fits) || levels.secure(progress, skill));
-  const result = async (fits, text) => { if (!quiet(fits)) await say(text); };
-  const yesMark = async () => { const m = $('.yes-mark'); m.classList.add('on'); await sleep(600); m.classList.remove('on'); };
-  let task = null, taskAt = 0;
+  const result = async (fits, text) => {
+    if (!quiet(fits)) await say(text);
+  };
+  const yesMark = async () => {
+    const m = $('.yes-mark');
+    m.classList.add('on');
+    await sleep(600);
+    m.classList.remove('on');
+  };
+  let task = null,
+    taskAt = 0;
   // Whether this question needed the hint before its second try (`again`).
   let hinted = false;
   // The time to the first answer, kept over the hint.
@@ -349,7 +482,12 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
   // things to count blink one after another, `blink`); only where no picture can show it is the question said
   // again. The second answer is the one that counts.
   const blink = async (els) => {
-    for (const el of els) { el.classList.add('glow'); await sleep(550); el.classList.remove('glow'); await sleep(120); }
+    for (const el of els) {
+      el.classList.add('glow');
+      await sleep(550);
+      el.classList.remove('glow');
+      await sleep(120);
+    }
   };
   const again = async (first, right, hint, kind, opts) => {
     if (right(first) || !hints || stopped) return first;
@@ -361,20 +499,55 @@ export function createStage({ root, cls, style = '', wall = '#2E4057', floor = '
 
   const seen = new Set();
   const kit = {
-    S, $, L, sleep, say, open, add, mark, clearMarks, ring, laserAt, laserOn, rel, box, showCard, hideCard, cards,
-    wait, count, quiet, quick, result, yesMark, answered, again, blink,
-    get hinted() { return hinted; },
+    S,
+    $,
+    L,
+    sleep,
+    say,
+    open,
+    add,
+    mark,
+    clearMarks,
+    ring,
+    laserAt,
+    laserOn,
+    rel,
+    box,
+    showCard,
+    hideCard,
+    cards,
+    wait,
+    count,
+    quiet,
+    quick,
+    result,
+    yesMark,
+    answered,
+    again,
+    blink,
+    get hinted() {
+      return hinted;
+    },
     // A task of the step that this run has not asked yet (practice/plan.js, freshTask).
     fresh: (step, make) => freshTask(seen, step, progress, make),
     level: (skill) => levels.level(progress, skill),
     secure: (skill) => levels.secure(progress, skill),
-    get progress() { return progress; },
+    get progress() {
+      return progress;
+    },
     // One run: the planned steps in their order until two misses; the goodbye is a little hop of the things.
     async run(ask, random) {
       // The child left: everything stops where it is.
       let halt = null;
-      const stopping = new Promise((resolve) => { halt = resolve; });
-      const stop = () => { if (stopped) return; stopped = true; voice.hush(); halt('stopped'); };
+      const stopping = new Promise((resolve) => {
+        halt = resolve;
+      });
+      const stop = () => {
+        if (stopped) return;
+        stopped = true;
+        voice.hush();
+        halt('stopped');
+      };
       if (signal?.aborted) stop();
       signal?.addEventListener('abort', stop, { once: true });
       // The game's tasks, each at the level it chose; or the stage's own plan.

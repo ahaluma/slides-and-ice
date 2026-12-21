@@ -13,4 +13,6 @@ import * as double from './double.js';
 import * as patternError from './pattern-error.js';
 import * as split from './split.js';
 
-export const TYPES = Object.fromEntries([sort, transform, numeralSet, matchSets, double, patternError, split].map((t) => [t.skill, t]));
+export const TYPES = Object.fromEntries(
+  [sort, transform, numeralSet, matchSets, double, patternError, split].map((t) => [t.skill, t]),
+);

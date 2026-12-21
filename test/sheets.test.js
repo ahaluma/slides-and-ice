@@ -16,52 +16,66 @@ describe.each(Object.values(TYPES))('task type $skill', (type) => {
     expect(type.maxLevel).toBe(SKILLS[type.skill].maxLevel);
   });
 
-  it.each(scenesOf(type.skill).map((s) => [s.id, s]))('scene %s: one right answer, no two cards alike, spoken lines that exist', (id, kit) => {
-    const lang = practiceLanguage('de');
-    for (let level = 1; level <= type.maxLevel; level++) {
-      for (let seed = 1; seed <= 200; seed++) {
-        const task = makeSheet({ skill: type.skill, difficulty: level, eased: seed % 5 === 0, scene: id }, createRng(seed));
-        // A scene that does not fit the task gives way to one of the block that does.
-        if (task.kit.id !== id) {
-          expect(kit.fits?.(task.params)).toBe(false);
-          continue;
+  it.each(scenesOf(type.skill).map((s) => [s.id, s]))(
+    'scene %s: one right answer, no two cards alike, spoken lines that exist',
+    (id, kit) => {
+      const lang = practiceLanguage('de');
+      for (let level = 1; level <= type.maxLevel; level++) {
+        for (let seed = 1; seed <= 200; seed++) {
+          const task = makeSheet(
+            { skill: type.skill, difficulty: level, eased: seed % 5 === 0, scene: id },
+            createRng(seed),
+          );
+          // A scene that does not fit the task gives way to one of the block that does.
+          if (task.kit.id !== id) {
+            expect(kit.fits?.(task.params)).toBe(false);
+            continue;
+          }
+          expect(
+            lang[task.prompt?.key ?? task.prompt] ?? task.steps,
+            String(task.prompt?.key ?? task.prompt),
+          ).toBeTruthy();
+          // A scene draws its picture, or nothing where the cards or plates are the whole task.
+          expect(kit.scene(task.steps?.[0] ?? task)).toMatch(/^$|<svg/);
+          if (task.lay) {
+            const place = task.lay;
+            expect(place.check(place.solution), `${id} ${level} ${seed}`).toBe(true);
+            expect(place.solution.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(place.pile);
+            expect(place.check(place.solution.map(() => 0))).toBe(false);
+            expect(lang[task.hint], task.hint).toBeTruthy();
+            continue;
+          }
+          if (task.thumbs) {
+            expect(task.cards).toEqual([true, false]);
+            expect([0, 1]).toContain(task.answer);
+            expect(task.guess).toBe(1 / 2);
+            expect(lang[task.hint], task.hint).toBeTruthy();
+            if (task.trapOf) expect(task.trapOf(task.answer)).toBeNull();
+            continue;
+          }
+          for (const step of task.steps ?? [task]) {
+            expect(step.cards.length).toBeGreaterThanOrEqual(2);
+            // A chain of cards (the pattern itself) is up to 9 long; otherwise at most 6 cards.
+            expect(step.cards.length).toBeLessThanOrEqual(step.chain ? 9 : 6);
+            expect(step.answer, `${type.skill} ${level} ${seed}`).toBeGreaterThanOrEqual(0);
+            expect(step.answer).toBeLessThan(step.cards.length);
+            expect(new Set(step.cards.map((c) => JSON.stringify(c))).size).toBe(step.cards.length);
+            expect(lang[step.prompt.key ?? step.prompt], step.prompt.key ?? step.prompt).toBeTruthy();
+            expect(lang[step.hint], step.hint).toBeTruthy();
+            expect(kit.scene(step)).toMatch(/^$|<svg/);
+            step.cards.forEach((_, i) => expect(kit.card(step, i)).toContain('<svg'));
+          }
+          expect(task.guess).toBeCloseTo((task.steps ?? [task]).reduce((g, s) => g / s.cards.length, 1));
+          if (task.trapOf)
+            task.cards.forEach((_, i) =>
+              expect(task.trapOf(i), `${type.skill} trap on the right card`).toBe(
+                i === task.answer ? null : task.trapOf(i),
+              ),
+            );
         }
-        expect(lang[task.prompt?.key ?? task.prompt] ?? task.steps, String(task.prompt?.key ?? task.prompt)).toBeTruthy();
-        // A scene draws its picture, or nothing where the cards or plates are the whole task.
-        expect(kit.scene(task.steps?.[0] ?? task)).toMatch(/^$|<svg/);
-        if (task.lay) {
-          const place = task.lay;
-          expect(place.check(place.solution), `${id} ${level} ${seed}`).toBe(true);
-          expect(place.solution.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(place.pile);
-          expect(place.check(place.solution.map(() => 0))).toBe(false);
-          expect(lang[task.hint], task.hint).toBeTruthy();
-          continue;
-        }
-        if (task.thumbs) {
-          expect(task.cards).toEqual([true, false]);
-          expect([0, 1]).toContain(task.answer);
-          expect(task.guess).toBe(1 / 2);
-          expect(lang[task.hint], task.hint).toBeTruthy();
-          if (task.trapOf) expect(task.trapOf(task.answer)).toBeNull();
-          continue;
-        }
-        for (const step of task.steps ?? [task]) {
-          expect(step.cards.length).toBeGreaterThanOrEqual(2);
-          // A chain of cards (the pattern itself) is up to 9 long; otherwise at most 6 cards.
-          expect(step.cards.length).toBeLessThanOrEqual(step.chain ? 9 : 6);
-          expect(step.answer, `${type.skill} ${level} ${seed}`).toBeGreaterThanOrEqual(0);
-          expect(step.answer).toBeLessThan(step.cards.length);
-          expect(new Set(step.cards.map((c) => JSON.stringify(c))).size).toBe(step.cards.length);
-          expect(lang[step.prompt.key ?? step.prompt], step.prompt.key ?? step.prompt).toBeTruthy();
-          expect(lang[step.hint], step.hint).toBeTruthy();
-          expect(kit.scene(step)).toMatch(/^$|<svg/);
-          step.cards.forEach((_, i) => expect(kit.card(step, i)).toContain('<svg'));
-        }
-        expect(task.guess).toBeCloseTo((task.steps ?? [task]).reduce((g, s) => g / s.cards.length, 1));
-        if (task.trapOf) task.cards.forEach((_, i) => expect(task.trapOf(i), `${type.skill} trap on the right card`).toBe(i === task.answer ? null : task.trapOf(i)));
       }
-    }
-  });
+    },
+  );
 });
 
 describe('sorting', () => {
@@ -126,12 +140,12 @@ describe('shared with the game', () => {
       expect(task.params).toEqual(type.game.generate({ difficulty: 1, rng: createRng(9) }));
     }
   });
-
 });
 
 describe('the named wrong answers of the game, on the cards', () => {
   const each = (skill, level, scene, fn = scene) => {
-    for (let seed = 1; seed <= 150; seed++) fn(makeSheet({ skill, difficulty: level, ...(typeof scene === 'string' ? { scene } : {}) }, createRng(seed)));
+    for (let seed = 1; seed <= 150; seed++)
+      fn(makeSheet({ skill, difficulty: level, ...(typeof scene === 'string' ? { scene } : {}) }, createRng(seed)));
   };
 
   it('double: the whole amount is on a card and is `no-mirror`', () => {
@@ -150,7 +164,9 @@ describe('pictures to choose from', () => {
         const [find, mend] = s.steps;
         expect(find.answer).toBe(s.params.wrong);
         expect(mend.cards[mend.answer]).toBe(s.params.right);
-        expect(mend.cards.filter((c) => repairs(s.params.cards, s.params.unit.length, s.params.wrong, c)).length).toBe(1);
+        expect(mend.cards.filter((c) => repairs(s.params.cards, s.params.unit.length, s.params.wrong, c)).length).toBe(
+          1,
+        );
       });
   });
 
@@ -161,7 +177,6 @@ describe('pictures to choose from', () => {
       expect(s.trapOf(s.cards.indexOf(s.target))).toBe('total');
     });
   });
-
 });
 
 describe('views (Sichten)', () => {
@@ -202,7 +217,10 @@ describe('views (Sichten)', () => {
 
   it('counts the sheets of before as the view say', () => {
     const l = createLearner(SKILLS);
-    l.history = [{ skill: 'count', taskType: 'uebung.count', ...good }, { skill: 'count', taskType: 'uebung.count', ...good }];
+    l.history = [
+      { skill: 'count', taskType: 'uebung.count', ...good },
+      { skill: 'count', taskType: 'uebung.count', ...good },
+    ];
     expect(viewKnown(migrateViews(l), 'count', 'say')).toBe(true);
   });
 
@@ -211,7 +229,11 @@ describe('views (Sichten)', () => {
     recordView(l, 'numeral-set', 'say', good);
     recordView(l, 'numeral-set', 'say', good);
     for (let seed = 1; seed <= 50; seed++) {
-      const list = withViews(Array.from({ length: 6 }, () => ({ skill: 'numeral-set', difficulty: 3 })), l, createRng(seed));
+      const list = withViews(
+        Array.from({ length: 6 }, () => ({ skill: 'numeral-set', difficulty: 3 })),
+        l,
+        createRng(seed),
+      );
       list.forEach((it, i) => {
         expect(it.view).not.toBe('say');
         expect(it.difficulty).toBe(2);
@@ -265,7 +287,11 @@ describe('the practice lines', () => {
   it('are written in every language of the game, with the same keys and placeholders as German', async () => {
     const { own } = await import('../src/sheets/lang/index.js');
     const { languageCodes } = await import('../src/data/lang/index.js');
-    const holes = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+    const holes = (s) =>
+      [...s.matchAll(/\{(\w+)\}/g)]
+        .map((m) => m[1])
+        .sort()
+        .join(',');
     for (const code of languageCodes) {
       expect(own[code], `src/sheets/lang/${code}.json`).toBeTruthy();
       expect(Object.keys(own[code]).sort(), code).toEqual(Object.keys(own.de).sort());

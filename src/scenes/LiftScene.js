@@ -7,7 +7,17 @@ import { arrange } from '../core/amounts.js';
 import { createSlots, place, nextSlot, fitting, pikoPicks, rescuePick } from '../obstacles/slots.js';
 import { AT, MAGIC_AT, STAGE, BUTTON_MAX, floorYs, buttonR, shelfSpots, gapAt } from '../obstacles/lift/layout.js';
 import { cabinKey, shelfKey } from '../view/liftart.js';
-import { createMagic, feed, revert, taken, isChanged, transform, rightPiece, pikoPicksMagic, fitsAfter } from '../machines/magic/logic.js';
+import {
+  createMagic,
+  feed,
+  revert,
+  taken,
+  isChanged,
+  transform,
+  rightPiece,
+  pikoPicksMagic,
+  fitsAfter,
+} from '../machines/magic/logic.js';
 import { magicLayout, overMachine } from '../machines/magic/layout.js';
 import { machineKey, STAR_KEY } from '../view/magicart.js';
 import { CloseUp, Z } from './CloseUp.js';
@@ -49,7 +59,11 @@ export class LiftScene extends CloseUp {
     this.params = p;
     this.AT = p.machine ? MAGIC_AT : AT;
     this.setStage();
-    this.slots = createSlots(p, { count: p.gaps.length, pieces: p.pieces.map((x) => x.id), check: (params, slot, id) => params.numbers[params.gaps[slot]] === params.pieces.find((x) => x.id === id)?.n });
+    this.slots = createSlots(p, {
+      count: p.gaps.length,
+      pieces: p.pieces.map((x) => x.id),
+      check: (params, slot, id) => params.numbers[params.gaps[slot]] === params.pieces.find((x) => x.id === id)?.n,
+    });
     this.magic = p.machine ? createMagic({ rules: p.machine.rules, pieces: p.pieces }) : null;
     this.mlay = p.machine ? magicLayout({ x: this.AT.machine.x }) : null;
     this.tester = null;
@@ -79,7 +93,9 @@ export class LiftScene extends CloseUp {
 
   /** A button as a container: the round button and its digit or dots, `r` its radius. */
   makeButton(x, y, n, r) {
-    const base = this.add.image(0, 0, 'lift-button').setDisplaySize(r * 2 + 8 * (r / BUTTON_MAX), r * 2 + 8 * (r / BUTTON_MAX));
+    const base = this.add
+      .image(0, 0, 'lift-button')
+      .setDisplaySize(r * 2 + 8 * (r / BUTTON_MAX), r * 2 + 8 * (r / BUTTON_MAX));
     const c = this.add.container(x, y, [base]).setDepth(Z.slot);
     c.base = base;
     c.r = r;
@@ -95,8 +111,19 @@ export class LiftScene extends CloseUp {
     c.face = [];
     if (this.params.dots && n <= 6) {
       const unit = r * 0.36;
-      for (const s of arrange(n, 'dice')) c.face.push(this.add.image(s.x * unit, s.y * unit, 'lift-dot').setDisplaySize(r * 0.38, r * 0.38));
-    } else c.face.push(this.add.text(0, 2, digits(n), { fontFamily: FONT, fontSize: `${Math.round(r * (n >= 10 ? 1.05 : 1.25))}px`, fontStyle: 'bold', color: '#12343b' }).setOrigin(0.5));
+      for (const s of arrange(n, 'dice'))
+        c.face.push(this.add.image(s.x * unit, s.y * unit, 'lift-dot').setDisplaySize(r * 0.38, r * 0.38));
+    } else
+      c.face.push(
+        this.add
+          .text(0, 2, digits(n), {
+            fontFamily: FONT,
+            fontSize: `${Math.round(r * (n >= 10 ? 1.05 : 1.25))}px`,
+            fontStyle: 'bold',
+            color: '#12343b',
+          })
+          .setOrigin(0.5),
+      );
     c.add(c.face);
     if (c.star) c.bringToTop(c.star);
     c.n = n;
@@ -108,7 +135,11 @@ export class LiftScene extends CloseUp {
     const g = this.add.graphics().setDepth(Z.machine - 1);
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(t.x + t.width / 2, STAGE.ground + 4, t.width + 70, 30);
-    this.add.image(t.x - 10, t.y - 10, 'lift-tower').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.add
+      .image(t.x - 10, t.y - 10, 'lift-tower')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     // A line for every floor in the shaft.
     const lines = this.add.graphics().setDepth(Z.machine + 0.1);
     lines.fillStyle(0x5d6f79, 1);
@@ -116,12 +147,18 @@ export class LiftScene extends CloseUp {
     for (const y of this.ys) lines.fillRect(this.AT.shaft.x + 6, y + step / 2 - 2, this.AT.shaft.width - 12, 4);
     this.buttons = p.numbers.map((n, i) => {
       if (p.gaps.includes(i)) {
-        this.add.image(this.AT.column.x, this.ys[i], 'lift-hole').setDisplaySize(this.r * 2 + 8, this.r * 2 + 8).setDepth(Z.tube);
+        this.add
+          .image(this.AT.column.x, this.ys[i], 'lift-hole')
+          .setDisplaySize(this.r * 2 + 8, this.r * 2 + 8)
+          .setDepth(Z.tube);
         return null;
       }
       return this.makeButton(this.AT.column.x, this.ys[i], n, this.r);
     });
-    this.cabin = this.add.image(this.AT.shaft.x + this.AT.shaft.width / 2, this.ys[p.at], cabinKey(p.top)).setScale(0.5).setDepth(Z.tube);
+    this.cabin = this.add
+      .image(this.AT.shaft.x + this.AT.shaft.width / 2, this.ys[p.at], cabinKey(p.top))
+      .setScale(0.5)
+      .setDepth(Z.tube);
     this.litFloor(p.at);
   }
 
@@ -133,13 +170,22 @@ export class LiftScene extends CloseUp {
   drawShelf() {
     const p = this.params;
     const sh = this.AT.shelf;
-    this.add.image(sh.x - sh.width / 2 - 10, sh.board - 4, shelfKey(p)).setOrigin(0).setScale(0.5).setDepth(Z.basket - 1);
+    this.add
+      .image(sh.x - sh.width / 2 - 10, sh.board - 4, shelfKey(p))
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.basket - 1);
     const spots = shelfSpots(p.pieces.length, this.AT);
     this.pieces = p.pieces.map((x, i) => {
       const c = this.makeButton(spots[i].x, spots[i].y, x.n, BUTTON_MAX).setDepth(Z.ball);
       Object.assign(c, { id: x.id, home: spots[i] });
       c.setSize(BUTTON_MAX * 2, BUTTON_MAX * 2);
-      c.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(BUTTON_MAX, BUTTON_MAX, BUTTON_MAX + 14), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+      c.setInteractive({
+        draggable: true,
+        hitArea: new Phaser.Geom.Circle(BUTTON_MAX, BUTTON_MAX, BUTTON_MAX + 14),
+        hitAreaCallback: Phaser.Geom.Circle.Contains,
+        useHandCursor: true,
+      });
       return c;
     });
   }
@@ -156,7 +202,12 @@ export class LiftScene extends CloseUp {
         [this.AT.column.x, this.ys[p.gaps[0]], 60],
         [this.AT.shelf.x, this.AT.shelf.board - 40, 120],
       ]),
-      ...(this.magicGuide ? [this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130), this.runMachine(this.tester)] : []),
+      ...(this.magicGuide
+        ? [
+            this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130),
+            this.runMachine(this.tester),
+          ]
+        : []),
       () => {
         if (this.guide) this.arrowAtGap();
         this.busy = false;
@@ -164,20 +215,35 @@ export class LiftScene extends CloseUp {
     ]);
   }
   tourExtras() {
-    return this.magic ? [this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130), this.runMachine(this.tester)] : [];
+    return this.magic
+      ? [
+          this.light(this.mlay.x + this.mlay.width / 2, this.mlay.y + this.mlay.height / 2 - 30, 130),
+          this.runMachine(this.tester),
+        ]
+      : [];
   }
 
   pointTheWay() {
     this.arrowAtGap();
   }
 
-
   arrowAtGap() {
     const g = nextSlot(this.slots);
     if (g === null) return;
     const y = this.ys[this.params.gaps[g]];
-    this.arrow = this.add.image(this.AT.column.x + this.r + 40, y, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(-0.5, 0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x - 14, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(this.AT.column.x + this.r + 40, y, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(-0.5, 0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x - 14,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hand ----------
@@ -196,7 +262,16 @@ export class LiftScene extends CloseUp {
     this.returned(piece);
     return new Promise((resolve) => {
       piece.setDepth(Z.ball);
-      this.tweens.add({ targets: piece, x: piece.home.x, y: piece.home.y, angle: 0, scale: 1, duration, ease: 'Quad.easeOut', onComplete: resolve });
+      this.tweens.add({
+        targets: piece,
+        x: piece.home.x,
+        y: piece.home.y,
+        angle: 0,
+        scale: 1,
+        duration,
+        ease: 'Quad.easeOut',
+        onComplete: resolve,
+      });
     });
   }
 
@@ -222,7 +297,14 @@ export class LiftScene extends CloseUp {
   put(piece, slot, answer) {
     const p = this.params;
     const y = this.ys[p.gaps[slot]];
-    const into = this.together({ targets: piece, x: this.AT.column.x, y, scale: this.r / BUTTON_MAX, duration: 180, ease: 'Quad.easeOut' });
+    const into = this.together({
+      targets: piece,
+      x: this.AT.column.x,
+      y,
+      scale: this.r / BUTTON_MAX,
+      duration: 180,
+      ease: 'Quad.easeOut',
+    });
     this.busy = true;
     if (answer?.fits) {
       this.goneIn(piece);
@@ -231,7 +313,14 @@ export class LiftScene extends CloseUp {
       piece.setDepth(Z.slot);
       if (!answer.whole) return director.play([into, () => sfx.pop(), () => (this.busy = false)]);
       this.result = this.round.solve();
-      director.play([into, () => sfx.pop(), this.wait(300), ...this.rideDown(), this.wait(200), ...this.openAndSlide()]);
+      director.play([
+        into,
+        () => sfx.pop(),
+        this.wait(300),
+        ...this.rideDown(),
+        this.wait(200),
+        ...this.openAndSlide(),
+      ]);
       return;
     }
     this.round.mistake();
@@ -244,7 +333,14 @@ export class LiftScene extends CloseUp {
           new Promise((resolve) => {
             sfx.boing();
             this.tweens.add({ targets: this.cabin, y: this.cabin.y + 8, duration: 70, yoyo: true, repeat: 2 });
-            this.tweens.add({ targets: piece, angle: { from: -14, to: 14 }, duration: 110, yoyo: true, repeat: 2, onComplete: () => (piece.setAngle(0), resolve()) });
+            this.tweens.add({
+              targets: piece,
+              angle: { from: -14, to: 14 },
+              duration: 110,
+              yoyo: true,
+              repeat: 2,
+              onComplete: () => (piece.setAngle(0), resolve()),
+            });
           }),
       },
       { name: 'button back', limit: 3000, run: () => this.toShelf(piece, 380) },
@@ -311,7 +407,8 @@ export class LiftScene extends CloseUp {
     const p = this.params;
     const g = p.gaps[nextSlot(this.slots) ?? 0];
     let hand;
-    const glide = (y, duration) => this.together({ targets: () => hand, x: this.AT.column.x + 6, y: y + 6, duration, ease: 'Sine.easeInOut' });
+    const glide = (y, duration) =>
+      this.together({ targets: () => hand, x: this.AT.column.x + 6, y: y + 6, duration, ease: 'Sine.easeInOut' });
     return [
       () => {
         hand = this.hand(this.AT.column.x + 6, this.ys[0] - 40);
@@ -328,8 +425,15 @@ export class LiftScene extends CloseUp {
     if (!this.magic || !rightPiece(this.slots, this.magic)?.via) return [];
     const L = this.mlay;
     const y = this.ys[this.params.gaps[nextSlot(this.slots)]];
-    const go = (x, yy, duration) => this.together({ targets: hand, x: x + 6, y: yy + 6, duration, ease: 'Sine.easeInOut' });
-    return [go(this.AT.shelf.x, this.AT.shelf.board - 30, 800), go(L.funnel.x, L.funnel.top + 10, 700), go(L.out.x, L.out.y, 600), go(this.AT.column.x, y, 900), this.together({ targets: {}, duration: 300 })];
+    const go = (x, yy, duration) =>
+      this.together({ targets: hand, x: x + 6, y: yy + 6, duration, ease: 'Sine.easeInOut' });
+    return [
+      go(this.AT.shelf.x, this.AT.shelf.board - 30, 800),
+      go(L.funnel.x, L.funnel.top + 10, 700),
+      go(L.out.x, L.out.y, 600),
+      go(this.AT.column.x, y, 900),
+      this.together({ targets: {}, duration: 300 }),
+    ];
   }
 
   /** Level 2: Piko puts a button in himself: right only about half the time; the child sees what happens. */
@@ -340,7 +444,14 @@ export class LiftScene extends CloseUp {
     return [
       this.say('piko.myTry'),
       ...this.throughMachine(pick, piece),
-      this.together({ targets: piece, x: this.AT.column.x, y: this.ys[this.params.gaps[pick.slot]], duration: 700, ease: 'Sine.easeInOut', onStart: () => piece.setDepth(Z.drag) }),
+      this.together({
+        targets: piece,
+        x: this.AT.column.x,
+        y: this.ys[this.params.gaps[pick.slot]],
+        duration: 700,
+        ease: 'Sine.easeInOut',
+        onStart: () => piece.setDepth(Z.drag),
+      }),
       {
         name: 'piko puts the button in',
         limit: 30000,
@@ -377,7 +488,15 @@ export class LiftScene extends CloseUp {
     return [
       ...this.throughMachine(pick, piece),
       () => {
-        if (piece) this.blink = this.tweens.add({ targets: piece, scale: { from: 1, to: 1.2 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        if (piece)
+          this.blink = this.tweens.add({
+            targets: piece,
+            scale: { from: 1, to: 1.2 },
+            duration: 360,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut',
+          });
       },
     ];
   }
@@ -385,7 +504,10 @@ export class LiftScene extends CloseUp {
   /** A helper's button: back to the shelf first when it was changed in vain, through the machine when that makes it fit. */
   throughMachine(pick, piece) {
     if (!this.magic || !pick || !piece) return [];
-    return [...(pick.back ? [{ name: 'button back as it was', limit: 3000, run: () => this.toShelf(piece, 380) }] : []), ...(pick.via ? [this.runMachine(piece)] : [])];
+    return [
+      ...(pick.back ? [{ name: 'button back as it was', limit: 3000, run: () => this.toShelf(piece, 380) }] : []),
+      ...(pick.via ? [this.runMachine(piece)] : []),
+    ];
   }
 
   openAndSlide() {
@@ -400,21 +522,41 @@ export class LiftScene extends CloseUp {
     this.magicGuide = app.needsGuide('magic');
     this.guide ||= this.magicGuide;
     const L = this.mlay;
-    this.machineImg = this.add.image(L.x - 4, L.funnel.top - 4, machineKey(this.params)).setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    this.machineImg = this.add
+      .image(L.x - 4, L.funnel.top - 4, machineKey(this.params))
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     const t = this.params.machine.tester;
     const c = this.makeButton(L.tester.x, L.tester.y, t.n, BUTTON_MAX).setDepth(Z.ball).setScale(TESTER);
     c.star = this.add.image(0, 0, STAR_KEY).setDisplaySize(30, 30);
     c.add(c.star);
     Object.assign(c, { id: 'tester', home: { x: L.tester.x, y: L.tester.y } });
     c.setSize(BUTTON_MAX * 2, BUTTON_MAX * 2);
-    c.setInteractive({ draggable: true, hitArea: new Phaser.Geom.Circle(BUTTON_MAX, BUTTON_MAX, BUTTON_MAX + 14), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+    c.setInteractive({
+      draggable: true,
+      hitArea: new Phaser.Geom.Circle(BUTTON_MAX, BUTTON_MAX, BUTTON_MAX + 14),
+      hitAreaCallback: Phaser.Geom.Circle.Contains,
+      useHandCursor: true,
+    });
     this.tester = c;
   }
 
   testerHome(duration = 300) {
     const t = this.tester;
     this.setNumber(t, this.params.machine.tester.n);
-    return new Promise((resolve) => this.tweens.add({ targets: t, x: t.home.x, y: t.home.y, angle: 0, scale: TESTER, duration, ease: 'Quad.easeOut', onComplete: () => (t.setDepth(Z.ball), resolve()) }));
+    return new Promise((resolve) =>
+      this.tweens.add({
+        targets: t,
+        x: t.home.x,
+        y: t.home.y,
+        angle: 0,
+        scale: TESTER,
+        duration,
+        ease: 'Quad.easeOut',
+        onComplete: () => (t.setDepth(Z.ball), resolve()),
+      }),
+    );
   }
 
   /** A button goes through the machine; the test button shows itself and hops home, a button of the shelf waits at the mouth. */
@@ -433,12 +575,19 @@ export class LiftScene extends CloseUp {
           return { again: false };
         }
         const { back, again } = feed(this.magic, piece.id);
-        if (back !== null) this.toShelf(this.pieces.find((x) => x.id === back), 420);
+        if (back !== null)
+          this.toShelf(
+            this.pieces.find((x) => x.id === back),
+            420,
+          );
         piece.atOut = true;
         this.setNumber(piece, this.pieceN(piece));
         return { again };
       },
-      at: () => (tester ? { x: this.mlay.out.x, y: this.mlay.bottom - 32 } : { x: this.mlay.out.x, y: this.mlay.bottom - BUTTON_MAX - 6 }),
+      at: () =>
+        tester
+          ? { x: this.mlay.out.x, y: this.mlay.bottom - 32 }
+          : { x: this.mlay.out.x, y: this.mlay.bottom - BUTTON_MAX - 6 },
     });
   }
 
@@ -487,16 +636,29 @@ export class LiftScene extends CloseUp {
       if (what === 'machine') return this.onScreen({ x: this.mlay.funnel.x, y: this.mlay.y + 40 });
       if (what === 'tester') return at(this.tester);
       if (what === 'out') return at(this.pieces.find((x) => x.atOut));
-      if (what === 'gap') return slot === null ? null : this.onScreen({ x: this.AT.column.x, y: this.ys[p.gaps[slot]] });
+      if (what === 'gap')
+        return slot === null ? null : this.onScreen({ x: this.AT.column.x, y: this.ys[p.gaps[slot]] });
       if (what === 'right') {
         const r = rightPiece(this.slots, this.magic);
         return at(r && !r.via && !r.back ? this.pieces.find((x) => x.id === r.id) : null);
       }
-      if (what === 'raw') return at(slot === null ? null : free.find((x) => !this.slots.check(p, slot, x.id) && !isChanged(this.magic, x.id) && fitsAfter(this.slots, this.magic, slot, x.id)));
+      if (what === 'raw')
+        return at(
+          slot === null
+            ? null
+            : free.find(
+                (x) =>
+                  !this.slots.check(p, slot, x.id) &&
+                  !isChanged(this.magic, x.id) &&
+                  fitsAfter(this.slots, this.magic, slot, x.id),
+              ),
+        );
     }
-    if (what.startsWith('gap')) return this.onScreen({ x: this.AT.column.x, y: this.ys[p.gaps[Number(what.slice(3))]] });
+    if (what.startsWith('gap'))
+      return this.onScreen({ x: this.AT.column.x, y: this.ys[p.gaps[Number(what.slice(3))]] });
     if (what === 'right') return at(this.pieces.find((x) => x.id === fitting(this.slots, nextSlot(this.slots))));
-    if (what === 'wrong') return at(this.pieces.find((x) => !x.placed && !this.slots.open.some((s) => this.slots.check(p, s, x.id))));
+    if (what === 'wrong')
+      return at(this.pieces.find((x) => !x.placed && !this.slots.open.some((s) => this.slots.check(p, s, x.id))));
     if (what === 'back') return this.onScreen(this.back);
     return this.onScreen(this.AT[what]);
   }

@@ -13,7 +13,11 @@ export const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const COLORS = colors.sets.basic.map((name) => colors.colors[name]);
 
 /** Each shape and each digit has one colour of its own (used where colour is not what counts). */
-export const shapeOf = (shape, color = COLORS[SHAPES.indexOf(shape) % COLORS.length]) => ({ id: `${shape}-${color}`, shape, color });
+export const shapeOf = (shape, color = COLORS[SHAPES.indexOf(shape) % COLORS.length]) => ({
+  id: `${shape}-${color}`,
+  shape,
+  color,
+});
 export const digitOf = (digit) => ({ id: `digit-${digit}`, digit, color: COLORS[(digit - 1) % COLORS.length] });
 
 /** Every shape in its own colour. */

@@ -30,15 +30,41 @@ function tone(freq, { at = 0, dur = 0.12, type = 'sine', vol = 0.15, slideTo = n
 /** How each scenery animal answers a tap. Synthesised like every sound here, so only a hint of the real voice. */
 const VOICES = {
   // "bok bok bo-kaak"
-  hen: () => [[620, 480, 0], [620, 480, 0.13], [600, 470, 0.26], [900, 520, 0.38, 0.22]].forEach(([f, to, at, dur = 0.07]) => tone(f, { at, dur, type: 'square', vol: 0.045, slideTo: to })),
+  hen: () =>
+    [
+      [620, 480, 0],
+      [620, 480, 0.13],
+      [600, 470, 0.26],
+      [900, 520, 0.38, 0.22],
+    ].forEach(([f, to, at, dur = 0.07]) => tone(f, { at, dur, type: 'square', vol: 0.045, slideTo: to })),
   // two nasal honks
-  penguin: () => [[430, 350, 0], [470, 340, 0.2]].forEach(([f, to, at]) => (tone(f, { at, dur: 0.16, type: 'sawtooth', vol: 0.05, slideTo: to }), tone(f * 1.5, { at, dur: 0.14, type: 'square', vol: 0.02, slideTo: to * 1.5 }))),
+  penguin: () =>
+    [
+      [430, 350, 0],
+      [470, 340, 0.2],
+    ].forEach(
+      ([f, to, at]) => (
+        tone(f, { at, dur: 0.16, type: 'sawtooth', vol: 0.05, slideTo: to }),
+        tone(f * 1.5, { at, dur: 0.14, type: 'square', vol: 0.02, slideTo: to * 1.5 })
+      ),
+    ),
   // a long, low and friendly "mooh" that rises and falls
-  dino: () => (tone(98, { dur: 0.45, type: 'triangle', vol: 0.3, slideTo: 150 }), tone(150, { at: 0.42, dur: 0.6, type: 'triangle', vol: 0.3, slideTo: 82 }), tone(196, { dur: 0.9, vol: 0.05, slideTo: 170 })),
+  dino: () => (
+    tone(98, { dur: 0.45, type: 'triangle', vol: 0.3, slideTo: 150 }),
+    tone(150, { at: 0.42, dur: 0.6, type: 'triangle', vol: 0.3, slideTo: 82 }),
+    tone(196, { dur: 0.9, vol: 0.05, slideTo: 170 })
+  ),
   // two soft clicks and the thump of a hop
-  kangaroo: () => (tone(520, { dur: 0.05, type: 'triangle', vol: 0.1, slideTo: 380 }), tone(520, { at: 0.12, dur: 0.05, type: 'triangle', vol: 0.1, slideTo: 380 }), tone(210, { at: 0.26, dur: 0.22, type: 'triangle', vol: 0.2, slideTo: 110 })),
+  kangaroo: () => (
+    tone(520, { dur: 0.05, type: 'triangle', vol: 0.1, slideTo: 380 }),
+    tone(520, { at: 0.12, dur: 0.05, type: 'triangle', vol: 0.1, slideTo: 380 }),
+    tone(210, { at: 0.26, dur: 0.22, type: 'triangle', vol: 0.2, slideTo: 110 })
+  ),
   // a short, deep grunt
-  yak: () => (tone(120, { dur: 0.32, type: 'sawtooth', vol: 0.07, slideTo: 84 }), tone(90, { dur: 0.36, type: 'triangle', vol: 0.28, slideTo: 70 })),
+  yak: () => (
+    tone(120, { dur: 0.32, type: 'sawtooth', vol: 0.07, slideTo: 84 }),
+    tone(90, { dur: 0.36, type: 'triangle', vol: 0.28, slideTo: 70 })
+  ),
 };
 export const VOICE_NAMES = Object.keys(VOICES);
 
@@ -51,13 +77,20 @@ export const sfx = {
   whee: () => tone(900, { dur: 1.1, type: 'triangle', vol: 0.12, slideTo: 300 }),
   magic: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, { at: i * 0.07, dur: 0.18, vol: 0.08 })),
   bell: () => (tone(1320, { dur: 0.4, vol: 0.12 }), tone(1980, { dur: 0.25, vol: 0.04 })),
-  drum: () => (tone(150, { dur: 0.35, type: 'triangle', vol: 0.32, slideTo: 70 }), tone(95, { dur: 0.3, vol: 0.22, slideTo: 55 })),
+  drum: () => (
+    tone(150, { dur: 0.35, type: 'triangle', vol: 0.32, slideTo: 70 }),
+    tone(95, { dur: 0.3, vol: 0.22, slideTo: 55 })
+  ),
   bellLow: () => (tone(880, { dur: 0.4, vol: 0.12 }), tone(1320, { dur: 0.25, vol: 0.04 })),
-  horn: () => (tone(392, { dur: 0.28, type: 'square', vol: 0.05 }), tone(330, { at: 0.32, dur: 0.4, type: 'square', vol: 0.05 })),
+  horn: () => (
+    tone(392, { dur: 0.28, type: 'square', vol: 0.05 }),
+    tone(330, { at: 0.32, dur: 0.4, type: 'square', vol: 0.05 })
+  ),
   spark: () => tone(1800, { dur: 0.09, type: 'sawtooth', vol: 0.05, slideTo: 300 }),
   // The voices of the animals in the corners of the map (core/corners.js): short and soft.
   voice: (animal) => VOICES[animal]?.(),
-  fanfare: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.12, dur: 0.3, type: 'triangle' })),
+  fanfare: () =>
+    [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.12, dur: 0.3, type: 'triangle' })),
 };
 
 /**

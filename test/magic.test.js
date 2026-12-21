@@ -2,7 +2,19 @@ import { describe, it, expect } from 'vitest';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
 import { createStones, place, nextHole } from '../src/obstacles/stones/logic.js';
-import { MAGIC, magicLevel, transform, createMagic, feed, revert, taken, isChanged, fitsAfter, rightPiece, pikoPicksMagic } from '../src/machines/magic/logic.js';
+import {
+  MAGIC,
+  magicLevel,
+  transform,
+  createMagic,
+  feed,
+  revert,
+  taken,
+  isChanged,
+  fitsAfter,
+  rightPiece,
+  pikoPicksMagic,
+} from '../src/machines/magic/logic.js';
 import { createRng as rngOf } from '../src/core/random.js';
 
 const type = content.catalog.taskType('shapes');
@@ -12,7 +24,12 @@ const tasks = function* () {
     for (const level of levels)
       for (let seed = 0; seed < 60; seed++) {
         const rng = createRng(seed);
-        yield { shapes, level, seed, params: type.withMachine(type.generate({ difficulty: shapes, rng, age: 6 }), { level, rng }) };
+        yield {
+          shapes,
+          level,
+          seed,
+          params: type.withMachine(type.generate({ difficulty: shapes, rng, age: 6 }), { level, rng }),
+        };
       }
 };
 
@@ -39,12 +56,17 @@ describe('the magic machine: what it changes', () => {
   it('changes only the features its rules name, one machine after the other', () => {
     const red = { id: 0, shape: 'square', size: 'big', color: 1, angle: 30 };
     expect(transform(red, [{ feature: 'color', to: 2 }])).toEqual({ ...red, color: 2 });
-    expect(transform(red, [{ feature: 'color', to: 2 }, { feature: 'shape', to: 'triangle' }])).toEqual({ ...red, color: 2, shape: 'triangle' });
+    expect(
+      transform(red, [
+        { feature: 'color', to: 2 },
+        { feature: 'shape', to: 'triangle' },
+      ]),
+    ).toEqual({ ...red, color: 2, shape: 'triangle' });
     expect(transform(red, [{ feature: 'shape', to: 'circle' }]).angle).toBe(0);
     expect(red.color).toBe(1);
   });
 
-  it('the machine level follows the child\'s level of transform, within the three there are', () => {
+  it("the machine level follows the child's level of transform, within the three there are", () => {
     expect(magicLevel(1)).toBe(1);
     expect(magicLevel(3)).toBe(3);
     expect(magicLevel(9)).toBe(3);
@@ -52,7 +74,10 @@ describe('the magic machine: what it changes', () => {
   });
 
   it('the piece that waits at the mouth goes back as it was when the next one goes in; nothing is lost', () => {
-    const pieces = [{ id: 0, color: 1 }, { id: 1, color: 3 }];
+    const pieces = [
+      { id: 0, color: 1 },
+      { id: 1, color: 3 },
+    ];
     const m = createMagic({ rules: [{ feature: 'color', to: 2 }], pieces });
     expect(feed(m, 0)).toMatchObject({ id: 0, back: null });
     expect(pieces[0].color).toBe(2);
@@ -74,8 +99,14 @@ describe('the stone bridge with the magic machine', () => {
   it('every hole has a colour; without the machine the bridge cannot be finished, with it it can', () => {
     for (const { params, level, seed } of tasks()) {
       const where = `level ${level}, seed ${seed}`;
-      expect(params.holes.every((h) => h.color != null), where).toBe(true);
-      expect(params.machine.rules.map((r) => r.feature), where).toEqual(MAGIC.levels[level].rules);
+      expect(
+        params.holes.every((h) => h.color != null),
+        where,
+      ).toBe(true);
+      expect(
+        params.machine.rules.map((r) => r.feature),
+        where,
+      ).toEqual(MAGIC.levels[level].rules);
       expect(new Set(params.stones.map((s) => s.id)).size, where).toBe(params.stones.length);
       // Without the machine: some hole has no stone.
       const p = structuredClone(params);
@@ -92,7 +123,9 @@ describe('the stone bridge with the magic machine', () => {
       const p = structuredClone(params);
       const b = createStones(p, type.check);
       const m = createMagic({ rules: p.machine.rules, pieces: p.stones });
-      const never = p.stones.filter((s) => p.holes.every((_, i) => !type.check(p, i, s.id) && !fitsAfter(b, m, i, s.id)));
+      const never = p.stones.filter((s) =>
+        p.holes.every((_, i) => !type.check(p, i, s.id) && !fitsAfter(b, m, i, s.id)),
+      );
       expect(never.length, `level ${level}, seed ${seed}`).toBeGreaterThanOrEqual(1);
     }
   });
@@ -105,7 +138,10 @@ describe('the stone bridge with the magic machine', () => {
   });
 
   it("Piko's try goes through the machine when the machine makes his stone fit", () => {
-    const params = type.withMachine(type.generate({ difficulty: 1, rng: createRng(3), age: 4 }), { level: 1, rng: createRng(3) });
+    const params = type.withMachine(type.generate({ difficulty: 1, rng: createRng(3), age: 4 }), {
+      level: 1,
+      rng: createRng(3),
+    });
     const p = structuredClone(params);
     const b = createStones(p, type.check);
     const m = createMagic({ rules: p.machine.rules, pieces: p.stones });
@@ -163,7 +199,9 @@ describe('whatever the child does, the bridge with the machine can always be fin
                 } else backToBoard(m, id);
               }
               help(b, m, null);
-              expect(b.open, `shapes ${shapes}, machine ${level}, age ${age}, seed ${seed}, trial ${trial}`).toEqual([]);
+              expect(b.open, `shapes ${shapes}, machine ${level}, age ${age}, seed ${seed}, trial ${trial}`).toEqual(
+                [],
+              );
               runs += 1;
             }
           }
@@ -194,7 +232,8 @@ describe('the picture on the machine', () => {
         expect(before).toHaveLength(3);
         expect(new Set(before.map((b) => b[rule.feature])).size).toBe(3);
         expect(before.every((b) => b[rule.feature] !== rule.to)).toBe(true);
-        for (const b of before) expect(transform(b, [rule])).toMatchObject({ shape: after.shape, color: after.color, size: after.size });
+        for (const b of before)
+          expect(transform(b, [rule])).toMatchObject({ shape: after.shape, color: after.color, size: after.size });
       }
     }
   });
@@ -212,7 +251,15 @@ describe('the magic machine in the learner model', () => {
     Object.assign(learner.skills.shapes, { level: 2, attempts: 8, review: { level: 1, step: 0, due: 1e9 } });
     let mission = null;
     for (let seed = 0; !mission && seed < 500; seed++) {
-      const m = generateMission({ template: content.template, regions: content.regions, learner, catalog: content.catalog, skills: content.skills, seed, age: 5 });
+      const m = generateMission({
+        template: content.template,
+        regions: content.regions,
+        learner,
+        catalog: content.catalog,
+        skills: content.skills,
+        seed,
+        age: 5,
+      });
       if (Object.values(m.tasks).some((t) => t.machine)) mission = m;
     }
     expect(mission).not.toBe(null);
@@ -220,11 +267,27 @@ describe('the magic machine in the learner model', () => {
     const results = [];
     const round = new Round(mission, { onResult: (r) => results.push(r) });
     round.phase = 'obstacle';
-    round.active = { obstacle: null, task, edge: null, from: mission.start, to: mission.start, mistakes: 1, maxHelp: 0 };
+    round.active = {
+      obstacle: null,
+      task,
+      edge: null,
+      from: mission.start,
+      to: mission.start,
+      mistakes: 1,
+      maxHelp: 0,
+    };
     round.solve();
     expect(results).toEqual([
       expect.objectContaining({ skill: 'shapes', taskType: 'shapes', difficulty: 1, solved: true, mistakes: 1 }),
-      expect.objectContaining({ skill: 'transform', taskType: 'magic', difficulty: 1, solved: true, mistakes: 1, eased: false, review: false }),
+      expect.objectContaining({
+        skill: 'transform',
+        taskType: 'magic',
+        difficulty: 1,
+        solved: true,
+        mistakes: 1,
+        eased: false,
+        review: false,
+      }),
     ]);
   });
 });

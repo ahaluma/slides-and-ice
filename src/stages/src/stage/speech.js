@@ -1,15 +1,30 @@
 // Speech output: every character with its own voice (src/stage/voices.js), all with the same device voice.
 // Everything the game says is spoken; children do not read (docs/ux-guide.md, section 4).
-import { voiceOf, SPEECH_SPEED, PACE, speakingRate, chooseDeviceVoice, choosePlayerVoice, playerVoice, voicesIn } from './voices.js';
+import {
+  voiceOf,
+  SPEECH_SPEED,
+  PACE,
+  speakingRate,
+  chooseDeviceVoice,
+  choosePlayerVoice,
+  playerVoice,
+  voicesIn,
+} from './voices.js';
 import { language as current, bcp } from '../core/languages.js';
 import { PACKS } from '../../content/lang/index.js';
 
 // What the speech engine gets: no quotation marks or ellipses, single spaces.
-export const forEar = (text) => String(text).replace(/[“”"…]/g, '').replace(/\s+([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+export const forEar = (text) =>
+  String(text)
+    .replace(/[“”"…]/g, '')
+    .replace(/\s+([,.!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 
 // The sentence the way the engine should say it in a language: the language's `grammar.ear` rules (words some
 // device voices say wrongly, written the way they should sound). The caption keeps the real spelling.
-export const sayAs = (text, code = current()) => (PACKS[code]?.grammar?.ear ?? []).reduce((t, [pattern, to]) => t.replace(pattern, to), forEar(text));
+export const sayAs = (text, code = current()) =>
+  (PACKS[code]?.grammar?.ear ?? []).reduce((t, [pattern, to]) => t.replace(pattern, to), forEar(text));
 
 // About how long a sentence takes. Without sound, the stage waits this long so it can be read.
 export const speakingTime = (text) => Math.max(800, text.length * 62 + 400);
@@ -20,8 +35,31 @@ export class Speaker {
   // both, the player's character speaks like a girl or a boy (playerVoice in src/stage/voices.js).
   // language: the code the voices speak ('en', 'de'); by default the language that holds when the speaker
   // is made (src/core/languages.js), so the frame sets the child's language before a visit starts.
-  constructor({ synth = globalThis.speechSynthesis, Utterance = globalThis.SpeechSynthesisUtterance, mute = false, tempo = 1, group = 'middle', player = null, sex = null, language = current() } = {}) {
-    Object.assign(this, { synth, Utterance, mute, tempo, group, player, sex, language, on: true, voice: undefined, childVoice: undefined, failed: false, log: [] });
+  constructor({
+    synth = globalThis.speechSynthesis,
+    Utterance = globalThis.SpeechSynthesisUtterance,
+    mute = false,
+    tempo = 1,
+    group = 'middle',
+    player = null,
+    sex = null,
+    language = current(),
+  } = {}) {
+    Object.assign(this, {
+      synth,
+      Utterance,
+      mute,
+      tempo,
+      group,
+      player,
+      sex,
+      language,
+      on: true,
+      voice: undefined,
+      childVoice: undefined,
+      failed: false,
+      log: [],
+    });
   }
 
   // The device's voices. Android Chrome often lists none at first and loads them a moment later: a choice made
@@ -98,7 +136,8 @@ export class Speaker {
   // Speaks the sentence in the character's voice. Without a character it is an error. Ends when the sentence
   // has ended. The age group makes all voices equally slower or faster and leaves its pause after a sentence.
   speak(who, text) {
-    const pace = PACE[this.group] ?? PACE.middle, { voice, pitch, rate: own } = this.voiceFor(who);
+    const pace = PACE[this.group] ?? PACE.middle,
+      { voice, pitch, rate: own } = this.voiceFor(who);
     const rate = speakingRate(own, this.group);
     const sentence = forEar(text);
     this.log.push({ who, text: sentence, pitch, rate });
@@ -117,7 +156,9 @@ export class Speaker {
         if (voice) u.voice = voice;
         u.pitch = pitch;
         u.rate = rate;
-        let finished = false, started = false, timer = null;
+        let finished = false,
+          started = false,
+          timer = null;
         const end = () => {
           if (finished) return;
           finished = true;

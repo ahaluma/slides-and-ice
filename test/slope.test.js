@@ -1,13 +1,35 @@
 import { describe, it, expect } from 'vitest';
 import { content } from '../src/content.js';
 import { createRng } from '../src/core/random.js';
-import { createSlope, putIn, takeOut, rungOf, shownRung, judge, pull, pinBack, missing, pikoFills, rescueFills } from '../src/obstacles/slope/logic.js';
+import {
+  createSlope,
+  putIn,
+  takeOut,
+  rungOf,
+  shownRung,
+  judge,
+  pull,
+  pinBack,
+  missing,
+  pikoFills,
+  rescueFills,
+} from '../src/obstacles/slope/logic.js';
 import { AT, BOARD, RUNG, RUNGS, angleAt, farGround, slideAt, farEnd, backEnd } from '../src/obstacles/slope/layout.js';
 
 const one = content.catalog.taskType('slope-one');
 const diff = content.catalog.taskType('slope-diff');
 const item = { id: 'apple', shape: 'apple', color: 1 };
-const task = (count, target, pin = false) => ({ far: { apple: count }, count, target, answer: count + target, pin, dots: true, item, items: { apple: item }, pile: Array(Math.max(count + target + 2, count + 1)).fill('apple') });
+const task = (count, target, pin = false) => ({
+  far: { apple: count },
+  count,
+  target,
+  answer: count + target,
+  pin,
+  dots: true,
+  item,
+  items: { apple: item },
+  pile: Array(Math.max(count + target + 2, count + 1)).fill('apple'),
+});
 const fill = (s, n) => {
   for (let i = 0; i < n; i++) putIn(s, 'apple');
 };
@@ -58,7 +80,7 @@ describe('the slope bridge: one more, one less', () => {
     expect(s.mistakes).toBe(1);
   });
 
-  it('a helper\'s wrong load is not the child\'s mistake; the rescue always holds', () => {
+  it("a helper's wrong load is not the child's mistake; the rescue always holds", () => {
     const s = createSlope(task(4, -2, true), diff);
     fill(s, 3);
     pull(s);
@@ -97,7 +119,14 @@ describe('the slope bridge: the generated tasks', () => {
     });
 
   it('slope-one asks only one more on level 1 and one more or less after; slope-diff goes up to three', () => {
-    const targets = (type, level) => new Set(Array.from({ length: 200 }, (_, seed) => type.generate({ difficulty: level, rng: createRng(seed), region: content.regions.meadow }).target));
+    const targets = (type, level) =>
+      new Set(
+        Array.from(
+          { length: 200 },
+          (_, seed) =>
+            type.generate({ difficulty: level, rng: createRng(seed), region: content.regions.meadow }).target,
+        ),
+      );
     expect([...targets(one, 1)]).toEqual([1]);
     expect([...targets(one, 2)].sort()).toEqual([-1, 1]);
     expect([...targets(diff, 1)]).toEqual([2]);

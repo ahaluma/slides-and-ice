@@ -2,7 +2,17 @@ import { app } from '../app.js';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
 import { nextSlot } from '../obstacles/slots.js';
-import { createMagic, feed, revert, taken, isChanged, transform, rightPiece, pikoPicksMagic, fitsAfter } from '../machines/magic/logic.js';
+import {
+  createMagic,
+  feed,
+  revert,
+  taken,
+  isChanged,
+  transform,
+  rightPiece,
+  pikoPicksMagic,
+  fitsAfter,
+} from '../machines/magic/logic.js';
 import { magicLayout, overMachine } from '../machines/magic/layout.js';
 import { machineKey } from '../view/magicart.js';
 import { Z } from './CloseUp.js';
@@ -65,10 +75,17 @@ export class MachineGapScene extends GapScene {
     this.magicGuide = app.needsGuide('magic');
     this.guide ||= this.magicGuide;
     const L = this.mlay;
-    this.machineImg = this.add.image(L.x - 4, L.funnel.top - 4, machineKey(this.params)).setOrigin(0).setScale(HALF).setDepth(Z.machine);
+    this.machineImg = this.add
+      .image(L.x - 4, L.funnel.top - 4, machineKey(this.params))
+      .setOrigin(0)
+      .setScale(HALF)
+      .setDepth(Z.machine);
     const t = this.params.machine.tester;
     const home = this.testerSpot();
-    this.testerImg = this.add.image(home.x, home.y, this.testerKey(t)).setScale(HALF * this.testerScale).setDepth(Z.ball);
+    this.testerImg = this.add
+      .image(home.x, home.y, this.testerKey(t))
+      .setScale(HALF * this.testerScale)
+      .setDepth(Z.ball);
     this.testerImg.info = t;
     this.testerImg.setInteractive({ draggable: true, useHandCursor: true });
   }
@@ -78,8 +95,13 @@ export class MachineGapScene extends GapScene {
     const L = this.mlay;
     director.play([
       this.wait(450),
-      ...this.lightUp([...this.slots.open.map((i) => [this.lay.spots[i].x, this.lay.spots[i].y, this.glow(i)]), [this.AT.board.x, this.board.shelf - 50, Math.min(this.board.width / 2, 200)]]),
-      ...(this.magicGuide ? [this.light(L.x + L.width / 2, L.y + L.height / 2 - 30, 130), this.runMachine(this.testerImg)] : []),
+      ...this.lightUp([
+        ...this.slots.open.map((i) => [this.lay.spots[i].x, this.lay.spots[i].y, this.glow(i)]),
+        [this.AT.board.x, this.board.shelf - 50, Math.min(this.board.width / 2, 200)],
+      ]),
+      ...(this.magicGuide
+        ? [this.light(L.x + L.width / 2, L.y + L.height / 2 - 30, 130), this.runMachine(this.testerImg)]
+        : []),
       () => {
         this.pointArrow();
         this.busy = false;
@@ -88,9 +110,13 @@ export class MachineGapScene extends GapScene {
   }
   tourExtras() {
     const L = this.mlay;
-    return [...super.tourExtras(), ...(this.magic ? [this.light(L.x + L.width / 2, L.y + L.height / 2 - 30, 130), this.runMachine(this.testerImg)] : [])];
+    return [
+      ...super.tourExtras(),
+      ...(this.magic
+        ? [this.light(L.x + L.width / 2, L.y + L.height / 2 - 30, 130), this.runMachine(this.testerImg)]
+        : []),
+    ];
   }
-
 
   pickUp(piece) {
     if (piece !== this.testerImg) return super.pickUp(piece);
@@ -133,7 +159,16 @@ export class MachineGapScene extends GapScene {
     t.setTexture(this.testerKey(t.info));
     const home = this.testerSpot();
     return new Promise((resolve) =>
-      this.tweens.add({ targets: t, x: home.x, y: home.y, angle: 0, scale: HALF * this.testerScale, duration, ease: 'Quad.easeOut', onComplete: () => (t.setDepth(Z.ball), resolve()) }),
+      this.tweens.add({
+        targets: t,
+        x: home.x,
+        y: home.y,
+        angle: 0,
+        scale: HALF * this.testerScale,
+        duration,
+        ease: 'Quad.easeOut',
+        onComplete: () => (t.setDepth(Z.ball), resolve()),
+      }),
     );
   }
 
@@ -173,7 +208,16 @@ export class MachineGapScene extends GapScene {
     piece.atOut = false;
     piece.setTexture(this.pieceKey(piece.info, false));
     const at = this.seat(piece);
-    this.tweens.add({ targets: piece, x: at.x, y: at.y, angle: 0, scale: HALF, duration: 420, ease: 'Quad.easeOut', onComplete: () => piece.setDepth(Z.ball) });
+    this.tweens.add({
+      targets: piece,
+      x: at.x,
+      y: at.y,
+      angle: 0,
+      scale: HALF,
+      duration: 420,
+      ease: 'Quad.easeOut',
+      onComplete: () => piece.setDepth(Z.ball),
+    });
   }
 
   /** A changed piece that goes back to the board, for whatever reason, goes back as it was (machines/magic). */
@@ -242,7 +286,11 @@ export class MachineGapScene extends GapScene {
     if (!pick) return [];
     const piece = this.choices.find((c) => c.info.id === pick.id);
     if (!piece) return [this.flyTo(pick, name)];
-    return [...(pick.back ? [() => this.sendBack(piece), this.wait(450)] : []), ...(pick.via ? [this.runMachine(piece)] : []), this.flyTo(pick, name)];
+    return [
+      ...(pick.back ? [() => this.sendBack(piece), this.wait(450)] : []),
+      ...(pick.via ? [this.runMachine(piece)] : []),
+      this.flyTo(pick, name),
+    ];
   }
 
   pikoTries() {
@@ -275,9 +323,27 @@ export class MachineGapScene extends GapScene {
       const r = rightPiece(this.slots, this.magic);
       return this.onScreen(r && !r.via && !r.back ? this.choices.find((c) => c.info.id === r.id) : null);
     }
-    if (what === 'raw') return this.onScreen(slot === null ? null : free.find((c) => !this.slots.check(this.params, slot, c.info.id) && !isChanged(this.magic, c.info.id) && fitsAfter(this.slots, this.magic, slot, c.info.id)));
-    if (what === 'never') return this.onScreen(free.find((c) => this.slots.open.every((i) => !this.slots.check(this.params, i, c.info.id) && !fitsAfter(this.slots, this.magic, i, c.info.id))));
-    if (what === 'wrong') return this.onScreen(slot === null ? null : free.find((c) => !this.slots.check(this.params, slot, c.info.id)));
+    if (what === 'raw')
+      return this.onScreen(
+        slot === null
+          ? null
+          : free.find(
+              (c) =>
+                !this.slots.check(this.params, slot, c.info.id) &&
+                !isChanged(this.magic, c.info.id) &&
+                fitsAfter(this.slots, this.magic, slot, c.info.id),
+            ),
+      );
+    if (what === 'never')
+      return this.onScreen(
+        free.find((c) =>
+          this.slots.open.every(
+            (i) => !this.slots.check(this.params, i, c.info.id) && !fitsAfter(this.slots, this.magic, i, c.info.id),
+          ),
+        ),
+      );
+    if (what === 'wrong')
+      return this.onScreen(slot === null ? null : free.find((c) => !this.slots.check(this.params, slot, c.info.id)));
     return super.screenOf(what);
   }
 }

@@ -90,7 +90,10 @@ export function rightSplit(f) {
 export function pikoDrops(f, random = Math.random) {
   const right = rightSplit(f);
   const side = random() < 0.5 ? 'left' : 'right';
-  const guess = { ...right, [side]: guessAmount(right[side], { max: f.basket - right[side === 'left' ? 'right' : 'left'], random }) };
+  const guess = {
+    ...right,
+    [side]: guessAmount(right[side], { max: f.basket - right[side === 'left' ? 'right' : 'left'], random }),
+  };
   return guess;
 }
 

@@ -30,5 +30,8 @@ export function aloneShare(points) {
  */
 export function routeChoices(history, limit = 10) {
   const last = history.filter((r) => r.route).slice(-limit);
-  return { short: last.filter((r) => r.route === 'short').length, detour: last.filter((r) => r.route === 'detour').length };
+  return {
+    short: last.filter((r) => r.route === 'short').length,
+    detour: last.filter((r) => r.route === 'detour').length,
+  };
 }

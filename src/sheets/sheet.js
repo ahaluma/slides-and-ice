@@ -33,12 +33,29 @@ export const stopSheet = () => stopTask();
 /** The step on screen and whether more steps follow, for the browser tests. */
 export const sheetNow = () => ({ step: current, moreSteps });
 
-export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const esc = (s) =>
+  String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export const homeIcon = () =>
   `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50 L50 22 L80 50 V80 H60 V60 H40 V80 H20 Z" fill="#fff"/></svg>`;
 
-export function runSheet(root, { learner = null, item, rng, seen = null, total, results, heard, onResult, onBack, onDone: done, back = homeIcon(), backLabel = t('uebung.home') }) {
+export function runSheet(
+  root,
+  {
+    learner = null,
+    item,
+    rng,
+    seen = null,
+    total,
+    results,
+    heard,
+    onResult,
+    onBack,
+    onDone: done,
+    back = homeIcon(),
+    backLabel = t('uebung.home'),
+  },
+) {
   // The game's task type makes the task (level, smaller numbers, trap); the scene (kit) shows it.
   const task = makeSheet(item, rng, { seen });
   const kit = task.kit;
@@ -135,7 +152,9 @@ export function runSheet(root, { learner = null, item, rng, seen = null, total, 
     const inOrder = (els) => {
       const at = els.map((el) => [el, el.getBoundingClientRect()]);
       const row = Math.max(...at.map(([, r]) => r.height)) / 2;
-      return at.sort(([, a], [, b]) => (Math.abs(a.top - b.top) > row ? a.top - b.top : a.left - b.left)).map(([el]) => el);
+      return at
+        .sort(([, a], [, b]) => (Math.abs(a.top - b.top) > row ? a.top - b.top : a.left - b.left))
+        .map(([el]) => el);
     };
     // "count-line": all things are one line (the teddies in the queue, on the cards too), counted
     // from the front: from the right where the line starts on the right.
@@ -143,7 +162,12 @@ export function runSheet(root, { learner = null, item, rng, seen = null, total, 
     if (look === 'count-line' || look === 'count-five') rounds = rounds.map((groups) => [groups.flat()]);
     // "count-on": count the first group, then go on counting in the next (left, then right).
     if (look === 'count-on') rounds = rounds.map((groups) => [groups.flatMap((g) => inOrder(g))]);
-    const order = (g) => (look === 'count-five' || look === 'count-on' ? g : look === 'count-line' && step.from === 'right' ? inOrder(g).reverse() : inOrder(g));
+    const order = (g) =>
+      look === 'count-five' || look === 'count-on'
+        ? g
+        : look === 'count-line' && step.from === 'right'
+          ? inOrder(g).reverse()
+          : inOrder(g);
     // The groups of one round are counted side by side; the next round starts when it is done.
     const items = [];
     let at = 0;
@@ -333,7 +357,12 @@ export function runSheet(root, { learner = null, item, rng, seen = null, total, 
     const ghost = document.createElement('div');
     ghost.className = 'u-fly';
     ghost.innerHTML = c.innerHTML;
-    Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    Object.assign(ghost.style, {
+      left: `${from.left}px`,
+      top: `${from.top}px`,
+      width: `${from.width}px`,
+      height: `${from.height}px`,
+    });
     document.body.append(ghost);
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top + to.height / 2 - (from.top + from.height / 2);
@@ -366,7 +395,11 @@ export function runSheet(root, { learner = null, item, rng, seen = null, total, 
     const pl = step.lay;
     const thing = svg('-13 -13 26 26', pl.item(0, 1, 10));
     const slots = (n, k, w) =>
-      Array.from({ length: k }, (_, j) => `<span class="u-slot${j < n ? ' is-full' : ''}${j === n - 1 && picked === w ? ' is-picked' : ''}">${j < n ? thing : ''}</span>`).join('');
+      Array.from(
+        { length: k },
+        (_, j) =>
+          `<span class="u-slot${j < n ? ' is-full' : ''}${j === n - 1 && picked === w ? ' is-picked' : ''}">${j < n ? thing : ''}</span>`,
+      ).join('');
     const cap = capOf(pl);
     const rest = left();
     const trayRows = pl.pile <= 5 ? 1 : pl.pile <= 10 ? 2 : Math.ceil(pl.pile / 5);
@@ -453,7 +486,8 @@ export function runSheet(root, { learner = null, item, rng, seen = null, total, 
 /** The last help: the right card (or the ready button) blinks and a hand taps on it, again and again. */
 function showSolution(el) {
   el.classList.add('is-solution');
-  if (!el.querySelector('.u-hand')) el.insertAdjacentHTML('beforeend', '<span class="u-hand" aria-hidden="true">👇</span>');
+  if (!el.querySelector('.u-hand'))
+    el.insertAdjacentHTML('beforeend', '<span class="u-hand" aria-hidden="true">👇</span>');
 }
 
 function pulse(el) {
@@ -461,4 +495,3 @@ function pulse(el) {
   void el.offsetWidth;
   el.classList.add('is-pulse');
 }
-

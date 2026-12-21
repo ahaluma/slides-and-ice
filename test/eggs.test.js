@@ -7,7 +7,10 @@ import { eggsTextures, basketKey } from '../src/view/eggsart.js';
 import { STAGE } from '../src/obstacles/stage.js';
 
 const each = (type, fn) => {
-  for (const difficulty of [1, 2, 3]) for (let seed = 0; seed < 200; seed++) for (const eased of [false, true]) fn(type.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
+  for (const difficulty of [1, 2, 3])
+    for (let seed = 0; seed < 200; seed++)
+      for (const eased of [false, true])
+        fn(type.generate({ difficulty, rng: createRng(seed), eased }), difficulty, eased);
 };
 
 describe('egg automat: the task', () => {
@@ -90,7 +93,8 @@ describe('egg automat: the machine', () => {
 describe('egg automat: where things are', () => {
   it('the baskets stand apart on the high shelf, above the heads, clear of the machine', () => {
     const spots = basketSpots(3);
-    for (let i = 1; i < spots.length; i++) expect(spots[i].x - spots[i - 1].x).toBeGreaterThanOrEqual(BASKET.width + 10);
+    for (let i = 1; i < spots.length; i++)
+      expect(spots[i].x - spots[i - 1].x).toBeGreaterThanOrEqual(BASKET.width + 10);
     for (const s of spots) expect(s.y).toBeLessThan(AT.child.y - 210);
     expect(spots.at(-1).x + BASKET.width / 2).toBeLessThan(AT.machine.x - 10);
     expect(spots[0].x - BASKET.width / 2).toBeGreaterThan(0);

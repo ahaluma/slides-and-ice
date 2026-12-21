@@ -3,7 +3,8 @@ import { colorSet, colorValue } from '../../core/colors.js';
 
 // Every token's colour is one of the allowed set (core/colors.js), as a number for the planks.
 const TOKENS = config.tokens.map((t) => {
-  if (!colorSet(config.colors).includes(t.color)) throw new Error(`pattern-row: ${t.color} is not in the set ${config.colors}`);
+  if (!colorSet(config.colors).includes(t.color))
+    throw new Error(`pattern-row: ${t.color} is not in the set ${config.colors}`);
   return { ...t, color: colorValue(t.color) };
 });
 

@@ -70,5 +70,9 @@ export const boardOf = (n) => ({ x: AT.board.x, width: n * STEP + 40, top: AT.bo
 export const MOUTH = 56;
 export const COLUMN = 58;
 export function catchSlot(x, y) {
-  return AT.slots.findIndex((s) => Math.hypot(x - s.x, y - AT.funnel.y) < MOUTH || (Math.abs(x - s.x) < COLUMN && y > AT.funnel.y && y < STAGE.ground + 10));
+  return AT.slots.findIndex(
+    (s) =>
+      Math.hypot(x - s.x, y - AT.funnel.y) < MOUTH ||
+      (Math.abs(x - s.x) < COLUMN && y > AT.funnel.y && y < STAGE.ground + 10),
+  );
 }

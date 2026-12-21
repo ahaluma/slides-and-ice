@@ -27,11 +27,15 @@ function plank(len, unit, digits) {
     `<rect x="${x + 6}" y="${y + 4}" width="${w - 12}" height="5" rx="2.5" fill="#f6d2a3" opacity=".85"/>` +
     `<path d="M${x + 10} ${y + THICK - 8} h${w * 0.3} M${x + w * 0.55} ${y + THICK - 6} h${w * 0.3}" stroke="#c98a4c" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
   // A faint seam between two units, and one dot in the middle of each.
-  for (let i = 1; i < len; i++) body += `<path d="M${x + i * unit} ${y + 6} v${THICK - 12}" stroke="#c98a4c" stroke-width="2" opacity=".45"/>`;
-  for (let i = 0; i < len; i++) body += `<circle cx="${x + (i + 0.5) * unit}" cy="${y + THICK / 2 + 1}" r="6.5" fill="#12343b"/>`;
+  for (let i = 1; i < len; i++)
+    body += `<path d="M${x + i * unit} ${y + 6} v${THICK - 12}" stroke="#c98a4c" stroke-width="2" opacity=".45"/>`;
+  for (let i = 0; i < len; i++)
+    body += `<circle cx="${x + (i + 0.5) * unit}" cy="${y + THICK / 2 + 1}" r="6.5" fill="#12343b"/>`;
   if (digits) {
     const cx = x + w / 2;
-    body += `<path d="M${cx} 30 v8" stroke="#a8692f" stroke-width="3"/><circle cx="${cx}" cy="17" r="16" fill="#fff8e8" stroke="#a8692f" stroke-width="3"/>` + `<text x="${cx}" y="26" text-anchor="middle" ${FONT} font-size="24" fill="#12343b">${len}</text>`;
+    body +=
+      `<path d="M${cx} 30 v8" stroke="#a8692f" stroke-width="3"/><circle cx="${cx}" cy="17" r="16" fill="#fff8e8" stroke="#a8692f" stroke-width="3"/>` +
+      `<text x="${cx}" y="26" text-anchor="middle" ${FONT} font-size="24" fill="#12343b">${len}</text>`;
   }
   return svg(w + 12, H, body);
 }
@@ -45,8 +49,10 @@ function sign(total, digits) {
   const Hs = 50;
   let body = `<rect x="3" y="3" width="${W - 6}" height="${Hs - 6}" rx="12" fill="#e7b077" stroke="#a8692f" stroke-width="4"/>`;
   const mid = lead + (W - lead) / 2;
-  for (let i = 0; i < total; i++) body += `<circle cx="${mid + (i - (total - 1) / 2) * step}" cy="25" r="6" fill="#12343b"/>`;
-  if (digits) body += `<text x="${(wide ? 12 : 15) + lead / 2}" y="37" text-anchor="middle" ${FONT} font-size="34" fill="#12343b">${total}</text><path d="M${lead + 6} 12 v26" stroke="#a8692f" stroke-width="3"/>`;
+  for (let i = 0; i < total; i++)
+    body += `<circle cx="${mid + (i - (total - 1) / 2) * step}" cy="25" r="6" fill="#12343b"/>`;
+  if (digits)
+    body += `<text x="${(wide ? 12 : 15) + lead / 2}" y="37" text-anchor="middle" ${FONT} font-size="34" fill="#12343b">${total}</text><path d="M${lead + 6} 12 v26" stroke="#a8692f" stroke-width="3"/>`;
   return svg(W, Hs, body);
 }
 

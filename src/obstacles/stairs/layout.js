@@ -46,7 +46,12 @@ export function stairLayout(lengths, at = AT) {
   const width = Math.min(60, (at.left - at.start) / n);
   const unit = (STAGE.ground - at.deck) / lengths.at(-1);
   const x0 = at.left - n * width;
-  const steps = lengths.map((len, i) => ({ x: x0 + i * width, width, height: len * unit, top: STAGE.ground - len * unit }));
+  const steps = lengths.map((len, i) => ({
+    x: x0 + i * width,
+    width,
+    height: len * unit,
+    top: STAGE.ground - len * unit,
+  }));
   return {
     unit,
     width,
@@ -59,6 +64,14 @@ export function stairLayout(lengths, at = AT) {
 
 /** The rack with `k` shelves: { width, shelf, spots } where a spot is the left end and middle height of a lying block. */
 export function rackLayout(k, at = AT) {
-  const spots = Array.from({ length: k }, (_, i) => ({ x: at.rack.x - at.rack.width / 2 + 14, y: at.rack.top + i * SHELF_PITCH + LYING / 2 }));
-  return { width: at.rack.width, shelf: at.rack.top + k * SHELF_PITCH, spots, shelves: spots.map((s) => s.y + LYING / 2 + 2) };
+  const spots = Array.from({ length: k }, (_, i) => ({
+    x: at.rack.x - at.rack.width / 2 + 14,
+    y: at.rack.top + i * SHELF_PITCH + LYING / 2,
+  }));
+  return {
+    width: at.rack.width,
+    shelf: at.rack.top + k * SHELF_PITCH,
+    spots,
+    shelves: spots.map((s) => s.y + LYING / 2 + 2),
+  };
 }

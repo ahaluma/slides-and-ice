@@ -15,7 +15,10 @@ const SIDE = 128;
 /** A square, or a wedge: a right triangle whose right angle is low on the side it leans away from. */
 function form({ shape, lean }, c, h, attrs) {
   if (shape === 'wedge') {
-    const path = lean === 'right' ? `M${c - h} ${c - h} L${c - h} ${c + h} L${c + h} ${c + h}Z` : `M${c + h} ${c - h} L${c + h} ${c + h} L${c - h} ${c + h}Z`;
+    const path =
+      lean === 'right'
+        ? `M${c - h} ${c - h} L${c - h} ${c + h} L${c + h} ${c + h}Z`
+        : `M${c + h} ${c - h} L${c + h} ${c + h} L${c - h} ${c + h}Z`;
     return `<path d="${path}" stroke-linejoin="round" ${attrs}/>`;
   }
   return `<rect x="${c - h}" y="${c - h}" width="${2 * h}" height="${2 * h}" rx="${h * 0.22}" ${attrs}/>`;
@@ -29,11 +32,21 @@ function tile(kind) {
   const c = SIDE / 2;
   const h = TILE / 2 - 4;
   const shine = kind.shape === 'wedge' ? (kind.lean === 'right' ? c - h * 0.6 : c + h * 0.6) : c - h * 0.45;
-  return svg(SIDE, SIDE, `<g transform="translate(0,5)" opacity=".22">${form(kind, c, h, 'fill="#000"')}</g>` + form(kind, c, h, `fill="${hex(kind.color)}" stroke="#fff" stroke-width="7"`) + `<circle cx="${shine}" cy="${kind.shape === 'wedge' ? c + h * 0.55 : c - h * 0.45}" r="${h * 0.12}" fill="#fff" opacity=".5"/>`);
+  return svg(
+    SIDE,
+    SIDE,
+    `<g transform="translate(0,5)" opacity=".22">${form(kind, c, h, 'fill="#000"')}</g>` +
+      form(kind, c, h, `fill="${hex(kind.color)}" stroke="#fff" stroke-width="7"`) +
+      `<circle cx="${shine}" cy="${kind.shape === 'wedge' ? c + h * 0.55 : c - h * 0.45}" r="${h * 0.12}" fill="#fff" opacity=".5"/>`,
+  );
 }
 
 /** The empty field: an opaque light plate with a dark dashed edge, as every empty place (view/place.js). */
-const field = svg(SIDE, SIDE, `<rect x="12" y="12" width="${SIDE - 24}" height="${SIDE - 24}" rx="14" fill="${hex(PLATE)}" stroke="${hex(EDGE)}" stroke-width="5" stroke-dasharray="12 8"/>`);
+const field = svg(
+  SIDE,
+  SIDE,
+  `<rect x="12" y="12" width="${SIDE - 24}" height="${SIDE - 24}" rx="14" fill="${hex(PLATE)}" stroke="${hex(EDGE)}" stroke-width="5" stroke-dasharray="12 8"/>`,
+);
 
 /** The body: `height` tall (both rows), 44 wide, with the head on top and two feelers. */
 function body(height) {
@@ -48,7 +61,10 @@ function body(height) {
       `<circle cx="${cx}" cy="48" r="17" fill="#5a3a22" stroke="#2e1c0f" stroke-width="3"/>` +
       `<circle cx="${cx - 6}" cy="45" r="4" fill="#fff"/><circle cx="${cx + 6}" cy="45" r="4" fill="#fff"/><circle cx="${cx - 6}" cy="46" r="2" fill="#12343b"/><circle cx="${cx + 6}" cy="46" r="2" fill="#12343b"/>` +
       `<rect x="${cx - 14}" y="62" width="28" height="${h - 66}" rx="14" fill="#5a3a22" stroke="#2e1c0f" stroke-width="3"/>` +
-      Array.from({ length: Math.floor((h - 80) / 18) }, (_, i) => `<path d="M${cx - 12} ${80 + i * 18} h24" stroke="#2e1c0f" stroke-width="2" opacity=".5"/>`).join(''),
+      Array.from(
+        { length: Math.floor((h - 80) / 18) },
+        (_, i) => `<path d="M${cx - 12} ${80 + i * 18} h24" stroke="#2e1c0f" stroke-width="2" opacity=".5"/>`,
+      ).join(''),
   );
 }
 

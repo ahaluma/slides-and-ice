@@ -11,5 +11,11 @@ const SITE = 'https://ahaluma.org';
  */
 export function legalLinks() {
   const link = (file, key) => h('a', { href: `${SITE}/${file}`, rel: 'noopener' }, t(key));
-  return h('p', { class: 'legal' }, link('impressum.html', 'ui.imprint'), ' · ', link('datenschutz.html', 'ui.privacy'));
+  return h(
+    'p',
+    { class: 'legal' },
+    link('impressum.html', 'ui.imprint'),
+    ' · ',
+    link('datenschutz.html', 'ui.privacy'),
+  );
 }

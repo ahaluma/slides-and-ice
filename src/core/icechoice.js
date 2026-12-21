@@ -13,7 +13,9 @@ export const MAX_SCOOPS = 10;
 /** `rng` is core/random.js createRng(seed). Returns [{ n, look: 'digit' | 'dots' }, ...]. */
 export function iceChoices(rng) {
   const count = rng.int(2, 3);
-  const amounts = rng.shuffle(Array.from({ length: MAX_SCOOPS - MIN_SCOOPS + 1 }, (_, i) => MIN_SCOOPS + i)).slice(0, count);
+  const amounts = rng
+    .shuffle(Array.from({ length: MAX_SCOOPS - MIN_SCOOPS + 1 }, (_, i) => MIN_SCOOPS + i))
+    .slice(0, count);
   return amounts.map((n) => ({ n, look: rng.next() < 0.5 ? 'digit' : 'dots' }));
 }
 
@@ -27,4 +29,3 @@ export function dotsOf(n) {
   });
   return out;
 }
-

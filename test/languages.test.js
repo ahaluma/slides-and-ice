@@ -18,7 +18,8 @@ describe.each(Object.entries(languages))('language %s', (code, lang) => {
   it('is written out except for the keys that are German only so far', () => {
     const own = files[code];
     for (const k of Object.keys(de)) {
-      if (code !== 'de' && GERMAN_ONLY.includes(k)) expect(own[k], `${code} ${k}: translated, remove it from GERMAN_ONLY`).toBeUndefined();
+      if (code !== 'de' && GERMAN_ONLY.includes(k))
+        expect(own[k], `${code} ${k}: translated, remove it from GERMAN_ONLY`).toBeUndefined();
       else expect(own[k], `${code} ${k}`).toBeDefined();
     }
   });
@@ -38,7 +39,8 @@ describe.each(Object.entries(languages))('language %s', (code, lang) => {
   });
 
   it('says every spoken line in one way: one clear sentence, no variants to pick from', () => {
-    for (const key of Object.keys(lang).filter(isSpoken)) expect(typeof lang[key], `${code} ${key}: one text, not a list`).toBe('string');
+    for (const key of Object.keys(lang).filter(isSpoken))
+      expect(typeof lang[key], `${code} ${key}: one text, not a list`).toBe('string');
   });
 });
 

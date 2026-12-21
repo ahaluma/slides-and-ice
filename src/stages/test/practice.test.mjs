@@ -1,11 +1,57 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, SKILLS, planRun, record, secure, goesOn, pairs, fairShare, MAX_MISSES, notePace, countWait, nudgeAfter, COUNT_WAIT, FIRST_LEVEL, FIVES, cookiesForRun, RUNS_WITH_CHECK, checksRight, finishRun, AMOUNTS, MAX_COOKIES, amountLevel, cookiesFor, shapesFor, shapeLevel, SHAPES, THINGS, thingFor } from '../src/practice/plan.js';
+import {
+  STEPS,
+  SKILLS,
+  planRun,
+  record,
+  secure,
+  goesOn,
+  pairs,
+  fairShare,
+  MAX_MISSES,
+  notePace,
+  countWait,
+  nudgeAfter,
+  COUNT_WAIT,
+  FIRST_LEVEL,
+  FIVES,
+  cookiesForRun,
+  RUNS_WITH_CHECK,
+  checksRight,
+  finishRun,
+  AMOUNTS,
+  MAX_COOKIES,
+  amountLevel,
+  cookiesFor,
+  shapesFor,
+  shapeLevel,
+  SHAPES,
+  THINGS,
+  thingFor,
+} from '../src/practice/plan.js';
 import { LINES, linesFor } from '../src/practice/lines.js';
 import { CODES } from '../src/core/languages.js';
 
 test('the steps follow the learning trajectories: count, compare, make the same, one more and one less, share', () => {
-  assert.deepEqual(STEPS.map((s) => s.id), ['distribute', 'count', 'same', 'compare', 'match', 'left', 'add', 'take', 'fill5', 'hidden5', 'fill10', 'hidden10', 'share']);
+  assert.deepEqual(
+    STEPS.map((s) => s.id),
+    [
+      'distribute',
+      'count',
+      'same',
+      'compare',
+      'match',
+      'left',
+      'add',
+      'take',
+      'fill5',
+      'hidden5',
+      'fill10',
+      'hidden10',
+      'share',
+    ],
+  );
   assert.equal(new Set(SKILLS).size, SKILLS.length);
   assert.ok(SKILLS.includes('more') && SKILLS.includes('fewer'), 'more and fewer are two skills');
 });
@@ -27,9 +73,20 @@ test('a skill is secure after two fitting answers in a row; a miss starts again'
 
 test('secure steps mostly drop out of the next run and come back now and then; sharing out always opens it', () => {
   const all = Object.fromEntries(SKILLS.map((k) => [k, { fits: 2 }]));
-  assert.deepEqual(planRun(all, () => 0.9), ['distribute']);
-  assert.deepEqual(planRun(all, () => 0.1), STEPS.map((s) => s.id), 'a short repetition');
-  assert.deepEqual(planRun({}, () => 0.9), STEPS.map((s) => s.id).filter((id) => !['add', 'take', 'fill5', 'hidden5', 'fill10', 'hidden10'].includes(id)), 'the first level: no cookie moves by itself, no fives and tens');
+  assert.deepEqual(
+    planRun(all, () => 0.9),
+    ['distribute'],
+  );
+  assert.deepEqual(
+    planRun(all, () => 0.1),
+    STEPS.map((s) => s.id),
+    'a short repetition',
+  );
+  assert.deepEqual(
+    planRun({}, () => 0.9),
+    STEPS.map((s) => s.id).filter((id) => !['add', 'take', 'fill5', 'hidden5', 'fill10', 'hidden10'].includes(id)),
+    'the first level: no cookie moves by itself, no fives and tens',
+  );
   const compareHalf = { more: { fits: 2 } };
   assert.ok(planRun(compareHalf, () => 0.9).includes('compare'), 'compare stays while fewer is not secure');
 });
@@ -54,8 +111,24 @@ test('every language has every line, and each line gives text', () => {
     assert.deepEqual(Object.keys(LINES[code]).sort(), keys, `same keys in ${code}`);
     const L = LINES[code];
     for (const [key, v] of Object.entries(L)) {
-      const out = typeof v === 'function' ? (key === 'compareResult' ? v('red', true) : key === 'plateSaid' ? v('blue') : key === 'shareResult' ? v(2, 1) : key === 'thenSame' ? v(true) : key === 'howMany' ? v(L.plate.red) : key === 'bond' ? v(3, 2, 5) : v(3, 2)) : v;
-      for (const s of [out].flat()) if (typeof s === 'string') assert.ok(s.length > 0 && !s.includes('undefined'), `${code}.${key}`);
+      const out =
+        typeof v === 'function'
+          ? key === 'compareResult'
+            ? v('red', true)
+            : key === 'plateSaid'
+              ? v('blue')
+              : key === 'shareResult'
+                ? v(2, 1)
+                : key === 'thenSame'
+                  ? v(true)
+                  : key === 'howMany'
+                    ? v(L.plate.red)
+                    : key === 'bond'
+                      ? v(3, 2, 5)
+                      : v(3, 2)
+          : v;
+      for (const s of [out].flat())
+        if (typeof s === 'string') assert.ok(s.length > 0 && !s.includes('undefined'), `${code}.${key}`);
     }
   }
   assert.equal(LINES.en.total(1), 'One cookie.');
@@ -72,7 +145,9 @@ test('for a change the tray holds apples, strawberries or grapes: the same lines
     for (const thing of THINGS) {
       const L = linesFor(code, thing);
       assert.deepEqual(Object.keys(L).sort(), keys, `${code}.${thing}`);
-      const text = JSON.stringify(Object.values(L).map((v) => (typeof v === 'function' ? [v(1, 0, 1), v(3, 1, 4)] : v)));
+      const text = JSON.stringify(
+        Object.values(L).map((v) => (typeof v === 'function' ? [v(1, 0, 1), v(3, 1, 4)] : v)),
+      );
       assert.doesNotMatch(text, /undefined/, `${code}.${thing}`);
       if (thing !== 'cookie') assert.doesNotMatch(text, /cookie|Keks|बिस्कुट/i, `${code}.${thing} names no cookie`);
     }
@@ -102,7 +177,11 @@ test('every question is a question by its words: it starts with a question word 
         assert.match(line, /\?$/, `${code}.${key} ends with a question mark`);
         // Nepali asks with a question word inside the sentence, its verb last.
         if (code === 'ne') assert.match(line, /(कति|कुन|कहाँ|के )/, `ne.${key} asks with a question word: ${line}`);
-        else assert.ok((first[code] ?? first.en).includes(line.split(' ')[0]), `${code}.${key} starts with a question word or a verb: ${line}`);
+        else
+          assert.ok(
+            (first[code] ?? first.en).includes(line.split(' ')[0]),
+            `${code}.${key} starts with a question word or a verb: ${line}`,
+          );
       }
     }
   }
@@ -152,11 +231,19 @@ test('right answers: checked in the first two runs, then only a short tick', () 
   assert.equal(state.runs, 2);
   const kept = finishRun(record(state, 'count', true));
   assert.equal(kept.count.fits, 1, 'finishing a run keeps the skills');
-  assert.deepEqual(planRun({ runs: 5 }, () => 0.9), planRun({}, () => 0.9), 'runs is no skill');
+  assert.deepEqual(
+    planRun({ runs: 5 }, () => 0.9),
+    planRun({}, () => 0.9),
+    'runs is no skill',
+  );
 });
 
 test('the number of cookies grows with the levels, small, and even and odd runs take turns', () => {
-  assert.deepEqual(AMOUNTS, [[3, 5], [4, 6], [6, 8]]);
+  assert.deepEqual(AMOUNTS, [
+    [3, 5],
+    [4, 6],
+    [6, 8],
+  ]);
   assert.equal(MAX_COOKIES, 8);
   const sec = (list, runs = 0) => ({ runs, ...Object.fromEntries(list.map((k) => [k, { fits: 2 }])) });
   const all = (state) => new Set([0, 0.3, 0.6, 0.99].map((r) => cookiesFor(state, () => r)));
@@ -186,13 +273,20 @@ test('fives and tens: bonds to 5 after the first level, bonds to 10 once the fiv
   const tens = planRun(sec([...FIRST_LEVEL, ...FIVES]), () => 0.9);
   assert.ok(tens.includes('fill10') && tens.includes('hidden10'));
   assert.ok(cookiesForRun({ runs: 1 }, ['distribute', 'fill5'], () => 0) >= 5, 'at least five for the fives');
-  assert.equal(cookiesForRun({}, ['distribute', 'hidden10'], () => 0), 10, 'ten for the tens');
-  assert.equal(cookiesForRun({}, ['distribute', 'count'], () => 0), 3);
+  assert.equal(
+    cookiesForRun({}, ['distribute', 'hidden10'], () => 0),
+    10,
+    'ten for the tens',
+  );
+  assert.equal(
+    cookiesForRun({}, ['distribute', 'count'], () => 0),
+    3,
+  );
   assert.equal(LINES.de.bond(3, 2, 5), 'Drei und zwei sind fünf.');
   assert.equal(LINES.en.bond(1, 4, 5), 'One and four make five.');
 });
 
-test('the child\'s own pace: counting waits about one and a half times its tapping pace, the buttons pulse after twice its answer time', () => {
+test("the child's own pace: counting waits about one and a half times its tapping pace, the buttons pulse after twice its answer time", () => {
   let s = {};
   assert.equal(countWait(s), COUNT_WAIT.fixed, 'fixed wait until enough taps are measured');
   assert.equal(nudgeAfter(s), null, 'no pulsing until enough answers are measured');
@@ -210,5 +304,9 @@ test('the child\'s own pace: counting waits about one and a half times its tappi
   assert.equal(nudgeAfter(s), 4000, 'not before 4 s');
   assert.deepEqual(Object.keys(s.pace).sort(), ['answer', 'tap']);
   assert.ok(typeof s.pace.tap.ms === 'number' && typeof s.pace.tap.n === 'number', 'only numbers are kept');
-  assert.deepEqual(planRun(s, () => 0.9), planRun({}, () => 0.9), 'the pace is no skill');
+  assert.deepEqual(
+    planRun(s, () => 0.9),
+    planRun({}, () => 0.9),
+    'the pace is no skill',
+  );
 });

@@ -12,11 +12,40 @@ import { toStage, boxOnStage } from '../core/stage-point.js';
 import { MAGNET, targetAt, pullOf } from '../core/targets.js';
 import { tick, buttonCss } from '../stage/marks.js';
 import { GameVoice } from '../practice/cookie-stage.js';
-import { planRun, record, secure, goesOn, freshTask, checksRight, finishRun, notePace, countWait, nudgeAfter, reachTask, fitTask, measureTask, fitsLength, weighTask, tilt, THINGS, orderTask, fallsAt, pourTask, pourOutcome, parts, JAR, composeTask, COMPOSITES, bounds, placeIn } from './plan.js';
+import {
+  planRun,
+  record,
+  secure,
+  goesOn,
+  freshTask,
+  checksRight,
+  finishRun,
+  notePace,
+  countWait,
+  nudgeAfter,
+  reachTask,
+  fitTask,
+  measureTask,
+  fitsLength,
+  weighTask,
+  tilt,
+  THINGS,
+  orderTask,
+  fallsAt,
+  pourTask,
+  pourOutcome,
+  parts,
+  JAR,
+  composeTask,
+  COMPOSITES,
+  bounds,
+  placeIn,
+} from './plan.js';
 import { LINES } from './lines.js';
 import { SOURCE } from '../core/languages.js';
 
-const W = 1280, H = 720;
+const W = 1280,
+  H = 720;
 // One block is one unit long: the boards, the gap and the rack are measured in it.
 export const UNIT = 80;
 const INK = '#3B2A1A';
@@ -33,24 +62,39 @@ export const SHAPE_PATH = {
   rectangle: 'M2 22 H98 V78 H2 Z',
   hexagon: 'M2 50 L26 8.4 L74 8.4 L98 50 L74 91.6 L26 91.6 Z',
 };
-const shapeSvg = (shape, fill, size, turn = 0) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" style="overflow:visible"><g transform="rotate(${turn} 50 50)"><path d="${SHAPE_PATH[shape]}" fill="${fill}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
-const SHAPE_FILL = { circle: '#3FA34D', square: '#F28C28', triangle: '#8E5CC4', rectangle: '#3D7FD9', hexagon: '#E5534B' };
+const shapeSvg = (shape, fill, size, turn = 0) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" style="overflow:visible"><g transform="rotate(${turn} 50 50)"><path d="${SHAPE_PATH[shape]}" fill="${fill}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
+const SHAPE_FILL = {
+  circle: '#3FA34D',
+  square: '#F28C28',
+  triangle: '#8E5CC4',
+  rectangle: '#3D7FD9',
+  hexagon: '#E5534B',
+};
 
 // The things on the scale, drawn in a box of 100.
 const THING_SVG = {
-  stone: '<path d="M8 70 Q4 40 30 28 Q55 14 80 30 Q98 44 94 70 Q90 92 50 94 Q12 94 8 70Z" fill="#8A8F98" stroke="#3B2A1A" stroke-width="4"/><circle cx="35" cy="50" r="6" fill="#6E737B"/><circle cx="66" cy="66" r="8" fill="#6E737B"/>',
-  pebble: '<ellipse cx="50" cy="62" rx="42" ry="32" fill="#7C818A" stroke="#3B2A1A" stroke-width="5"/><circle cx="40" cy="56" r="7" fill="#62666E"/>',
-  feather: '<path d="M14 90 Q30 40 86 8 Q78 60 22 88Z" fill="#FFFFFF" stroke="#3B2A1A" stroke-width="4"/><path d="M14 90 L70 30" stroke="#3B2A1A" stroke-width="3"/>',
+  stone:
+    '<path d="M8 70 Q4 40 30 28 Q55 14 80 30 Q98 44 94 70 Q90 92 50 94 Q12 94 8 70Z" fill="#8A8F98" stroke="#3B2A1A" stroke-width="4"/><circle cx="35" cy="50" r="6" fill="#6E737B"/><circle cx="66" cy="66" r="8" fill="#6E737B"/>',
+  pebble:
+    '<ellipse cx="50" cy="62" rx="42" ry="32" fill="#7C818A" stroke="#3B2A1A" stroke-width="5"/><circle cx="40" cy="56" r="7" fill="#62666E"/>',
+  feather:
+    '<path d="M14 90 Q30 40 86 8 Q78 60 22 88Z" fill="#FFFFFF" stroke="#3B2A1A" stroke-width="4"/><path d="M14 90 L70 30" stroke="#3B2A1A" stroke-width="3"/>',
   leaf: '<path d="M10 80 Q10 20 90 14 Q88 84 10 80Z" fill="#5DBB4C" stroke="#3B2A1A" stroke-width="4"/><path d="M14 78 L80 22" stroke="#2F7A26" stroke-width="3"/>',
-  balloon: '<ellipse cx="50" cy="42" rx="38" ry="40" fill="#E5534B" stroke="#3B2A1A" stroke-width="3"/><path d="M50 82 l-5 7 h10z" fill="#E5534B" stroke="#3B2A1A" stroke-width="2"/><ellipse cx="36" cy="28" rx="8" ry="12" fill="#F08A84"/>',
-  pillow: '<path d="M8 30 Q50 18 92 30 Q98 62 92 82 Q50 94 8 82 Q2 56 8 30Z" fill="#9FD3F0" stroke="#3B2A1A" stroke-width="3"/>',
+  balloon:
+    '<ellipse cx="50" cy="42" rx="38" ry="40" fill="#E5534B" stroke="#3B2A1A" stroke-width="3"/><path d="M50 82 l-5 7 h10z" fill="#E5534B" stroke="#3B2A1A" stroke-width="2"/><ellipse cx="36" cy="28" rx="8" ry="12" fill="#F08A84"/>',
+  pillow:
+    '<path d="M8 30 Q50 18 92 30 Q98 62 92 82 Q50 94 8 82 Q2 56 8 30Z" fill="#9FD3F0" stroke="#3B2A1A" stroke-width="3"/>',
   ball: '<circle cx="50" cy="52" r="42" fill="#F28C28" stroke="#3B2A1A" stroke-width="4"/><path d="M10 52 Q50 30 90 52" fill="none" stroke="#FFF3D6" stroke-width="6"/>',
-  apple: '<circle cx="50" cy="56" r="38" fill="#D93B3B" stroke="#3B2A1A" stroke-width="4"/><path d="M50 18 V30" stroke="#3B2A1A" stroke-width="5"/><path d="M52 22 Q66 8 78 16 Q66 28 52 22Z" fill="#5DBB4C" stroke="#3B2A1A" stroke-width="2"/>',
+  apple:
+    '<circle cx="50" cy="56" r="38" fill="#D93B3B" stroke="#3B2A1A" stroke-width="4"/><path d="M50 18 V30" stroke="#3B2A1A" stroke-width="5"/><path d="M52 22 Q66 8 78 16 Q66 28 52 22Z" fill="#5DBB4C" stroke="#3B2A1A" stroke-width="2"/>',
 };
-const thingSvg = (id) => `<svg width="${THINGS[id].size}" height="${THINGS[id].size}" viewBox="0 0 100 100" aria-hidden="true">${THING_SVG[id]}</svg>`;
+const thingSvg = (id) =>
+  `<svg width="${THINGS[id].size}" height="${THINGS[id].size}" viewBox="0 0 100 100" aria-hidden="true">${THING_SVG[id]}</svg>`;
 
 const TICK = tick('#fff', 96);
-const CAR = '<svg viewBox="0 0 110 64" aria-hidden="true"><rect x="8" y="18" width="94" height="28" rx="10" fill="#E5534B" stroke="#3B2A1A" stroke-width="4"/><path d="M28 18 L38 4 H70 L82 18 Z" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4" stroke-linejoin="round"/><circle cx="30" cy="50" r="11" fill="#3B2A1A"/><circle cx="80" cy="50" r="11" fill="#3B2A1A"/><circle cx="30" cy="50" r="4" fill="#ddd"/><circle cx="80" cy="50" r="4" fill="#ddd"/></svg>';
+const CAR =
+  '<svg viewBox="0 0 110 64" aria-hidden="true"><rect x="8" y="18" width="94" height="28" rx="10" fill="#E5534B" stroke="#3B2A1A" stroke-width="4"/><path d="M28 18 L38 4 H70 L82 18 Z" fill="#9FD8FF" stroke="#3B2A1A" stroke-width="4" stroke-linejoin="round"/><circle cx="30" cy="50" r="11" fill="#3B2A1A"/><circle cx="80" cy="50" r="11" fill="#3B2A1A"/><circle cx="30" cy="50" r="4" fill="#ddd"/><circle cx="80" cy="50" r="4" fill="#ddd"/></svg>';
 
 const CSS = `
 .wb-stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;overflow:hidden;background:#2E4057;font-family:Fredoka,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -142,11 +186,26 @@ ${buttonCss('wb-stage')}
 `;
 
 const pick = (list, random) => (Array.isArray(list) ? list[Math.floor(random() * list.length)] : list);
-const px = (el, x, y) => { el.style.left = `${x}px`; el.style.top = `${y}px`; };
+const px = (el, x, y) => {
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+};
 
 // The game decides what is asked: tasks, onAnswer and signal as in
 // src/practice/kit.js (createStage).
-export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = false, progress = {}, random = Math.random, tasks = null, onAnswer = () => {}, silentRight = false, hints = false, signal = null }) {
+export async function playWorkbench({
+  root,
+  lang = SOURCE,
+  mute = false,
+  fast = false,
+  progress = {},
+  random = Math.random,
+  tasks = null,
+  onAnswer = () => {},
+  silentRight = false,
+  hints = false,
+  signal = null,
+}) {
   const L = LINES[lang] ?? LINES[SOURCE];
   const k = fast ? 0.1 : 1;
   // Once stopped, every wait stays open, so a question that was running when the child left goes no further.
@@ -179,7 +238,8 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   const caption = $('.caption span');
   let scale = 1;
   const fit = () => {
-    const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
+    const w = root.clientWidth || innerWidth,
+      h = root.clientHeight || innerHeight;
     scale = Math.min(w / W, h / H);
     S.style.transform = `translate(${(w - W * scale) / 2}px, ${(h - H * scale) / 2}px) scale(${scale})`;
   };
@@ -207,7 +267,10 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   // One scene per question: drawn fresh each time, so every question starts calm and clear.
   let scene = null;
   const open = (id, html) => {
-    S.querySelectorAll('.scene').forEach((s) => { s.classList.toggle('on', s.dataset.scene === id); s.innerHTML = ''; });
+    S.querySelectorAll('.scene').forEach((s) => {
+      s.classList.toggle('on', s.dataset.scene === id);
+      s.innerHTML = '';
+    });
     scene = $(`[data-scene="${id}"]`);
     scene.innerHTML = html;
     return scene;
@@ -228,7 +291,11 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     S.appendChild(d);
     return d;
   };
-  const clearMarks = () => { S.querySelectorAll('.mk').forEach((e) => e.remove()); S.querySelectorAll('.glow,.cnt').forEach((e) => e.classList.remove('glow', 'cnt')); ring(); };
+  const clearMarks = () => {
+    S.querySelectorAll('.mk').forEach((e) => e.remove());
+    S.querySelectorAll('.glow,.cnt').forEach((e) => e.classList.remove('glow', 'cnt'));
+    ring();
+  };
 
   // A red circle shows the place a question is about (the gap, the hole, the board); the red laser dot points at
   // single things.
@@ -237,70 +304,124 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     if (!r) return;
     const d = document.createElement('div');
     d.className = 'abs ring';
-    Object.assign(d.style, { left: `${r.x - 16}px`, top: `${r.y - 16}px`, width: `${r.w + 32}px`, height: `${r.h + 32}px` });
+    Object.assign(d.style, {
+      left: `${r.x - 16}px`,
+      top: `${r.y - 16}px`,
+      width: `${r.w + 32}px`,
+      height: `${r.h + 32}px`,
+    });
     S.appendChild(d);
   };
   const laser = $('.laser');
   const laserAt = (x, y) => {
-    if (x == null) { laser.style.opacity = 0; return; }
+    if (x == null) {
+      laser.style.opacity = 0;
+      return;
+    }
     px(laser, x - 8, y - 8);
     laser.style.opacity = 1;
   };
-  const laserOn = (el) => { const r = box(el); laserAt(r.x + r.w / 2, r.y + r.h / 2); };
+  const laserOn = (el) => {
+    const r = box(el);
+    laserAt(r.x + r.w / 2, r.y + r.h / 2);
+  };
   // Where an element lies on the stage, also when it sits inside another one (a block in a pan).
   const rel = (el) => boxOnStage(root, W, H, scale, el);
-  const box = (el) => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: el.offsetWidth || parseFloat(el.style.width) || 0, h: el.offsetHeight || parseFloat(el.style.height) || 0 });
+  const box = (el) => ({
+    x: parseFloat(el.style.left),
+    y: parseFloat(el.style.top),
+    w: el.offsetWidth || parseFloat(el.style.width) || 0,
+    h: el.offsetHeight || parseFloat(el.style.height) || 0,
+  });
 
   // The child's number card stays in the sky while the stage counts, so answer and result stand side by side.
   const card = $('.card');
   const dots = (n) => '<span></span>'.repeat(n);
-  const showCard = (n) => { card.innerHTML = `<b>${n}</b><i>${dots(n)}</i>`; card.classList.add('on'); };
+  const showCard = (n) => {
+    card.innerHTML = `<b>${n}</b><i>${dots(n)}</i>`;
+    card.classList.add('on');
+  };
   const hideCard = () => card.classList.remove('on');
   const nums = $('.nums');
   const cards = (most) => {
-    nums.innerHTML = Array.from({ length: most }, (_, i) => i + 1).map((n) => `<button class="tile" data-a="${n}" aria-label="${n}"><b>${n}</b><i>${dots(n)}</i></button>`).join('');
+    nums.innerHTML = Array.from({ length: most }, (_, i) => i + 1)
+      .map((n) => `<button class="tile" data-a="${n}" aria-label="${n}"><b>${n}</b><i>${dots(n)}</i></button>`)
+      .join('');
     nums.style.left = `${Math.round((W - (most * 116 - 16)) / 2)}px`;
   };
 
   // Touch. A thing to choose (a board, a block) has data-pick: a tap chooses it, and so does dragging it to the
   // place the question is about (target), which pulls it in from a generous distance.
   const pt = (e) => toStage(root, W, H, scale, e.clientX, e.clientY);
-  let asking = null, resolver = null, counting = null, target = null, dragEl = null, start = null, grab = null, moved = false;
+  let asking = null,
+    resolver = null,
+    counting = null,
+    target = null,
+    dragEl = null,
+    start = null,
+    grab = null,
+    moved = false;
   // Moving things (the boards of the staircase): drag one to a place, or tap it and then the place. The places
   // (mover.slots) pull from close by; mover.place(el, i) puts it there.
-  let mover = null, sel = null;
+  let mover = null,
+    sel = null;
   // With several places, each pulls only from close by (NEAR, src/core/targets.js), so a board let go on the way
   // to one place never lands in another.
   const slotAt = (p, m) => targetAt(mover?.slots ?? [], p, m);
-  const unselect = () => { sel?.classList.remove('sel'); sel = null; };
+  const unselect = () => {
+    sel?.classList.remove('sel');
+    sel = null;
+  };
   S.addEventListener('pointerdown', (e) => {
-    if (counting) { counting(); return; }
+    if (counting) {
+      counting();
+      return;
+    }
     if (mover) {
       const m = e.target.closest('[data-move]');
       if (m) {
         e.preventDefault();
-        dragEl = m; start = pt(e); moved = false;
+        dragEl = m;
+        start = pt(e);
+        moved = false;
         const b = box(m);
         grab = { x: start.x - b.x, y: start.y - b.y, home: [b.x, b.y] };
-        try { S.setPointerCapture(e.pointerId); } catch { /* not every browser */ }
+        try {
+          S.setPointerCapture(e.pointerId);
+        } catch {
+          /* not every browser */
+        }
       } else if (sel && !e.target.closest('button')) {
         const i = slotAt(pt(e), 40);
-        if (i !== null) { const el = sel; unselect(); mover.place(el, i); }
+        if (i !== null) {
+          const el = sel;
+          unselect();
+          mover.place(el, i);
+        }
       }
       return;
     }
     const t = e.target.closest('[data-pick]');
     if (asking !== 'pick' || !t) return;
     e.preventDefault();
-    dragEl = t; start = pt(e); moved = false;
+    dragEl = t;
+    start = pt(e);
+    moved = false;
     const b = box(t);
     grab = { x: start.x - b.x, y: start.y - b.y, home: [b.x, b.y] };
-    try { S.setPointerCapture(e.pointerId); } catch { /* not every browser */ }
+    try {
+      S.setPointerCapture(e.pointerId);
+    } catch {
+      /* not every browser */
+    }
   });
   S.addEventListener('pointermove', (e) => {
     if (!dragEl) return;
     const p = pt(e);
-    if (!moved && Math.hypot(p.x - start.x, p.y - start.y) > 8) { moved = true; dragEl.classList.add('drag'); }
+    if (!moved && Math.hypot(p.x - start.x, p.y - start.y) > 8) {
+      moved = true;
+      dragEl.classList.add('drag');
+    }
     // Without a place to drag it to (the pans of the scale), a thing is only tapped.
     if (moved && (target || mover)) px(dragEl, p.x - grab.x, p.y - grab.y);
   });
@@ -310,27 +431,49 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     dragEl = null;
     el.classList.remove('drag');
     if (el.dataset.move !== undefined) {
-      if (!moved) { const was = sel === el; unselect(); if (!was) { sel = el; el.classList.add('sel'); } return; }
+      if (!moved) {
+        const was = sel === el;
+        unselect();
+        if (!was) {
+          sel = el;
+          el.classList.add('sel');
+        }
+        return;
+      }
       unselect();
       const i = slotAt(pt(e), pullOf(mover.slots));
-      if (i !== null) mover.place(el, i); else px(el, ...grab.home);
+      if (i !== null) mover.place(el, i);
+      else px(el, ...grab.home);
       return;
     }
-    if (!moved || !target) { answer(el.dataset.pick); return; }
-    const p = pt(e), r = target;
-    const near = r && Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.w), Math.max(r.y - p.y, 0, p.y - r.y - r.h)) <= MAGNET;
+    if (!moved || !target) {
+      answer(el.dataset.pick);
+      return;
+    }
+    const p = pt(e),
+      r = target;
+    const near =
+      r && Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.w), Math.max(r.y - p.y, 0, p.y - r.y - r.h)) <= MAGNET;
     if (near) answer(el.dataset.pick);
     else px(el, ...grab.home);
   };
   S.addEventListener('pointerup', endDrag);
   S.addEventListener('pointercancel', endDrag);
-  nums.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
-  $('.done').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
+  nums.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) answer(b.dataset.a);
+  });
+  $('.done').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) answer(b.dataset.a);
+  });
 
   // A question's answer: the time until it comes is measured, and when the child takes about twice its usual
   // time the answer buttons (or the things to choose) pulse softly, without a word.
   // `lastMs`: how long the child took for the last answer, from the moment it could answer (the game's answer clock).
-  let askedAt = 0, nudge = null, lastMs = null;
+  let askedAt = 0,
+    nudge = null,
+    lastMs = null;
   const wait = (kind) => {
     if (stopped) return hang();
     asking = kind;
@@ -338,8 +481,15 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     $('.done').classList.toggle('on', kind === 'done');
     askedAt = performance.now();
     const after = kind === 'done' ? null : nudgeAfter(progress);
-    if (after != null) nudge = setTimeout(() => S.querySelectorAll(kind === 'num' ? '.ui.on button' : '[data-pick]').forEach((b) => b.classList.add('nudge')), after * k);
-    return new Promise((r) => { resolver = r; });
+    if (after != null)
+      nudge = setTimeout(
+        () =>
+          S.querySelectorAll(kind === 'num' ? '.ui.on button' : '[data-pick]').forEach((b) => b.classList.add('nudge')),
+        after * k,
+      );
+    return new Promise((r) => {
+      resolver = r;
+    });
   };
   function answer(v) {
     if (!resolver) return;
@@ -348,38 +498,53 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     if (asking !== 'done') progress = notePace(progress, 'answer', (performance.now() - askedAt) / k);
     clearTimeout(nudge);
     S.querySelectorAll('.nudge').forEach((b) => b.classList.remove('nudge'));
-    resolver = null; asking = null;
+    resolver = null;
+    asking = null;
     nums.classList.remove('on');
     $('.done').classList.remove('on');
     r(/^\d+$/.test(v) ? Number(v) : v);
   }
 
   // Counting: the child sets the pace with a tap anywhere; the stage counts on alone after a while.
-  const count = (list) => new Promise((done) => {
-    if (!list.length) { done(0); return; }
-    let i = 0, busy = false, timer = null, readyAt = performance.now();
-    const hint = $('.tap-hint');
-    hint.classList.add('on');
-    const step = async () => {
-      if (busy) return;
-      busy = true;
-      hint.classList.remove('on');
-      clearTimeout(timer);
-      const c = list[i];
-      c.classList.remove('cnt');
-      void c.offsetWidth;
-      c.classList.add('cnt');
-      const b = rel(c);
-      mark('num', b.x + b.w / 2 - 22, b.y - 52, i + 1);
-      await say(`${L.number(i + 1)}${i + 1 < list.length ? ',' : '.'}`);
-      i++;
-      busy = false;
-      readyAt = performance.now();
-      if (i >= list.length) { counting = null; done(list.length); } else timer = setTimeout(step, countWait(progress) * k);
-    };
-    counting = () => { if (busy) return; progress = notePace(progress, 'tap', (performance.now() - readyAt) / k); step(); };
-    timer = setTimeout(step, countWait(progress) * k);
-  });
+  const count = (list) =>
+    new Promise((done) => {
+      if (!list.length) {
+        done(0);
+        return;
+      }
+      let i = 0,
+        busy = false,
+        timer = null,
+        readyAt = performance.now();
+      const hint = $('.tap-hint');
+      hint.classList.add('on');
+      const step = async () => {
+        if (busy) return;
+        busy = true;
+        hint.classList.remove('on');
+        clearTimeout(timer);
+        const c = list[i];
+        c.classList.remove('cnt');
+        void c.offsetWidth;
+        c.classList.add('cnt');
+        const b = rel(c);
+        mark('num', b.x + b.w / 2 - 22, b.y - 52, i + 1);
+        await say(`${L.number(i + 1)}${i + 1 < list.length ? ',' : '.'}`);
+        i++;
+        busy = false;
+        readyAt = performance.now();
+        if (i >= list.length) {
+          counting = null;
+          done(list.length);
+        } else timer = setTimeout(step, countWait(progress) * k);
+      };
+      counting = () => {
+        if (busy) return;
+        progress = notePace(progress, 'tap', (performance.now() - readyAt) / k);
+        step();
+      };
+      timer = setTimeout(step, countWait(progress) * k);
+    });
 
   const results = [];
   let misses = 0;
@@ -389,9 +554,17 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   // At the question gate (silentRight) a right answer is always only the tick: the opening door says it.
   const quiet = (fits) => fits && (silentRight || !checksRight(progress));
   const quick = (skill, fits) => fits && (quiet(fits) || secure(progress, skill));
-  const result = async (fits, text) => { if (!quiet(fits)) await say(text); };
-  const yesMark = async () => { const m = $('.yes-mark'); m.classList.add('on'); await sleep(600); m.classList.remove('on'); };
-  let task = null, taskAt = 0;
+  const result = async (fits, text) => {
+    if (!quiet(fits)) await say(text);
+  };
+  const yesMark = async () => {
+    const m = $('.yes-mark');
+    m.classList.add('on');
+    await sleep(600);
+    m.classList.remove('on');
+  };
+  let task = null,
+    taskAt = 0;
   // Whether this question needed the hint before its second try (`again`, as in practice/kit.js).
   let hinted = false;
   // The time to the first answer, kept over the hint.
@@ -427,14 +600,18 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     // drives across.
     async reach() {
       const task = fresh('reach', (s) => reachTask(s, random));
-      const span = task.gap * UNIT, side = 240, left = Math.round((W - (2 * side + span)) / 2), top = 320;
+      const span = task.gap * UNIT,
+        side = 240,
+        left = Math.round((W - (2 * side + span)) / 2),
+        top = 320;
       open('reach', '');
       add('abs support', left, top, '', `width:${side}px;height:140px`);
       add('abs support', left + side + span, top, '', `width:${side}px;height:140px`);
       const car = add('abs car', left + 40, top - 62, CAR);
       const colours = Object.keys(BOARD_COLOURS);
       const boards = task.boards.map((len, i) => {
-        const x = task.flush ? 250 : 250 + Math.floor(random() * 4) * 60, y = 500 + i * 76;
+        const x = task.flush ? 250 : 250 + Math.floor(random() * 4) * 60,
+          y = 500 + i * 76;
         const b = add('board', x, y, '', `width:${len * UNIT}px;background-color:${BOARD_COLOURS[colours[i]]}`);
         b.dataset.pick = String(i);
         b.dataset.home = `${x},${y}`;
@@ -466,9 +643,21 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
         }
         return true;
       };
-      const drive = async () => { car.style.left = `${left + side + span + 60}px`; await sleep(1700); };
-      const len = task.boards[task.right], el = boards[task.right];
-      const onGap = () => { bridge = { el, len, x: left + side + span / 2 - (len * UNIT) / 2, y: top - 34, others: [...boards.filter((b) => b !== el), car] }; };
+      const drive = async () => {
+        car.style.left = `${left + side + span + 60}px`;
+        await sleep(1700);
+      };
+      const len = task.boards[task.right],
+        el = boards[task.right];
+      const onGap = () => {
+        bridge = {
+          el,
+          len,
+          x: left + side + span / 2 - (len * UNIT) / 2,
+          y: top - 34,
+          others: [...boards.filter((b) => b !== el), car],
+        };
+      };
       if (quick('reach', fits)) {
         px(boards[a], left + side + span / 2 - (task.boards[a] * UNIT) / 2, top - 34);
         await yesMark();
@@ -494,10 +683,14 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     // one stays on the rim, wobbles and slides back; the right one sinks in.
     async fit() {
       const task = fresh('fit', (s) => fitTask(s, random));
-      open('fit', `<div class="abs lid"></div><div class="abs hole">${shapeSvg(task.hole, INK, 130, task.turned)}</div>`);
+      open(
+        'fit',
+        `<div class="abs lid"></div><div class="abs hole">${shapeSvg(task.hole, INK, 130, task.turned)}</div>`,
+      );
       const holeAt = [580, 375];
       const blocks = task.blocks.map((shape, i) => {
-        const x = 330 + i * 250, y = 555;
+        const x = 330 + i * 250,
+          y = 555;
         const b = add('blk', x, y, shapeSvg(shape, SHAPE_FILL[shape], 120));
         b.dataset.pick = String(i);
         b.dataset.home = `${x},${y}`;
@@ -515,7 +708,10 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
       const sink = async (b) => {
         px(b, ...holeAt);
         await sleep(750);
-        if (task.turned) { b.firstElementChild.querySelector('g').setAttribute('transform', `rotate(${task.turned} 50 50)`); await sleep(400); }
+        if (task.turned) {
+          b.firstElementChild.querySelector('g').setAttribute('transform', `rotate(${task.turned} 50 50)`);
+          await sleep(400);
+        }
         b.classList.add('in');
         await sleep(600);
       };
@@ -557,15 +753,20 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
       if (keep) {
         bridge.others.forEach((e) => e.remove());
         board = bridge.el;
-        bx = bridge.x; by = bridge.y;
+        bx = bridge.x;
+        by = bridge.y;
         await sleep(300);
       } else {
-        bx = Math.round((W - Math.max(task.length, 5) * UNIT) / 2); by = 420;
+        bx = Math.round((W - Math.max(task.length, 5) * UNIT) / 2);
+        by = 420;
         open('measure', '');
         board = add('board long', bx, by, '', `width:${task.length * UNIT}px`);
       }
       bridge = null;
-      const rows = task.rack / 5, rx = Math.round((W - 5 * UNIT - 24) / 2), rh = rows * UNIT + 24, ry = keep ? Math.min(550, 704 - rh) : 500;
+      const rows = task.rack / 5,
+        rx = Math.round((W - 5 * UNIT - 24) / 2),
+        rh = rows * UNIT + 24,
+        ry = keep ? Math.min(550, 704 - rh) : 500;
       add('abs rack', rx, ry, '', `width:${5 * UNIT + 24}px;height:${rh}px`);
       const rackAt = (i) => [rx + 12 + (i % 5) * UNIT + 2, ry + 12 + Math.floor(i / 5) * UNIT + 2];
       for (let i = 0; i < task.rack; i++) add('mu', ...rackAt(i), String(i + 1));
@@ -576,8 +777,17 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
         return c;
       });
       const onBoard = [];
-      const lay = async () => { const c = cubes[cubes.length - 1 - onBoard.length]; px(c, bx + onBoard.length * UNIT + 4, by - UNIT + 4); onBoard.push(c); await sleep(450); };
-      const back = async () => { const c = onBoard.pop(); px(c, ...c.dataset.home.split(',').map(Number)); await sleep(300); };
+      const lay = async () => {
+        const c = cubes[cubes.length - 1 - onBoard.length];
+        px(c, bx + onBoard.length * UNIT + 4, by - UNIT + 4);
+        onBoard.push(c);
+        await sleep(450);
+      };
+      const back = async () => {
+        const c = onBoard.pop();
+        px(c, ...c.dataset.home.split(',').map(Number));
+        await sleep(300);
+      };
       const boardBox = { x: bx, y: by - 10, w: task.length * UNIT, h: 54 };
       cards(task.cards);
       ring(boardBox);
@@ -619,24 +829,41 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   // Weigh: a scale on a post, two pans hanging from its beam, two blocks under the pans holding it level.
   ask.weigh = async () => {
     const task = fresh('weigh', (s) => weighTask(s, random));
-    open('weigh', '<div class="abs foot"></div><div class="abs post"></div><div class="abs beam"></div><div class="abs pivot"></div>');
-    const beam = scene.querySelector('.beam'), ARM = 270, PY = 361;
-    const strings = '<svg class="str" viewBox="0 0 240 220" aria-hidden="true"><path d="M120 6 L8 214 M120 6 L232 214" stroke="#3B2A1A" stroke-width="3" fill="none"/><circle cx="120" cy="6" r="6" fill="#3B2A1A"/></svg>';
-    const pan = (side) => { const p = add('pan', 0, 0, `${strings}<div class="dish"></div><div class="load"></div>`); p.dataset.side = side; return p; };
+    open(
+      'weigh',
+      '<div class="abs foot"></div><div class="abs post"></div><div class="abs beam"></div><div class="abs pivot"></div>',
+    );
+    const beam = scene.querySelector('.beam'),
+      ARM = 270,
+      PY = 361;
+    const strings =
+      '<svg class="str" viewBox="0 0 240 220" aria-hidden="true"><path d="M120 6 L8 214 M120 6 L232 214" stroke="#3B2A1A" stroke-width="3" fill="none"/><circle cx="120" cy="6" r="6" fill="#3B2A1A"/></svg>';
+    const pan = (side) => {
+      const p = add('pan', 0, 0, `${strings}<div class="dish"></div><div class="load"></div>`);
+      p.dataset.side = side;
+      return p;
+    };
     const pans = { left: pan('left'), right: pan('right') };
     // Where the pans hang at an angle of the beam (degrees, plus: the right side down).
     const hang = (deg) => {
-      const a = (deg * Math.PI) / 180, dx = ARM * Math.cos(a), dy = ARM * Math.sin(a);
+      const a = (deg * Math.PI) / 180,
+        dx = ARM * Math.cos(a),
+        dy = ARM * Math.sin(a);
       px(pans.left, 640 - dx - 120, PY - dy - 6);
       px(pans.right, 640 + dx - 120, PY + dy - 6);
       beam.style.transform = `rotate(${deg}deg)`;
     };
     hang(0);
-    const props = ['left', 'right'].map((side) => add('abs prop', side === 'left' ? 640 - ARM - 45 : 640 + ARM - 45, PY + 236));
+    const props = ['left', 'right'].map((side) =>
+      add('abs prop', side === 'left' ? 640 - ARM - 45 : 640 + ARM - 45, PY + 236),
+    );
     const release = async (state) => {
-      props.forEach((p, i) => { p.style.left = `${parseFloat(p.style.left) + (i ? 160 : -160)}px`; p.style.opacity = 0; });
+      props.forEach((p, i) => {
+        p.style.left = `${parseFloat(p.style.left) + (i ? 160 : -160)}px`;
+        p.style.opacity = 0;
+      });
       await sleep(500);
-      hang(state === "left" ? -11 : state === "right" ? 11 : 0);
+      hang(state === 'left' ? -11 : state === 'right' ? 11 : 0);
       await sleep(1100);
     };
     const load = (side) => pans[side].querySelector('.load');
@@ -653,14 +880,25 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
       ring(both);
       // The hint: only the scale itself could show which side is heavier, and that is the answer; so the
       // question is said once more, and the two things light up in turn.
-      const a = await again(await wait('pick'), (v) => v === task.down, async () => {
-        await say(line);
-        for (const p of Object.values(pans)) { p.classList.add('glow'); await sleep(600); p.classList.remove('glow'); }
-      }, 'pick');
+      const a = await again(
+        await wait('pick'),
+        (v) => v === task.down,
+        async () => {
+          await say(line);
+          for (const p of Object.values(pans)) {
+            p.classList.add('glow');
+            await sleep(600);
+            p.classList.remove('glow');
+          }
+        },
+        'pick',
+      );
       ring();
       const fits = a === task.down;
-      if (quick('weigh', fits)) { await release(task.down); await yesMark(); }
-      else {
+      if (quick('weigh', fits)) {
+        await release(task.down);
+        await yesMark();
+      } else {
         pans[a].classList.add('glow');
         await sleep(500);
         await release(task.down);
@@ -673,16 +911,34 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
       return;
     }
     // How many blocks balance the left pan? A rack of ten (5x2) holds the blocks for the right pan.
-    const n = task.n, block = () => '<div class="sb"></div>';
+    const n = task.n,
+      block = () => '<div class="sb"></div>';
     load('left').innerHTML = block().repeat(n);
-    const rx = 960, ry = 560, cell = 56;
+    const rx = 960,
+      ry = 560,
+      cell = 56;
     add('abs rack', rx, ry, '', `width:${5 * cell + 16}px;height:${2 * cell + 16}px`);
     const spot = (i) => [rx + 8 + (i % 5) * cell, ry + 8 + Math.floor(i / 5) * cell];
-    for (let i = 0; i < 10; i++) add('mu', ...spot(i), String(i + 1), `width:${cell - 4}px;height:${cell - 4}px;font-size:20px`);
+    for (let i = 0; i < 10; i++)
+      add('mu', ...spot(i), String(i + 1), `width:${cell - 4}px;height:${cell - 4}px;font-size:20px`);
     const spare = Array.from({ length: 10 }, (_, i) => add('abs sb', spot(i)[0] + 5, spot(i)[1] + 5, '', 'z-index:3'));
     const right = [];
-    const put = async () => { const b = spare.pop(); b.remove(); load('right').insertAdjacentHTML('beforeend', block()); right.push(b); await sleep(350); };
-    const takeBack = async () => { load('right').lastElementChild?.remove(); const b = right.pop(); const i = spare.length; px(b, spot(i)[0] + 5, spot(i)[1] + 5); scene.appendChild(b); spare.push(b); await sleep(300); };
+    const put = async () => {
+      const b = spare.pop();
+      b.remove();
+      load('right').insertAdjacentHTML('beforeend', block());
+      right.push(b);
+      await sleep(350);
+    };
+    const takeBack = async () => {
+      load('right').lastElementChild?.remove();
+      const b = right.pop();
+      const i = spare.length;
+      px(b, spot(i)[0] + 5, spot(i)[1] + 5);
+      scene.appendChild(b);
+      spare.push(b);
+      await sleep(300);
+    };
     cards(task.cards);
     const rightBox = { x: 640 + ARM - 130, y: PY + 20, w: 260, h: 250 };
     ring(rightBox);
@@ -719,28 +975,38 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   // out further; where it does not, the ball falls to the bench. Then the stage lays the staircase and the ball
   // rolls again.
   ask.order = async () => {
-    const task = fresh('order', (s) => orderTask(s, random)), n = task.lengths.length;
+    const task = fresh('order', (s) => orderTask(s, random)),
+      n = task.lengths.length;
     open('order', '');
-    const LEFT = 250, BOTTOM = 590, STEP = 78;
+    const LEFT = 250,
+      BOTTOM = 590,
+      STEP = 78;
     const rowAt = (i) => ({ x: LEFT, y: BOTTOM - i * STEP, w: 400, h: 44 });
     const slots = task.lengths.map((_, i) => rowAt(i));
     slots.forEach((r, i) => add('row', r.x, r.y, `<b>${i + 1}</b>`, `width:${r.w}px`));
     const colours = ['#E5534B', '#3D7FD9', '#F2C230', '#3FA34D'];
-    const boards = task.lying.map((len, i) => {
+    task.lying.forEach((len, i) => {
       const home = [760 + (i % 2) * 40, 310 + i * 90];
       const b = add('board', ...home, '', `width:${len}px;background-color:${colours[i]}`);
       b.dataset.move = '';
       b.dataset.len = String(len);
       b.dataset.home = home.join(',');
-      return b;
     });
     const rows = Array(n).fill(null);
-    const lay = (b, i) => { const r = rowAt(i); px(b, r.x + 2, r.y + 4); };
+    const lay = (b, i) => {
+      const r = rowAt(i);
+      px(b, r.x + 2, r.y + 4);
+    };
     const place = (b, i) => {
       const from = rows.indexOf(b);
       if (from >= 0) rows[from] = null;
       const there = rows[i];
-      if (there) { if (from >= 0) { rows[from] = there; lay(there, from); } else px(there, ...there.dataset.home.split(',').map(Number)); }
+      if (there) {
+        if (from >= 0) {
+          rows[from] = there;
+          lay(there, from);
+        } else px(there, ...there.dataset.home.split(',').map(Number));
+      }
       rows[i] = b;
       lay(b, i);
       $('.done').classList.toggle('on', asking === 'done' && rows.every(Boolean));
@@ -784,13 +1050,18 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
       }
       return true;
     };
-    if (quick('order', fits)) { if (!quiet(fits)) await roll(lengths); await yesMark(); }
-    else {
+    if (quick('order', fits)) {
+      if (!quiet(fits)) await roll(lengths);
+      await yesMark();
+    } else {
       await roll(lengths);
       if (!fits) {
         // The stage lays the staircase: the longest board at the bottom.
         const sorted = [...rows].sort((x, y) => Number(y.dataset.len) - Number(x.dataset.len));
-        sorted.forEach((b, i) => { rows[i] = b; lay(b, i); });
+        sorted.forEach((b, i) => {
+          rows[i] = b;
+          lay(b, i);
+        });
         await sleep(900);
         await roll(sorted.map((b) => Number(b.dataset.len)));
       }
@@ -806,21 +1077,39 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   ask.pour = async () => {
     const task = fresh('pour', (s) => pourTask(s, random));
     open('pour', '');
-    const FLOOR = 640, jx = 640 - JAR.w / 2, jy = FLOOR - JAR.h;
-    const jar = add('vessel jar', jx, jy, '<div class="water" style="height:0"></div>', `width:${JAR.w}px;height:${JAR.h}px`);
+    const FLOOR = 640,
+      jx = 640 - JAR.w / 2,
+      jy = FLOOR - JAR.h;
+    const jar = add(
+      'vessel jar',
+      jx,
+      jy,
+      '<div class="water" style="height:0"></div>',
+      `width:${JAR.w}px;height:${JAR.h}px`,
+    );
     const puddle = add('abs puddle', 640, FLOOR + 2, '', 'width:0');
     const colours = Object.keys(BOARD_COLOURS);
     const spots = task.cups.length === 2 ? [300, 980] : [250, 450, 1030];
     const cups = task.cups.map((c, i) => {
-      const x = spots[i] - c.w / 2, y = FLOOR - c.h;
-      const el = add('vessel', x, y, '<div class="water" style="height:100%"></div>', `width:${c.w}px;height:${c.h}px;border-color:${BOARD_COLOURS[colours[i]]};box-shadow:0 0 0 3px ${INK}`);
+      const x = spots[i] - c.w / 2,
+        y = FLOOR - c.h;
+      const el = add(
+        'vessel',
+        x,
+        y,
+        '<div class="water" style="height:100%"></div>',
+        `width:${c.w}px;height:${c.h}px;border-color:${BOARD_COLOURS[colours[i]]};box-shadow:0 0 0 3px ${INK}`,
+      );
       el.dataset.pick = String(i);
       el.dataset.home = `${x},${y}`;
       return el;
     });
-    const level = (frac) => { jar.firstElementChild.style.height = `${Math.min(1, frac) * 100}%`; };
+    const level = (frac) => {
+      jar.firstElementChild.style.height = `${Math.min(1, frac) * 100}%`;
+    };
     const pourIn = async (i) => {
-      const c = task.cups[i], el = cups[i];
+      const c = task.cups[i],
+        el = cups[i];
       px(el, jx - c.w + 10, jy - c.h - 30);
       await sleep(850);
       el.style.transform = 'rotate(100deg)';
@@ -830,7 +1119,11 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
       el.firstElementChild.style.height = '0';
       const frac = parts(c) / JAR.parts;
       level(frac);
-      if (frac > 1) { await sleep(700); puddle.style.width = `${Math.round((frac - 1) * 260)}px`; puddle.style.left = `${640 - Math.round((frac - 1) * 130)}px`; }
+      if (frac > 1) {
+        await sleep(700);
+        puddle.style.width = `${Math.round((frac - 1) * 260)}px`;
+        puddle.style.left = `${640 - Math.round((frac - 1) * 130)}px`;
+      }
       await sleep(1300);
       stream.remove();
       el.style.transform = '';
@@ -845,23 +1138,31 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     ring(jarBox);
     // The hint: the chosen cup is poured, the jar shows not full or running over, and is emptied again.
     const first = await wait('pick');
-    const a = await again(first, (v) => v === task.right, async () => {
-      ring();
-      const out = await pourIn(first);
-      (out === 'low' ? jar : puddle).classList.add('glow');
-      await sleep(1100);
-      (out === 'low' ? jar : puddle).classList.remove('glow');
-      level(0);
-      puddle.style.width = '0'; puddle.style.left = '640px';
-      await sleep(1300);
-      target = jarBox;
-      ring(jarBox);
-    }, 'pick');
+    const a = await again(
+      first,
+      (v) => v === task.right,
+      async () => {
+        ring();
+        const out = await pourIn(first);
+        (out === 'low' ? jar : puddle).classList.add('glow');
+        await sleep(1100);
+        (out === 'low' ? jar : puddle).classList.remove('glow');
+        level(0);
+        puddle.style.width = '0';
+        puddle.style.left = '640px';
+        await sleep(1300);
+        target = jarBox;
+        ring(jarBox);
+      },
+      'pick',
+    );
     ring();
     target = null;
     const fits = a === task.right;
-    if (quick('pour', fits)) { await pourIn(a); await yesMark(); }
-    else {
+    if (quick('pour', fits)) {
+      await pourIn(a);
+      await yesMark();
+    } else {
       const out = await pourIn(a);
       if (!fits) {
         // Not full (the empty part of the jar glows) or run over (the puddle glows); then the jar is emptied.
@@ -869,7 +1170,8 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
         await sleep(1100);
         (out === 'low' ? jar : puddle).classList.remove('glow');
         level(0);
-        puddle.style.width = '0'; puddle.style.left = '640px';
+        puddle.style.width = '0';
+        puddle.style.left = '640px';
         await sleep(1300);
         laserOn(cups[task.right]);
         await sleep(700);
@@ -886,20 +1188,47 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
   // that fills the rest (on the top level two blocks, one after the other). The part that fills it sinks in; a
   // smaller block goes in but the room left beside it glows; a block too big lies on the rim and slides back.
   ask.compose = async () => {
-    const task = fresh('compose', (s) => composeTask(s, random)), c = COMPOSITES[task.kind];
-    const LX = 640 - 200, LY = 330, hx = 640 - c.w / 2, hy = LY + 30 + (220 - c.h) / 2;
+    const task = fresh('compose', (s) => composeTask(s, random)),
+      c = COMPOSITES[task.kind];
+    const LX = 640 - 200,
+      LY = 330,
+      hx = 640 - c.w / 2,
+      hy = LY + 30 + (220 - c.h) / 2;
     const poly = (pts, dx = 0, dy = 0) => pts.map(([x, y]) => `${x - dx},${y - dy}`).join(' ');
     const holeSvg = `<svg width="${c.w}" height="${c.h}" viewBox="0 0 ${c.w} ${c.h}" style="overflow:visible" aria-hidden="true">${c.parts.map((pt) => `<polygon points="${poly(pt)}" fill="${INK}"/>`).join('')}${c.parts.map((pt) => `<polygon points="${poly(pt)}" fill="none" stroke="#6B5A48" stroke-width="2" stroke-dasharray="6 5"/>`).join('')}</svg>`;
-    open('compose', `<div class="abs lid" style="left:${LX}px;top:${LY}px;width:400px;height:280px"></div><div class="abs" style="left:${hx}px;top:${hy}px;z-index:2">${holeSvg}</div>`);
+    open(
+      'compose',
+      `<div class="abs lid" style="left:${LX}px;top:${LY}px;width:400px;height:280px"></div><div class="abs" style="left:${hx}px;top:${hy}px;z-index:2">${holeSvg}</div>`,
+    );
     const FILL = ['#3FA34D', '#F28C28', '#8E5CC4', '#3D7FD9'];
-    const piece = (pts, fill) => { const b = bounds(pts); return `<svg width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}" style="overflow:visible" aria-hidden="true"><polygon points="${poly(pts, b.x, b.y)}" fill="${fill}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`; };
+    const piece = (pts, fill) => {
+      const b = bounds(pts);
+      return `<svg width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}" style="overflow:visible" aria-hidden="true"><polygon points="${poly(pts, b.x, b.y)}" fill="${fill}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
+    };
     // The part already in the hole.
-    for (const i of task.laid) { const b = bounds(c.parts[i]); add('blk in', hx + b.x, hy + b.y, piece(c.parts[i], '#C9A27A'), `width:${b.w}px;height:${b.h}px;filter:none;transform:none`); }
+    for (const i of task.laid) {
+      const b = bounds(c.parts[i]);
+      add(
+        'blk in',
+        hx + b.x,
+        hy + b.y,
+        piece(c.parts[i], '#C9A27A'),
+        `width:${b.w}px;height:${b.h}px;filter:none;transform:none`,
+      );
+    }
     // The blocks wait left and right of the lid, never in front of it.
     const XS = task.blocks.length === 4 ? [130, 310, 970, 1150] : [150, 330, 1060];
     const blocks = task.blocks.map((bl, i) => {
-      const b = bounds(bl.poly), x = XS[i] - b.w / 2, y = 600 - b.h;
-      const el = add('blk', x, y, piece(bl.poly, FILL[i]), `width:${b.w}px;height:${b.h}px;transform:rotate(${task.turned}deg)`);
+      const b = bounds(bl.poly),
+        x = XS[i] - b.w / 2,
+        y = 600 - b.h;
+      const el = add(
+        'blk',
+        x,
+        y,
+        piece(bl.poly, FILL[i]),
+        `width:${b.w}px;height:${b.h}px;transform:rotate(${task.turned}deg)`,
+      );
       el.dataset.pick = String(i);
       el.dataset.home = `${x},${y}`;
       return el;
@@ -908,17 +1237,30 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     const missing = [...task.missing];
     // Puts block i into the first gap still open; true when it fills that gap.
     const putIn = async (i) => {
-      const bl = task.blocks[i], el = blocks[i];
+      const bl = task.blocks[i],
+        el = blocks[i];
       const slot = bl.fits !== null && missing.includes(bl.fits) ? bl.fits : missing[0];
       const at = placeIn(c.parts[slot], bl.poly);
       px(el, hx + at.x, hy + at.y);
       el.style.transform = 'rotate(0deg)';
       await sleep(800);
-      if (bl.fits === slot) { el.classList.add('in'); el.style.filter = 'none'; missing.splice(missing.indexOf(slot), 1); await sleep(500); return true; }
+      if (bl.fits === slot) {
+        el.classList.add('in');
+        el.style.filter = 'none';
+        missing.splice(missing.indexOf(slot), 1);
+        await sleep(500);
+        return true;
+      }
       if (at.inside) {
         // It goes in, but room is left beside it: the gap glows around it.
         const b = bounds(c.parts[slot]);
-        const glow = add('abs glow', hx + b.x, hy + b.y, piece(c.parts[slot], 'rgba(255,222,80,.55)'), `width:${b.w}px;height:${b.h}px;z-index:2`);
+        const glow = add(
+          'abs glow',
+          hx + b.x,
+          hy + b.y,
+          piece(c.parts[slot], 'rgba(255,222,80,.55)'),
+          `width:${b.w}px;height:${b.h}px;z-index:2`,
+        );
         await sleep(1300);
         glow.remove();
       } else {
@@ -946,7 +1288,11 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
     const quickOk = (i) => task.blocks[i].fits !== null;
     for (let k = 0; k < task.missing.length && fits; k++) {
       const a = await ask2();
-      if (quickOk(a) && quick('compose', true) && k === task.missing.length - 1 && task.missing.length === 1) { await putIn(a); await yesMark(); break; }
+      if (quickOk(a) && quick('compose', true) && k === task.missing.length - 1 && task.missing.length === 1) {
+        await putIn(a);
+        await yesMark();
+        break;
+      }
       fits = await putIn(a);
     }
     if (!fits) {
@@ -966,8 +1312,15 @@ export async function playWorkbench({ root, lang = SOURCE, mute = false, fast = 
 
   // The child left: everything stops where it is.
   let halt = null;
-  const stopping = new Promise((resolve) => { halt = resolve; });
-  const stop = () => { if (stopped) return; stopped = true; voice.hush(); halt('stopped'); };
+  const stopping = new Promise((resolve) => {
+    halt = resolve;
+  });
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    voice.hush();
+    halt('stopped');
+  };
   if (signal?.aborted) stop();
   signal?.addEventListener('abort', stop, { once: true });
   // The game's tasks, each at the level it chose; or the bench's own plan.

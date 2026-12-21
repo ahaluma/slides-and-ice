@@ -17,7 +17,15 @@ import { guessChoice } from '../../core/piko.js';
 export const REST_MS = 1200;
 
 export function createSorter({ feature, values, per, pieces }) {
-  return { feature, values: values.slice(), per, pieces: pieces.map((p) => ({ ...p })), inside: values.map(() => []), mistakes: 0, open: false };
+  return {
+    feature,
+    values: values.slice(),
+    per,
+    pieces: pieces.map((p) => ({ ...p })),
+    inside: values.map(() => []),
+    mistakes: 0,
+    open: false,
+  };
 }
 
 const pieceOf = (s, id) => s.pieces.find((p) => p.id === id);
@@ -33,7 +41,8 @@ export function homeOf(s, id) {
  * A piece goes into the slot at `index`. Returns { result: 'in' | 'wrong' | 'full', open }.
  */
 export function putIn(s, id, index) {
-  if (s.open || isInside(s, id) || !pieceOf(s, id) || index < 0 || index >= s.values.length) return { result: 'none', open: s.open };
+  if (s.open || isInside(s, id) || !pieceOf(s, id) || index < 0 || index >= s.values.length)
+    return { result: 'none', open: s.open };
   if (homeOf(s, id) !== index) {
     s.mistakes += 1;
     return { result: 'wrong', open: false };
@@ -59,7 +68,14 @@ export function showOne(s) {
 export function pikoPicks(s, random = Math.random) {
   const one = showOne(s);
   if (!one) return null;
-  return { id: one.id, index: guessChoice(one.index, s.values.map((v, i) => i), { random }) };
+  return {
+    id: one.id,
+    index: guessChoice(
+      one.index,
+      s.values.map((v, i) => i),
+      { random },
+    ),
+  };
 }
 
 /** Help level 3, only when there is no other way: all wanted pieces but the last go in by themselves. Returns [{ id, index }]. */

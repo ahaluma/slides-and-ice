@@ -40,7 +40,13 @@ function piece(shape, color) {
     square: `<rect x="8" y="8" width="56" height="56" rx="9" fill="${f}" stroke="#fff" stroke-width="5"/>`,
     triangle: `<path d="M36 4 L68 64 L4 64Z" fill="${f}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`,
   }[shape];
-  return svg(72, 72, `<g opacity=".2" transform="translate(0 3)">${body.replace(/fill="[^"]+"/, 'fill="#000"')}</g>` + body + `<circle cx="26" cy="${shape === 'triangle' ? 40 : 25}" r="6" fill="#fff" opacity=".55"/>`);
+  return svg(
+    72,
+    72,
+    `<g opacity=".2" transform="translate(0 3)">${body.replace(/fill="[^"]+"/, 'fill="#000"')}</g>` +
+      body +
+      `<circle cx="26" cy="${shape === 'triangle' ? 40 : 25}" r="6" fill="#fff" opacity=".55"/>`,
+  );
 }
 
 /** The mark of a shape: the shape in grey, 72 x 72. */
@@ -59,7 +65,12 @@ export function sorterTextures(params) {
     if (params.feature === 'color') out[markKey('color', v)] = piece('circle', v);
     if (params.feature === 'shape') out[markKey('shape', v)] = shapeMark(v);
     // A size is marked by a grey ring of that size; the scene scales it.
-    if (params.feature === 'size') out[markKey('size', v)] = svg(72, 72, '<circle cx="36" cy="36" r="30" fill="#c9d5da" stroke="#8fa3ab" stroke-width="5"/>');
+    if (params.feature === 'size')
+      out[markKey('size', v)] = svg(
+        72,
+        72,
+        '<circle cx="36" cy="36" r="30" fill="#c9d5da" stroke="#8fa3ab" stroke-width="5"/>',
+      );
   }
   return out;
 }

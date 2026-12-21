@@ -105,7 +105,10 @@ export class GapScene extends CloseUp {
   intro() {
     director.play([
       this.wait(450),
-      ...this.lightUp([...this.slots.open.map((i) => [this.lay.spots[i].x, this.lay.spots[i].y, this.glow(i)]), [this.AT.board.x, this.board.shelf - 50, Math.min(this.board.width / 2, 200)]]),
+      ...this.lightUp([
+        ...this.slots.open.map((i) => [this.lay.spots[i].x, this.lay.spots[i].y, this.glow(i)]),
+        [this.AT.board.x, this.board.shelf - 50, Math.min(this.board.width / 2, 200)],
+      ]),
       ...(this.guide ? (this.alsoShows?.() ?? []) : []),
       () => {
         this.pointArrow();
@@ -117,7 +120,6 @@ export class GapScene extends CloseUp {
     return this.alsoShows?.() ?? [];
   }
 
-
   /** The arrow hangs over the place that comes next. */
   pointArrow() {
     this.arrow?.destroy();
@@ -126,8 +128,20 @@ export class GapScene extends CloseUp {
     const slot = nextSlot(this.slots);
     if (slot === null) return;
     const s = this.lay.spots[slot];
-    this.arrow = this.add.image(s.x, this.arrowY(slot), 'door-arrow').setOrigin(84 / 90, 0.5).setAngle(90).setScale(HALF).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, y: this.arrow.y - 16, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(s.x, this.arrowY(slot), 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setAngle(90)
+      .setScale(HALF)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      y: this.arrow.y - 16,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   // ---------- the child's hands ----------
@@ -172,14 +186,29 @@ export class GapScene extends CloseUp {
     const { reach, spots } = this.lay;
     let best = null;
     const far = (i) => Math.hypot((spots[i].x - x) / reach.x, (spots[i].y - y) / reach.y);
-    for (const i of this.slots.open) if (Math.abs(spots[i].x - x) < reach.x && Math.abs(spots[i].y - y) < reach.y && (best === null || far(i) < far(best))) best = i;
+    for (const i of this.slots.open)
+      if (
+        Math.abs(spots[i].x - x) < reach.x &&
+        Math.abs(spots[i].y - y) < reach.y &&
+        (best === null || far(i) < far(best))
+      )
+        best = i;
     return best;
   }
 
   backToBoard(piece, duration = 260) {
     this.returned?.(piece);
     const at = this.seat(piece);
-    this.tweens.add({ targets: piece, x: at.x, y: at.y, angle: 0, scale: HALF, duration, ease: 'Quad.easeOut', onComplete: () => piece.setDepth(Z.ball) });
+    this.tweens.add({
+      targets: piece,
+      x: at.x,
+      y: at.y,
+      angle: 0,
+      scale: HALF,
+      duration,
+      ease: 'Quad.easeOut',
+      onComplete: () => piece.setDepth(Z.ball),
+    });
   }
 
   /** The piece fits: it goes into its place and clicks. */
@@ -303,7 +332,8 @@ export class GapScene extends CloseUp {
             y: s.y - 90,
             duration: 650,
             ease: 'Sine.easeInOut',
-            onComplete: () => (result.fits ? this.goIn(piece, pick.slot) : this.bounceOff(piece, pick.slot)).run().then(resolve),
+            onComplete: () =>
+              (result.fits ? this.goIn(piece, pick.slot) : this.bounceOff(piece, pick.slot)).run().then(resolve),
           });
         }),
     };
@@ -327,7 +357,10 @@ export class GapScene extends CloseUp {
 
   /** Level 3, only where there is no other way: the right piece goes into the next place by itself. */
   rescue() {
-    return [{ name: 'rescue', limit: 14000, run: () => this.flyTo(rescuePick(this.slots), 'rescue').run() }, () => this.afterHelp()];
+    return [
+      { name: 'rescue', limit: 14000, run: () => this.flyTo(rescuePick(this.slots), 'rescue').run() },
+      () => this.afterHelp(),
+    ];
   }
 
   /** Level 4: Piko offers the other way. The child may also stay, so the arrow shows the place again. */
@@ -348,14 +381,32 @@ export class GapScene extends CloseUp {
         sfx.chime();
       },
       this.wait(350),
-      ...(this.crossing?.() ?? [this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 })]),
+      ...(this.crossing?.() ?? [
+        this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 }),
+      ]),
       {
         name: 'to the ladder',
         limit: 6000,
         run: () =>
           new Promise((resolve) => {
-            this.tweens.add({ targets: this.child, x: base.x, y: base.y, scale: CHILD * SMALL, duration: 700, ease: 'Sine.easeInOut', onUpdate: () => this.stepSound() });
-            this.tweens.add({ targets: this.piko, x: base.x - 30, y: base.y - 54 * PIKO * SMALL, scale: PIKO * SMALL, duration: 800, ease: 'Sine.easeInOut', onComplete: resolve });
+            this.tweens.add({
+              targets: this.child,
+              x: base.x,
+              y: base.y,
+              scale: CHILD * SMALL,
+              duration: 700,
+              ease: 'Sine.easeInOut',
+              onUpdate: () => this.stepSound(),
+            });
+            this.tweens.add({
+              targets: this.piko,
+              x: base.x - 30,
+              y: base.y - 54 * PIKO * SMALL,
+              scale: PIKO * SMALL,
+              duration: 800,
+              ease: 'Sine.easeInOut',
+              onComplete: resolve,
+            });
           }),
       },
       ...this.slideSteps(),
@@ -369,7 +420,10 @@ export class GapScene extends CloseUp {
     const slot = nextSlot(this.slots);
     const right = slot === null ? null : fitting(this.slots, slot);
     if (what === 'right') return this.onScreen(this.choices.find((c) => c.info.id === right));
-    if (what === 'wrong') return this.onScreen(this.choices.find((c) => slot !== null && !this.slots.check(this.slots.params, slot, c.info.id)));
+    if (what === 'wrong')
+      return this.onScreen(
+        this.choices.find((c) => slot !== null && !this.slots.check(this.slots.params, slot, c.info.id)),
+      );
     if (what === 'gap') return this.onScreen(slot === null ? null : this.lay.spots[slot]);
     return this.onScreen(what === 'back' ? this.back : null);
   }

@@ -6,7 +6,8 @@ import { okFace } from '../stages/src/stage/marks.js';
  * the scene places and moves: the machine stays, the button goes down, the leaves of the door
  * slide open. Sizes are in stage pixels (see obstacles/door/layout.js).
  */
-const ball = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ball)"/><circle cx="${cx - r * 0.3}" cy="${cy - r * 0.35}" r="${r * 0.26}" fill="#fff" opacity=".8"/>`;
+const ball = (cx, cy, r) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ball)"/><circle cx="${cx - r * 0.3}" cy="${cy - r * 0.35}" r="${r * 0.26}" fill="#fff" opacity=".8"/>`;
 
 /**
  * The machine: body, display, the dark panel of the counter, tube, the seat of the button and the
@@ -36,7 +37,12 @@ const pictures = {
   'door-tube-glass': () => svg(58, 148, '<rect width="58" height="148" rx="24" fill="url(#glass)"/>'),
   // A lamp of the counter: one goes on for every ball in the machine.
   'door-count-off': () => svg(28, 28, '<circle cx="14" cy="14" r="7.5" fill="#3d5a63"/>'),
-  'door-count-on': () => svg(28, 28, '<circle cx="14" cy="14" r="12" fill="#ffe476" opacity=".35"/><circle cx="14" cy="14" r="7.5" fill="url(#lamp)"/>'),
+  'door-count-on': () =>
+    svg(
+      28,
+      28,
+      '<circle cx="14" cy="14" r="12" fill="#ffe476" opacity=".35"/><circle cx="14" cy="14" r="7.5" fill="url(#lamp)"/>',
+    ),
   // Closes the tube on the higher levels: nothing inside can be seen.
   'door-tube-cover': () =>
     svg(
@@ -86,19 +92,35 @@ const pictures = {
         '<rect x="204" y="130" width="78" height="150" rx="26" fill="#3f9a4e"/><circle cx="244" cy="130" r="42" fill="#4fb05c"/><circle cx="230" cy="114" r="11" fill="#7fd07f" opacity=".6"/>' +
         '<path fill-rule="evenodd" d="M76 280 L76 131 A74 74 0 0 1 224 131 L224 280Z M90 280 L90 131 A60 60 0 0 1 210 131 L210 280Z" fill="#2d5b6b"/>',
     ),
-  'door-lamp-red': () => svg(44, 44, '<circle cx="22" cy="22" r="20" fill="#2d5b6b"/><circle cx="22" cy="22" r="13" fill="#ff5348"/><circle cx="18" cy="18" r="4" fill="#fff" opacity=".7"/>'),
+  'door-lamp-red': () =>
+    svg(
+      44,
+      44,
+      '<circle cx="22" cy="22" r="20" fill="#2d5b6b"/><circle cx="22" cy="22" r="13" fill="#ff5348"/><circle cx="18" cy="18" r="4" fill="#fff" opacity=".7"/>',
+    ),
   'door-lamp-green': () =>
-    svg(60, 60, '<circle cx="30" cy="30" r="29" fill="#8dff9a" opacity=".45"/><circle cx="30" cy="30" r="20" fill="#2d5b6b"/><circle cx="30" cy="30" r="13" fill="#3ddc6a"/><circle cx="26" cy="26" r="4" fill="#fff" opacity=".8"/>'),
+    svg(
+      60,
+      60,
+      '<circle cx="30" cy="30" r="29" fill="#8dff9a" opacity=".45"/><circle cx="30" cy="30" r="20" fill="#2d5b6b"/><circle cx="30" cy="30" r="13" fill="#3ddc6a"/><circle cx="26" cy="26" r="4" fill="#fff" opacity=".8"/>',
+    ),
   // The basket: the balls lie behind it and look out over the rim. 220 x 112, rim on top.
   'door-basket': () => {
     let s = '<path d="M14 16 L206 16 L184 100 Q110 112 36 100Z" fill="#d99a5b"/>';
-    for (let i = -3; i <= 3; i++) s += `<path d="M${110 + i * 26} 18 L${110 + i * 21} 102" stroke="#b9783f" stroke-width="5" opacity=".7"/>`;
-    for (let j = 0; j < 3; j++) s += `<path d="M${110 - 90 + j * 6} ${40 + j * 22} Q110 ${50 + j * 22} ${110 + 90 - j * 6} ${40 + j * 22}" fill="none" stroke="#b9783f" stroke-width="5" opacity=".7"/>`;
+    for (let i = -3; i <= 3; i++)
+      s += `<path d="M${110 + i * 26} 18 L${110 + i * 21} 102" stroke="#b9783f" stroke-width="5" opacity=".7"/>`;
+    for (let j = 0; j < 3; j++)
+      s += `<path d="M${110 - 90 + j * 6} ${40 + j * 22} Q110 ${50 + j * 22} ${110 + 90 - j * 6} ${40 + j * 22}" fill="none" stroke="#b9783f" stroke-width="5" opacity=".7"/>`;
     s += '<rect x="6" y="4" width="208" height="22" rx="11" fill="#e7b077" stroke="#b9783f" stroke-width="4"/>';
     return svg(220, 112, s);
   },
   // Points to the right; its tip is at 84, 30.
-  'door-arrow': () => svg(90, 60, '<path d="M84 30 L48 4 L48 20 L6 20 L6 40 L48 40 L48 56Z" fill="#ffc21a" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>'),
+  'door-arrow': () =>
+    svg(
+      90,
+      60,
+      '<path d="M84 30 L48 4 L48 20 L6 20 L6 40 L48 40 L48 56Z" fill="#ffc21a" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>',
+    ),
   // The way back to the map, for taking another way: a signpost arrow that turns round.
   'door-back': () =>
     svg(
@@ -115,7 +137,12 @@ const pictures = {
       '<circle cx="60" cy="64" r="54" fill="#12343b" opacity=".25"/><circle cx="60" cy="58" r="54" fill="#fff" stroke="#2d5b6b" stroke-width="6"/>' +
         '<path d="M42 44 A18 18 0 1 1 66 61 Q60 64 60 72 V76" fill="none" stroke="#ffb31a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="94" r="8" fill="#ffb31a"/>',
     ),
-  'door-cloud': () => svg(160, 90, '<g transform="translate(80,62)" fill="#fff"><ellipse cx="0" cy="0" rx="70" ry="26"/><circle cx="-30" cy="-14" r="28"/><circle cx="8" cy="-26" r="36"/><circle cx="44" cy="-8" r="24"/></g>'),
+  'door-cloud': () =>
+    svg(
+      160,
+      90,
+      '<g transform="translate(80,62)" fill="#fff"><ellipse cx="0" cy="0" rx="70" ry="26"/><circle cx="-30" cy="-14" r="28"/><circle cx="8" cy="-26" r="36"/><circle cx="44" cy="-8" r="24"/></g>',
+    ),
 };
 
 /** The textures of the door, as { key: svg } for makeTextures. */

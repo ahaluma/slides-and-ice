@@ -23,7 +23,10 @@ export function sheet(params, rng) {
     hint: 'uebung.double.hint',
     total,
     lid: params.digit,
-    spots: params.show === 'row' ? arrange(total, total <= 5 ? 'row' : 'fives') : arrange(total, 'scattered', createRng(params.seed)),
+    spots:
+      params.show === 'row'
+        ? arrange(total, total <= 5 ? 'row' : 'fives')
+        : arrange(total, 'scattered', createRng(params.seed)),
     cards,
     answer: cards.findIndex((n) => double.check(params, n)),
     guess: 1 / cards.length,

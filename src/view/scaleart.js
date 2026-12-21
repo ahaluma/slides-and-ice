@@ -11,7 +11,39 @@ import { AT, WEIGHT } from '../obstacles/scale/layout.js';
 const EDGE = '#c48a00';
 const INK = '#12343b';
 export const WEIGHT_COLORS = { 1: '#ff8a1f', 2: '#e85d9a', 3: '#8a6ee8', 4: '#2f8fe6', 5: '#1d4e89', 6: '#a0522d' };
-const DOTS = { 1: [[0, 0]], 2: [[0, -1], [0, 1]], 3: [[0, -1], [0, 0], [0, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+const DOTS = {
+  1: [[0, 0]],
+  2: [
+    [0, -1],
+    [0, 1],
+  ],
+  3: [
+    [0, -1],
+    [0, 0],
+    [0, 1],
+  ],
+  4: [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ],
+  5: [
+    [-1, -1],
+    [1, -1],
+    [0, 0],
+    [-1, 1],
+    [1, 1],
+  ],
+  6: [
+    [-1, -1],
+    [1, -1],
+    [-1, 0],
+    [1, 0],
+    [-1, 1],
+    [1, 1],
+  ],
+};
 
 /** The top of the machine's picture: a little over the pivot, so the post and the pivot are in it. */
 export const MACHINE_TOP = AT.pivot.y - 24;
@@ -45,7 +77,11 @@ function machine() {
 
 const beam = () => {
   const L = 2 * AT.arm + 36;
-  return svg(L, 28, `<rect x="2" y="4" width="${L - 4}" height="20" rx="10" fill="${INK}"/><rect x="10" y="10" width="${L - 20}" height="8" rx="4" fill="#ffd84d"/><circle cx="18" cy="14" r="7" fill="#ffd84d" stroke="${INK}" stroke-width="3"/><circle cx="${L - 18}" cy="14" r="7" fill="#ffd84d" stroke="${INK}" stroke-width="3"/>`);
+  return svg(
+    L,
+    28,
+    `<rect x="2" y="4" width="${L - 4}" height="20" rx="10" fill="${INK}"/><rect x="10" y="10" width="${L - 20}" height="8" rx="4" fill="#ffd84d"/><circle cx="18" cy="14" r="7" fill="#ffd84d" stroke="${INK}" stroke-width="3"/><circle cx="${L - 18}" cy="14" r="7" fill="#ffd84d" stroke="${INK}" stroke-width="3"/>`,
+  );
 };
 const cap = () => svg(44, 44, `<circle cx="22" cy="22" r="17" fill="#ffd84d" stroke="${INK}" stroke-width="6"/>`);
 
@@ -70,11 +106,20 @@ function lip() {
   const w = PAN.width;
   const half = AT.pan.width / 2;
   const c = w / 2;
-  return svg(w, AT.pan.depth + 8, `<path d="M${c - half} 3 H${c + half} Q${c + half - 10} ${3 + AT.pan.depth} ${c} ${3 + AT.pan.depth} Q${c - half + 10} ${3 + AT.pan.depth} ${c - half} 3Z" fill="#e9eef0" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${c - half + 14} 9 H${c + half - 14}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`);
+  return svg(
+    w,
+    AT.pan.depth + 8,
+    `<path d="M${c - half} 3 H${c + half} Q${c + half - 10} ${3 + AT.pan.depth} ${c} ${3 + AT.pan.depth} Q${c - half + 10} ${3 + AT.pan.depth} ${c - half} 3Z" fill="#e9eef0" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${c - half + 14} 9 H${c + half - 14}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`,
+  );
 }
 
 /** The glass dome over the balls: they stay in their pan. 200 x 96, standing on its rim at the bottom. */
-const dome = () => svg(200, 96, `<path d="M4 94 V56 a96 52 0 0 1 192 0 V94" fill="#e9fbff" fill-opacity=".32" stroke="#9adfee" stroke-width="5"/><path d="M24 54 a52 36 0 0 1 40 -30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`);
+const dome = () =>
+  svg(
+    200,
+    96,
+    `<path d="M4 94 V56 a96 52 0 0 1 192 0 V94" fill="#e9fbff" fill-opacity=".32" stroke="#9adfee" stroke-width="5"/><path d="M24 54 a52 36 0 0 1 40 -30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`,
+  );
 
 /** The high shelf: two boards with posts down to the ground, as wide as AT.shelf plus 20, from 4 over the upper board. */
 function shelf() {
@@ -82,8 +127,14 @@ function shelf() {
   const w = sh.width + 20;
   const Y = (y) => y - sh.boards[0] + 4;
   const h = Y(645) + 6;
-  const board = (y) => `<rect x="2" y="${Y(y)}" width="${w - 4}" height="22" rx="11" fill="#c98a4b" stroke="#8a5a2f" stroke-width="4"/>`;
-  return svg(w, h, `<rect x="14" y="${Y(sh.boards[0])}" width="18" height="${h - Y(sh.boards[0])}" rx="6" fill="#9a6a36"/><rect x="${w - 32}" y="${Y(sh.boards[0])}" width="18" height="${h - Y(sh.boards[0])}" rx="6" fill="#9a6a36"/>` + sh.boards.map(board).join(''));
+  const board = (y) =>
+    `<rect x="2" y="${Y(y)}" width="${w - 4}" height="22" rx="11" fill="#c98a4b" stroke="#8a5a2f" stroke-width="4"/>`;
+  return svg(
+    w,
+    h,
+    `<rect x="14" y="${Y(sh.boards[0])}" width="18" height="${h - Y(sh.boards[0])}" rx="6" fill="#9a6a36"/><rect x="${w - 32}" y="${Y(sh.boards[0])}" width="18" height="${h - Y(sh.boards[0])}" rx="6" fill="#9a6a36"/>` +
+      sh.boards.map(board).join(''),
+  );
 }
 
 /** A weight: 2 * (r + 8) wide; the body's middle at the picture's middle across and at WEIGHT_MIDDLE down. */
@@ -99,10 +150,14 @@ function weight(n, dots) {
     `<rect x="${cx - S}" y="${cy - S + 5}" width="${2 * S}" height="${2 * S}" rx="16" fill="#000" opacity=".2"/>` +
     `<rect x="${cx - S}" y="${cy - S}" width="${2 * S}" height="${2 * S}" rx="16" fill="${c}" stroke="${INK}" stroke-width="5"/>` +
     `<rect x="${cx - S + 8}" y="${cy - S + 7}" width="${2 * S - 16}" height="9" rx="4.5" fill="#fff" opacity=".3"/>`;
-  const font = 'font-family="system-ui,Arial,sans-serif" font-weight="800" fill="#fff" stroke="' + INK + '" stroke-width="2" paint-order="stroke"';
+  const font =
+    'font-family="system-ui,Arial,sans-serif" font-weight="800" fill="#fff" stroke="' +
+    INK +
+    '" stroke-width="2" paint-order="stroke"';
   if (dots) {
     s += `<text x="${cx - 10}" y="${cy + 17}" text-anchor="middle" font-size="48" ${font}>${n}</text>`;
-    for (const [dx, dy] of DOTS[n]) s += `<circle cx="${cx + 22 + dx * 7}" cy="${cy + dy * 13}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
+    for (const [dx, dy] of DOTS[n])
+      s += `<circle cx="${cx + 22 + dx * 7}" cy="${cy + dy * 13}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
   } else {
     s += `<text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="56" ${font}>${n}</text>`;
   }
@@ -113,7 +168,15 @@ export const weightKey = (n, dots) => `scale-weight-${n}-${dots ? 'dots' : 'bare
 
 /** The pictures a task needs, as { key: svg } for makeTextures. Both kinds of weight: help brings the dots back. */
 export function scaleTextures(params) {
-  const out = { 'scale-machine': machine(), 'scale-beam': beam(), 'scale-cap': cap(), 'scale-pan': pan(), 'scale-lip': lip(), 'scale-dome': dome(), 'scale-shelf': shelf() };
+  const out = {
+    'scale-machine': machine(),
+    'scale-beam': beam(),
+    'scale-cap': cap(),
+    'scale-pan': pan(),
+    'scale-lip': lip(),
+    'scale-dome': dome(),
+    'scale-shelf': shelf(),
+  };
   for (const w of params.weights) {
     out[weightKey(w.n, true)] = weight(w.n, true);
     out[weightKey(w.n, false)] = weight(w.n, false);

@@ -27,7 +27,12 @@ function wall() {
 
 /** A locker door, width x height: light violet, vents at the top and a round knob. */
 function door(width, height) {
-  const vents = [0, 1, 2].map((k) => `<rect x="${width * 0.25}" y="${14 + k * 11}" width="${width * 0.5}" height="5" rx="2.5" fill="${EDGE}" opacity=".35"/>`).join('');
+  const vents = [0, 1, 2]
+    .map(
+      (k) =>
+        `<rect x="${width * 0.25}" y="${14 + k * 11}" width="${width * 0.5}" height="5" rx="2.5" fill="${EDGE}" opacity=".35"/>`,
+    )
+    .join('');
   return svg(
     width,
     height,

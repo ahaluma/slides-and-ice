@@ -59,11 +59,17 @@ export const numberRow = {
     const fitsNowhere = (t) => !needed.includes(t) && !needed.includes(t + 1);
     for (const d of [2, -2, 3, -3, 4, -4, 5]) {
       const t = want + d;
-      if (choices.length < params.choices.length && t >= 0 && t < max && !choices.includes(t) && fitsNowhere(t)) choices.push(t);
+      if (choices.length < params.choices.length && t >= 0 && t < max && !choices.includes(t) && fitsNowhere(t))
+        choices.push(t);
     }
     // The test plank: a number not on the board that does not make a missing one.
-    const tester = [1, 2, 3, 4, 5, 6, 7, 8].find((t) => !choices.includes(t) && !needed.includes(t + 1) && t + 1 < max) ?? 1;
-    return { ...params, choices: rng.shuffle(choices), machine: { kind: 'plus', level: 1, rules: [rule], tester: { id: 'tester', token: tester } } };
+    const tester =
+      [1, 2, 3, 4, 5, 6, 7, 8].find((t) => !choices.includes(t) && !needed.includes(t + 1) && t + 1 < max) ?? 1;
+    return {
+      ...params,
+      choices: rng.shuffle(choices),
+      machine: { kind: 'plus', level: 1, rules: [rule], tester: { id: 'tester', token: tester } },
+    };
   },
   check(params, gapIndex, token) {
     return params.sequence[gapIndex] === token;

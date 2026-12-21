@@ -3,7 +3,17 @@ import { sfx } from '../core/sfx.js';
 import { speakNumber } from '../core/i18n.js';
 import { HELP } from '../core/help.js';
 import { createDoor, throwIn, press, emptyOut, pikoThrows, rescueThrows } from '../obstacles/door/logic.js';
-import { AT, STAGE, catches, basketSpots, tubeSpots, counterSpots, displayLayout, compareSpots, BASKET_BALL } from '../obstacles/door/layout.js';
+import {
+  AT,
+  STAGE,
+  catches,
+  basketSpots,
+  tubeSpots,
+  counterSpots,
+  displayLayout,
+  compareSpots,
+  BASKET_BALL,
+} from '../obstacles/door/layout.js';
 import * as paint from '../view/paint.js';
 import { Basket } from '../view/basket.js';
 import { CloseUp, Z } from './CloseUp.js';
@@ -29,7 +39,6 @@ export class DoorScene extends CloseUp {
   constructor() {
     super('Door');
   }
-
 
   create() {
     const p = this.task.params;
@@ -69,12 +78,33 @@ export class DoorScene extends CloseUp {
     g.fillEllipse(m.x + m.width / 2, STAGE.ground + 4, m.width + 80, 30);
     // The cable from the machine to the door.
     g.lineStyle(8, 0x2d5b6b, 1);
-    g.strokePoints(paint.curve({ x: m.x + m.width - 4, y: 560 }, { x: m.x + m.width + 22, y: 592 }, { x: 790, y: 540 }, { x: AT.door.x - 70, y: 566 }), false);
-    this.add.image(m.x - 10, m.y - 60, 'door-machine').setOrigin(0).setScale(0.5).setDepth(Z.machine);
+    g.strokePoints(
+      paint.curve(
+        { x: m.x + m.width - 4, y: 560 },
+        { x: m.x + m.width + 22, y: 592 },
+        { x: 790, y: 540 },
+        { x: AT.door.x - 70, y: 566 },
+      ),
+      false,
+    );
+    this.add
+      .image(m.x - 10, m.y - 60, 'door-machine')
+      .setOrigin(0)
+      .setScale(0.5)
+      .setDepth(Z.machine);
     const t = AT.tube;
     if (this.glass) this.add.image(t.x, t.y, 'door-tube-glass').setOrigin(0).setScale(0.5).setDepth(Z.glass);
-    else this.add.image(t.x - 5, t.y - 5, 'door-tube-cover').setOrigin(0).setScale(0.5).setDepth(Z.glass);
-    this.add.image(AT.slot.x, AT.slot.y, 'door-funnel').setOrigin(0.5, 16 / 60).setScale(0.5).setDepth(Z.slot);
+    else
+      this.add
+        .image(t.x - 5, t.y - 5, 'door-tube-cover')
+        .setOrigin(0)
+        .setScale(0.5)
+        .setDepth(Z.glass);
+    this.add
+      .image(AT.slot.x, AT.slot.y, 'door-funnel')
+      .setOrigin(0.5, 16 / 60)
+      .setScale(0.5)
+      .setDepth(Z.slot);
     this.button = this.add.image(AT.button.x, AT.button.y, 'door-button').setScale(0.5).setDepth(Z.slot);
     this.add
       .zone(AT.button.x, AT.button.y, AT.button.r * 2.5, AT.button.r * 2.5)
@@ -91,7 +121,12 @@ export class DoorScene extends CloseUp {
     const { digit, balls } = this.show;
     this.shown = balls.map((b) => this.ball(b.x, b.y, b.r, Z.shown));
     this.digit = this.add
-      .text(digit.x, digit.y, digit.text, { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', fontSize: `${digit.size}px`, fontStyle: 'bold', color: '#12343b' })
+      .text(digit.x, digit.y, digit.text, {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        fontSize: `${digit.size}px`,
+        fontStyle: 'bold',
+        color: '#12343b',
+      })
       .setOrigin(0.5)
       .setDepth(Z.shown);
     // Two digits are narrower, so "10" fits beside its amount.
@@ -101,7 +136,9 @@ export class DoorScene extends CloseUp {
   /** The counter: a lamp is on for every ball in the machine, whether the tube shows them or not. */
   drawCounter() {
     const p = this.task.params;
-    this.lamps = counterSpots(p.already + p.basket).map((s) => this.add.image(s.x, s.y, 'door-count-off').setScale(0.5).setDepth(Z.slot));
+    this.lamps = counterSpots(p.already + p.basket).map((s) =>
+      this.add.image(s.x, s.y, 'door-count-off').setScale(0.5).setDepth(Z.slot),
+    );
     this.setCount(this.door.start);
   }
 
@@ -118,15 +155,28 @@ export class DoorScene extends CloseUp {
     g.fillEllipse(b.x, STAGE.ground + 4, 230, 28);
     g.fillStyle(0x9a6a36, 1);
     g.fillRoundedRect(b.x - 96, b.rim + 4, 192, 60, 12);
-    this.basket = new Basket(this, { texture: 'door-ball', r: BASKET_BALL, spots: basketSpots(), depth: { ball: Z.ball, drag: Z.drag, fall: Z.compare }, ground: STAGE.ground, rollFrom: AT.basket.x + 120 });
+    this.basket = new Basket(this, {
+      texture: 'door-ball',
+      r: BASKET_BALL,
+      spots: basketSpots(),
+      depth: { ball: Z.ball, drag: Z.drag, fall: Z.compare },
+      ground: STAGE.ground,
+      rollFrom: AT.basket.x + 120,
+    });
     this.free = this.basket.free; // the balls in the basket
     this.basket.fill(this.door.basket);
-    this.add.image(b.x, b.rim - 4, 'door-basket').setOrigin(0.5, 0).setScale(0.56, 0.5).setDepth(Z.basket);
+    this.add
+      .image(b.x, b.rim - 4, 'door-basket')
+      .setOrigin(0.5, 0)
+      .setScale(0.56, 0.5)
+      .setDepth(Z.basket);
   }
 
-
   ball(x, y, r, depth) {
-    return this.add.image(x, y, 'door-ball').setDisplaySize(r * 2, r * 2).setDepth(depth);
+    return this.add
+      .image(x, y, 'door-ball')
+      .setDisplaySize(r * 2, r * 2)
+      .setDepth(depth);
   }
 
   // ---------- the question shows itself ----------
@@ -155,11 +205,20 @@ export class DoorScene extends CloseUp {
 
   arrowAtSlot() {
     this.arrow?.destroy();
-    this.arrow = this.add.image(AT.slot.x - 54, AT.slot.y - 4, 'door-arrow').setOrigin(84 / 90, 0.5).setScale(0.5).setDepth(Z.sign);
-    this.tweens.add({ targets: this.arrow, x: this.arrow.x - 16, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.arrow = this.add
+      .image(AT.slot.x - 54, AT.slot.y - 4, 'door-arrow')
+      .setOrigin(84 / 90, 0.5)
+      .setScale(0.5)
+      .setDepth(Z.sign);
+    this.tweens.add({
+      targets: this.arrow,
+      x: this.arrow.x - 16,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
-
-
 
   // ---------- the child's hands ----------
 
@@ -196,8 +255,15 @@ export class DoorScene extends CloseUp {
       onComplete: () => {
         sfx.pop();
         this.setCount(this.inside.indexOf(ball) + 1);
-        if (this.glass) this.tweens.add({ targets: ball, x: place.x, y: place.y, duration: 320, ease: 'Bounce.easeOut' });
-        else this.tweens.add({ targets: ball, y: AT.slot.y + 26, duration: 160, onComplete: () => ball.setVisible(false) });
+        if (this.glass)
+          this.tweens.add({ targets: ball, x: place.x, y: place.y, duration: 320, ease: 'Bounce.easeOut' });
+        else
+          this.tweens.add({
+            targets: ball,
+            y: AT.slot.y + 26,
+            duration: 160,
+            onComplete: () => ball.setVisible(false),
+          });
       },
     });
   }
@@ -217,7 +283,14 @@ export class DoorScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           sfx.tap();
-          this.tweens.add({ targets: this.button, y: AT.button.y + 5, scale: 0.47, duration: 90, yoyo: true, onComplete: resolve });
+          this.tweens.add({
+            targets: this.button,
+            y: AT.button.y + 5,
+            scale: 0.47,
+            duration: 90,
+            yoyo: true,
+            onComplete: resolve,
+          });
         }),
     };
     if (answer.open) {
@@ -286,7 +359,16 @@ export class DoorScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           sfx.boing();
-          this.tweens.add({ targets: lonely, scale: '*=1.3', angle: { from: -14, to: 14 }, duration: 170, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => (lonely.forEach((b) => b.setAngle(0)), resolve()) });
+          this.tweens.add({
+            targets: lonely,
+            scale: '*=1.3',
+            angle: { from: -14, to: 14 },
+            duration: 170,
+            yoyo: true,
+            repeat: 3,
+            ease: 'Sine.easeInOut',
+            onComplete: () => (lonely.forEach((b) => b.setAngle(0)), resolve()),
+          });
         }),
     });
     steps.push(this.wait(500), this.fallBack(answer, balls));
@@ -295,7 +377,11 @@ export class DoorScene extends CloseUp {
 
   /** Everything the child threw in falls out and rolls back into the basket; the machine is as at the start. */
   fallBack(answer, balls) {
-    return { name: 'fall back', limit: 6000 + balls.length * 300, run: () => new Promise((resolve) => this.rollBack(balls, resolve)) };
+    return {
+      name: 'fall back',
+      limit: 6000 + balls.length * 300,
+      run: () => new Promise((resolve) => this.rollBack(balls, resolve)),
+    };
   }
 
   /** `balls` are all balls of the machine: the first ones belong to it and go back into the tube, the others roll into the basket. */
@@ -307,7 +393,15 @@ export class DoorScene extends CloseUp {
     stay.forEach((ball, i) => {
       const s = this.tube.spots[i];
       ball.setDepth(Z.tube);
-      this.tweens.add({ targets: ball, x: s.x, y: s.y, displayWidth: this.tube.r * 2, displayHeight: this.tube.r * 2, duration: 300, onComplete: () => ball.setVisible(this.glass) });
+      this.tweens.add({
+        targets: ball,
+        x: s.x,
+        y: s.y,
+        displayWidth: this.tube.r * 2,
+        displayHeight: this.tube.r * 2,
+        duration: 300,
+        onComplete: () => ball.setVisible(this.glass),
+      });
     });
     if (!back.length) return this.time.delayedCall(stay.length ? 350 : 0, resolve);
     this.basket.rollIn(back, (ball) => ({ x: ball.x - 20 })).then(resolve);
@@ -337,8 +431,19 @@ export class DoorScene extends CloseUp {
               targets: hand,
               tweens: [
                 { y: '-=14', duration: 220, yoyo: true, repeat: 1 },
-                { x: AT.slot.x + 6, y: AT.slot.y - 14, duration: 950, ease: 'Sine.easeInOut', onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4) },
-                { y: '+=0', duration: 250, onStart: () => this.tweens.add({ targets: ghost, y: AT.slot.y + 10, scale: 0, alpha: 0, duration: 240 }) },
+                {
+                  x: AT.slot.x + 6,
+                  y: AT.slot.y - 14,
+                  duration: 950,
+                  ease: 'Sine.easeInOut',
+                  onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4),
+                },
+                {
+                  y: '+=0',
+                  duration: 250,
+                  onStart: () =>
+                    this.tweens.add({ targets: ghost, y: AT.slot.y + 10, scale: 0, alpha: 0, duration: 240 }),
+                },
                 { x: AT.button.x + 6, y: AT.button.y - 6, duration: 650, ease: 'Sine.easeInOut' },
                 { y: '-=22', duration: 200, yoyo: true, repeat: 2 },
               ],
@@ -438,14 +543,17 @@ export class DoorScene extends CloseUp {
         },
       },
       () => {
-        this.blink = this.tweens.add({ targets: this.button, scale: { from: 0.5, to: 0.6 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.blink = this.tweens.add({
+          targets: this.button,
+          scale: { from: 0.5, to: 0.6 },
+          duration: 360,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
       },
     ];
   }
-
-
-
-
 
   // ---------- right: the door opens, up the ladder and down the slide ----------
 
@@ -454,8 +562,6 @@ export class DoorScene extends CloseUp {
   }
 
   // ---------- steps for the director ----------
-
-
 
   // ---------- for the browser tests ----------
 

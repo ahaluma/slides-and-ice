@@ -200,6 +200,13 @@ the child: two villages in the smallest round, seven tasks in the largest. It gr
 wide. Which side a detour lies on, where the stretch stands and the places a little off the line
 change every round.
 
+**This shape is settled** (decided on 21 December 2026, after a chain of forks, a ring of eleven
+villages round an island and a braid of small villages had each been tried; screenshots of all
+of them are kept with the decision). The map stays one way with villages only where there is a
+task, and a second way only round a stretch. Later changes tune it (how long the way grows, where
+the detour lies, what the villages look like); they do not swap it for another shape. A new shape
+needs its own decision first, written down here, before any code changes.
+
 After the second last task and before the last, a fork leads to a dead end, the **playground**
 (a striped tent, `WAY.playground`). There the child may play for fun before the last task: memory
 and "find the pair", with shapes and digits, alone or with the friend. Nothing there counts for
@@ -233,7 +240,7 @@ child's own usual time on that kind of obstacle (a ball bridge takes several tim
 locker wall); a kind the child has played less than twice before is left out. The size shrinks by one (never below 2) when two
 of the last three rounds were tired, and grows by one after a round without trouble when none of
 them was tired. The first tasks on a new kind of obstacle are neither trouble nor time: they
-teach how it is played. The age only sets the upper limit (`maxByAge`: the game is for children from 5; at 5 three tasks, at 6 four). Every
+teach how it is played. The age only sets the upper limit (`maxByAge`: at 4 five tasks, at 5 six, at 6 seven). Every
 round is checked (the short route has fewer places and fewer tasks, every way round its task costs
 more, its task is not easier than the detour's, places keep their distance, ways do not cross,
 rivers only cross their own bridge); a round that fails is generated again.

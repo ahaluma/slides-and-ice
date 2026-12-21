@@ -165,7 +165,7 @@ export class GoodNightScene extends Phaser.Scene {
     back.fillEllipse(w * 0.15, h * 0.86, w * 0.9, h * 0.5);
     back.fillEllipse(w * 0.85, h * 0.88, w * 0.9, h * 0.46);
 
-    // The friend asleep. Its legs stand in the grass of the near hill.
+    // The friend asleep, standing. Its legs stand in the grass of the near hill.
     const s = Math.min(w / 1280, h / 720);
     const ground = h * 0.8;
     const cx = w * 0.52;
@@ -185,7 +185,7 @@ export class GoodNightScene extends Phaser.Scene {
 
     const front = this.add.graphics();
     front.fillStyle(NIGHT.hillFront, 1);
-    const top = ground + 40 * s; // the legs stand in the grass, the woolly bodies show
+    const top = ground + 40 * s; // the legs stand in the grass, the bodies show
     front.fillEllipse(w * 0.5, top + h * 0.4, w * 1.6, h * 0.8);
     front.fillStyle(NIGHT.grass, 1);
     for (let x = -10; x < w + 10; x += 22)
@@ -193,7 +193,7 @@ export class GoodNightScene extends Phaser.Scene {
 
     // Little "z" rise from the friend's head, one after another.
     const zx = piko.x + 80 * s;
-    const zy = piko.y - 100 * s;
+    const zy = piko.y - 220 * s;
     this.time.addEvent({ delay: 1100, loop: true, startAt: 900, callback: () => this.zee(zx, zy, s) });
   }
 

@@ -12,7 +12,7 @@ import { createLearner } from './learner.js';
 import { languageCodes, defaultLanguage } from '../data/lang/index.js';
 
 // The first six are drawn in code; the others are pictures from Kenney's Animal Pack (CC0).
-// The dino is drawn in code too, last of them.
+// The dino is drawn in code too, last of them, and so are the six animals after the pictures.
 export const ANIMALS = [
   'sheep',
   'monkey',
@@ -29,6 +29,12 @@ export const ANIMALS = [
   'hippo',
   'parrot',
   'snake',
+  'kangaroo',
+  'unicorn',
+  'cat',
+  'dog',
+  'lion',
+  'koala',
 ];
 /** The friend of a guest, and of a profile that has none yet. */
 export const DEFAULT_FRIEND = { animal: 'sheep', name: '' };

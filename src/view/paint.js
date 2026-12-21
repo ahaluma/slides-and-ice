@@ -599,83 +599,107 @@ export function sheep(scene, x, y, { scale = 0.5, bow = null, collar = 0xff6f61,
   return c;
 }
 
-/** A colour a little darker, for legs. */
-function darker(c, k = 0.8) {
-  return (
-    (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k)
-  );
-}
-
-/** Body colours of the friend's animals (the head is the animal's face, see view/face.js). */
-const FUR = {
-  monkey: [0x8d5a3b, 0xf0c9a5],
-  fox: [0xe67e22, 0xfff3e0],
-  rabbit: [0xd9d2c5, 0xf7f0e8],
-  hedgehog: [0x795548, 0xd7b98a],
-  bear: [0xa1887f, 0xd7ccc8],
-  dino: [0x66bb6a, 0xa5d6a7],
-  panda: [0xf5f5f5, 0x37474f],
-  pig: [0xf8bbd0, 0xfce4ec],
-  penguin: [0x37474f, 0xfafafa],
-  elephant: [0x90a4ae, 0xb0bec5],
-  giraffe: [0xffca28, 0xa1662f],
-  hippo: [0x9575cd, 0xd1c4e9],
-  parrot: [0x43a047, 0xffeb3b],
-  snake: [0x7cb342, 0xdce775],
+/**
+ * Shirt colours of the friend: its animal's colour, so the friend never wears the same shirt as a
+ * child who chose the same animal (the child's shirt is in ui/avatars.js, BODY_COLORS).
+ */
+const SHIRT = {
+  sheep: 0xa1c4d8,
+  monkey: 0x8d5a3b,
+  fox: 0xe67e22,
+  rabbit: 0xb39ddb,
+  hedgehog: 0x795548,
+  bear: 0xa1887f,
+  dino: 0x9ccc65,
+  panda: 0x455a64,
+  pig: 0xec407a,
+  penguin: 0x37474f,
+  elephant: 0x90a4ae,
+  giraffe: 0xd4a017,
+  hippo: 0x9fa8da,
+  parrot: 0x43a047,
+  snake: 0x7cb342,
+  kangaroo: 0xc68642,
+  unicorn: 0xce93d8,
+  cat: 0xffa726,
+  dog: 0xd7a86e,
+  lion: 0xf9a825,
+  koala: 0x9e9e9e,
 };
 
 /**
- * The child's friend, chosen by the parents: a sheep is drawn whole; every other animal gets a
- * round body in its colours and its face (the FRIEND_FACE texture) as the head. It has the shape
- * of the sheep: looking right, feet at +54, the inner `body` hops; so every scene places it alike.
+ * The body both figures share: legs, shoes, shirt, arms and hands (and the backpack, for the
+ * child). Coordinates are those of the child's inner `body`: the head sits at (0, -4), the soles
+ * at about +205.
+ */
+function figureBody(g, shirt, backpack) {
+  g.fillStyle(0x3d6fb6, 1);
+  g.fillRoundedRect(-30, 146, 22, 50, 11);
+  g.fillRoundedRect(8, 146, 22, 50, 11);
+  g.fillStyle(0xe2574c, 1);
+  g.fillEllipse(-19, 196, 36, 18, 16);
+  g.fillEllipse(21, 196, 36, 18, 16);
+  if (backpack) {
+    g.fillStyle(0x7a5bd0, 1);
+    g.fillRoundedRect(-62, 70, 44, 74, 18);
+  }
+  g.fillStyle(shirt, 1);
+  g.fillRoundedRect(-40, 62, 80, 98, 34);
+  g.fillRoundedRect(-58, 84, 22, 62, 11);
+  g.fillRoundedRect(36, 84, 22, 62, 11);
+  g.fillStyle(0x000000, 0.12);
+  g.fillRect(-40, 112, 80, 14);
+  g.fillStyle(0xf6c9a0, 1);
+  g.fillCircle(-47, 146, 12);
+  g.fillCircle(47, 146, 12);
+}
+
+/** The friend is the child's figure, a little smaller. */
+const FRIEND_SIZE = 0.9;
+/** Where the friend's figure (in the child's body coordinates) starts: its soles stand at +54. */
+const FRIEND_TOP = 54 - 202 * FRIEND_SIZE;
+
+/** A point of the friend's figure, given in the child's body coordinates, in the friend's own. */
+export function friendPoint(x, y) {
+  return { x: x * FRIEND_SIZE, y: FRIEND_TOP + y * FRIEND_SIZE };
+}
+
+/**
+ * The child's friend, chosen by the parents: it walks on two legs and looks like the child's
+ * figure (no backpack, a shirt in its animal's colour), with its animal's face (the FRIEND_FACE
+ * texture) as the head. Its frame: feet at +54, the inner `body` hops; so every scene places it alike.
  */
 export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = false } = {}) {
-  if (animal === 'sheep' || !FUR[animal]) return sheep(scene, x, y, { scale, asleep });
-  const [fur, belly] = FUR[animal];
+  const shirt = SHIRT[animal] ?? SHIRT.sheep;
   const ground = scene.add.graphics();
-  shade(ground, 6, 56, 70, 12);
+  shade(ground, 0, 54, 56, 11);
   const g = scene.add.graphics();
-  if (animal === 'dino') {
-    g.fillStyle(fur, 1);
-    g.fillTriangle(-50, -10, -50, 26, -118, 34);
-    g.fillStyle(0xff8a65, 1);
-    for (const [dx, dy] of [
-      [-40, -40],
-      [-14, -50],
-      [12, -48],
-      [-76, 8],
-    ])
-      g.fillTriangle(dx - 12, dy + 12, dx, dy - 12, dx + 12, dy + 12);
-  } else if (animal !== 'snake') {
-    g.fillStyle(fur, 1);
-    g.fillCircle(-58, -4, 12);
-  }
-  g.fillStyle(darker(fur), 1);
-  for (const dx of [-30, -8, 18, 38]) g.fillRoundedRect(dx - 8, 8, 16, 46, 8);
-  g.fillStyle(fur, 1);
-  g.fillEllipse(0, -4, 126, 86, 32);
-  g.fillStyle(belly, 1);
-  g.fillEllipse(6, 12, 78, 40, 24);
+  figureBody(g, shirt, false);
   const parts = [g];
-  if (scene.textures.exists(FRIEND_FACE)) parts.push(scene.add.image(58, -44, FRIEND_FACE).setDisplaySize(96, 96));
+  if (scene.textures.exists(FRIEND_FACE)) parts.push(scene.add.image(0, -4, FRIEND_FACE).setDisplaySize(164, 164));
   else {
-    g.fillStyle(fur, 1);
-    g.fillCircle(58, -44, 44);
+    const h = scene.add.graphics();
+    h.fillStyle(0xffffff, 1);
+    h.fillCircle(0, -4, 82);
+    h.fillStyle(shirt, 1);
+    h.fillCircle(0, -4, 72);
+    parts.push(h);
   }
   if (asleep) {
-    // Closed eyes over the picture: two lids in the head's colour with a dark arc.
+    // Closed eyes over the picture: two lids in the shirt's colour with a dark arc.
     const lids = scene.add.graphics();
-    for (const ex of [48, 68]) {
-      lids.fillStyle(fur, 1);
-      lids.fillCircle(ex, -45, 8);
-      lids.lineStyle(3, 0x2a1f1b, 1);
+    for (const ex of [-16, 16]) {
+      lids.fillStyle(shirt, 1);
+      lids.fillCircle(ex, -5, 12);
+      lids.lineStyle(5, 0x2a1f1b, 1);
       lids.beginPath();
-      lids.arc(ex, -47, 6, 0.35, Math.PI - 0.35);
+      lids.arc(ex, -8, 9, 0.35, Math.PI - 0.35);
       lids.strokePath();
     }
     parts.push(lids);
   }
-  const body = scene.add.container(0, 0, parts);
+  const figure = scene.add.container(0, FRIEND_TOP, parts).setScale(FRIEND_SIZE);
+  const body = scene.add.container(0, 0, [figure]);
   const c = scene.add.container(x, y, [ground, body]).setScale(scale);
   c.body = body;
   return c;
@@ -689,23 +713,7 @@ export function child(scene, x, y, { scale = 0.46, shirt = 0xffcf40 } = {}) {
   const ground = scene.add.graphics();
   shade(ground, 0, 202, 62, 12);
   const g = scene.add.graphics();
-  g.fillStyle(0x3d6fb6, 1);
-  g.fillRoundedRect(-30, 146, 22, 50, 11);
-  g.fillRoundedRect(8, 146, 22, 50, 11);
-  g.fillStyle(0xe2574c, 1);
-  g.fillEllipse(-19, 196, 36, 18, 16);
-  g.fillEllipse(21, 196, 36, 18, 16);
-  g.fillStyle(0x7a5bd0, 1);
-  g.fillRoundedRect(-62, 70, 44, 74, 18);
-  g.fillStyle(shirt, 1);
-  g.fillRoundedRect(-40, 62, 80, 98, 34);
-  g.fillRoundedRect(-58, 84, 22, 62, 11);
-  g.fillRoundedRect(36, 84, 22, 62, 11);
-  g.fillStyle(0x000000, 0.12);
-  g.fillRect(-40, 112, 80, 14);
-  g.fillStyle(0xf6c9a0, 1);
-  g.fillCircle(-47, 146, 12);
-  g.fillCircle(47, 146, 12);
+  figureBody(g, shirt, true);
   const parts = [g];
   if (scene.textures.exists(FACE)) parts.push(scene.add.image(0, -4, FACE).setDisplaySize(164, 164));
   else {

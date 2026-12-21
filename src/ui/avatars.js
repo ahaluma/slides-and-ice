@@ -16,6 +16,28 @@ const FACES = {
   rabbit: { fur: '#d9d2c5', face: '#f7f0e8', ear: '#d9d2c5', inner: '#f8bbd0', long: true },
   hedgehog: { fur: '#795548', face: '#d7b98a', ear: '#795548', inner: '#d7b98a', spikes: true },
   bear: { fur: '#a1887f', face: '#d7ccc8', ear: '#a1887f', inner: '#8d6e63' },
+  kangaroo: { fur: '#c68642', face: '#f3d9b1', ear: '#c68642', inner: '#f3d9b1', tall: true },
+  unicorn: {
+    fur: '#ffffff',
+    face: '#fde7f3',
+    ear: '#ffffff',
+    inner: '#f8bbd0',
+    pointy: true,
+    innerEar: true,
+    horn: true,
+  },
+  cat: {
+    fur: '#ffa726',
+    face: '#fff3e0',
+    ear: '#ffa726',
+    inner: '#f8bbd0',
+    pointy: true,
+    innerEar: true,
+    whiskers: true,
+  },
+  dog: { fur: '#d7a86e', face: '#fff3e0', ear: '#8d6e63', inner: '#8d6e63', floppy: true },
+  lion: { fur: '#ffca28', face: '#fff3c4', ear: '#ffca28', inner: '#e65100', mane: '#e67e22' },
+  koala: { fur: '#9e9e9e', face: '#e0e0e0', ear: '#9e9e9e', inner: '#f5f5f5', big: true, bigNose: true },
 };
 
 /** Shirt color of the child's character, matching the animal. */
@@ -35,6 +57,12 @@ export const BODY_COLORS = {
   hippo: 0xffca28,
   parrot: 0x26a69a,
   snake: 0xff8a65,
+  kangaroo: 0x66bb6a,
+  unicorn: 0x4fc3f7,
+  cat: 0x7e57c2,
+  dog: 0x26a69a,
+  lion: 0xef5350,
+  koala: 0xffca28,
 };
 
 export function animalSvg(id, bg = '#b3e5fc') {
@@ -48,10 +76,57 @@ export function animalSvg(id, bg = '#b3e5fc') {
   let ears;
   if (f.long)
     ears = `<ellipse cx="36" cy="22" rx="8" ry="22" fill="${f.ear}"/><ellipse cx="64" cy="22" rx="8" ry="22" fill="${f.ear}"/><ellipse cx="36" cy="24" rx="4" ry="15" fill="${f.inner}"/><ellipse cx="64" cy="24" rx="4" ry="15" fill="${f.inner}"/>`;
+  else if (f.tall)
+    // Kangaroo: tall ears that lean out a little.
+    ears = [
+      [30, -18],
+      [70, 18],
+    ]
+      .map(
+        ([x, a]) =>
+          `<g transform="rotate(${a} ${x} 30)"><ellipse cx="${x}" cy="18" rx="9" ry="20" fill="${f.ear}"/><ellipse cx="${x}" cy="20" rx="4.5" ry="13" fill="${f.inner}"/></g>`,
+      )
+      .join('');
   else if (f.pointy)
-    ears = `<path d="M22 40 L30 12 L44 32Z" fill="${f.ear}"/><path d="M78 40 L70 12 L56 32Z" fill="${f.ear}"/>`;
+    ears =
+      `<path d="M22 40 L30 12 L44 32Z" fill="${f.ear}"/><path d="M78 40 L70 12 L56 32Z" fill="${f.ear}"/>` +
+      (f.innerEar
+        ? `<path d="M28 34 L31 20 L38 30Z" fill="${f.inner}"/><path d="M72 34 L69 20 L62 30Z" fill="${f.inner}"/>`
+        : '');
+  else if (f.big)
+    // Koala: big fluffy ears.
+    ears = `<circle cx="20" cy="36" r="17" fill="${f.ear}"/><circle cx="80" cy="36" r="17" fill="${f.ear}"/><circle cx="21" cy="37" r="9" fill="${f.inner}"/><circle cx="79" cy="37" r="9" fill="${f.inner}"/>`;
+  else if (f.floppy) ears = '';
   else
     ears = `<circle cx="24" cy="34" r="11" fill="${f.ear}"/><circle cx="76" cy="34" r="11" fill="${f.ear}"/><circle cx="24" cy="34" r="5" fill="${f.inner}"/><circle cx="76" cy="34" r="5" fill="${f.inner}"/>`;
+  // Lion: a round mane behind the head.
+  const mane = f.mane
+    ? Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        return `<circle cx="${(50 + Math.cos(a) * 34).toFixed(1)}" cy="${(56 + Math.sin(a) * 34).toFixed(1)}" r="14" fill="${f.mane}"/>`;
+      }).join('')
+    : '';
+  // Unicorn: a mane of soft rainbow curls on top, and a golden horn.
+  const curls = f.horn
+    ? [
+        [26, 34, '#f48fb1'],
+        [34, 24, '#ce93d8'],
+        [66, 24, '#81d4fa'],
+        [74, 34, '#a5d6a7'],
+      ]
+        .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}"/>`)
+        .join('')
+    : '';
+  const horn = f.horn
+    ? `<path d="M50 2 L42 30 L58 30Z" fill="#ffd54f"/><path d="M45 20 L54 17 M44 25 L56 22 M47 13 L52 11" stroke="#f9a825" stroke-width="2" stroke-linecap="round"/>`
+    : '';
+  // Dog: ears that hang down at the sides, over the head.
+  const flaps = f.floppy
+    ? `<ellipse cx="20" cy="54" rx="10" ry="22" fill="${f.ear}" transform="rotate(14 20 54)"/><ellipse cx="80" cy="54" rx="10" ry="22" fill="${f.ear}" transform="rotate(-14 80 54)"/>`
+    : '';
+  const whiskers = f.whiskers
+    ? `<path d="M30 62 L14 58 M30 67 L14 68 M70 62 L86 58 M70 67 L86 68" stroke="#6d4c41" stroke-width="2" stroke-linecap="round"/>`
+    : '';
   const spikes = f.spikes
     ? Array.from({ length: 9 }, (_, i) => {
         const a = Math.PI + (i / 8) * Math.PI;
@@ -79,10 +154,15 @@ export function animalSvg(id, bg = '#b3e5fc') {
   const eyes = sheep
     ? `<circle cx="42" cy="54" r="6" fill="#fff"/><circle cx="58" cy="54" r="6" fill="#fff"/><circle cx="43" cy="55" r="3" fill="#000"/><circle cx="59" cy="55" r="3" fill="#000"/>`
     : `<circle cx="40" cy="50" r="4.5" fill="${eyeColor}"/><circle cx="60" cy="50" r="4.5" fill="${eyeColor}"/>`;
+  const mouth = `<path d="M42 70 Q50 77 58 70" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   const nose = sheep
     ? ''
-    : `<ellipse cx="50" cy="62" rx="5" ry="4" fill="#222"/><path d="M42 70 Q50 77 58 70" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${spikes}${ears}${head}${eyes}${nose}<circle cx="33" cy="68" r="4" fill="#f48fb1" opacity=".7"/><circle cx="67" cy="68" r="4" fill="#f48fb1" opacity=".7"/></svg>`;
+    : f.bigNose
+      ? `<ellipse cx="50" cy="60" rx="8" ry="9" fill="#37474f"/><path d="M43 73 Q50 78 57 73" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : f.horn
+        ? `<circle cx="45" cy="64" r="1.8" fill="#c2185b"/><circle cx="55" cy="64" r="1.8" fill="#c2185b"/>${mouth}`
+        : `<ellipse cx="50" cy="62" rx="5" ry="4" fill="#222"/>${mouth}`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${spikes}${mane}${ears}${curls}${head}${flaps}${horn}${eyes}${nose}${whiskers}<circle cx="33" cy="68" r="4" fill="#f48fb1" opacity=".7"/><circle cx="67" cy="68" r="4" fill="#f48fb1" opacity=".7"/></svg>`;
 }
 
 /** A friendly green dino head with a row of spikes, round snout and big eyes. */

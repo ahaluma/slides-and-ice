@@ -6,7 +6,6 @@ import {
   tubeSpots,
   displayLayout,
   counterSpots,
-  counterSpots,
   compareSpots,
   BASKET_ROOM,
   BASKET_BALL,

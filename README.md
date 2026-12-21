@@ -59,6 +59,7 @@ If a document disagrees with the code, one of them is out of date: fix it in the
 npm install
 npm run dev       # development server
 npm test          # unit tests, then the stages' tests (npm run test:stages)
+npm run lint      # ESLint and Prettier's check; npm run format fixes the formatting
 npm run build     # static build in dist/, works offline after the first visit
 npm run test:e2e  # plays the built game in headless Chrome
 ```

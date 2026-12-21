@@ -702,7 +702,7 @@ function backupSection() {
     const file = fileInput.files?.[0];
     fileInput.value = '';
     if (!file) return;
-    let backup = null;
+    let backup;
     try {
       backup = JSON.parse(await file.text());
     } catch {

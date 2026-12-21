@@ -262,7 +262,7 @@ export class Round {
     const fast = ms != null && ms < FAST_MS;
     if (fast) a.fastWrong = (a.fastWrong ?? 0) + 1;
     if (answer !== undefined && this.taskType) {
-      let type = null;
+      let type;
       try {
         type = this.taskType(a.task.type);
       } catch {

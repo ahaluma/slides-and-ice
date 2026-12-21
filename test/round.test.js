@@ -65,11 +65,6 @@ const reach = (round, id) => {
   }
   expect(round.at).toBe(id);
 };
-/** Opens the first village, which stands before everything else. */
-const openFirst = (round) => {
-  go(round, firstVillage(round.mission).id);
-  solveHere(round);
-};
 /** Walks on towards the goal, solving every obstacle on the way; stops while the last one's slide plays. */
 const solveToHome = (round) => {
   for (let i = 0; i < 20; i++) {

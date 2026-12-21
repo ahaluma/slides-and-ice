@@ -4,7 +4,7 @@ import { faceDataUrl } from './view/face.js';
 import { closeStation } from './station/station.js';
 import { enterGame, leaveGame } from './services/screen.js';
 import { unlockAudio } from './core/sfx.js';
-import { speak, stopSpeech } from './core/i18n.js';
+import { stopSpeech } from './core/i18n.js';
 import { useLanguage, useUiLanguage, uiLanguage } from './ui/language.js';
 
 const container = () => document.getElementById('game');

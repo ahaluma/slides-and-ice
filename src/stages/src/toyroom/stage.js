@@ -223,7 +223,7 @@ export async function playToyroom({
         // Counted from the engine, up to the wagon asked for.
         for (let i = 1; i <= task.nth; i++) {
           const at = left ? i - 1 : task.n - i;
-          mark('num', wagonX(at) + 53, 420, `${i}.`);
+          mark('num', wagons[at].x + 53, 420, `${i}.`);
           await say(`${L.ordinalWord(i)}${i < task.nth ? ',' : '.'}`);
         }
       }
@@ -329,10 +329,10 @@ export async function playToyroom({
   // The little jobs: each step does what it would really do, and answers whether it worked.
   const JOB = {
     box(add, sleep) {
-      let body, lid, ball, open, inside;
+      let lid, ball, open, inside;
       const draw = () => {
         k.S.querySelectorAll('.job').forEach((e) => e.remove());
-        body = add('abs job wood', 500, 470, '', 'width:280px;height:150px;z-index:5');
+        add('abs job wood', 500, 470, '', 'width:280px;height:150px;z-index:5');
         lid = add('abs job wood lid', 490, 450, '', 'width:300px;height:26px;background:#A86E35');
         ball = add('abs job ball', 180, 520);
         open = false;
@@ -420,7 +420,7 @@ export async function playToyroom({
       };
     },
     cup(add, sleep) {
-      let cup, juice, jug, puddle, placed;
+      let cup, juice, jug, placed;
       const draw = () => {
         k.S.querySelectorAll('.job').forEach((e) => e.remove());
         cup = add(
@@ -438,7 +438,6 @@ export async function playToyroom({
           'width:120px;height:150px',
         );
         juice = null;
-        puddle = null;
         placed = false;
       };
       draw();
@@ -468,7 +467,7 @@ export async function playToyroom({
             await sleep(600);
             return true;
           }
-          puddle = add('abs job puddle', 475, 595, '', 'width:220px;height:40px');
+          add('abs job puddle', 475, 595, '', 'width:220px;height:40px');
           await sleep(1000);
           stream.remove();
           jug.style.transform = 'rotate(0deg)';

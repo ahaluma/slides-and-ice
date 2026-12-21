@@ -445,9 +445,9 @@ export class ChangeScene extends CloseUp {
   /** Level 2: Piko fills the frame himself, right only about half the time; then the hand points at the button. The child checks and presses. */
   pikoTries() {
     const target = this.task.params.target;
-    let guess = guessAmount(target, { max: 10 });
+    const guess = guessAmount(target, { max: 10 });
     let ids = piecesFor(this.change, guess);
-    if (!ids) ids = piecesFor(this.change, (guess = target));
+    if (!ids) ids = piecesFor(this.change, target);
     return [
       () => this.showDots(),
       this.say('piko.myTry'),

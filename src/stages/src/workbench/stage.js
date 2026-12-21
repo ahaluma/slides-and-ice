@@ -985,13 +985,12 @@ export async function playWorkbench({
     const slots = task.lengths.map((_, i) => rowAt(i));
     slots.forEach((r, i) => add('row', r.x, r.y, `<b>${i + 1}</b>`, `width:${r.w}px`));
     const colours = ['#E5534B', '#3D7FD9', '#F2C230', '#3FA34D'];
-    const boards = task.lying.map((len, i) => {
+    task.lying.forEach((len, i) => {
       const home = [760 + (i % 2) * 40, 310 + i * 90];
       const b = add('board', ...home, '', `width:${len}px;background-color:${colours[i]}`);
       b.dataset.move = '';
       b.dataset.len = String(len);
       b.dataset.home = home.join(',');
-      return b;
     });
     const rows = Array(n).fill(null);
     const lay = (b, i) => {

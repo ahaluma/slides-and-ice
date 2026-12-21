@@ -54,7 +54,7 @@ describe('sorting: the machine', () => {
 
   it('takes a piece in the slot of its kind, and opens when all compartments are full', () => {
     const s = createSorter(p);
-    const order = p.pieces.filter((x) => true);
+    const order = [...p.pieces];
     let opened = false;
     for (const x of order) {
       const r = putIn(s, x.id, homeOf(s, x.id));

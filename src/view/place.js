@@ -13,8 +13,8 @@ export const BACKGROUNDS = {
   bank: 0x5fb552,
   waterLight: 0x7fd4f7,
   waterDark: 0x2f8fe0,
-  skyTop: 0x8fd3f4,
-  skyLow: 0xe4f6fb,
+  skyTop: 0x74c6f2,
+  skyLow: 0xeef9fb,
 };
 
 /** A dashed outline along the straight lines between `points` ([[x, y], ...], closed). */

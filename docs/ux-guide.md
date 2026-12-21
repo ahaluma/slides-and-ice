@@ -82,6 +82,28 @@ magic machine asks for, a ball colour, a tile of a plan), with the magic machine
   itself is the difference.
 
 
+### The painted land: light, depth and calm
+
+The land (sky, hills, meadow, water, trees, villages) is painted like a picture book, and the
+things of a task stay flat and strong in colour, so they are what the eye finds first.
+
+- **One light.** It comes from the upper left: crowns, hedges and roofs are light there and dark
+  at the lower right, and shadows fall to the right. A new picture follows it.
+- **Depth by haze.** The farther back a layer lies, the paler, bluer and plainer it is: blue
+  mountains, the far hill with a line of woods, the middle hills, the meadow in front. The sky is
+  deep blue above and nearly white where it meets the hills.
+- **Painted once.** The land is painted onto a canvas when a scene opens (`src/view/landpaint.js`)
+  and is then one still picture; trees, clouds and the sun are SVG (`src/view/natureart.js`), the
+  villages and the tent too (`src/view/placesart.js`). Nothing in the land moves.
+- **Calm behind a task.** In a close-up the land has no flowers, no single stones and nothing else
+  a child could count: only grass, haze and woods whose crowns run together. Flowers and blossom
+  trees grow only on the map, flowers in a few small drifts of one colour.
+- **The colours of the backgrounds are measured:** meadow, bank, water and sky keep the colours in
+  `BACKGROUNDS` (`src/view/place.js`), against which `test/colors.test.js` checks the empty places.
+
+*(Tests: `land.test.js`, `colors.test.js`.)*
+
+
 ### Scenery: the animal corners, the layers and the rainbow
 
 Scenery makes the world beautiful and never competes with a task. A child of 4 to 6 looks first

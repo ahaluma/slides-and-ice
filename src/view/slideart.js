@@ -35,16 +35,22 @@ function tree() {
   let s = `<ellipse cx="110" cy="${B + 6}" rx="80" ry="12" fill="#1d5a2a" opacity=".22"/>`;
   s += `<path d="M92 ${B} C98 300 96 250 88 200 L134 200 C126 250 124 300 132 ${B}Z" fill="#a8703f"/>`;
   s += `<path d="M104 ${B - 10} C108 300 106 260 102 210" stroke="#8a5a2f" stroke-width="5" fill="none" opacity=".6"/>`;
-  for (const [cx, cy, r, c] of [
-    [60, 120, 62, '#4fae57'],
-    [160, 120, 66, '#4fae57'],
-    [110, 70, 70, '#56b85e'],
-    [30, 170, 44, '#4fae57'],
-    [196, 172, 46, '#4fae57'],
-    [120, 110, 58, '#3d9349'],
+  // One light over the whole crown, from the upper left (as view/natureart.js); it stays inside the cell.
+  s +=
+    '<defs><radialGradient id="crown" gradientUnits="userSpaceOnUse" cx="74" cy="34" r="190"><stop offset="0" stop-color="#bdea84"/><stop offset=".45" stop-color="#62ba60"/><stop offset="1" stop-color="#33874b"/></radialGradient></defs>';
+  for (const [cx, cy, r] of [
+    [64, 120, 60],
+    [160, 120, 66],
+    [110, 72, 68],
+    [46, 168, 42],
+    [196, 172, 46],
+    [120, 120, 60],
   ])
-    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" opacity="${c === '#3d9349' ? 0.6 : 1}"/>`;
-  s += '<circle cx="84" cy="44" r="20" fill="#8fdc79" opacity=".6"/>';
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#crown)"/>`;
+  s +=
+    '<path d="M66 40 q10 -12 22 -2 M94 22 q10 -12 22 -2 M30 104 q10 -12 22 -2 M58 78 q10 -12 22 -2 M22 160 q10 -12 22 -2" fill="none" stroke="#dcf6ac" stroke-width="5" stroke-linecap="round" opacity=".75"/>';
+  s +=
+    '<path d="M170 86 q10 -12 22 -2 M186 132 q10 -12 22 -2 M190 180 q10 -12 22 -2 M146 62 q10 -12 22 -2" fill="none" stroke="#286f3e" stroke-width="5" stroke-linecap="round" opacity=".35"/>';
   s +=
     '<rect x="62" y="150" width="100" height="62" rx="10" fill="#f0c088"/><path d="M48 152 L112 104 L176 152Z" fill="#ff6f61" stroke="#ff6f61" stroke-width="10" stroke-linejoin="round"/><rect x="78" y="166" width="26" height="26" rx="7" fill="#bfeaff" stroke="#2d5b6b" stroke-width="4"/><rect x="52" y="210" width="120" height="12" rx="6" fill="#c98a4c"/>';
   for (let i = 0; i < 5; i++) s += `<rect x="50" y="${238 + i * 28}" width="34" height="8" rx="4" fill="#f0c088"/>`;

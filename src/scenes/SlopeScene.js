@@ -33,10 +33,9 @@ import {
   pileCounts,
 } from '../obstacles/slope/layout.js';
 import { nearest } from '../core/drop.js';
-import { STAGE } from '../obstacles/stage.js';
 import { seesawSheet, itemKey, ITEM_ORIGIN } from '../view/seesawart.js';
 import { FINE } from '../view/svg.js';
-import * as paint from '../view/paint.js';
+import { LAND, gorgeGround } from '../view/landpaint.js';
 import { drawPlace } from '../view/place.js';
 import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
 
@@ -126,45 +125,24 @@ export class SlopeScene extends CloseUp {
     const { hinge, pit, water } = AT;
     const edge = hinge.x + 10;
     const top = farGround(this.task.params.target);
-    // The river in its gorge.
-    g.fillGradientStyle(0x7fd4f7, 0x7fd4f7, 0x2f8fe0, 0x2f8fe0, 1);
-    g.fillRect(edge - 20, water, AT.far - edge + 40, 300);
-    g.fillStyle(0x2f8fe0, 1);
-    g.fillRect(edge - 20, water + 300, AT.far - edge + 40, 1500);
-    g.lineStyle(4, 0xffffff, 0.7);
-    for (const [x, y] of [
-      [edge + 50, water + 30],
-      [edge + 170, water + 44],
-      [edge + 260, water + 26],
-    ])
-      g.strokePoints(
-        paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10),
-        false,
-      );
-    // The banks: grass on top, earth under it.
-    for (const [from, to, y] of [
-      [-far, edge, NEAR],
-      [AT.far, far + STAGE.width, top],
-    ]) {
-      g.fillStyle(0x5fb552, 1);
-      g.fillRect(from, y, to - from, 30);
-      g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
-      g.fillRect(from, y + 26, to - from, 260);
-      g.fillStyle(0x8a5a2f, 1);
-      g.fillRect(from, y + 286, to - from, 1500);
-    }
+    // The river in its gorge, and the banks: grass on top, earth under it.
+    this.drawDeep(g, edge, AT.far);
+    this.paintLand('ground', LAND.ground - 260, LAND.low - LAND.ground + 260, (c) =>
+      gorgeGround(c, { edge, far: AT.far, near: NEAR, beyond: top, surface: water }),
+    );
+    const paths = this.add.graphics().setDepth(Z.sky);
     // The pit behind the hinge, where the short arm swings.
-    g.fillStyle(0x5e4126, 1);
-    g.fillRoundedRect(pit.left, NEAR + 2, pit.right - pit.left, pit.bottom - NEAR, 10);
-    g.fillStyle(0x4a321c, 1);
-    g.fillRect(pit.left + 8, NEAR + 2, pit.right - pit.left - 16, 18);
+    paths.fillStyle(0x5e4126, 1);
+    paths.fillRoundedRect(pit.left, NEAR + 2, pit.right - pit.left, pit.bottom - NEAR, 10);
+    paths.fillStyle(0x4a321c, 1);
+    paths.fillRect(pit.left + 8, NEAR + 2, pit.right - pit.left - 16, 18);
     // The paths: on the near bank up to the pit, a plank walk over the pit to the hinge, and on the far bank on.
-    g.fillStyle(0xf2d7a0, 1);
-    g.fillRoundedRect(-far, NEAR - 6, far + pit.left + 4, 20, 9);
-    g.fillRoundedRect(AT.far + 6, top - 6, far, 20, 9);
-    g.fillStyle(0xf9e7bd, 0.8);
-    g.fillRoundedRect(-far, NEAR - 3, far + pit.left - 4, 7, 4);
-    g.fillRoundedRect(AT.far + 12, top - 3, far, 7, 4);
+    paths.fillStyle(0xf2d7a0, 1);
+    paths.fillRoundedRect(-far, NEAR - 6, far + pit.left + 4, 20, 9);
+    paths.fillRoundedRect(AT.far + 6, top - 6, far, 20, 9);
+    paths.fillStyle(0xf9e7bd, 0.8);
+    paths.fillRoundedRect(-far, NEAR - 3, far + pit.left - 4, 7, 4);
+    paths.fillRoundedRect(AT.far + 12, top - 3, far, 7, 4);
     const walk = this.add.graphics().setDepth(Z.inside);
     walk.fillStyle(0x8a5a2f, 1);
     walk.fillRect(pit.left - 4, NEAR - 6, AT.hinge.x - pit.left + 4, 12);

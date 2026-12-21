@@ -29,7 +29,6 @@ import { nearest } from '../core/drop.js';
 import { STAGE } from '../obstacles/stage.js';
 import { seesawSheet, itemKey, ITEM_ORIGIN } from '../view/seesawart.js';
 import { FINE } from '../view/svg.js';
-import * as paint from '../view/paint.js';
 import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size
@@ -73,7 +72,7 @@ export class SeesawScene extends CloseUp {
     this.still = null;
     this.stillMs = STILL;
     this.cutSheet();
-    this.drawBackdrop();
+    this.drawRiver(AT);
     this.drawSlide();
     this.drawSeesaw();
     this.drawPile();
@@ -99,49 +98,6 @@ export class SeesawScene extends CloseUp {
     const texture = this.textures.get(key);
     for (const [name, f] of Object.entries(frames))
       if (!texture.has(name)) texture.add(name, 0, f.x * FINE, f.y * FINE, f.width * FINE, f.height * FINE);
-  }
-
-  drawBackdrop() {
-    const g = this.drawLandscape();
-    const far = 2600;
-    const { left, right } = AT;
-    const top = STAGE.ground - 12;
-    g.fillGradientStyle(0x86d060, 0x86d060, 0x4ea84b, 0x4ea84b, 1);
-    g.fillRect(-far, 540, 2 * far + STAGE.width, top + 30 - 540);
-    g.fillGradientStyle(0x7fd4f7, 0x7fd4f7, 0x2f8fe0, 0x2f8fe0, 1);
-    g.fillRect(left - 30, top + 10, right - left + 60, 420);
-    g.fillStyle(0x2f8fe0, 1);
-    g.fillRect(left - 30, top + 430, right - left + 60, 1500);
-    for (const [from, to] of [
-      [-far, left],
-      [right, far + STAGE.width],
-    ]) {
-      g.fillStyle(0x5fb552, 1);
-      g.fillRect(from, top, to - from, 34);
-      g.fillGradientStyle(0xb9834d, 0xb9834d, 0x8a5a2f, 0x8a5a2f, 1);
-      g.fillRect(from, top + 30, to - from, 240);
-      g.fillStyle(0x8a5a2f, 1);
-      g.fillRect(from, top + 270, to - from, 1500);
-    }
-    g.fillStyle(0x5fb552, 1);
-    g.fillCircle(left - 4, top + 17, 17);
-    g.fillCircle(right + 4, top + 17, 17);
-    g.lineStyle(4, 0xffffff, 0.7);
-    for (const [x, y] of [
-      [left + 60, 692],
-      [left + 190, 706],
-      [left + 380, 690],
-      [left + 490, 704],
-    ])
-      g.strokePoints(
-        paint.curve({ x, y }, { x: x + 12, y: y - 10 }, { x: x + 24, y: y + 10 }, { x: x + 40, y }, 10),
-        false,
-      );
-    g.fillStyle(0xf2d7a0, 1);
-    g.fillRoundedRect(-far, STAGE.ground - 22, far + left - 22, 44, 20);
-    g.fillRoundedRect(right + 22, STAGE.ground - 22, 150, 44, 20);
-    g.fillStyle(0xf9e7bd, 0.8);
-    g.fillRoundedRect(-far, STAGE.ground - 18, far + left - 30, 10, 5);
   }
 
   /** A picture that tilts with the board; `at` is its place on the board. */

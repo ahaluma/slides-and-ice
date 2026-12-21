@@ -1,30 +1,22 @@
+import { NATURE } from '../view/natureart.js';
+import { RAINBOW } from '../view/sceneryart.js';
+
 /**
- * The meadow of the game map, for the landing page and the parent area (plain SVG, no Phaser).
- * The shapes and colours are the ones of src/view/paint.js: round shapes, strong colours,
- * soft shadows on the ground.
+ * The meadow of the game map, for the landing page and the parent area (plain SVG, no Phaser):
+ * the trees of view/natureart.js under the sky of the map's horizon.
  */
 
-const shade = (x, y, rx, ry, a = 0.22) =>
-  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#1d5a2a" opacity="${a}"/>`;
-
-const TREE = `${shade(6, 6, 40, 11)}<rect x="-7" y="-50" width="14" height="54" rx="6" fill="#a8703f"/><circle cx="0" cy="-88" r="46" fill="#4fae57"/><circle cx="-30" cy="-64" r="30" fill="#4fae57"/><circle cx="30" cy="-64" r="30" fill="#4fae57"/><circle cx="14" cy="-74" r="34" fill="#3d9349" opacity=".55"/><circle cx="-14" cy="-104" r="16" fill="#8fdc79" opacity=".6"/>`;
-const PINE = `${shade(6, 6, 36, 10)}<rect x="-6" y="-24" width="12" height="28" rx="4" fill="#9a6336"/>${[
-  [-156, 44, -82],
-  [-112, 56, -30],
-]
-  .map(
-    ([top, half, bottom]) =>
-      `<path d="M${-half} ${bottom} L0 ${top} L${half} ${bottom}Z" fill="#3f9a63"/><rect x="${-half - 3}" y="${bottom - 8}" width="${half * 2 + 6}" height="12" rx="6" fill="#3f9a63"/>`,
-  )
-  .join('')}`;
-const BUSH = `${shade(4, 8, 44, 10, 0.2)}<circle cx="-22" cy="-8" r="22" fill="#4fb05c"/><circle cx="20" cy="-10" r="26" fill="#4fb05c"/><circle cx="0" cy="-24" r="24" fill="#62c36b"/>`;
 const FLOWER = (c) =>
   `${Array.from({ length: 5 }, (_, k) => `<circle cx="${(5 * Math.cos(k * 1.256)).toFixed(1)}" cy="${(5 * Math.sin(k * 1.256)).toFixed(1)}" r="4" fill="${c}"/>`).join('')}<circle r="3" fill="#ffb52e"/>`;
 
+const nature = (name) => ({ body: NATURE[name].body, box: NATURE[name].box.join(' ') });
+
 const PIECES = {
-  tree: { body: TREE, box: '-62 -140 124 152' },
-  pine: { body: PINE, box: '-62 -162 124 174' },
-  bush: { body: BUSH, box: '-50 -52 100 72' },
+  tree: nature('tree'),
+  slender: nature('slender'),
+  blossom: nature('blossom'),
+  pine: nature('pine'),
+  bush: nature('bush'),
   'flower-white': { body: FLOWER('#ffffff'), box: '-10 -10 20 20' },
   'flower-yellow': { body: FLOWER('#ffd84d'), box: '-10 -10 20 20' },
   'flower-pink': { body: FLOWER('#ff8fb3'), box: '-10 -10 20 20' },
@@ -42,30 +34,51 @@ export function pieceSvg(name) {
  * Trees and bushes keep to the edges, so the middle stays free for the content.
  */
 const LAYOUT = [
-  ['tree', 2, 14, 92],
-  ['pine', 88, 10, 70],
-  ['bush', 84, 52, 64],
-  ['tree', 94, 96, 110],
-  ['pine', 6, 72, 60],
-  ['bush', 10, 99, 70],
-  ['flower-white', 22, 8, 16],
-  ['flower-yellow', 72, 22, 16],
-  ['flower-pink', 14, 44, 16],
-  ['flower-violet', 90, 34, 16],
+  ['slender', 11, 40, 66],
+  ['tree', 4, 45, 116],
+  ['pine', 89, 38, 70],
+  ['pine', 95, 42, 88],
+  ['bush', 86, 60, 64],
+  ['blossom', 7, 76, 104],
+  ['tree', 94, 97, 132],
+  ['bush', 87, 99, 70],
+  ['bush', 13, 98, 74],
+  ['flower-white', 22, 46, 16],
+  ['flower-yellow', 74, 52, 16],
+  ['flower-pink', 17, 58, 16],
+  ['flower-violet', 91, 70, 16],
   ['flower-white', 80, 76, 16],
   ['flower-yellow', 30, 90, 16],
   ['flower-pink', 62, 96, 16],
-  ['flower-violet', 46, 4, 16],
+  ['flower-violet', 25, 66, 16],
   ['flower-white', 4, 58, 16],
 ];
 
-/** The meadow behind a page: soft patches of light and shade, trees, bushes and flowers. */
+/** The sky over the meadow: the sun, clouds, the rainbow, and blue mountains behind soft hills. */
+function skySvg() {
+  const bows = RAINBOW.map(
+    (c, i) => `<circle cx="1010" cy="470" r="${330 - i * 13}" fill="none" stroke="${c}" stroke-width="13.6"/>`,
+  ).join('');
+  const at = (name, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${NATURE[name].body}</g>`;
+  return `<svg class="sky" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+<linearGradient id="ls-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74c6f2"/><stop offset=".5" stop-color="#c2e9fb"/><stop offset=".86" stop-color="#eef9fb"/></linearGradient>
+<linearGradient id="ls-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5cfe9"/><stop offset="1" stop-color="#e9f5f3"/></linearGradient>
+<linearGradient id="ls-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f0cf"/><stop offset="1" stop-color="#b9e2bf"/></linearGradient>
+<linearGradient id="ls-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3f2a4"/><stop offset=".55" stop-color="#aee07c"/><stop offset="1" stop-color="#a6dc77" stop-opacity="0"/></linearGradient></defs>
+<rect width="1600" height="380" fill="url(#ls-sky)"/>${at('sun', 470, 96, 0.8)}<g opacity=".8">${bows}</g>
+${at('cloud', 250, 120, 1)}${at('wisp', 640, 70, 0.8)}${at('cloud', 1330, 96, 1.1)}${at('wisp', 1080, 150, 0.6)}
+<path d="M0 290 Q90 236 180 268 T370 252 Q450 214 540 262 T760 270 Q880 226 980 262 T1200 250 Q1300 216 1400 262 T1600 256 V400 H0Z" fill="url(#ls-far)"/>
+<path d="M0 316 Q220 262 460 306 T920 304 T1310 300 T1600 292 V400 H0Z" fill="url(#ls-hill)"/>
+<path d="M0 346 Q300 312 640 342 T1180 336 T1600 338 V400 H0Z" fill="url(#ls-near)"/></svg>`;
+}
+
+/** The meadow behind a page: the sky, soft patches of light and shade, trees, bushes and flowers. */
 export function meadowHtml() {
   const pieces = LAYOUT.map(
     ([name, x, y, w]) =>
       `<span class="piece ${name.split('-')[0]}" style="left:${x}%;top:${y}%;width:${w}px">${pieceSvg(name)}</span>`,
   ).join('');
-  return `<div class="patch a"></div><div class="patch b"></div><div class="patch c"></div>${pieces}`;
+  return `${skySvg()}<div class="patch a"></div><div class="patch b"></div><div class="patch c"></div>${pieces}`;
 }
 
 /** A big ice cream with three scoops and a cherry, the sign of the game. Its body hops (CSS). */

@@ -17,6 +17,7 @@ import {
   clearance,
 } from '../core/maplayout.js';
 import * as paint from '../view/paint.js';
+import * as land from '../view/landpaint.js';
 import { shirtColor } from '../view/face.js';
 import { makeTextures, FINE } from '../view/svg.js';
 import { doorTextures } from '../view/doorart.js';
@@ -35,6 +36,7 @@ const MARGIN_X = 500; // how far the scenery reaches beyond the network
 const MARGIN_Y = 300;
 // Things that stand are drawn back to front by their y, which can be far below zero.
 const GROUND = -1e6;
+const GROUND_PIXELS = 6e6; // at most so big is the painted ground
 const TAP = 96; // tap radius of a place, in world pixels
 const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
 const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size (see makeTextures)
@@ -43,15 +45,16 @@ const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size 
 // `height`: the strip as drawn; on the screen it takes `part` of the height, between `min` and `max` pixels.
 const HORIZON = {
   at: { x: -60000, y: -60000 },
-  height: 104,
-  part: 0.145,
-  min: 54,
-  max: 112,
+  height: 118,
+  line: 104, // so far down the hills are solid; below they melt into the map
+  part: 0.164,
+  min: 61,
+  max: 127,
   rainbow: { x: -170, radius: 250, top: 8 },
   // The sun (core/daylight.js) goes through this sky: how high its middle stands when it rises
   // and sets (half behind the far hills), and at noon.
-  sun: { low: 74, high: 32 },
-  z: { sky: 0, rainbow: 1, sun: 2, hills: 3, light: 4 }, // back to front
+  sun: { low: 58, high: 32 },
+  z: { sky: 0, rainbow: 1, sun: 2, light: 3, hills: 4 }, // back to front
 };
 const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near it with one hop, then rests
 // The evening light lies over the whole map; the sun stands in the horizon's sky, so it never
@@ -118,66 +121,11 @@ export class MapScene extends Phaser.Scene {
     ground.fillGradientStyle(0xb4e283, 0xb4e283, 0x6fc25a, 0x6fc25a, 1);
     ground.fillRect(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000);
     const rng = createRng(m.seed + 1);
-    // Everything flat on the ground is drawn once and then kept as one picture.
-    const flat = this.add.graphics().setDepth(GROUND + 1);
-    for (let i = 0; i < 9; i++) {
-      flat.fillStyle(i % 2 ? 0xc6ec98 : 0x5fb552, i % 2 ? 0.4 : 0.22);
-      flat.fillEllipse(
-        rng.range(frame.x, frame.x + frame.width),
-        rng.range(frame.y, frame.y + frame.height),
-        rng.range(420, 700),
-        rng.range(180, 300),
-        40,
-      );
-    }
     // The animal corners: each a quiet area of its own ground outside the way (core/corners.js).
     this.corners = cornersOf(m, app.friend().animal);
-    for (const c of this.corners) paint.cornerGround(flat, c.kind, c.x, c.y, CORNER.rx, CORNER.ry);
     const bridges = m.edges.filter((e) => e.type === 'bridge');
-    for (const e of bridges) {
-      const r = riverOf(m, e);
-      // The pond lies at the end that points away from the detour (the detour goes round the other).
-      paint.river(flat, r.from, r.to, r.width);
-    }
     this.ways = m.edges.map((e) => wayPoints(m, e));
-    m.edges.forEach((e, i) => {
-      const points = this.ways[i];
-      if (e.type !== 'bridge') return paint.road(flat, points);
-      // On a bridge the sand stops at the banks.
-      const r = riverOf(m, e);
-      const gap = r.width / 2 + 34;
-      paint.road(
-        flat,
-        points.filter(
-          (p) =>
-            Math.hypot(p.x - r.x, p.y - r.y) > gap &&
-            Math.hypot(p.x - points[0].x, p.y - points[0].y) < Math.hypot(r.x - points[0].x, r.y - points[0].y),
-        ),
-      );
-      paint.road(
-        flat,
-        points.filter(
-          (p) =>
-            Math.hypot(p.x - r.x, p.y - r.y) > gap &&
-            Math.hypot(p.x - points[0].x, p.y - points[0].y) > Math.hypot(r.x - points[0].x, r.y - points[0].y),
-        ),
-      );
-    });
-    for (const n of m.nodes)
-      if (['start', 'crossing', 'junction'].includes(n.type)) paint.plaza(flat, n.x * 170, n.y * 170);
-
-    this.scatter(frame, rng, flat);
-    paint.bake(
-      this,
-      flat,
-      {
-        x: frame.x - MARGIN_X,
-        y: frame.y - MARGIN_Y,
-        width: frame.width + 2 * MARGIN_X,
-        height: frame.height + 2 * MARGIN_Y,
-      },
-      'map-ground',
-    );
+    this.paintGround(frame, bridges, this.scatter(frame, rng));
 
     for (const e of bridges) {
       const r = riverOf(m, e);
@@ -204,6 +152,46 @@ export class MapScene extends Phaser.Scene {
       else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
     }
+  }
+
+  /**
+   * Everything flat on the ground, painted once and kept as one picture (view/landpaint.js): the
+   * meadow's light and grass, the corners' ground, rivers, ways and `flowers`.
+   */
+  paintGround(frame, bridges, flowers) {
+    const m = this.mission;
+    // The picture reaches beyond the frame, and as far as the corners do.
+    const left = Math.min(frame.x - MARGIN_X, ...this.corners.map((c) => c.x - CORNER.rx));
+    const right = Math.max(frame.x + frame.width + MARGIN_X, ...this.corners.map((c) => c.x + CORNER.rx));
+    const top = Math.min(frame.y - MARGIN_Y, ...this.corners.map((c) => c.y - CORNER.ry));
+    const bottom = Math.max(frame.y + frame.height + MARGIN_Y, ...this.corners.map((c) => c.y + CORNER.ry));
+    const box = { x: left, y: top, width: right - left, height: bottom - top };
+    // On a bridge the sand stops at the banks: such a way is painted in two parts.
+    const stretches = m.edges.flatMap((e, i) => {
+      const points = this.ways[i];
+      if (e.type !== 'bridge') return [points];
+      const r = riverOf(m, e);
+      const from = (p) => Math.hypot(p.x - points[0].x, p.y - points[0].y);
+      const dry = points.filter((p) => Math.hypot(p.x - r.x, p.y - r.y) > r.width / 2 + 34);
+      return [dry.filter((p) => from(p) < from(r)), dry.filter((p) => from(p) > from(r))];
+    });
+    const paintAll = (c) => {
+      land.meadow(c, box, m.seed + 2);
+      for (const k of this.corners) land.cornerGround(c, k.kind, k.x, k.y, CORNER.rx, CORNER.ry);
+      for (const e of bridges) {
+        const r = riverOf(m, e);
+        // The pond lies at the end that points away from the detour (the detour goes round the other).
+        land.river(c, r.from, r.to, r.width, m.seed + 3);
+      }
+      for (const points of stretches) land.road(c, points);
+      for (const n of m.nodes)
+        if (['start', 'crossing', 'junction'].includes(n.type)) land.plaza(c, n.x * 170, n.y * 170);
+      land.wayDetails(c, stretches, m.seed + 4);
+      for (const f of flowers) land.flower(c, f.x, f.y, f.color, f.r);
+    };
+    // Old phones cannot hold pictures wider or higher than 4096 pixels, nor many big ones.
+    const k = Math.min(1, 4096 / box.width, 4096 / box.height, Math.sqrt(GROUND_PIXELS / (box.width * box.height)));
+    land.paintPicture(this, 'map-ground', box, GROUND + 1, paintAll, k);
   }
 
   /**
@@ -267,11 +255,13 @@ export class MapScene extends Phaser.Scene {
    * tapped (a tap there means the map beneath, as everywhere).
    */
   drawHorizon() {
-    const { at, height, rainbow } = HORIZON;
+    const { at, height, line, rainbow } = HORIZON;
     const far = 4000; // wider than any screen
     const g = this.add.graphics().setPosition(at.x, at.y).setDepth(HORIZON.z.sky);
-    g.fillGradientStyle(0x8fd3f4, 0x8fd3f4, 0xe4f6fb, 0xe4f6fb, 1);
-    g.fillRect(-far, -200, 2 * far, height + 200 - 14);
+    g.fillStyle(0x74c6f2, 1);
+    g.fillRect(-far, -200, 2 * far, 200);
+    g.fillGradientStyle(0x74c6f2, 0x74c6f2, 0xeef9fb, 0xeef9fb, 1);
+    g.fillRect(-far, 0, 2 * far, line - 14);
     // The rainbow's bow: its middle lies far below the hills, so the feet are never seen.
     const scale = rainbow.radius / 300;
     this.rainbow = this.add
@@ -279,15 +269,23 @@ export class MapScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setScale(HALF * scale)
       .setDepth(HORIZON.z.rainbow);
-    const hills = this.add.graphics().setPosition(at.x, at.y).setDepth(HORIZON.z.hills);
-    // Far hills, pale and bluish; then the last hills of the meadow, in the meadow's own green.
-    hills.fillStyle(0xc6e9cc, 1);
-    for (let x = -far; x < far; x += 330)
-      hills.fillEllipse(x + ((x / 330) % 2 ? 40 : 0), height + 6, 520, 64 + (Math.abs(x / 330) % 3) * 12, 40);
-    hills.fillStyle(0xb4e283, 1);
-    for (let x = -far + 120; x < far; x += 410)
-      hills.fillEllipse(x, height + 6, 640, 44 + (Math.abs(Math.round(x / 410)) % 2) * 10, 40);
-    hills.fillRect(-far, height - 4, 2 * far, 40);
+    // Its feet end behind the hills, before the strip melts into the map.
+    this.rainbow.setCrop(0, 0, this.rainbow.width, (line - rainbow.top - 4) / this.rainbow.scaleY);
+    // Small clouds beside the rainbow; they keep still, as everything on the horizon.
+    for (const [x, y, s, kind] of [
+      [-560, 44, 0.42, 'wisp'],
+      [150, 36, 0.36, 'cloud'],
+      [330, 52, 0.5, 'wisp'],
+      [-900, 40, 0.5, 'cloud'],
+      [900, 42, 0.5, 'cloud'],
+    ])
+      paint[kind](this, at.x + x, at.y + y, s).setDepth(HORIZON.z.sky);
+    // Blue mountains, far hills with their woods, and the last hills of the meadow, which melt into the map.
+    const width = 3200;
+    const strip = { x: -width / 2, y: 0, width, height };
+    this.hills = land
+      .paintPicture(this, 'map-horizon', strip, HORIZON.z.hills, (c) => land.horizonLand(c, width, line, height))
+      .setPosition(at.x + strip.x, at.y);
     this.horizonCam = this.cameras.add(0, 0, this.scale.width, height);
     this.horizonCam.inputEnabled = false;
   }
@@ -351,9 +349,10 @@ export class MapScene extends Phaser.Scene {
     return thing.setDepth(thing.y + extra);
   }
 
-  /** Trees, bushes and flowers, where they are in nobody's way. */
-  scatter(frame, rng, flat) {
+  /** Trees and bushes, where they are in nobody's way. Returns where flowers grow: [{ x, y, color, r }]. */
+  scatter(frame, rng) {
     const m = this.mission;
+    this.trees = [];
     const free = (p, room) =>
       clearance(m, p, this.ways) > room &&
       m.nodes.every((n) => Math.hypot(n.x * 170 - p.x, n.y * 170 - 40 - p.y) > room + 110);
@@ -365,17 +364,27 @@ export class MapScene extends Phaser.Scene {
       y: rng.range(frame.y - MARGIN_Y + 20, frame.y + frame.height + MARGIN_Y - 20),
     });
     const count = Math.round((frame.width * frame.height) / 64000);
+    // Groves: a tree with a smaller neighbour or a bush at its foot looks grown, not placed.
     for (let i = 0; i < count; i++) {
       const p = spot();
       if (!free(p, 120) || quiet(p)) continue;
-      const kind = rng.pick(['tree', 'tree', 'pine', 'bush']);
-      this.stand(paint[kind](this, p.x, p.y, rng.range(0.6, 0.95)));
+      const kind = rng.pick(['tree', 'tree', 'slender', 'pine', 'pine', 'blossom', 'bush']);
+      this.trees.push(this.stand(paint[kind](this, p.x, p.y, rng.range(0.75, 1.05))));
+      const q = { x: p.x + rng.pick([-1, 1]) * rng.range(46, 74), y: p.y + rng.range(-26, 26) };
+      if (rng.range(0, 1) < 0.55 && free(q, 100) && !quiet(q))
+        this.trees.push(this.stand(paint[kind === 'pine' ? 'pine' : 'bush'](this, q.x, q.y, rng.range(0.5, 0.72))));
     }
-    // Only a few flowers: the corners bring the colour now, and the map stays calm.
-    for (let i = 0; i < count * 1.2; i++) {
+    // Flowers grow in small drifts of one colour; only a few drifts, so the map stays calm.
+    const flowers = [];
+    for (let i = 0; i < count * 0.5; i++) {
       const p = spot();
-      if (free(p, 50) && !quiet(p)) paint.flower(flat, p.x, p.y, rng.pick(paint.C.flowers));
+      const color = rng.pick(paint.C.flowers);
+      for (let k = 0; k < 7; k++) {
+        const f = { x: p.x + rng.range(-62, 62), y: p.y + rng.range(-30, 30), color, r: rng.range(2.6, 4.2) };
+        if (free(f, 50) && !quiet(f)) flowers.push(f);
+      }
     }
+    return flowers.sort((a, b) => a.y - b.y);
   }
 
   placeFigures() {
@@ -395,6 +404,10 @@ export class MapScene extends Phaser.Scene {
     cam.setZoom(zoom);
     cam.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
     this.follows = follows;
+    // Where the map stands still, no crown is cut off by the horizon: such a tree does not show.
+    const edge = bounds.y + this.horizonCam.height / zoom;
+    for (const t of this.trees)
+      t.setVisible(follows || t.y < edge || t.y - t.displayHeight * t.originY > edge - 20 / zoom);
     if (follows) cam.startFollow(this.child, false, 0.08, 0.08);
     else {
       cam.stopFollow();
@@ -414,16 +427,16 @@ export class MapScene extends Phaser.Scene {
     this.sun = null;
     if (app.dayPart() == null) return;
     const frame = frameOf(this.mission);
-    const { at, height, z } = HORIZON;
+    const { at, line, z } = HORIZON;
     // The evening light: the whole map is multiplied with a warm colour (white changes nothing),
-    // and the horizon with it.
+    // and the horizon's sky with it. The hills melt into the map, so they are tinted themselves.
     this.evening = this.add
       .rectangle(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000, 0xffffff)
       .setOrigin(0)
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
       .setDepth(SKY.light);
     this.eveningSky = this.add
-      .rectangle(at.x - 4000, at.y - 200, 8000, height + 400, 0xffffff)
+      .rectangle(at.x - 4000, at.y - 200, 8000, line + 200, 0xffffff)
       .setOrigin(0)
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
       .setDepth(z.light);
@@ -439,6 +452,7 @@ export class MapScene extends Phaser.Scene {
     this.sunSpot = sun;
     this.evening.setFillStyle(sun.light);
     this.eveningSky.setFillStyle(sun.light);
+    this.hills.setTint(sun.light);
     this.placeSun();
     if (sun.sun === this.sunColor) return;
     this.sunColor = sun.sun;

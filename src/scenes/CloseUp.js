@@ -536,6 +536,7 @@ export class CloseUp extends Phaser.Scene {
     const base = at({ x: climb.x, y: climb.base });
     const top = at({ x: climb.x, y: climb.top });
     const sand = at(land);
+    const way = rides[0].map(at); // both take it, unless the slide has a chute for each
     const climbUp = [
       () => {
         this.back?.setVisible(false);
@@ -564,7 +565,7 @@ export class CloseUp extends Phaser.Scene {
     return [
       ...climbUp,
       () => this.piko.setAlpha(1),
-      this.ride(this.child, rides[0].map(at), hidden, this.piko, (rides[1] ?? rides[0]).map(at), top),
+      this.ride(this.child, way, hidden, this.piko, rides[1]?.map(at) ?? way, top),
       // On the sand: one happy hop each, a little apart.
       () => {
         this.child.setPosition(sand.x + 14, sand.y).setAngle(0);

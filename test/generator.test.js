@@ -384,14 +384,16 @@ describe('nodes, obstacles and playthings', () => {
     });
   });
 
-  it('there are 7 to 10 kinds of slide and the rounds use them all', () => {
-    expect(playthings.slide.kinds.length).toBeGreaterThanOrEqual(7);
-    expect(playthings.slide.kinds.length).toBeLessThanOrEqual(10);
+  it('there are 18 kinds of slide and the rounds use them all, none twice in a round', () => {
+    expect(playthings.slide.kinds).toHaveLength(18);
     const used = new Set();
     many((seed) => {
       const m = gen(learnerAt(10), seed);
-      for (const n of m.nodes) for (const o of n.obstacles ?? []) used.add(o.slide);
-      for (const e of m.edges) if (e.obstacle) used.add(e.obstacle.slide);
+      const round = [...m.nodes.flatMap((n) => n.obstacles ?? []), ...m.edges.map((e) => e.obstacle)]
+        .filter((o) => o?.slide)
+        .map((o) => o.slide);
+      expect(new Set(round).size).toBe(round.length);
+      round.forEach((kind) => used.add(kind));
     });
     expect([...used].sort()).toEqual([...playthings.slide.kinds].sort());
   });

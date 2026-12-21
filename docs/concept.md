@@ -159,10 +159,19 @@ comes back with the start of the other way shown.
 ### Slides: the fun way out
 
 Behind every automat's door and on the far bank of every bridge stands a slide. A slide is no
-task and asks nothing: it is the reward of the open way. There are eight kinds
-(`src/data/playthings.json`, drawn in `src/playthings/slide/shapes.js` and `src/view/slideart.js`):
-spiral, wave, tunnel, double, steep, humps, curve and treehouse. Each place keeps its slide, and
-places differ, so the child meets new slides on the way.
+task and asks nothing: it is the reward of the open way. There are eighteen kinds
+(`src/data/playthings.json`, shapes in `src/playthings/slide/shapes.js`):
+
+- **Eight built ones** (`src/view/slideart.js`): spiral, wave, tunnel, double, steep, humps, curve
+  and treehouse.
+- **Ten of nature** (`src/view/natureslides.js`), each one thing of the landscape that happens to be
+  a slide: waterfall, rainbow, leaf, flower, mushroom, hollow trunk (`log`), snail shell (`snail`),
+  iceberg, honeycomb (`honey`) and a feather from a bird's nest (`feather`). They stand in the
+  light of the painted land, in soft colours, without faces. In the trunk and the shell a rider is
+  out of sight for a moment, as in the tunnel. No chrome, no neon: slides fit the picture book.
+
+Each place keeps its slide, and no slide comes twice in a round, so the child meets new slides on
+the way.
 
 ### Machines: a tool at an obstacle
 

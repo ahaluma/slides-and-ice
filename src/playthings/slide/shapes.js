@@ -1,7 +1,7 @@
 /**
- * The eight slides, as shapes without pictures. A slide is drawn in a cell of 400 x 450 with the
- * ground at y = 372: a tower (or the tree house) to climb, one or two chutes to ride, and sand
- * to land on. The pictures (view/slideart.js) and the ride (who is where on the chute) are both
+ * The slides, as shapes without pictures: eight built ones and ten of nature. A slide is drawn in a cell of 400 x 450 with the
+ * ground at y = 372: a tower, the tree house or a thing of nature to climb, one or two chutes to ride, and sand
+ * to land on. The pictures (view/slideart.js, view/natureslides.js) and the ride (who is where on the chute) are both
  * made from these numbers, so a figure always rides exactly on the painted chute.
  *
  * A chute is a path: [x0, y0, then three points for every curve piece] (cubic curves).

@@ -10,7 +10,7 @@ import { practise, readyFor } from '../lib/closeup.mjs';
  */
 async function handMoves(browser, url, { kind, type, scene, level = 1 }) {
   const { page, errors } = await practise(browser, url, { kind, type, level, scene });
-  await page.evaluate((k) => globalThis.__piko.game.scene.getScene(k).giveHelp(1), scene);
+  await page.evaluate((k) => globalThis.__slidesAndIce.game.scene.getScene(k).giveHelp(1), scene);
   // Look for up to 9 s, and stop once it went far enough: on a slow machine the first look can come
   // late in the hand's first short glide (the Flash hint then shows the balls a while before the cups).
   const seen = [];
@@ -18,7 +18,7 @@ async function handMoves(browser, url, { kind, type, scene, level = 1 }) {
   for (let i = 0; i < 30 && far <= 60; i++) {
     await page.waitForTimeout(300);
     const at = await page.evaluate((k) => {
-      const hand = globalThis.__piko.game.scene
+      const hand = globalThis.__slidesAndIce.game.scene
         .getScene(k)
         .children.list.find((o) => o.type === 'Container' && o.depth > 60);
       return hand ? { x: hand.x, y: hand.y } : null;

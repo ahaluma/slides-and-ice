@@ -14,7 +14,7 @@ import { CLOSE_UPS, playerOf } from '../lib/map.mjs';
 
 /** The close-up is on and the child can play: nothing plays, or the question gate asks. */
 const playable = (scene) =>
-  `() => { const g = globalThis.__piko.game; const s = g.scene.getScene('${scene}'); return g.scene.isActive('${scene}') && (s.busy === false || (!!s.questions && !!document.querySelector('.u-overlay'))); }`;
+  `() => { const g = globalThis.__slidesAndIce.game; const s = g.scene.getScene('${scene}'); return g.scene.isActive('${scene}') && (s.busy === false || (!!s.questions && !!document.querySelector('.u-overlay'))); }`;
 
 async function sceneCheck(browser, url, scene) {
   // Every obstacle kind is its scene's key in small letters (src/scenes/closeups.js).
@@ -24,7 +24,7 @@ async function sceneCheck(browser, url, scene) {
     ready: playable(scene),
   });
   const seen = await page.evaluate((k) => {
-    const g = globalThis.__piko.game;
+    const g = globalThis.__slidesAndIce.game;
     const s = g.scene.getScene(k);
     const missing = [];
     const walk = (list) => {
@@ -59,7 +59,7 @@ async function sceneCheck(browser, url, scene) {
   // The practice round has only this obstacle: once it is open, both go home to the ice-cream shop.
   await waitFor(
     page,
-    `() => !globalThis.__piko.game.scene.isActive('${scene}') && globalThis.__piko.game.scene.isActive('IceCream')`,
+    `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}') && globalThis.__slidesAndIce.game.scene.isActive('IceCream')`,
     `the ${scene} close-up is played right, and the round ends at the ice-cream shop`,
     60000,
   );

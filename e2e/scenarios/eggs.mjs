@@ -39,7 +39,7 @@ export async function eggsTen(browser, url) {
   await shot(page, `eggs-ten-2-${wrong === 'more' ? 'too-many-roll-down' : 'too-few-gaps-blink'}`);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Eggs').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Eggs').resting,
     'the baskets rest after a mistake',
     20000,
   );
@@ -53,7 +53,7 @@ export async function eggsTen(browser, url) {
   await tapOn(page, 'Eggs', 'right');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Eggs').closedFull,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Eggs').closedFull,
     'the carton is full and its lid closes',
     20000,
   );
@@ -88,7 +88,12 @@ export async function eggsLook(browser, url) {
   check(start.eye && !start.lidOpen, 'the eye is there and the carton is shut again');
   await shot(page, 'eggs-look-1-shut');
   await tapOn(page, 'Eggs', 'eye');
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Eggs').lidOpen, 'the eye opens the carton', 5000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Eggs').lidOpen,
+    'the eye opens the carton',
+    5000,
+  );
   await page.waitForTimeout(400);
   await shot(page, 'eggs-look-2-open');
   await waitFor(page, readyFor('Eggs'), 'the carton is shut again', 20000);

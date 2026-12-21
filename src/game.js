@@ -10,7 +10,7 @@ import { useLanguage, useUiLanguage, uiLanguage } from './ui/language.js';
 const container = () => document.getElementById('game');
 
 /** The one director of the game: every scene plays its steps through it (see core/director.js). */
-export const director = new Director({ onError: (error) => console.warn('[piko]', error) });
+export const director = new Director({ onError: (error) => console.warn('[slides&ice]', error) });
 
 /**
  * Phaser and the scenes (engine.js), loaded the first time they are needed. The landing page
@@ -45,7 +45,7 @@ export function startGame(profile, { guest = false, practice = null, onExit }) {
   app.onExit = () => {
     stopGame();
     onExit();
-    window.dispatchEvent(new Event('piko:exit'));
+    window.dispatchEvent(new Event('slides-and-ice:exit'));
   };
   document.body.classList.replace('mode-page', 'mode-game');
   container().hidden = false;
@@ -59,7 +59,7 @@ export function startGame(profile, { guest = false, practice = null, onExit }) {
     .then(([f, { launch }]) => launch(f))
     .catch((error) => {
       // The game could not be loaded: back to the page the child came from, instead of an empty screen.
-      console.warn('[piko]', error);
+      console.warn('[slides&ice]', error);
       app.onExit();
     });
 }

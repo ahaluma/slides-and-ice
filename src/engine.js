@@ -120,7 +120,7 @@ export function launch(faces) {
   );
   // A step's limit runs at the pace of the frames on a slow device (core/director.js).
   director.frames = () => game.loop.frame;
-  globalThis.__piko = { game, app, director };
+  globalThis.__slidesAndIce = { game, app, director };
   screen = watchScreen({
     pause: () => {
       director.pause();

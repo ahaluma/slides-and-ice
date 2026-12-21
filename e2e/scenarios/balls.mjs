@@ -6,7 +6,7 @@ import { passIceCream, tapPlace, walkToBridge } from '../lib/map.mjs';
 
 const ballsState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Balls');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Balls');
     return {
       next: s.balls.next,
       places: s.balls.params.gaps.length,
@@ -20,16 +20,16 @@ const ballsState = (page) =>
     };
   });
 const ballsReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Balls') && g.scene.getScene('Balls').busy === false;
 };
 const ballsGoOn = () =>
-  !globalThis.__piko.game.scene.isActive('Balls') ||
-  globalThis.__piko.game.scene.getScene('Balls').won ||
-  globalThis.__piko.game.scene.getScene('Balls').busy === false;
+  !globalThis.__slidesAndIce.game.scene.isActive('Balls') ||
+  globalThis.__slidesAndIce.game.scene.getScene('Balls').won ||
+  globalThis.__slidesAndIce.game.scene.getScene('Balls').busy === false;
 
 async function tapMachine(page, which) {
-  const at = await page.evaluate((w) => globalThis.__piko.game.scene.getScene('Balls').screenOf(w), which);
+  const at = await page.evaluate((w) => globalThis.__slidesAndIce.game.scene.getScene('Balls').screenOf(w), which);
   check(at, `there is a ${which} machine`);
   await page.mouse.click(at.x, at.y);
 }
@@ -40,7 +40,9 @@ export async function playBalls(page) {
     await waitFor(page, ballsGoOn, 'the ball bridge is ready for the child', 60000);
     if (
       await page.evaluate(
-        () => !globalThis.__piko.game.scene.isActive('Balls') || globalThis.__piko.game.scene.getScene('Balls').won,
+        () =>
+          !globalThis.__slidesAndIce.game.scene.isActive('Balls') ||
+          globalThis.__slidesAndIce.game.scene.getScene('Balls').won,
       )
     )
       break;
@@ -49,7 +51,7 @@ export async function playBalls(page) {
   }
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Balls'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Balls'),
     'both are over the ball bridge and down the slide',
     60000,
   );
@@ -81,26 +83,26 @@ export async function ballBridge(browser, url) {
   );
   await shot(page, 'balls-1-question');
 
-  const tries = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length);
-  const back = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Balls').screenOf('back'));
+  const tries = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results.length);
+  const back = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Balls').screenOf('back'));
   await page.mouse.click(back.x, back.y);
   await waitFor(
     page,
     () =>
-      !globalThis.__piko.game.scene.isActive('Balls') &&
-      globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+      !globalThis.__slidesAndIce.game.scene.isActive('Balls') &&
+      globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'back on the map',
     30000,
   );
   check(
-    (await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === tries,
+    (await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results.length)) === tries,
     'looking at the ball bridge and going back is not counted',
   );
   await tapPlace(page, bridge);
   await waitFor(page, ballsReady, 'the ball bridge is ready again', 40000);
 
   // A tap beside the machines does nothing.
-  const gap = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Balls').screenOf('gap'));
+  const gap = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Balls').screenOf('gap'));
   await page.mouse.click(gap.x, gap.y - 140);
   await page.waitForTimeout(300);
   const beside = await ballsState(page);
@@ -111,7 +113,10 @@ export async function ballBridge(browser, url) {
 
   await tapMachine(page, 'worse');
   await page.waitForTimeout(150);
-  check(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Balls').busy), 'the machine turns at once');
+  check(
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Balls').busy),
+    'the machine turns at once',
+  );
   await waitFor(page, ballsReady, 'first mistake: the child may go on', 40000);
   const first = await ballsState(page);
   check(
@@ -121,7 +126,9 @@ export async function ballBridge(browser, url) {
   await shot(page, 'balls-2-after-mistake');
 
   // Piko's try: here he takes the better machine; his choice is never the child's mistake.
-  const worseLeft = await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Balls').screenOf('worse'));
+  const worseLeft = await page.evaluate(
+    () => !!globalThis.__slidesAndIce.game.scene.getScene('Balls').screenOf('worse'),
+  );
   if (worseLeft && !first.won) {
     await page.evaluate(() => {
       window.__random = Math.random;
@@ -142,9 +149,13 @@ export async function ballBridge(browser, url) {
 
   await playBalls(page);
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'reward', 'the map is back');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'reward',
+    'the map is back',
+  );
   const after = await page.evaluate((bridge) => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const e = m.mission.edges.find((x) => x.id === bridge);
     const node = m.byId[m.round.at];
     return {

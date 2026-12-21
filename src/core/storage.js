@@ -11,8 +11,15 @@
  * - `exportData()` and `importData()` make a copy of everything as a file and bring it back, on
  *   this device or another one (the parent page).
  */
-export const PREFIX = 'piko.';
-export const BACKUP_KIND = 'piko-backup';
+export const PREFIX = 'slides-and-ice.';
+export const BACKUP_KIND = 'slides-and-ice-backup';
+/**
+ * The names before the game was called slides&ice: its keys began with `piko.` and its copies
+ * were `piko-backup`. `moveOldKeys()` renames the keys on this device, and `importData()` still
+ * takes the old copies, so no progress and no saved file gets lost.
+ */
+export const OLD_PREFIX = 'piko.';
+export const OLD_BACKUP_KIND = 'piko-backup';
 let memory = null;
 let failed = null; // the key of the last write that failed, while it still fails
 
@@ -58,6 +65,48 @@ export async function keepData(storage = globalThis.navigator?.storage) {
   }
 }
 
+/**
+ * Renames every `piko.` key on this device to the new prefix. Called first thing at every start
+ * (boot.js), before anything reads the storage; afterwards there is no `piko.` key left. A `piko.`
+ * key that is still there is always the newer value (an open tab of an older build wrote it after
+ * the last move), so it wins over the new key. Each key is removed before its value is written
+ * under the new name, so the move needs no extra room; if a write still fails, the old key is put
+ * back and the move goes on at the next start. Returns how many keys were moved.
+ */
+export function moveOldKeys(store = globalThis.localStorage) {
+  let moved = 0;
+  try {
+    if (!store) return 0;
+    const old = [];
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i);
+      if (key?.startsWith(OLD_PREFIX)) old.push(key);
+    }
+    for (const key of old) {
+      const value = store.getItem(key);
+      const name = PREFIX + key.slice(OLD_PREFIX.length);
+      const before = store.getItem(name);
+      store.removeItem(key);
+      try {
+        if (before !== null) store.removeItem(name);
+        store.setItem(name, value);
+        moved++;
+      } catch {
+        // Not enough room: put both back as they were, and try again at the next start.
+        try {
+          store.setItem(key, value);
+          if (before !== null) store.setItem(name, before);
+        } catch {
+          // ignore: nothing more can be done here
+        }
+      }
+    }
+  } catch {
+    // No storage here (blocked, or a sandboxed frame): nothing to move.
+  }
+  return moved;
+}
+
 /** Everything the game keeps on this device, as one object to save as a file. A damaged value is left out. */
 export function exportData(store = localStorage, now = new Date()) {
   const data = {};
@@ -76,7 +125,8 @@ export function exportData(store = localStorage, now = new Date()) {
 /**
  * Brings a copy back: every key of the copy is written, and the game's keys that the copy does
  * not have are removed, so the device holds exactly the copy. Returns true when it worked; a
- * file that is not a copy of Piko changes nothing.
+ * file that is not a copy of the game changes nothing. A copy from before the new name
+ * (`piko-backup`) is taken too: its data has the same shape.
  */
 export function importData(backup, store = localStorage) {
   if (!isBackup(backup)) return false;
@@ -107,7 +157,7 @@ export function importData(backup, store = localStorage) {
 /** Is this a copy made by `exportData`, with a list of profiles the game can read? */
 export function isBackup(backup) {
   const data = backup?.data;
-  if (backup?.kind !== BACKUP_KIND || !isObject(data)) return false;
+  if (![BACKUP_KIND, OLD_BACKUP_KIND].includes(backup?.kind) || !isObject(data)) return false;
   if ('profiles' in data && !(Array.isArray(data.profiles) && data.profiles.every(isStoredProfile))) return false;
   // What is kept per child (learner, playtime, ...) is an object, never a number or a text.
   return Object.entries(data).every(([key, value]) => key === 'profiles' || !key.includes('.') || isObject(value));

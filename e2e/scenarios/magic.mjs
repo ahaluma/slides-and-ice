@@ -8,13 +8,13 @@ import { dragPiece, playStairs, playStones } from './gaps.mjs';
 import { dragTo, practise, readyAt, screenOf, throughTheDoor } from '../lib/closeup.mjs';
 import { fillLift } from './lift.mjs';
 const magicReady = () =>
-  !globalThis.__piko.game.scene.isActive('Stones') ||
-  globalThis.__piko.game.scene.getScene('Stones').won ||
-  globalThis.__piko.game.scene.getScene('Stones').busy === false;
+  !globalThis.__slidesAndIce.game.scene.isActive('Stones') ||
+  globalThis.__slidesAndIce.game.scene.getScene('Stones').won ||
+  globalThis.__slidesAndIce.game.scene.getScene('Stones').busy === false;
 
 const magicState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Stones');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Stones');
     return {
       open: [...s.slots.open],
       mistakes: s.slots.mistakes,
@@ -48,7 +48,7 @@ export async function magicMachine(browser, url, { level = 1, age = 5, shots = '
   const start = await magicState(page);
   check((await page.evaluate(() => window.__said)).length === saidBefore, 'nobody speaks at the machine');
   const rules = await page.evaluate(() =>
-    globalThis.__piko.game.scene
+    globalThis.__slidesAndIce.game.scene
       .getScene('Stones')
       .params.machine.rules.map((r) => r.feature)
       .join('+'),
@@ -110,9 +110,13 @@ export async function magicMachine(browser, url, { level = 1, age = 5, shots = '
 
   await playStones(page);
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'reward', 'the map is back');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'reward',
+    'the map is back',
+  );
   const learned = await page.evaluate(() => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     return app.learner.history
       .slice(-2)
       .map((r) => ({ skill: r.skill, taskType: r.taskType, solved: r.solved, difficulty: r.difficulty }));
@@ -135,7 +139,7 @@ export async function magicMachine(browser, url, { level = 1, age = 5, shots = '
 async function minusChecks(page, scene, shots) {
   const state = () =>
     page.evaluate((k) => {
-      const s = globalThis.__piko.game.scene.getScene(k);
+      const s = globalThis.__slidesAndIce.game.scene.getScene(k);
       return {
         open: [...s.slots.open],
         mistakes: s.slots.mistakes,
@@ -191,7 +195,7 @@ async function minusChecks(page, scene, shots) {
   const value = () =>
     page.evaluate(
       ([k, id]) => {
-        const s = globalThis.__piko.game.scene.getScene(k);
+        const s = globalThis.__slidesAndIce.game.scene.getScene(k);
         return (s.params.pieces ?? s.params.blocks).find((x) => x.id === id);
       },
       [scene, made.out],
@@ -229,7 +233,7 @@ export async function plusPlanks(browser, url) {
   const ready = readyAt('Planks');
   const state = () =>
     page.evaluate(() => {
-      const s = globalThis.__piko.game.scene.getScene('Planks');
+      const s = globalThis.__slidesAndIce.game.scene.getScene('Planks');
       return {
         open: [...s.deck.open],
         mistakes: s.deck.mistakes,
@@ -296,9 +300,13 @@ export async function plusPlanks(browser, url) {
   await shot(page, 'plus-planks-4-fits');
   await playPlanks(page);
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'reward', 'the map is back');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'reward',
+    'the map is back',
+  );
   const learned = await page.evaluate(() =>
-    globalThis.__piko.app.learner.history
+    globalThis.__slidesAndIce.app.learner.history
       .slice(-2)
       .map((r) => ({ skill: r.skill, taskType: r.taskType, solved: r.solved, difficulty: r.difficulty })),
   );
@@ -336,9 +344,13 @@ export async function minusStairs(browser, url) {
   await minusChecks(page, 'Stairs', 'minus-stairs');
   await playStairs(page);
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'reward', 'the map is back');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'reward',
+    'the map is back',
+  );
   const learned = await page.evaluate(() =>
-    globalThis.__piko.app.learner.history
+    globalThis.__slidesAndIce.app.learner.history
       .slice(-2)
       .map((r) => ({ skill: r.skill, taskType: r.taskType, solved: r.solved, difficulty: r.difficulty })),
   );

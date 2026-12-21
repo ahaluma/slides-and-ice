@@ -3,7 +3,8 @@
 A wordless browser game that helps children aged 4 to 6 build a deeper understanding of
 mathematics. The child and a friend (an animal the parents choose and name in the profile, a dino
 called Grunosaurus for example) want an ice cream, and the ice-cream shop at the end of the way is
-too inviting to resist. In the code the friend is called `piko`.
+too inviting to resist. In the code the friend is called `piko`; the game's own names (saved
+data, backup files, offline cache) are `slides-and-ice`.
 
 ## The game
 

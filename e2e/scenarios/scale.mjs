@@ -6,20 +6,20 @@ import { passIceCream, playHome, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
 const scaleReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   const s = g.scene.getScene('Scale');
   return g.scene.isActive('Scale') && s.busy === false && !s.resting;
 };
 const scaleState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Scale');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Scale');
     return { ...s.bal, help: s.help.level, arrow: !!s.arrow, resting: s.resting, dots: s.dots, angle: s.angle };
   });
 
 /** Drags weight `id` onto the right pan. */
 async function weighOne(page, id) {
   const [from, to] = await page.evaluate((id) => {
-    const s = globalThis.__piko.game.scene.getScene('Scale');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Scale');
     return [s.screenOf(`weight:${id}`), s.screenOf('pan')];
   }, id);
   await page.mouse.move(from.x, from.y);
@@ -36,7 +36,7 @@ export async function playScale(page) {
     const s = await scaleState(page);
     if (s.open) break;
     const step = await page.evaluate(() => {
-      const sc = globalThis.__piko.game.scene.getScene('Scale');
+      const sc = globalThis.__slidesAndIce.game.scene.getScene('Scale');
       const shelf = sc.bal.weights.filter((w) => !sc.bal.pan.includes(w.id));
       const need = sc.bal.target - sc.bal.weights.filter((w) => sc.bal.pan.includes(w.id)).reduce((a, w) => a + w.n, 0);
       // The fewest weights from the shelf that make it level, the heaviest first.
@@ -63,7 +63,7 @@ export async function playScale(page) {
     await waitFor(
       page,
       () => {
-        const g = globalThis.__piko.game;
+        const g = globalThis.__slidesAndIce.game;
         return (
           !g.scene.isActive('Scale') || g.scene.getScene('Scale').busy === false || g.scene.getScene('Scale').bal.open
         );
@@ -74,24 +74,29 @@ export async function playScale(page) {
   }
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Scale'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Scale'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
 }
 
 /** Starts a round whose place next to the start has the balance automat at `level`, and walks there. */
 async function walkToScale(page, level) {
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   const found = await page.evaluate((level) => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
       const node = m.nodes.find(
@@ -105,13 +110,13 @@ async function walkToScale(page, level) {
   }, level);
   check(found, `some round has a balance automat on level ${level} next to the start`);
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, found.seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );
@@ -147,7 +152,7 @@ export async function scaleMachine(browser, url) {
   await shot(page, 'scale-2-tips');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Scale').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Scale').resting,
     'the weights rest after a wrong weight',
     20000,
   );
@@ -163,7 +168,7 @@ export async function scaleMachine(browser, url) {
   await waitFor(
     page,
     () => {
-      const s = globalThis.__piko.game.scene.getScene('Scale');
+      const s = globalThis.__slidesAndIce.game.scene.getScene('Scale');
       return s.bal.open && s.angle === 0;
     },
     'level with the right weight, and the door opens',
@@ -172,16 +177,21 @@ export async function scaleMachine(browser, url) {
   await shot(page, 'scale-4-level');
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Scale'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Scale'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
   // Every village is closed: the rest of the way home is played too.
   await playHome(page, 'home', { shop: false });
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'home', 60000);
-  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
+  await waitFor(page, () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'end', 'home', 60000);
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.learner.x')).history);
   check(
     history[0].skill === 'numeral-set' && history[0].solved && history[0].mistakes === 1,
     `the learner model knows (${JSON.stringify(history[0])})`,
@@ -209,7 +219,7 @@ export async function scaleDigits(browser, url) {
   await shot(page, 'scale-5-digits');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Scale').help.level >= 1,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Scale').help.level >= 1,
     'after a pause Piko helps',
     60000,
   );

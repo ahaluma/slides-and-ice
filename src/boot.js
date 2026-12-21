@@ -14,6 +14,11 @@
  * `?shell` forces the frame, to try it in a desktop browser.
  */
 import { wantsShell, standsUpright, SKY_BAND, AUTO_ROTATE_SEEN } from './services/shell.js';
+import { moveOldKeys } from './core/storage.js';
+
+// The game's keys had the prefix `piko.` before it was called slides&ice: rename them before
+// anything reads the storage (core/storage.js).
+moveOldKeys();
 
 const params = new URLSearchParams(location.search);
 

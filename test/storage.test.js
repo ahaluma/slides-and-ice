@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { exportData, importData, isBackup, keepData, PREFIX, BACKUP_KIND } from '../src/core/storage.js';
+import {
+  exportData,
+  importData,
+  isBackup,
+  keepData,
+  moveOldKeys,
+  PREFIX,
+  BACKUP_KIND,
+  OLD_PREFIX,
+  OLD_BACKUP_KIND,
+} from '../src/core/storage.js';
 
 /** A stand-in for localStorage that holds at most `room` characters of values. */
 function fakeStore(entries = {}, room = Infinity) {
@@ -115,5 +125,69 @@ describe('isBackup checks the profiles of a copy', () => {
   it('turns down what is kept per child when it is not an object', () => {
     expect(isBackup(copy({ profiles: [{ id: 'a' }], 'learner.a': 5 }))).toBe(false);
     expect(isBackup(copy({ profiles: [{ id: 'a' }], 'playtime.a': [] }))).toBe(false);
+  });
+});
+
+describe('the keys and copies from before the name slides&ice', () => {
+  it('moves every piko. key to the new prefix and leaves other keys alone', () => {
+    const store = fakeStore({
+      [`${OLD_PREFIX}profiles`]: '[{"id":"a"}]',
+      [`${OLD_PREFIX}learner.a`]: '{"version":4}',
+      [`${OLD_PREFIX}autoRotateSeen`]: '123',
+      other: 'x',
+    });
+    expect(moveOldKeys(store)).toBe(3);
+    expect(Object.fromEntries(store.map)).toEqual({
+      [`${PREFIX}profiles`]: '[{"id":"a"}]',
+      [`${PREFIX}learner.a`]: '{"version":4}',
+      [`${PREFIX}autoRotateSeen`]: '123',
+      other: 'x',
+    });
+    expect(moveOldKeys(store)).toBe(0);
+  });
+
+  it('takes the piko. value when both are there (an older tab wrote it after the move)', () => {
+    const store = fakeStore({ [`${OLD_PREFIX}learner.a`]: '{"v":2}', [`${PREFIX}learner.a`]: '{"v":1}' });
+    moveOldKeys(store);
+    expect(Object.fromEntries(store.map)).toEqual({ [`${PREFIX}learner.a`]: '{"v":2}' });
+  });
+
+  it('needs no extra room, and keeps the old key when a write still fails', () => {
+    const full = fakeStore({ [`${OLD_PREFIX}profiles`]: '[{"id":"a"}]' }, 12);
+    expect(moveOldKeys(full)).toBe(1);
+    expect(Object.fromEntries(full.map)).toEqual({ [`${PREFIX}profiles`]: '[{"id":"a"}]' });
+
+    const store = fakeStore({ [`${OLD_PREFIX}profiles`]: '[]' });
+    store.setItem = (k, v) => {
+      if (k.startsWith(PREFIX)) throw new Error('QuotaExceededError');
+      store.map.set(k, v);
+    };
+    expect(moveOldKeys(store)).toBe(0);
+    expect(Object.fromEntries(store.map)).toEqual({ [`${OLD_PREFIX}profiles`]: '[]' });
+  });
+
+  it('does nothing without storage', () => {
+    expect(moveOldKeys(undefined)).toBe(0);
+    expect(
+      moveOldKeys({
+        get length() {
+          throw new Error('blocked');
+        },
+      }),
+    ).toBe(0);
+  });
+
+  it('still loads a copy saved as piko-backup', () => {
+    const store = fakeStore({ [`${PREFIX}profiles`]: '[]' });
+    const old = {
+      kind: OLD_BACKUP_KIND,
+      version: 1,
+      at: '2026-12-01T10:00:00.000Z',
+      data: { profiles: [{ id: 'a' }] },
+    };
+    expect(isBackup(old)).toBe(true);
+    expect(importData(old, store)).toBe(true);
+    expect(Object.fromEntries(store.map)).toEqual({ [`${PREFIX}profiles`]: '[{"id":"a"}]' });
+    expect(exportData(store).kind).toBe(BACKUP_KIND);
   });
 });

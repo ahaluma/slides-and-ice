@@ -11,7 +11,7 @@ export async function homeNeedsTwoTaps(browser, url) {
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const p = await page.evaluate(() => {
-    const g = globalThis.__piko.game;
+    const g = globalThis.__slidesAndIce.game;
     const r = g.canvas.getBoundingClientRect();
     const k = r.width / g.scale.width;
     const h = g.scene.getScene('Hud').homeAt();
@@ -23,15 +23,18 @@ export async function homeNeedsTwoTaps(browser, url) {
   await page.waitForTimeout(1200);
   await page.mouse.up();
   check(
-    await page.evaluate(() => !globalThis.__piko.game.scene.getScene('Hud').armed),
+    await page.evaluate(() => !globalThis.__slidesAndIce.game.scene.getScene('Hud').armed),
     'a resting thumb does not touch Home',
   );
   await page.mouse.click(p.x, p.y);
-  check(await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Hud').armed), 'one tap makes Home pulse');
+  check(
+    await page.evaluate(() => !!globalThis.__slidesAndIce.game.scene.getScene('Hud').armed),
+    'one tap makes Home pulse',
+  );
   await page.waitForTimeout(3400);
   check(
     await page.evaluate(
-      () => !globalThis.__piko.game.scene.getScene('Hud').armed && document.body.className === 'mode-game',
+      () => !globalThis.__slidesAndIce.game.scene.getScene('Hud').armed && document.body.className === 'mode-game',
     ),
     'after a while Home is calm again, and the game goes on',
   );
@@ -52,12 +55,12 @@ export async function animalCorners(browser, url) {
   await doorRound(page);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'the greeting ends',
     30000,
   );
   const map = await page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Map');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const cam = s.cameras.main;
     const box = s.game.canvas.getBoundingClientRect();
     const k = box.width / s.scale.width;
@@ -94,22 +97,22 @@ export async function animalCorners(browser, url) {
   // A busy machine handles the tap late: wait for the hop, not for a fixed time.
   await waitFor(
     page,
-    `() => { const s = globalThis.__piko.game.scene.getScene('Map'); const a = s.animals[${seen.i}]; return a.hops === 1 && a.restUntil > s.time.now; }`,
+    `() => { const s = globalThis.__slidesAndIce.game.scene.getScene('Map'); const a = s.animals[${seen.i}]; return a.hops === 1 && a.restUntil > s.time.now; }`,
     `the tapped ${seen.picture} hops`,
   );
-  const hop = await page.evaluate(() => ({ phase: globalThis.__piko.game.scene.getScene('Map').round.phase }));
+  const hop = await page.evaluate(() => ({ phase: globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase }));
   check(hop.phase === 'map', 'nobody walks when an animal is tapped');
   await waitFor(
     page,
-    `() => { const a = globalThis.__piko.game.scene.getScene('Map').animals[${seen.i}]; return Math.abs(a.image.y - a.y) < 1; }`,
+    `() => { const a = globalThis.__slidesAndIce.game.scene.getScene('Map').animals[${seen.i}]; return Math.abs(a.image.y - a.y) < 1; }`,
     'the animal lands where it stood',
   );
   check((await page.evaluate(() => window.__said)).length === 0, 'no animal speaks a word');
   // The first village lies beside the orchard: its close-up shows the apple tree far away.
-  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace()));
+  await tapPlace(page, await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').nextPlace()));
   await waitFor(page, doorReady, 'the door is ready for the child', 40000);
   const far = await page.evaluate(() => {
-    const d = globalThis.__piko.game.scene.getScene('Door');
+    const d = globalThis.__slidesAndIce.game.scene.getScene('Door');
     return {
       scenery: d.scenery,
       shapes: d.children.list.filter((o) => o.texture?.key?.endsWith('-far')).map((o) => o.texture.key),
@@ -136,13 +139,13 @@ export async function sunSets(browser, url) {
   await page.evaluate(() => {
     const d = new Date();
     const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    localStorage.setItem('piko.playtime.x', JSON.stringify({ days: { [day]: 54 * 60 } }));
+    localStorage.setItem('slides-and-ice.playtime.x', JSON.stringify({ days: { [day]: 54 * 60 } }));
   });
   await page.click('.player');
   await waitFor(page, gameShows, 'the game shows');
-  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Map').sunSpot, 'the sun is drawn');
+  await waitFor(page, () => !!globalThis.__slidesAndIce.game.scene.getScene('Map').sunSpot, 'the sun is drawn');
   const sky = await page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Map');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Map');
     return {
       x: s.sunSpot.x,
       width: s.scale.width,
@@ -174,14 +177,14 @@ export async function backIsQuick(browser, url) {
   await tap('.player');
   await waitFor(
     page,
-    () => globalThis.__piko?.game?.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce?.game?.scene.getScene('Map')?.round?.phase === 'map',
     'the map waits for a tap',
     30000,
   );
   // The question gate stays busy while its questions are open (they have their own way back), so
   // the round is one whose first village holds another obstacle.
   const kind = await page.evaluate(() => {
-    const { app, game } = globalThis.__piko;
+    const { app, game } = globalThis.__slidesAndIce;
     for (let seed = 1; seed < 500; seed++) {
       const v = app.newMission(seed).nodes.find((n) => n.type === 'village');
       if (v.obstacles[0].kind !== 'gate') {
@@ -195,12 +198,12 @@ export async function backIsQuick(browser, url) {
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the map of that round',
     30000,
   );
   await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     m.round.walkTo(m.mission.nodes.find((n) => n.type === 'village').id);
     m.round.arrive();
     m.atObstacle();
@@ -208,20 +211,22 @@ export async function backIsQuick(browser, url) {
   await waitFor(
     page,
     () => {
-      const s = globalThis.__piko.game.scene.getScenes(true).find((x) => !['Map', 'Hud'].includes(x.scene.key));
+      const s = globalThis.__slidesAndIce.game.scene.getScenes(true).find((x) => !['Map', 'Hud'].includes(x.scene.key));
       return s && s.busy === false;
     },
     'the close-up is ready',
     40000,
   );
   const key = await page.evaluate(
-    () => globalThis.__piko.game.scene.getScenes(true).find((s) => !['Map', 'Hud'].includes(s.scene.key)).scene.key,
+    () =>
+      globalThis.__slidesAndIce.game.scene.getScenes(true).find((s) => !['Map', 'Hud'].includes(s.scene.key)).scene.key,
   );
   const back = await page.evaluate(
-    (k) => globalThis.__piko.game.scene.getScene(k).onScreen(globalThis.__piko.game.scene.getScene(k).back),
+    (k) =>
+      globalThis.__slidesAndIce.game.scene.getScene(k).onScreen(globalThis.__slidesAndIce.game.scene.getScene(k).back),
     key,
   );
-  const scale = () => page.evaluate((k) => globalThis.__piko.game.scene.getScene(k).back.scale, key);
+  const scale = () => page.evaluate((k) => globalThis.__slidesAndIce.game.scene.getScene(k).back.scale, key);
   const before = await scale();
   // A thumb that rests on it.
   await page.mouse.move(back.x, back.y);
@@ -231,22 +236,25 @@ export async function backIsQuick(browser, url) {
   await page.mouse.up();
   await page.waitForTimeout(300);
   check(
-    await page.evaluate((k) => globalThis.__piko.game.scene.isActive(k), key),
+    await page.evaluate((k) => globalThis.__slidesAndIce.game.scene.isActive(k), key),
     'a resting thumb does not leave the close-up',
   );
   check(Math.abs((await scale()) - before) < 1e-6, 'and the way back comes up again');
   // A child's tap that rolls off the edge a little, while Piko has his try. (How long a tap may
   // last is checked in test/tap.test.js: a busy test machine cannot time a touch here.)
-  await page.evaluate((k) => globalThis.__piko.game.scene.getScene(k).giveHelp(2), key);
+  await page.evaluate((k) => globalThis.__slidesAndIce.game.scene.getScene(k).giveHelp(2), key);
   await page.waitForTimeout(100);
-  check(await page.evaluate((k) => globalThis.__piko.game.scene.getScene(k).busy, key), 'Piko is busy with his try');
+  check(
+    await page.evaluate((k) => globalThis.__slidesAndIce.game.scene.getScene(k).busy, key),
+    'Piko is busy with his try',
+  );
   await page.mouse.move(back.x - 4, back.y + 4);
   await page.mouse.down();
   await page.mouse.move(back.x + 22, back.y + 10);
   await page.mouse.up();
   await waitFor(
     page,
-    `() => !globalThis.__piko.game.scene.isActive('${key}') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map'`,
+    `() => !globalThis.__slidesAndIce.game.scene.isActive('${key}') && globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map'`,
     'a slow tap leads back to the map',
     30000,
   );
@@ -259,12 +267,12 @@ export async function homeFromACloseUp(browser, url) {
   await tap('.player');
   await waitFor(
     page,
-    () => globalThis.__piko?.game?.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce?.game?.scene.getScene('Map')?.round?.phase === 'map',
     'the map waits for a tap',
     30000,
   );
   const kind = await page.evaluate(() => {
-    const { app, game } = globalThis.__piko;
+    const { app, game } = globalThis.__slidesAndIce;
     for (let seed = 1; seed < 500; seed++) {
       const v = app.newMission(seed).nodes.find((n) => n.type === 'village');
       if (v.obstacles[0].kind !== 'door') {
@@ -278,31 +286,31 @@ export async function homeFromACloseUp(browser, url) {
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the map of that round',
     30000,
   );
   await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     m.round.walkTo(m.mission.nodes.find((n) => n.type === 'village').id);
     m.round.arrive();
     m.atObstacle();
   });
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScenes(true).some((s) => !['Map', 'Hud'].includes(s.scene.key)),
+    () => globalThis.__slidesAndIce.game.scene.getScenes(true).some((s) => !['Map', 'Hud'].includes(s.scene.key)),
     `the ${kind} close-up opens`,
     30000,
   );
   await tapHome(page, false);
   await waitFor(page, pagesShow, 'back on the landing page');
   check(
-    !(await page.evaluate(() => globalThis.__piko.game.scene.getScenes(true).length)),
+    !(await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScenes(true).length)),
     'no scene runs on behind the pages',
   );
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows again');
-  const keys = await page.evaluate(() => globalThis.__piko.game.scene.getScenes(true).map((s) => s.scene.key));
+  const keys = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScenes(true).map((s) => s.scene.key));
   check(
     keys.length === 2 && keys.includes('Map') && keys.includes('Hud'),
     `only the map and Home run after the new start: ${keys}`,

@@ -88,7 +88,7 @@ function registerServiceWorker() {
     if (hadController) reloadWhenSafe();
   });
   window.addEventListener('hashchange', () => pending && reloadWhenSafe());
-  window.addEventListener('piko:exit', () => pending && reloadWhenSafe());
+  window.addEventListener('slides-and-ice:exit', () => pending && reloadWhenSafe());
 }
 
 /**

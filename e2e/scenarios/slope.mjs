@@ -5,14 +5,14 @@ import { check, finish, gameShows, openPage, shot, waitFor } from '../lib/page.m
 import { walkToBridge } from '../lib/map.mjs';
 
 const slopeReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Slope') && g.scene.getScene('Slope').busy === false;
 };
 const slopeOver = () =>
-  !globalThis.__piko.game.scene.isActive('Slope') || globalThis.__piko.game.scene.getScene('Slope').won;
+  !globalThis.__slidesAndIce.game.scene.isActive('Slope') || globalThis.__slidesAndIce.game.scene.getScene('Slope').won;
 const slopeState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Slope');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Slope');
     const p = s.task.params;
     return {
       near: s.see.near.length,
@@ -38,7 +38,7 @@ async function dragSlope(page, from, to) {
   for (let i = 0; i < 50 && !(a && b); i++) {
     [a, b] = await page.evaluate(
       ([f, t]) => {
-        const s = globalThis.__piko.game.scene.getScene('Slope');
+        const s = globalThis.__slidesAndIce.game.scene.getScene('Slope');
         return [...s.pile, ...s.near].some((thing) => thing.flying) ? [null, null] : [s.screenOf(f), s.screenOf(t)];
       },
       [from, to],
@@ -50,14 +50,14 @@ async function dragSlope(page, from, to) {
   await page.mouse.down();
   await page.mouse.move((a.x + b.x) / 2, Math.min(a.y, b.y) - 50, { steps: 3 });
   await page.mouse.move(b.x, b.y, { steps: 3 });
-  const now = await page.evaluate((t) => globalThis.__piko.game.scene.getScene('Slope').screenOf(t), to);
+  const now = await page.evaluate((t) => globalThis.__slidesAndIce.game.scene.getScene('Slope').screenOf(t), to);
   if (now) await page.mouse.move(now.x, now.y);
   await page.mouse.up();
   await page.waitForTimeout(260);
 }
 
 async function pullSlopePin(page) {
-  const at = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Slope').screenOf('pin'));
+  const at = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Slope').screenOf('pin'));
   check(at, 'the pin is in');
   await page.mouse.click(at.x, at.y);
   await page.waitForTimeout(400);
@@ -69,9 +69,9 @@ export async function playSlope(page) {
     await waitFor(
       page,
       () =>
-        !globalThis.__piko.game.scene.isActive('Slope') ||
-        globalThis.__piko.game.scene.getScene('Slope').won ||
-        globalThis.__piko.game.scene.getScene('Slope').busy === false,
+        !globalThis.__slidesAndIce.game.scene.isActive('Slope') ||
+        globalThis.__slidesAndIce.game.scene.getScene('Slope').won ||
+        globalThis.__slidesAndIce.game.scene.getScene('Slope').busy === false,
       'the slope is ready for the child',
       60000,
     );
@@ -84,7 +84,7 @@ export async function playSlope(page) {
   }
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Slope'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Slope'),
     'both are over the slope and down the slide',
     60000,
   );
@@ -139,12 +139,12 @@ export async function slopeBridge(browser, url) {
   await shot(page, 'slope-3-held');
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Slope'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Slope'),
     'both are over the slope and down the slide',
     60000,
   );
   const after = await page.evaluate((bridge) => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const e = m.mission.edges.find((x) => x.id === bridge);
     return { open: m.round.solved.has(e.obstacle.taskId), result: m.round.results.at(-1) };
   }, bridge);

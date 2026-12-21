@@ -42,7 +42,7 @@ export async function plugsMachine(browser, url, { level = 1, shots = 'plugs' } 
   await shot(page, `${shots}-2-spark`);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Plugs').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Plugs').resting,
     'the plugs rest after a mistake',
     20000,
   );

@@ -172,7 +172,7 @@ called and the child is back on the page they came from, instead of an empty scr
 
 `stopGame()` (called through `app.onExit`) closes any station, clears the director, stops speech,
 returns to the page language, stops every Phaser scene (`stopScenes()`), hides `#game`, switches
-back to `mode-page` and leaves fullscreen. It then fires the window event `piko:exit`.
+back to `mode-page` and leaves fullscreen. It then fires the window event `slides-and-ice:exit`.
 
 There is exactly one `Director` for the whole game, exported from `game.js` as `director`
 (section 7.3).
@@ -192,7 +192,7 @@ own chunk. `launch(faces)`:
     scene from `CLOSE_UPS`, plus `IceCream`, `GoodNight`, `Playground`, and starts `Map`.
 - On later calls (the next child, the same page visit) it replaces the face textures and starts
   `Map` and `Hud` again.
-- It sets `globalThis.__piko = { game, app, director }` for the browser tests (section 19).
+- It sets `globalThis.__slidesAndIce = { game, app, director }` for the browser tests (section 19).
 - It connects the screen service: a pause (the turn picture, a hidden page) pauses both the
   director and the Phaser game; `fit()` resizes the canvas when it was measured as 0 x 0 while
   hidden.
@@ -532,7 +532,7 @@ director.play([
   Below 20 frames a second the limit runs at the pace of the frames (each drawn frame counts
   for at most 50 ms, `director.frames` is set in `engine.js`): every turn of a tween takes a
   frame, so at 3 frames a second a 0.7 s shake takes over 3 s and must not be cut off.
-- A step that throws is reported to `onError` (logged as `[piko] ...`) and the next one plays.
+- A step that throws is reported to `onError` (logged as `[slides&ice] ...`) and the next one plays.
 - `play(steps)` resolves `true` when all played, `false` when dropped by `clear()`.
 - `clear()` drops the queue and aborts the running step (leaving a scene).
 - `pause()` / `resume()` hold the next step back, and stop the running step's limit clock.
@@ -675,7 +675,7 @@ task played counts as tired); at the shop `app.finishRound()` calls `stamina.end
 | `stamina.js` | the size of a round: `roundSize`, `maxSize`, `beginRound`, `playing`, `endRound`, `hadTrouble` |
 | `traps.js` | named wrong answers per skill, hasty play (`isHasty`, `hastyNow`), the parents' answer report |
 | `controls.js` | which obstacle controls the child masters (`needsGuide`, `recordControl`) |
-| `piko.js` | the friend's guesses (`guessAmount`, `guessChoice`, `PIKO_RIGHT = 0.5`) |
+| `slides-and-ice.js` | the friend's guesses (`guessAmount`, `guessChoice`, `PIKO_RIGHT = 0.5`) |
 | `progress.js` | the parent report: `skillProgress`, `aloneShare`, `routeChoices` |
 | `takeover.js` | brings the old practice app's progress (`uebung.learner.<id>`) into the learner once |
 
@@ -838,9 +838,9 @@ All of it is in `src/services/screen.js`.
   fullscreen (that would undo the turn). Elsewhere `boot.js` loads `main.js` directly.
   Sideways (iOS auto-rotate on), the frame starts `SKY_BAND` (64 px) lower: a band of sky keeps the game away
   from the top edge, where a drag would open the notification centre. Held upright, the status
-  bar strip does that. The shell then also notes `piko.autoRotateSeen`; the parent page shows a
+  bar strip does that. The shell then also notes `slides-and-ice.autoRotateSeen`; the parent page shows a
   card (`showsRotateHint`) asking the parents to turn on the orientation lock or Guided Access,
-  until "Got it" (`piko.autoRotateHintDismissed`; back after 7 days if it lay sideways again).
+  until "Got it" (`slides-and-ice.autoRotateHintDismissed`; back after 7 days if it lay sideways again).
   `?shell` forces the frame in any browser, to try it.
 - **Parent page in the installed app on a phone** (`#eltern`, `UPRIGHT_PAGES` and `isPhone` in `services/shell.js`; tablets, from 600 CSS pixels on the short side, keep it sideways): it
   stands upright. Android locks `portrait` there (`appOrientation`); in the iPhone frame the
@@ -854,20 +854,25 @@ buttons at the screen edge (Home, the way back) ignore a thumb resting while hol
 
 ## 15. Storage: what is kept, and where
 
-Everything is in `localStorage` with the prefix `piko.`, through `src/core/storage.js`.
+Everything is in `localStorage` with the prefix `slides-and-ice.`, through `src/core/storage.js`.
+
+Before the game was called slides&ice the prefix was `piko.`. `moveOldKeys()` runs first thing in
+`boot.js` at every start and renames each `piko.` key to the new prefix (a `piko.` key that is still
+there wins, as an open tab of an older build wrote it after the move). It removes the old key before
+it writes the new one, so it needs no extra room, and puts the old key back if a write fails.
 
 ### 15.1 Keys
 
 | Key | Value | Written by |
 | --- | --- | --- |
-| `piko.profiles` | `[Profile]` | parent page (`app.saveProfile`) |
-| `piko.learner.<id>` | the learner model (section 9) | after every task |
-| `piko.playtime.<id>` | `{ days: { 'YYYY-MM-DD': seconds }, extra?: { day, rounds } }`, last 30 days | the Hud every 5 s; `startRound` |
-| `piko.backpack.<id>` | `{ fruit: ['apple', ...] }`, at most 12 | the map |
-| `piko.controls.<id>` | `{ [kind]: plays solved with own hands }` | after each close-up |
-| `piko.stages.<id>` | `{ [stage]: memory }` (pace, runs) | the stages |
-| `piko.playground.<id>` | the friend's strength per game and level, the last choice | the playground |
-| `piko.uebung.learner.<id>` | the old practice app's learner; read once, then removed | legacy |
+| `slides-and-ice.profiles` | `[Profile]` | parent page (`app.saveProfile`) |
+| `slides-and-ice.learner.<id>` | the learner model (section 9) | after every task |
+| `slides-and-ice.playtime.<id>` | `{ days: { 'YYYY-MM-DD': seconds }, extra?: { day, rounds } }`, last 30 days | the Hud every 5 s; `startRound` |
+| `slides-and-ice.backpack.<id>` | `{ fruit: ['apple', ...] }`, at most 12 | the map |
+| `slides-and-ice.controls.<id>` | `{ [kind]: plays solved with own hands }` | after each close-up |
+| `slides-and-ice.stages.<id>` | `{ [stage]: memory }` (pace, runs) | the stages |
+| `slides-and-ice.playground.<id>` | the friend's strength per game and level, the last choice | the playground |
+| `slides-and-ice.uebung.learner.<id>` | the old practice app's learner; read once, then removed | legacy |
 
 **Profile** (`src/core/profiles.js`):
 
@@ -899,9 +904,11 @@ to a `Map` for that visit. Profiles themselves always use `device.*`, which igno
 - `save` returns `false` and remembers the key when the write fails (storage full or blocked);
   `failedSave()` lets the parent page show a note. The game goes on.
 - `keepData()` asks the browser for persistent storage (`navigator.storage.persist`).
-- `exportData()` returns `{ kind: 'piko-backup', version: 1, at, data }` with every `piko.` key;
+- `exportData()` returns `{ kind: 'slides-and-ice-backup', version: 1, at, data }` with every `slides-and-ice.` key
+  (the file is saved as `slides-and-ice-YYYY-MM-DD.json`; older files are `piko-YYYY-MM-DD.json`);
   `importData(backup)` writes it back so the device holds exactly the copy, and restores the
-  previous values if it runs out of room. `isBackup` rejects anything that is not such a copy,
+  previous values if it runs out of room. `isBackup` also takes `piko-backup`, the copies from before the new name, and rejects anything
+  else that is not such a copy,
   including profiles with a bad id, name or picture.
 
 ---
@@ -942,7 +949,7 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 - `base: './'`: the build works from any folder (GitHub Pages serves it under the repository
   name, Cloudflare at the root of its own domain).
 - `define: { __BUILD__ }`: a stamp `YYYY-MM-DD HH:MM UTC · <short commit>` shown on the parent page.
-- Plugin `piko-precache-list`: after the bundle is written, lists every file of `dist/` (except
+- Plugin `slides-and-ice-precache-list`: after the bundle is written, lists every file of `dist/` (except
   `sw.js` and `index.html`; the page is listed as `./`) and writes the list into `dist/sw.js` in
   place of `const FILES = [];`. The build fails if that line is missing.
 - `engine.js` is a dynamic import, so Phaser and the scenes are a separate chunk
@@ -956,13 +963,14 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 | everything else (page, manifest, icons) | network first with `cache: 'no-cache'`, cache when offline |
 | a navigation when offline | the cached page, ignoring the query string |
 
-- `install`: puts every file of `FILES` into cache `piko-v4`, then `skipWaiting()`.
-- `activate`: deletes other caches, `clients.claim()`.
+- `install`: puts every file of `FILES` into cache `slides-and-ice-v5`, then `skipWaiting()`.
+- `activate`: deletes the game's other caches (`slides-and-ice-*`, and `piko-*` from before the
+  new name; never another site's on the same origin), `clients.claim()`.
 - `message 'tidy'`: removes hashed files that this build no longer has. `main.js` sends it only
   outside a game, so a round running on an older build keeps its files.
 - **Updates** (`main.js`): the worker is registered with `updateViaCache: 'none'`; the page calls
   `reg.update()` whenever it comes back to the foreground. When a new worker takes over, the page
-  reloads, but only on the landing or parent page: during a game the reload waits for `piko:exit`
+  reloads, but only on the landing or parent page: during a game the reload waits for `slides-and-ice:exit`
   or the next `hashchange`.
 - Change `CACHE` only when the caching strategy itself changes; every build already gets a new
   worker because its `FILES` list changes.
@@ -1009,7 +1017,7 @@ cannot run in a browser.
 | `colors.test.js` | the colour sets stay apart for every kind of vision |
 | `languages.test.js`, `i18n.test.js` | every language has every key |
 | `tips.test.js` | every obstacle has its skills, a description and an everyday tip for the parent page |
-| `storage.test.js` | export, import, damaged data |
+| `storage.test.js` | export, import, damaged data, moving the `piko.` keys and copies |
 | `director.test.js` | order, limits, pause, clear |
 
 Run one file: `npx vitest run test/round.test.js`. Rules are tested on what the game does, not on
@@ -1053,7 +1061,7 @@ CHROME_PATH=/path/to/chrome npm run test:e2e
 
 Chrome is taken from `CHROME_PATH`, `/usr/bin/google-chrome`, `/usr/bin/chromium`,
 `/usr/bin/chromium-browser` or `/opt/pw-browsers/chromium`. A scenario fails on any page error and
-on any `[piko]` warning (a step that hung or broke).
+on any `[slides&ice]` warning (a step that hung or broke).
 
 ---
 
@@ -1063,9 +1071,9 @@ These globals exist for the browser tests and are handy in the browser console:
 
 | Global | Set by | Gives |
 | --- | --- | --- |
-| `__piko` | `engine.js` | `{ game, app, director }`: the Phaser game, the app state, the director |
-| `__piko.game.scene.getScene('Map').round` | | the running `Round` (phase, `at`, `solved`, `active`) |
-| `__piko.app.learner` | | the learner model of the child who plays |
+| `__slidesAndIce` | `engine.js` | `{ game, app, director }`: the Phaser game, the app state, the director |
+| `__slidesAndIce.game.scene.getScene('Map').round` | | the running `Round` (phase, `at`, `solved`, `active`) |
+| `__slidesAndIce.app.learner` | | the learner model of the child who plays |
 | `__focusAll` | set before start | rounds work on every open skill, not just the focus |
 | `__station` | `station/station.js` | the sheet on screen and the plan |
 | `__stage` | `station/stage.js` | the stage on screen |
@@ -1073,7 +1081,7 @@ These globals exist for the browser tests and are handy in the browser console:
 Useful addresses: `#eltern` (parent page), `#probe/count/2` (a station, skill `count`, level 2).
 A round can be rebuilt from its seed: `Map` takes `{ seed }` in `init`.
 
-The console shows the game's own warnings with the prefix `[piko]`.
+The console shows the game's own warnings with the prefix `[slides&ice]`.
 
 ---
 
@@ -1099,7 +1107,7 @@ The numbers that shape the game, each in one place:
 | `TRAP_SEEN`, `TRAP_CLEAN`, `TRAP_CHECK_DAYS` | 2, 2, 5 | `traps.js` | when a trap is active, gone, checked |
 | `HASTY` | early 3, fastWrong 2 | `traps.js` | hasty play |
 | `IDLE_MS` | 9000 | `help.js` | pause before the help climbs |
-| `PIKO_RIGHT` | 0.5 | `piko.js` | how often the friend's try is right |
+| `PIKO_RIGHT` | 0.5 | `slides-and-ice.js` | how often the friend's try is right |
 | `MASTERED` | 1 | `controls.js` | solved plays before the controls stop showing |
 | `TAP` | 1200 ms, 60 px | `tap.js` | what counts as a real tap |
 | `HOME.armMs` | 3000 | `HudScene.js` | two taps on Home within this leave the game |
@@ -1118,7 +1126,7 @@ Change a rule's number in its file and in the document that explains it
 | Symptom | Likely cause | Where to look |
 | --- | --- | --- |
 | Empty screen after coming back to the game | the canvas was measured 0 x 0 while hidden | `fit()` in `engine.js` |
-| A sequence hangs, then goes on with a `[piko] A step took too long` warning | a step's promise never settled (destroyed tween, a voice without `onend`) | the step named in the warning; give it a `limit` |
+| A sequence hangs, then goes on with a `[slides&ice] A step took too long` warning | a step's promise never settled (destroyed tween, a voice without `onend`) | the step named in the warning; give it a `limit` |
 | Two lines spoken at once | speech started outside `speak()` | always use `core/i18n.js` |
 | An obstacle never appears in rounds | its skill is not open or not in focus, it needs sound on a silent device, or `fromLevel` is not reached | `skills.json`, `obstacles.json` (`sound`), the task type's `fromLevel`; try with `__focusAll = true` |
 | `validateMission` keeps failing in a test | a change to the way broke a rule (crossing paths, river over a place) | the problem list it returns |

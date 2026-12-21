@@ -56,7 +56,7 @@ export async function jarsMoreFewer(browser, url) {
   await shot(page, 'jars-2-too-many-shakes');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Jars').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Jars').resting,
     'the bowls rest after a mistake',
     20000,
   );
@@ -70,7 +70,7 @@ export async function jarsMoreFewer(browser, url) {
   await dragTo(page, 'Jars', 'right', 'rightJar');
   await waitFor(
     page,
-    `() => globalThis.__piko.game.scene.getScene('Jars').state.filled[0] !== null && !globalThis.__piko.game.scene.getScene('Jars').busy`,
+    `() => globalThis.__slidesAndIce.game.scene.getScene('Jars').state.filled[0] !== null && !globalThis.__slidesAndIce.game.scene.getScene('Jars').busy`,
     'the small jar takes the bowl with fewer',
     20000,
   );
@@ -95,7 +95,12 @@ export async function jarsThree(browser, url) {
   check(start.params.bowls.length === 3 && start.params.jars.length === 3, 'three bowls, three jars');
   await shot(page, 'jars-three-1-start');
   await pourRight(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Jars').state.open, 'every jar is full', 20000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Jars').state.open,
+    'every jar is full',
+    20000,
+  );
   await shot(page, 'jars-three-2-all-full');
   await throughTheDoor(page, 'Jars');
   await finish(page, errors);

@@ -5,7 +5,7 @@ import { check, finish, shot, waitFor } from '../lib/page.mjs';
 import { practise, throughTheDoor } from '../lib/closeup.mjs';
 
 /** The gate's questions are open over the close-up. */
-const gateAsks = `() => globalThis.__piko.game.scene.isActive('Gate') && !!globalThis.__piko.game.scene.getScene('Gate').questions && !!document.querySelector('.u-overlay')`;
+const gateAsks = `() => globalThis.__slidesAndIce.game.scene.isActive('Gate') && !!globalThis.__slidesAndIce.game.scene.getScene('Gate').questions && !!document.querySelector('.u-overlay')`;
 
 /**
  * On the way: the gate is not what a round scenario checks, so its questions are closed unanswered
@@ -15,17 +15,19 @@ export async function playGate(page) {
   for (let pass = 0; pass < 2; pass++) {
     await waitFor(
       page,
-      `() => !globalThis.__piko.game.scene.isActive('Gate') || globalThis.__piko.game.scene.getScene('Gate').result || (${gateAsks})()`,
+      `() => !globalThis.__slidesAndIce.game.scene.isActive('Gate') || globalThis.__slidesAndIce.game.scene.getScene('Gate').result || (${gateAsks})()`,
       'the gate asks',
       30000,
     );
     const asking = await page.evaluate(`(${gateAsks})()`);
     if (!asking) break;
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Gate').questions.close(true));
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Gate').questions.close(true));
   }
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Gate') || globalThis.__piko.game.scene.getScene('Gate').result,
+    () =>
+      !globalThis.__slidesAndIce.game.scene.isActive('Gate') ||
+      globalThis.__slidesAndIce.game.scene.getScene('Gate').result,
     'the gate opens',
     30000,
   );
@@ -120,7 +122,7 @@ export async function gateQuestions(browser, url) {
     30000,
   );
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.active.mistakes === 1),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.active.mistakes === 1),
     'the miss is one mistake',
   );
   await page.waitForSelector('.u-stage .ui.yesno.on', { timeout: 30000 });
@@ -134,20 +136,20 @@ export async function gateQuestions(browser, url) {
     'a right answer at the gate is not said',
   );
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.active.mistakes === 2),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.active.mistakes === 2),
     'right after the hint is one more mistake',
   );
   await shot(page, 'gate-2-open');
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Gate').result?.solved === true),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Gate').result?.solved === true),
     'the gate is solved',
   );
   check(
-    await page.evaluate(() => Number.isFinite(globalThis.__piko.game.scene.getScene('Gate').result?.ms)),
+    await page.evaluate(() => Number.isFinite(globalThis.__slidesAndIce.game.scene.getScene('Gate').result?.ms)),
     'the gate keeps the answer time of its question',
   );
   check(
-    await page.evaluate(() => !globalThis.__piko.game.scene.getScene('Gate').helpButton),
+    await page.evaluate(() => !globalThis.__slidesAndIce.game.scene.getScene('Gate').helpButton),
     'the gate has no help button',
   );
   await throughTheDoor(page, 'Gate');

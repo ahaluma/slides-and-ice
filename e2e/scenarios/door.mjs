@@ -5,12 +5,12 @@ import { check, finish, gameShows, openPage, pagesShow, shot, tapHome, waitFor }
 import { passIceCream, playHome, tapPlace } from '../lib/map.mjs';
 
 export const doorReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Door') && g.scene.getScene('Door').busy === false;
 };
 export const doorState = (page) =>
   page.evaluate(() => {
-    const d = globalThis.__piko.game.scene.getScene('Door');
+    const d = globalThis.__slidesAndIce.game.scene.getScene('Door');
     return {
       ...d.door,
       start: d.door.start,
@@ -30,11 +30,11 @@ export const doorState = (page) =>
  * ball turned "one too many" into exactly right, and the door opened where a test wanted a mistake.
  */
 export async function throwBall(page) {
-  const inside = () => page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').inside.length);
+  const inside = () => page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').inside.length);
   const before = await inside();
   for (let attempt = 0; attempt < 3; attempt++) {
     const [from, to] = await page.evaluate(() => {
-      const d = globalThis.__piko.game.scene.getScene('Door');
+      const d = globalThis.__slidesAndIce.game.scene.getScene('Door');
       return [d.screenOf('ball'), d.screenOf('slot')];
     });
     await page.mouse.move(from.x, from.y);
@@ -49,7 +49,7 @@ export async function throwBall(page) {
 }
 
 export async function pressButton(page) {
-  const at = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('button'));
+  const at = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').screenOf('button'));
   await page.mouse.click(at.x, at.y);
 }
 
@@ -71,7 +71,7 @@ export async function playDoor(page, { wrongFirst = false } = {}) {
     await pressButton(page);
     await page.waitForTimeout(100);
     check(
-      await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').busy),
+      await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').busy),
       'a wrong answer gets a reaction at once',
     );
     await waitFor(page, doorReady, 'the balls are back in the basket', 40000);
@@ -86,12 +86,17 @@ export async function playDoor(page, { wrongFirst = false } = {}) {
   await pressButton(page);
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Door'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Door'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
   return start;
 }
 
@@ -101,7 +106,7 @@ export async function playDoor(page, { wrongFirst = false } = {}) {
  */
 export async function doorRound(page) {
   const ok = await page.evaluate(() => {
-    const { app, game } = globalThis.__piko;
+    const { app, game } = globalThis.__slidesAndIce;
     const make = app.newMission.bind(app);
     for (let seed = 1; seed < 400; seed++) {
       const m = make(seed);
@@ -117,10 +122,11 @@ export async function doorRound(page) {
   });
   check(ok, 'a round whose first village is a ball automat exists');
   await page.waitForTimeout(300);
-  await page.evaluate(() => (globalThis.__piko.app.newMission = globalThis.__newMission));
+  await page.evaluate(() => (globalThis.__slidesAndIce.app.newMission = globalThis.__newMission));
 }
 
-export const helpLevel = (page) => page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').help.level);
+export const helpLevel = (page) =>
+  page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').help.level);
 
 /** One wrong answer: one ball too many, the button, and wait until the child may go on (after Piko's help). */
 export async function answerWrong(page, what) {
@@ -145,15 +151,15 @@ export async function pikoHelpsAtTheDoor(browser, url) {
   await doorRound(page);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'the greeting ends',
     30000,
   );
-  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.goal));
+  await tapPlace(page, await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').mission.goal));
   await waitFor(page, doorReady, 'the door is ready for the child', 40000);
   check((await helpLevel(page)) === 0, 'no help at the start');
   check(
-    !(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').help.canFail)),
+    !(await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').help.canFail)),
     'a first round has no other way',
   );
   const start = await doorState(page);
@@ -187,7 +193,7 @@ export async function pikoHelpsAtTheDoor(browser, url) {
   check(words.length === thrown + 1, `Piko says that he tries and counts every ball aloud (${words.join(' / ')})`);
   check(!tried.open, 'Piko does not press the button');
   check(
-    await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Door').pointer),
+    await page.evaluate(() => !!globalThis.__slidesAndIce.game.scene.getScene('Door').pointer),
     'a hand points at the button',
   );
   await shot(page, 'help-2-piko-tried');
@@ -202,18 +208,18 @@ export async function pikoHelpsAtTheDoor(browser, url) {
     rescued.inside === rescued.target && !rescued.open,
     'the right amount is in the machine, the door still closed',
   );
-  check(await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Door').blink), 'the button blinks');
+  check(await page.evaluate(() => !!globalThis.__slidesAndIce.game.scene.getScene('Door').blink), 'the button blinks');
   await shot(page, 'help-3-rescue');
   await pressButton(page);
   await passIceCream(page);
   await playHome(page, 'through the door and home', { shop: false });
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'end',
     'through the door and home',
     90000,
   );
-  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.learner.x')).history);
   check(
     history.length === 2 && history[0].solved && history[0].mistakes === (reminded ? 4 : 3) && history[0].maxHelp === 3,
     `the learner model knows it was the rescue (${JSON.stringify(history)})`,
@@ -229,17 +235,17 @@ export async function pikoHelpsAfterAPause(browser, url) {
   await doorRound(page);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'the greeting ends',
     30000,
   );
-  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.goal));
+  await tapPlace(page, await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').mission.goal));
   await waitFor(page, doorReady, 'the door is ready for the child', 40000);
   await page.waitForTimeout(3000);
   check((await helpLevel(page)) === 0, 'no help in the first seconds');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Door').help.level === 1,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Door').help.level === 1,
     'the hand comes after a pause',
     30000,
   );
@@ -251,7 +257,7 @@ export async function pikoHelpsAfterAPause(browser, url) {
   await tapHome(page, false);
   await waitFor(page, pagesShow, 'back on the landing page');
   check(
-    (await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history.length)) === 0,
+    (await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.learner.x')).history.length)) === 0,
     'a round that was left is not recorded',
   );
   await finish(page, errors);

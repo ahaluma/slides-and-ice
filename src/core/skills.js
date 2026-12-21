@@ -11,6 +11,11 @@
  * disappears again. A `tool` (the magic machine, `transform`) is not part of the tree: it
  * needs nothing and comes only with an obstacle the child has learned without it.
  *
+ * A skill that a device without speech cannot play (numerals: the number word is heard) names in
+ * `quiet` the skill that stands in for it there (numeral-set: the digit and its things, seen). On
+ * such a device a skill that needs it opens with the stand-in's level instead (`canPlay`, from the
+ * generator's catalog), so money and the clock do not wait for ever.
+ *
  * A `practice` skill (the clock, money, weight, ...) has no automat: it hangs in the tree and opens
  * like any other, and the question gate asks it on a stage of the stations (tasks/gate).
  */
@@ -26,16 +31,21 @@ export function hasReached(learner, id, level) {
   return level <= SHOWN && (st.cleanTasks ?? 0) >= CLEAN_TO_OPEN;
 }
 
-export function isSkillOpen(skills, learner, id) {
+export function isSkillOpen(skills, learner, id, canPlay = () => true) {
   const def = skills[id];
   if (!def) return false;
   const st = learner.skills[id];
   if (st && (st.attempts > 0 || st.level > 1)) return true;
-  return Object.entries(def.needs ?? {}).every(([n, level]) => hasReached(learner, n, level));
+  return Object.entries(def.needs ?? {}).every(
+    ([n, level]) =>
+      hasReached(learner, n, level) ||
+      (!canPlay(n) && skills[n]?.quiet != null && hasReached(learner, skills[n].quiet, level)),
+  );
 }
 
-export function openSkills(skills, learner) {
-  return Object.keys(skills).filter((id) => isSkillOpen(skills, learner, id));
+/** The open skills; `canPlay(id)` says whether this device can play a skill (see `quiet` above). */
+export function openSkills(skills, learner, canPlay = () => true) {
+  return Object.keys(skills).filter((id) => isSkillOpen(skills, learner, id, canPlay));
 }
 
 /** How far a skill is from the root (the root is 0); a tool is not in the tree (Infinity). */
@@ -76,6 +86,7 @@ export function checkTree(skills) {
       if (!skills[n]) problems.push(`${id} needs unknown skill ${n}`);
       if (level !== 2 && level !== 3) problems.push(`${id} needs ${n} at level ${level}: only 2 or 3`);
     }
+    if (def.quiet != null && !skills[def.quiet]) problems.push(`${id} stands in with unknown skill ${def.quiet}`);
     if (def.tool) {
       if (Object.keys(def.needs ?? {}).length) problems.push(`tool ${id} needs nothing`);
     } else if (depthOf(skills, id) === Infinity) problems.push(`${id} does not hang under ${ROOT}`);

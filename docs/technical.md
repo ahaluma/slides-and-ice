@@ -323,6 +323,12 @@ multiplies them by `UNIT = 170` world pixels (`core/maplayout.js`).
   last may be the **stretch**: a village with `role: 'stretch'`, or a bridge (then the way between
   its two neighbours is the bridge and no village stands there). Only then two easy villages form
   the **detour** from the place before the stretch to the place after it.
+- In a round whose stretch is not a bridge (from three tasks on, not in the first rounds), one task
+  that is neither the first nor the last nor the stretch is a **bridge at the child's level**
+  (`role: 'village'`, no way round it), while the bridges have a focus skill or a bridge-only
+  skill has a due review (`bridgeReview`, which this bridge then carries). A round has at most one
+  bridge. Right before or after the stretch a `crossing` (a plaza on the bank) stands between the
+  bridge and the stretch: the detour leaves or joins there.
 - Villages are `WAY.step` apart, a bridge is `WAY.bridge` long, the detour lies `WAY.detour` off
   the way. Each round picks the detour's side and moves the places a little.
 
@@ -332,7 +338,8 @@ multiplies them by `UNIT = 170` world pixels (`core/maplayout.js`).
    first rounds (`missionsCompleted < choiceFrom`) are `WAY_MIN`: two villages, no stretch.
 2. **Open and focus skills.** `openSkills` (skills whose `needs` the child has reached) and
    `focusSkills` for villages and bridges separately.
-3. **Due reviews.** One due level comes back in `r0` or `r4`; more wait on the detours.
+3. **Due reviews.** One due level comes back in the first or the last village; one of a skill that
+   only bridges bring comes back on the bridge at the child's level; more wait on the detours.
 4. **Trap plan.** At most one village per round is made for the child's most-seen active trap,
    unless the child plays hastily (`hastyNow`).
 5. **Places.** The villages are made in walking order, each with its obstacle (`village`): role

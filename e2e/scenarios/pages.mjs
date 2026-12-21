@@ -96,6 +96,8 @@ export async function offlineAfterFirstVisit(browser, url) {
 export async function parentsPractiseOne(browser, url) {
   const { page, errors } = await openPage(browser, url);
   await page.goto(`${url}#eltern`);
+  // The page answers the new address a moment later: wait for the question.
+  await page.waitForSelector('#parents .pad-key');
   const [a, b] = (await page.textContent('#parents')).match(/\d+/g).map(Number);
   for (const d of String(a * b)) await page.click(`#parents .pad-key >> text="${d}"`);
   await page.click('#parents .pad-ok');
@@ -144,6 +146,8 @@ export async function parentsPractiseOne(browser, url) {
 export async function parentsTryTheGame(browser, url) {
   const { page, errors } = await openPage(browser, url);
   await page.goto(`${url}#eltern`);
+  // The page answers the new address a moment later: wait for the question.
+  await page.waitForSelector('#parents .pad-key');
   const question = await page.textContent('#parents');
   const [a, b] = question.match(/\d+/g).map(Number);
   check(!(await page.$('#parents input')), 'no text field: the phone keyboard would cover the page');

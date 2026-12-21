@@ -20,8 +20,8 @@ export default [
     },
   },
   {
-    // Tests, the play-through and the build config run in Node.
-    files: ['test/**', 'e2e/**', 'src/stages/test/**', '*.config.js'],
+    // Tests, the play-through, the simulation and the build config run in Node.
+    files: ['test/**', 'e2e/**', 'scripts/**', 'src/stages/test/**', '*.config.js'],
     languageOptions: { globals: { ...globals.node } },
   },
   {

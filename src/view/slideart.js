@@ -1,5 +1,6 @@
 import { svg } from './svg.js';
 import { SLIDES, CELL, pathText } from '../playthings/slide/shapes.js';
+import { NATURE_SLIDES, NATURE_COLORS } from './natureslides.js';
 
 /** The colours of a chute: light, strong, shadow. */
 const PAL = {
@@ -10,6 +11,7 @@ const PAL = {
   coral: ['#ff9f7a', '#f0523f', '#c53a2a'],
   lime: ['#d6f06a', '#7fce3f', '#5aa62c'],
   sky: ['#a9c8ff', '#6f7fe6', '#4f5cc0'],
+  ...NATURE_COLORS,
 };
 
 const grad = (name) =>
@@ -89,6 +91,10 @@ const sand = ({ x, y, rx }) =>
  *   front: what is painted over the riders (the tube of the tunnel), or null
  */
 export function slidePictures(kind) {
+  if (NATURE_SLIDES[kind]) {
+    const { back, front } = NATURE_SLIDES[kind](SLIDES[kind]);
+    return { back: svg(CELL.width, CELL.height, back), front: front ? svg(CELL.width, CELL.height, front) : null };
+  }
   const s = SLIDES[kind];
   const defs = `<defs>${[...new Set(s.chutes.map((c) => c.color).concat(s.tube ? ['mint'] : []))].map(grad).join('')}</defs>`;
   const back = defs + (s.tower ? tower(s.tower) : tree()) + sand(s.sand) + s.chutes.map(chute).join('');
@@ -113,7 +119,7 @@ export function slideSign(kind) {
 
 export const slideKeys = (kind) => ({
   back: `slide-${kind}`,
-  front: SLIDES[kind].tube ? `slide-${kind}-front` : null,
+  front: SLIDES[kind].tube || SLIDES[kind].front ? `slide-${kind}-front` : null,
   sign: `slide-sign-${kind}`,
 });
 

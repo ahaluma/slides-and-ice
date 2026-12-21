@@ -95,6 +95,82 @@ export const SLIDES = {
     chutes: [{ color: 'sun', width: 44, path: [166, 206, 250, 206, 250, 290, 290, 330, 312, 352, 336, 368, 362, 372] }],
     sand: { x: 364, y: 384, rx: 40 },
   },
+  // ---------- the slides of nature (view/natureslides.js) ----------
+  waterfall: {
+    climb: { x: 118, top: 128 },
+    chutes: [
+      { color: 'water', width: 48, path: [156, 130, 226, 130, 196, 218, 246, 262, 288, 298, 288, 372, 356, 374] },
+    ],
+    sand: { x: 358, y: 384, rx: 40 },
+  },
+  rainbow: {
+    climb: { x: 112, top: 128 },
+    chutes: [{ color: 'rainbow', width: 60, path: [150, 124, 262, 112, 322, 226, 342, 374] }],
+    sand: { x: 340, y: 384, rx: 50 },
+  },
+  leaf: {
+    climb: { x: 120, top: 146 },
+    chutes: [
+      { color: 'leaf', width: 66, path: [146, 146, 226, 142, 292, 196, 290, 276, 286, 338, 318, 372, 358, 374] },
+    ],
+    sand: { x: 360, y: 384, rx: 40 },
+  },
+  flower: {
+    climb: { x: 124, top: 146 },
+    chutes: [
+      { color: 'petal', width: 62, path: [150, 150, 262, 150, 206, 262, 268, 316, 300, 344, 322, 372, 358, 374] },
+    ],
+    sand: { x: 360, y: 384, rx: 40 },
+  },
+  mushroom: {
+    climb: { x: 128, top: 158 },
+    chutes: [
+      {
+        color: 'cream',
+        width: 42,
+        path: [166, 162, 346, 154, 346, 238, 240, 248, 134, 258, 134, 318, 232, 322, 306, 326, 312, 372, 356, 374],
+      },
+    ],
+    sand: { x: 360, y: 384, rx: 40 },
+  },
+  log: {
+    climb: { x: 118, top: 146 },
+    chutes: [
+      { color: 'wood', width: 40, path: [146, 150, 186, 166, 262, 292, 296, 334, 316, 358, 332, 372, 360, 374] },
+    ],
+    // The hollow trunk: a rider is inside it between these two places (x), as in the tunnel.
+    inside: [176, 288],
+    front: true, // the trunk lies over the riders
+    sand: { x: 362, y: 384, rx: 38 },
+  },
+  snail: {
+    climb: { x: 118, top: 124 },
+    chutes: [
+      { color: 'pearl', width: 46, path: [140, 126, 190, 126, 196, 262, 238, 296, 280, 330, 306, 372, 356, 374] },
+    ],
+    // Through the shell: in at the top, out at its mouth.
+    inside: [156, 240],
+    sand: { x: 360, y: 384, rx: 40 },
+  },
+  iceberg: {
+    climb: { x: 118, top: 136 },
+    chutes: [{ color: 'ice', width: 46, path: [152, 138, 262, 130, 168, 250, 250, 272, 336, 294, 278, 372, 354, 374] }],
+    sand: { x: 356, y: 384, rx: 42 },
+  },
+  honey: {
+    climb: { x: 118, top: 148 },
+    chutes: [
+      { color: 'honey', width: 46, path: [152, 152, 318, 136, 350, 214, 262, 244, 184, 272, 220, 368, 354, 374] },
+    ],
+    sand: { x: 358, y: 384, rx: 40 },
+  },
+  feather: {
+    climb: { x: 118, top: 142 },
+    chutes: [
+      { color: 'feather', width: 60, path: [150, 146, 216, 214, 308, 176, 310, 270, 311, 330, 318, 370, 358, 374] },
+    ],
+    sand: { x: 360, y: 384, rx: 40 },
+  },
 };
 
 /** The SVG path text of a chute path. */
@@ -136,9 +212,13 @@ export function slideUse(kind) {
   const s = SLIDES[kind];
   const climb = s.tower
     ? { x: s.tower.x, base: CELL.ground, top: s.tower.top }
-    : { x: s.tree.ladder, base: CELL.ground, top: s.tree.top };
+    : { x: s.climb?.x ?? s.tree.ladder, base: CELL.ground, top: (s.climb ?? s.tree).top };
   const rides = s.chutes.map((c) => pathPoints(c.path));
   let hidden = null;
+  if (s.inside) {
+    const within = rides[0].map((p) => p.x >= s.inside[0] && p.x <= s.inside[1]);
+    hidden = [within.indexOf(true) / within.length, within.lastIndexOf(true) / within.length];
+  }
   if (s.tube) {
     const first = rides[0];
     const tube = pathPoints(s.tube.path);

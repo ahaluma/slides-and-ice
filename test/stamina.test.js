@@ -31,6 +31,24 @@ const play = (learner, tasks, age = 6) => {
 };
 
 describe('round size, measured in play', () => {
+  it('trouble all the way through is hard: two such rounds shrink it, and none may grow it', () => {
+    const l = createLearner(skills);
+    l.stamina.size = 4;
+    // As much trouble in the first half as in the second: not tired, but hard.
+    const even = [{ trouble: true }, {}, { trouble: true }, {}];
+    expect(play(l, even)).toBe('stay');
+    expect(l.stamina.log).toEqual(['hard']);
+    // A good round after a hard one does not grow it.
+    expect(play(l, [{}, {}, {}, {}])).toBe('stay');
+    expect(play(l, even)).toBe('shrink');
+    expect(l.stamina.size).toBe(3);
+    // One task in trouble of four is no hard round.
+    const m = createLearner(skills);
+    m.stamina.size = 4;
+    play(m, [{ trouble: true }, {}, {}, {}]);
+    expect(m.stamina.log).toEqual(['ok']);
+  });
+
   it('every child starts with two tasks; the age only sets the upper limit', () => {
     for (const age of [4, 5, 6]) expect(roundSize(template, createLearner(skills), age)).toBe(2);
     expect([4, 5, 6].map((age) => maxSize(template, age))).toEqual([5, 6, 7]);

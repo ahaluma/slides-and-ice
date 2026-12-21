@@ -14,11 +14,13 @@ import { isHasty } from './traps.js';
  *   takes several times as long as a locker wall, so plain seconds would say which obstacle
  *   came last, not how the child is doing. A task on a kind without a usual time yet is left
  *   out of the comparison.
+ * - **hard:** not tired, but at least a third of the round's tasks (and two or more) had trouble:
+ *   the round was too much from start to end, as for a child who struggles evenly.
  * - **ok:** anything else.
  * One round says little (one hard task, a parent who calls the child away), so the size looks at
  * the signs of the last rounds at this size (at most LOOK_BACK):
- * - **Grows** by one after a good round, when none of these rounds was tired.
- * - **Shrinks** by one when SHRINK_AFTER of these rounds were tired.
+ * - **Grows** by one after a good round, when none of these rounds was tired or hard.
+ * - **Shrinks** by one when SHRINK_AFTER of these rounds were tired or hard.
  * - Otherwise it stays. After a change the signs start again: they were about the old size.
  * The age only sets the upper limit (`maxByAge` in the mission template). A task with trouble
  * was not solved, needed Piko's try or more, or had two mistakes or more. The short route of a
@@ -33,6 +35,12 @@ export const LOOK_BACK = 3;
 export const SHRINK_AFTER = 2;
 export const TROUBLE = { help: HELP.TRY, mistakes: 2 };
 export const SLOWER = 2;
+/**
+ * A round with trouble all the way through: at least `share` of its measured tasks, and at least
+ * `min` of them. Without it a child who struggles evenly never looks tired (its second half is no
+ * worse than its first), and its rounds would keep growing.
+ */
+export const HARD = { share: 1 / 3, min: 2 };
 /** So many earlier plays on a kind of obstacle give the child's usual time on it. */
 export const USUAL_FROM = 2;
 
@@ -113,6 +121,7 @@ export function endRound(learner, template, age) {
   );
   if (half > 0 && (trouble(last) > trouble(first) || (time(first) > 0 && time(last) > SLOWER * time(first))))
     sign = 'tired';
+  else if (trouble(measured) >= Math.max(HARD.min, HARD.share * measured.length)) sign = 'hard';
   else if (!tasks.some(hadTrouble)) sign = 'good';
   return apply(st, sign, Math.min(played, max), max);
 }
@@ -120,7 +129,8 @@ export function endRound(learner, template, age) {
 /** Adds a round's sign and changes the size from the last signs. Returns 'grow', 'shrink' or 'stay'. */
 function apply(st, sign, size, max) {
   st.log = [...(st.log ?? []), sign].slice(-LOOK_BACK);
-  const tired = st.log.filter((s) => s === 'tired').length;
+  // A hard round weighs like a tired one: the round was too much, from start to end.
+  const tired = st.log.filter((s) => s === 'tired' || s === 'hard').length;
   let change = 'stay';
   if (tired >= SHRINK_AFTER) change = 'shrink';
   else if (sign === 'good' && tired === 0) change = 'grow';

@@ -1059,7 +1059,7 @@ The numbers that shape the game, each in one place:
 | Constant | Value | File | Meaning |
 | --- | --- | --- | --- |
 | `WAY_MIN`, `WAY_MAX` | 2, 7 | `generator.js` | smallest and largest round (tasks on the way) |
-| `maxByAge` | `{ 5: 3, 6: 4 }` | `missions/piko-lost.json` | largest round by age |
+| `maxByAge` | `{ 4: 5, 5: 6, 6: 7 }` | `missions/piko-lost.json` | largest round by age |
 | `choiceFrom` | 2 | `missions/piko-lost.json` | rounds of two tasks before the way may grow and hold a stretch |
 | `difficulty` | village 0, stretch +1, easy −1 | `missions/piko-lost.json` | level offsets by role |
 | `FOCUS` | 3 | `skills.js` | skills a round works on |

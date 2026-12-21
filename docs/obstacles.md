@@ -669,10 +669,10 @@ without giving the answer away is the question said again (the clock, the scale,
 hint the question is solved with help: one mistake, and it does not come again. Wrong after the hint too:
 the stage shows the answer and says it, and the question comes once more. A right answer is not said:
 only the short tick shows, and the door that opens at the end tells the child the answers were right
-(`silentRight` in `openStation`).
+(`silentRight` in `openGateQuestions`).
 
 **What counts.** The gate gives one result to the learner model, as every obstacle does. Each answer
-on the station brings into it what the automats measure themselves: the time to the first answer
+on the gate's questions brings into it what the automats measure themselves: the time to the first answer
 (from the moment the child could answer, `answerMs` of the stages, `firstMs` of the sheets), a first
 answer that did not fit faster than `FAST_MS` as fast wrong, and the traps a sheet named
 (`answeredOn` in `src/core/round.js`).
@@ -685,8 +685,8 @@ and the stage gives its own hint.
 sheets do too (`src/sheets/lang/en.json`, `ne.json`), and a test checks that each language has every
 line the German file has.
 
-**Code.** `src/tasks/gate/logic.js`, `src/scenes/GateScene.js`, `openStation({ items, end: false })`
-in `src/station/station.js`, `test/obstacles.test.js`, the browser scenario `gateQuestions`.
+**Code.** `src/tasks/gate/logic.js`, `src/scenes/GateScene.js`, `openGateQuestions({ items })`
+in `src/gate/questions.js`, `test/obstacles.test.js`, the browser scenario `gateQuestions`.
 
 ## 3. Bridges
 

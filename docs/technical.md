@@ -32,7 +32,7 @@ If this document disagrees with the code, the code wins: fix the document in the
 7. [Playing a round: `Round`, the graph, the director](#7-playing-a-round-round-the-graph-the-director)
 8. [Scenes](#8-scenes)
 9. [Help, traps and the learner model at run time](#9-help-traps-and-the-learner-model-at-run-time)
-10. [Stations, stages and sheets](#10-stations-stages-and-sheets)
+10. [The question gate's questions: stages and sheets](#10-the-question-gates-questions-stages-and-sheets)
 11. [The playground](#11-the-playground)
 12. [Pictures and sound](#12-pictures-and-sound)
 13. [Language and speech](#13-language-and-speech)
@@ -101,7 +101,7 @@ The code is split by what it may depend on. Each layer only imports from the lay
  engine (Phaser)      src/engine.js, src/scenes/*      the canvas, every scene
         │             src/view/*                       SVG pictures made into textures
         │
- stations (DOM)       src/station/*, src/stages/*,     the question gate's questions, over the canvas
+ gate questions (DOM) src/gate/*, src/stages/*,        the question gate's questions, over the canvas
         │             src/sheets/*
         │
  pure logic           src/core/*, src/tasks/*,         rules, generation, learner model;
@@ -132,7 +132,7 @@ The rules that hold everywhere (from [architecture.md](architecture.md), section
 
 | Element | Shown when |
 | --- | --- |
-| `#landing` | the landing page (any address other than `#eltern` and `#probe/...`) |
+| `#landing` | the landing page (any address other than `#eltern`) |
 | `#parents` | the parent page (`#eltern`) |
 | `#game` | while a game runs; Phaser puts its canvas here |
 | `#rotate` | in a game on a device held upright where landscape cannot be locked |
@@ -145,7 +145,6 @@ runs). Much of the code checks this class instead of keeping its own flag.
 1. Sets the page language from the browser (`useUiLanguage`, `src/ui/language.js`).
 2. Puts the meadow of the map behind both pages (`meadowHtml`, `src/ui/scenery.js`).
 3. Routes by `location.hash` (`route()`, also on every `hashchange`):
-   - `#probe/<skill>/<level>[/<scene>]` opens a practice station with one skill (section 10.4).
    - `#eltern` renders the parent page.
    - anything else locks the parent page again and renders the landing page.
    Routing is skipped while `mode-game` is set.
@@ -171,7 +170,7 @@ before anything waits:
 If the engine cannot be loaded (offline before the first visit was cached), `app.onExit()` is
 called and the child is back on the page they came from, instead of an empty screen.
 
-`stopGame()` (called through `app.onExit`) closes any station, clears the director, stops speech,
+`stopGame()` (called through `app.onExit`) closes the question gate's questions, clears the director, stops speech,
 returns to the page language, stops every Phaser scene (`stopScenes()`), hides `#game`, switches
 back to `mode-page` and leaves fullscreen. It then fires the window event `slides-and-ice:exit`.
 
@@ -409,7 +408,7 @@ keys of each group in `learner.asked`:
 | Group | Noted | Used by |
 | --- | --- | --- |
 | the task type id (`match-amount`, ...) | when the task is finished (`recordTask`, the result's `key`) | `generateMission` → `solvableTask` |
-| `sheet:<skill>` | when the sheet is made (`makeSheet` with `learner`) | the sheets of the stations and the question gate |
+| `sheet:<skill>` | when the sheet is made (`makeSheet` with `learner`) | the sheets of the question gate |
 | `stage:<skill>` | when the question is chosen (`stageTasks` with `learner`) | the cookie tray |
 
 Among the questions of the right level, one not in the list comes first, else the one asked longest
@@ -512,7 +511,7 @@ Every method checks the phase first. A call that does not fit changes nothing an
 | `tapEarly()` | obstacle | a tap while the question still plays (hasty play) |
 | `mistake(answer)` | obstacle | a wrong answer; names a trap through the task type's `trapOf` |
 | `answered()` | obstacle | a right partial answer; stops the clock |
-| `answeredOn({ mistakes, ms, traps })` | obstacle | a result from a station, with its own clock |
+| `answeredOn({ mistakes, ms, traps })` | obstacle | a result from the question gate's questions, with their own clock |
 | `helped(level)` | obstacle | keeps the highest help level |
 | `canAvoid()` | obstacle | is there a way home without this task? |
 | `solve()` | obstacle → reward | records the result, opens the way |
@@ -600,7 +599,7 @@ is allowed and play sequences through the director.
 | `Hud` | `HudScene` | always on top: the Home button (two real taps within 3 s), the "next" button, counts play time every 5 s while the page is visible |
 | `Map` | `MapScene` | builds the round (`app.startRound()`, `app.newMission()`, `new Round(...)`), draws the world, handles taps, walks the figures, opens close-ups |
 | `Door`, `Flash`, ... `Pier` | one per obstacle, extends `CloseUp` (bridges with gaps extend `GapScene`, machines `MachineGapScene`) | the close-up of one obstacle |
-| `Gate` | `GateScene` | the question gate: opens a station over the canvas (section 10) |
+| `Gate` | `GateScene` | the question gate: opens its questions over the canvas (section 10) |
 | `Playground` | `PlaygroundScene` | memory and find-the-pair (section 11) |
 | `IceCream` | `IceCreamScene` | the shop: the polar bear's cards, the scoops, the bench |
 | `GoodNight` | `GoodNightScene` | the picture when the day's play time is used up |
@@ -720,21 +719,22 @@ task played counts as tired); at the shop `app.finishRound()` calls `stamina.end
 
 ---
 
-## 10. Stations, stages and sheets
+## 10. The question gate's questions: stages and sheets
 
-A **station** is a DOM layer over the canvas that asks questions of one skill while the map
-waits underneath. The question gate (`GateScene`) opens one; so does the `#probe` address. See
+The question gate (`GateScene`) asks its questions on a DOM layer over the canvas, one skill while
+the map waits underneath. Nothing else in the game opens this layer: there are no practice
+stations. See
 [stages.md](stages.md) for the content.
 
-### 10.1 `openStation(...)` (`src/station/station.js`)
+### 10.1 `openGateQuestions(...)` (`src/gate/questions.js`)
 
 ```js
-openStation({ learner, skill, plan, items, end, silentRight, sheets, memory, keep,
-              onResult, onClose, seed })
+openGateQuestions({ learner, skill, plan, items, silentRight, sheets, memory, keep,
+                   onResult, onClose, seed })
 ```
 
 - If a **stage** plays the skill in the page language (`stageFor(skill, lang)`,
-  `src/core/stages.js`, data in `stages.json`), the stage plays it (`src/station/stage.js`,
+  `src/core/stages.js`, data in `stages.json`), the stage plays it (`src/gate/stage.js`,
   `playStage`).
 - Otherwise the **sheets** play it (`src/sheets/`): `withViews` picks a view and scene for each
   planned sheet, `runSheet` shows one sheet.
@@ -742,7 +742,9 @@ openStation({ learner, skill, plan, items, end, silentRight, sheets, memory, kee
   `round.answeredOn(result)` and the learner gets it through `app.recordSheet`.
 - `memory(stage)` / `keep(stage, memory)` read and write what a stage keeps per child
   (`app.stageMemory`, `app.saveStageMemory`, stored under `stages.<id>`).
-- `closeStation()` closes whatever station is open (called when the game stops).
+- `closeGateQuestions()` closes the questions if they are open (called when the game stops).
+- Answers are saved with the obstacle `station` and task types `station.<stage>.<step>`: the old
+  name stays in the stored data so that saved progress keeps counting.
 
 ### 10.2 Stages (`src/stages/`)
 
@@ -763,13 +765,13 @@ run with `node --test` (`npm run test:stages`), and are excluded from Vitest in 
 | `views.js` | which views of a skill the child knows (`recordView`, `KNOWN_AFTER = 2`) |
 | `lang/` | the sheets' own lines |
 
-### 10.4 `#probe`
+### 10.4 `__gate.probe(...)`
 
-`#probe/<skill>/<level>[/<scene>]` opens a station with four questions of one skill at one level,
-without a profile and without storing anything. It is used by the browser tests and for
-debugging; the parent page has no entry for it: parents try questions at the question gate, which
-"one obstacle on its own" offers like every other automat. With a scene, the sheets show that scene; without one, a stage plays the
-skill where one fits.
+`__gate.probe({ skill, level, scene })` opens four questions of one skill at one level, without a
+profile and without storing anything. It is a hook for the browser tests and for debugging in the
+console only; no address and no page of the game opens it. Parents try the questions at the
+question gate, which "one obstacle on its own" offers like every other automat. With a scene, the
+sheets show that scene; without one, a stage plays the skill where one fits.
 
 ---
 
@@ -1077,7 +1079,7 @@ obstacle can come.
 
 `e2e/play.mjs` only runs the scenarios and shares them out. The scenarios live in
 `e2e/scenarios/`, one file per obstacle or part of the game (`door.mjs`, `planks.mjs`,
-`station.mjs`, ...). What several of them use is in `e2e/lib/`: `page.mjs` opens the game in a tab
+`questions.mjs`, ...). What several of them use is in `e2e/lib/`: `page.mjs` opens the game in a tab
 and has `waitFor`, `check`, `shot` and `finish`; `map.mjs` walks a round and plays whatever
 close-up opens on the way (`playOnTheWay`); `closeup.mjs` finds the parts of a close-up on the
 screen and opens one obstacle from the parent area (`practise`).
@@ -1115,10 +1117,11 @@ These globals exist for the browser tests and are handy in the browser console:
 | `__slidesAndIce.game.scene.getScene('Map').round` | | the running `Round` (phase, `at`, `solved`, `active`) |
 | `__slidesAndIce.app.learner` | | the learner model of the child who plays |
 | `__focusAll` | set before start | rounds work on every open skill, not just the focus |
-| `__station` | `station/station.js` | the sheet on screen and the plan |
-| `__stage` | `station/stage.js` | the stage on screen |
+| `__gate` | `gate/questions.js` | the sheet on screen, the plan, and `probe(...)` (section 10.4) |
+| `__stage` | `gate/stage.js` | the stage on screen |
 
-Useful addresses: `#eltern` (parent page), `#probe/count/2` (a station, skill `count`, level 2).
+Useful: the address `#eltern` (parent page), and `__gate.probe({ skill: 'count', level: 2 })` in the
+console (the counting questions at level 2).
 A round can be rebuilt from its seed: `Map` takes `{ seed }` in `init`.
 
 The console shows the game's own warnings with the prefix `[slides&ice]`.

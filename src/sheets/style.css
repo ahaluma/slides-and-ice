@@ -1,5 +1,5 @@
 /* The practice app: calm pages, big pictures, few things on screen. */
-/* The practice station (src/station/): a layer over the game, the map waits underneath. */
+/* The question gate's questions (src/gate/): a layer over the game, the map waits underneath. */
 .u-overlay {
   position: fixed;
   inset: 0;

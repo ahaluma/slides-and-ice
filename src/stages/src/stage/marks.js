@@ -1,6 +1,7 @@
-// The two marks every button in the game and in the stations shares (docs/ux-guide.md, section 6): a green
-// circle with a white tick means "done, check it", "go on" and "yes", everywhere; a white circle with a red
-// cross means "no". Written once, here, so the game (src/view/, src/sheets/) and the stations draw the same.
+// The two marks every button in the game and at the question gate shares (docs/ux-guide.md, section 6):
+// a green circle with a white tick means "done, check it", "go on" and "yes", everywhere; a white circle
+// with a red cross means "no". Written once, here, so the game (src/view/, src/sheets/) and the stages
+// draw the same.
 // Pure: SVG text and numbers, no DOM.
 
 export const OK = '#2FA84A';

@@ -1,7 +1,7 @@
 import { app } from './app.js';
 import { Director } from './core/director.js';
 import { faceDataUrl } from './view/face.js';
-import { closeStation } from './station/station.js';
+import { closeGateQuestions } from './gate/questions.js';
 import { enterGame, leaveGame } from './services/screen.js';
 import { unlockAudio } from './core/sfx.js';
 import { stopSpeech } from './core/i18n.js';
@@ -65,7 +65,7 @@ export function startGame(profile, { guest = false, practice = null, onExit }) {
 }
 
 function stopGame() {
-  closeStation();
+  closeGateQuestions();
   director.clear();
   stopSpeech();
   useUiLanguage();

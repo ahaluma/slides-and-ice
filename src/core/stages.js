@@ -3,14 +3,14 @@ import { askedKeys, noteAsked, hashKey, freshness } from './asked.js';
 
 /**
  * Which stage plays which skill (docs/stages.md): where a stage of src/stages/ fits the skill,
- * the station plays that stage instead of sheets. The game's learner model
+ * the question gate plays that stage instead of sheets. The game's learner model
  * decides what is asked (the level of every task, first aid with smaller numbers); the stage only
  * plays it and reports each answer, which then counts like a sheet.
  *
  * Pure: no DOM.
  */
 
-/** The stages a station can play, and the languages each speaks. */
+/** The stages the question gate can play, and the languages each speaks. */
 export const STAGES = Object.fromEntries(
   ['cookies', 'buttons', 'bus', 'machine', 'toyroom', 'beads', 'workbench', 'blocks'].map((id) => [
     id,
@@ -21,7 +21,7 @@ export const STAGES = Object.fromEntries(
 const { _: note, ...MAP } = data;
 export { MAP as STAGE_MAP };
 
-/** The stage that plays this skill in this language, or null (then the station shows sheets). */
+/** The stage that plays this skill in this language, or null (then the gate shows sheets). */
 export function stageFor(skill, lang = 'de') {
   const entry = MAP[skill];
   return entry && STAGES[entry.stage]?.languages.includes(lang) ? entry.stage : null;
@@ -56,7 +56,7 @@ const STEP_GUESS = {
   measure: 1 / 5,
   mirror: 1 / 4,
   chance: 1 / 2,
-  // The stations' own skills (skills.json, `practice`).
+  // The question gate's own skills (skills.json, `practice`).
   weigh: 1 / 3,
   pour: 1 / 3,
   solids: 1 / 3,
@@ -169,7 +169,7 @@ function freshCookies(entry, step, level, seen, random, recent = [], onKey = () 
 }
 
 /**
- * The questions of one visit, from the station's items (the question gate's, or the probe's plan):
+ * The questions of one visit, from the question gate's items (or a test probe's plan):
  * one question per item, the skill's steps in turn. An eased item (first aid) is asked one level
  * lower. Returns [{ step, cookies, red?, blue?, more?, part?, item, level, guess }] at the cookie
  * tray, and [{ step, at, item, level, guess }] at the other stages (`at`: the stage's own level,

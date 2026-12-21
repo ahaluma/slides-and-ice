@@ -96,7 +96,7 @@ ${buttonCss(c)}
 // The stage. cls: the stage's own class; style: its own CSS; wall and floor: its colours. levels: from
 // src/practice/levels.js. Returns the tools a stage's questions use; kit.run(steps, ask) plays one run.
 //
-// The game (src/station/stage.js) decides what is asked, as at the cookie
+// The game (src/gate/stage.js) decides what is asked, as at the cookie
 // tray (src/practice/cookie-stage.js):
 //   tasks     [{ step, at }] one question each, in this order, instead of the stage's own plan; each at
 //             the stage's level (0 to 2) the game chose. Step ids are the skills' ids.

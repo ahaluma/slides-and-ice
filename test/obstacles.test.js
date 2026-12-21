@@ -43,7 +43,7 @@ const rows = (type) => ({
 });
 
 const PLAYERS = {
-  // The question gate asks the stations' own questions (a stage, or sheets): two or three, each with wrong answers.
+  // The question gate asks its own questions (a stage, or sheets): two or three, each with wrong answers.
   gate: () => ({
     question: (p) => p.questions === 1 && (Boolean(stageFor(p.skill, 'de')) || scenesOf(p.skill).length > 0),
     wrong: (p) => Array.from({ length: p.questions }, (_, i) => questionGuess(p.skill, p.level, i)).every((g) => g < 1),

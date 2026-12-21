@@ -132,8 +132,8 @@ export function generateMission({
 export const LATELY = 10;
 
 /**
- * The obstacle kinds and task types of the last LATELY tasks played on the way (not at a
- * practice station, not the magic machine), each with how often: { kinds, types } (Maps).
+ * The obstacle kinds and task types of the last LATELY tasks played on the way (not the question gate's
+ * questions, not the magic machine), each with how often: { kinds, types } (Maps).
  */
 export function latelyPlayed(history = [], n = LATELY) {
   const kinds = new Map();

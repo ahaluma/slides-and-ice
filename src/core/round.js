@@ -225,7 +225,7 @@ export class Round {
   }
 
   /**
-   * An answer given on a station over the close-up (the question gate): the station keeps its own
+   * An answer given at the question gate, over the close-up: its questions keep their own
    * clock, so the answer comes with its time and the traps it named (a sheet's or a stage's result:
    * { mistakes, ms, traps }). The time of the first answer is the task's answer time; a first answer
    * that did not fit and came faster than FAST_MS counts as fast wrong. The mistakes themselves are

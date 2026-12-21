@@ -1,34 +1,41 @@
 /**
- * The stations and the stages.
+ * The question gate's questions and the stages, opened on their own through the test hook
+ * `__gate.probe` (src/gate/questions.js): no address and no page of the game opens them.
  */
 import { readFileSync } from 'node:fs';
 import { check, finish, openPage, shot, waitFor } from '../lib/page.mjs';
 
-/** Every station sheet at every level opens from the parent page's address, and takes its right answer. */
-export async function stationProbes(browser, url) {
-  const { page, errors } = await openPage(browser, url);
+/** Opens four questions of one skill at one level (with a scene: sheets of that scene). */
+async function probe(page, skill, level, scene = null) {
   // The page may still be starting (or reloading once for a new service worker): wait for the hook.
-  await page.waitForFunction(() => globalThis.__station?.types, null, { timeout: 20000 });
-  const types = await page.evaluate(() => globalThis.__station.types);
+  await page.waitForFunction(() => globalThis.__gate?.probe, null, { timeout: 20000 });
+  await page.evaluate(
+    ([s, l, sc]) => globalThis.__gate.probe({ skill: s, level: l, scene: sc }),
+    [skill, level, scene],
+  );
+}
+
+/** Every sheet at every level opens, and takes its right answer. */
+export async function sheetProbes(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  await page.waitForFunction(() => globalThis.__gate?.types, null, { timeout: 20000 });
+  const types = await page.evaluate(() => globalThis.__gate.types);
   for (const type of types) {
     for (const level of [1, type.maxLevel]) {
-      // With a scene the probe shows sheets also for a skill that has a stage (cookieStation plays those).
-      await page.evaluate(
-        ([s, l, scene]) => (location.hash = `#probe/${s}/${l}/${scene}`),
-        [type.skill, level, type.scenes[0]],
-      );
+      // With a scene the probe shows sheets also for a skill that has a stage (cookieTray plays those).
+      await probe(page, type.skill, level, type.scenes[0]);
       await page
         .waitForSelector('.u-overlay .u-card:not([disabled])', { timeout: 10000 })
         .catch(async () =>
           check(
             false,
-            `${type.skill} ${level}: the station's sheet wakes up ${await page.evaluate(() => JSON.stringify({ hash: location.hash, cards: [...document.querySelectorAll('.u-card')].map((c) => c.disabled), said: window.__said.slice(-3), body: document.body.className }))}`,
+            `${type.skill} ${level}: the sheet wakes up ${await page.evaluate(() => JSON.stringify({ cards: [...document.querySelectorAll('.u-card')].map((c) => c.disabled), said: window.__said.slice(-3), body: document.body.className }))}`,
           ),
         );
       const sheet = await page.evaluate(() => ({
-        answer: globalThis.__station.sheet.answer,
-        lay: !!globalThis.__station.sheet.lay,
-        more: globalThis.__station.moreSteps,
+        answer: globalThis.__gate.sheet.answer,
+        lay: !!globalThis.__gate.sheet.lay,
+        more: globalThis.__gate.moreSteps,
       }));
       if (!sheet.lay && !sheet.more) {
         await page.click(`.u-card[data-i="${sheet.answer}"]`);
@@ -40,8 +47,8 @@ export async function stationProbes(browser, url) {
       await page.click('.u-overlay .u-home');
       await waitFor(
         page,
-        () => !document.querySelector('.u-overlay') && location.hash === '',
-        `${type.skill} ${level}: the way back leads to the landing page`,
+        () => !document.querySelector('.u-overlay'),
+        `${type.skill} ${level}: the way back closes the questions`,
       );
     }
   }
@@ -54,7 +61,7 @@ export async function stationProbes(browser, url) {
  */
 export async function friendsTwoSteps(browser, url) {
   const { page, errors } = await openPage(browser, url);
-  await page.evaluate(() => (location.hash = '#probe/five-friends/1'));
+  await probe(page, 'five-friends', 1);
   await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
   await waitFor(
     page,
@@ -100,7 +107,7 @@ export async function friendsTwoSteps(browser, url) {
  */
 export async function oneMoreTwoSteps(browser, url) {
   const { page, errors } = await openPage(browser, url);
-  await page.evaluate(() => (location.hash = '#probe/one-more/1'));
+  await probe(page, 'one-more', 1);
   await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
   await waitFor(page, () => globalThis.__stage.tasks[0]?.step === 'add', 'the first question is one more', 10000);
   await page.waitForSelector('.ck-stage .ui.nums.on', { timeout: 20000 });
@@ -137,13 +144,13 @@ export async function oneMoreTwoSteps(browser, url) {
 }
 
 /**
- * The cookie tray in a station (core/stages.js): the probe for counting opens the stage, not a
+ * The cookie tray at the question gate (core/stages.js): the probe for counting opens the stage, not a
  * sheet. The child counts the red plate and taps that number; the answer counts. The way back
- * stops the stage at once and leads to the landing page.
+ * stops the stage at once and closes it.
  */
-export async function cookieStation(browser, url) {
+export async function cookieTray(browser, url) {
   const { page, errors } = await openPage(browser, url);
-  await page.evaluate(() => (location.hash = '#probe/count/2'));
+  await probe(page, 'count', 2);
   await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
   check(
     await page.evaluate(
@@ -171,8 +178,8 @@ export async function cookieStation(browser, url) {
   await page.click('.u-overlay .u-home');
   await waitFor(
     page,
-    () => !document.querySelector('.u-overlay') && !document.querySelector('.ck-stage') && location.hash === '',
-    'the way back closes the stage and leads to the landing page',
+    () => !document.querySelector('.u-overlay') && !document.querySelector('.ck-stage'),
+    'the way back closes the stage',
   );
   await finish(page, errors);
 }
@@ -184,7 +191,7 @@ export async function cookieStation(browser, url) {
  */
 export async function fiveFriendsHint(browser, url) {
   const { page, errors } = await openPage(browser, url);
-  await page.evaluate(() => (location.hash = '#probe/five-friends/1'));
+  await probe(page, 'five-friends', 1);
   await page.waitForSelector('.u-overlay[data-stage="cookies"] .ck-stage', { timeout: 10000 });
   await waitFor(
     page,
@@ -226,7 +233,7 @@ export async function fiveFriendsHint(browser, url) {
 }
 
 /**
- * The other seven stages in a station (core/stages.js): every skill they play opens its stage at
+ * The other seven stages at the question gate (core/stages.js): every skill they play opens its stage at
  * levels 1 and 3, asks at the stage level the game chose, and the way back stops it. One answer at
  * the button box (both rows still have the same) is taken and fits.
  */
@@ -237,7 +244,7 @@ export async function otherStages(browser, url) {
   for (const [skill, entry] of skills) {
     for (const level of [1, 3]) {
       const said = await page.evaluate(() => window.__said.length);
-      await page.evaluate((h) => (location.hash = h), `#probe/${skill}/${level}`);
+      await probe(page, skill, level);
       await page.waitForSelector(`.u-overlay[data-stage="${entry.stage}"]`, { timeout: 10000 });
       const at = entry.levels[level - 1].at;
       check(
@@ -267,7 +274,7 @@ export async function otherStages(browser, url) {
       await page.click('.u-overlay .u-home');
       await waitFor(
         page,
-        () => !document.querySelector('.u-overlay') && !document.querySelector('.u-stage') && location.hash === '',
+        () => !document.querySelector('.u-overlay') && !document.querySelector('.u-stage'),
         `${skill} ${level}: the way back closes the stage`,
       );
     }

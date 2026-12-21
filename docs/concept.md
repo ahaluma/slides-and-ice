@@ -176,7 +176,9 @@ lost ([obstacles.md](obstacles.md), section 4).
 
 ### The question gate
 
-There are no practice places beside the way: the game is a game, not practice for school. Help
+The game knows three kinds of obstacles and no others: **automats**, **bridges** and the
+**question gate**, which is a special automat. There are no practice stations, on the map or
+anywhere else: the game is a game, not practice for school. Help
 after a mistake stays where the child is: at the obstacle (Piko's hint and try, the detour) and in
 the next rounds (smaller numbers). Skills that no automat can show by itself are asked at the
 **question gate** on the way home: one short question on a stage ([stages.md](stages.md)) or a
@@ -276,8 +278,8 @@ and parents can save a copy of all profiles and progress as a file and load it b
 another device.
 
 - **Landing page:** the children's pictures as big start buttons; the tap also unlocks sound.
-- **Parent page:** profiles, learning report, "play yourself" (a guest round), a station with one skill (the question as the gate asks it), one obstacle on its
-  own at any level, install as an app, technical notes.
+- **Parent page:** profiles, learning report, "play yourself" (a guest round), one obstacle on its own at any level (the
+  question gate too), install as an app, technical notes.
 - **Game:** landscape, fullscreen where the device allows it.
 
 

@@ -118,7 +118,7 @@ leads round the stretch only.
 (`learner.asked`, `src/core/asked.js`). A new task is made so that it is none of them, and none that
 this round asks already; where a level has only a few questions (the ball door at level 1 knows
 three), they come like cards from a deck: each once before any comes back, never the same twice in
-a row. The sheets of the question gate and the stations, and the cookie tray, do the same. This
+a row. The sheets of the question gate and the cookie tray do the same. This
 never changes the skill or the level. And where a skill can be played on more than one automat
 or task type, the ones the last ten tasks showed least come first, so the same three focus skills
 look different from round to round.

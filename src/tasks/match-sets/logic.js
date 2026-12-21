@@ -3,7 +3,7 @@ import { arrange } from '../../core/amounts.js';
 
 /**
  * Note: the plug automat this describes was removed in December 2026; its task and checks live on in the
- * practice sheets (src/uebung), which the question gate asks.
+ * sheets (src/sheets), which the question gate asks.
  *
  * The same amount, shown in another way (`match-sets`), played on the plug automat
  * (src/obstacles/plugs). Three cards on the left of the automat show amounts one way (dots like a

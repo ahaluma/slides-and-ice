@@ -2,7 +2,7 @@ import { app } from '../app.js';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
 import { HELP } from '../core/help.js';
-import { openStation, closeStation } from '../station/station.js';
+import { openGateQuestions, closeGateQuestions } from '../gate/questions.js';
 import { stageFor } from '../core/stages.js';
 import { viewsOf } from '../sheets/scenes/index.js';
 import { AT as DOOR } from '../obstacles/door/layout.js';
@@ -22,8 +22,8 @@ export const AT = {
  * The close-up of the question gate (Fragetor, tasks/gate/logic.js). A round board with a big
  * question mark stands before the shut door of the village. After a moment its questions open over
  * the close-up: two or three short questions about one skill, each from another angle, on a stage
- * of the stations (or on sheets where no stage plays the skill). The questions are the stations'
- * own; the gate only asks them on the way, where the child cannot walk past.
+ * (or on sheets where no stage plays the skill). The questions belong to the gate alone: it asks
+ * them on the way, where the child cannot walk past.
  *
  * - Every question has one try; a missed question is shown right by the stage itself.
  * - Missed questions are asked once more, as many as were missed. Each miss is a mistake.
@@ -48,7 +48,7 @@ export class GateScene extends CloseUp {
     this.drawBoard();
     this.placeFigures();
     this.raiseCurtain();
-    this.events.once('shutdown', () => closeStation());
+    this.events.once('shutdown', () => closeGateQuestions());
     this.intro();
   }
 
@@ -120,11 +120,10 @@ export class GateScene extends CloseUp {
     if (this.leaving || this.round.phase !== 'obstacle') return;
     this.busy = true;
     this.asking = count;
-    this.questions = openStation({
+    this.questions = openGateQuestions({
       learner: app.learner,
       skill: this.task.params.skill,
       items: this.items(count),
-      end: false,
       // A right answer is not said: the door that opens says it. A miss still gets the stage's spoken answer.
       silentRight: true,
       memory: (stage) => app.stageMemory(stage),

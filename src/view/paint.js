@@ -447,8 +447,15 @@ export function glow(scene, x, y, r = 200) {
 }
 
 /** Piko's hand: a white glove that points down at x, y and taps. Destroy it to end. */
-export function hand(scene, x, y) {
+export function hand(scene, x, y, { edge = null } = {}) {
   const g = scene.add.graphics();
+  if (edge !== null) {
+    // On a light table: a dark rim, or the white glove would not show.
+    g.fillStyle(edge, 1);
+    g.fillRoundedRect(-15, -62, 30, 60, 15);
+    g.fillRoundedRect(-32, -116, 64, 70, 22);
+    g.fillRoundedRect(-44, -88, 26, 42, 13);
+  }
   g.fillStyle(0x000000, 0.15);
   g.fillEllipse(4, 8, 30, 12, 16);
   g.fillStyle(0xffffff, 1);

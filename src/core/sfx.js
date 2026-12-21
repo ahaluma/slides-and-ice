@@ -70,6 +70,9 @@ export const VOICE_NAMES = Object.keys(VOICES);
 
 export const sfx = {
   pop: () => tone(660, { dur: 0.08, slideTo: 880 }),
+  // The bubbles of the playground: a shot, and the n-th bubble that pops, each a little higher.
+  whoosh: () => tone(260, { dur: 0.16, type: 'triangle', vol: 0.09, slideTo: 620 }),
+  bubble: (n) => tone(520 * 2 ** ((n * 2) / 12), { dur: 0.09, vol: 0.13, slideTo: 900 * 2 ** ((n * 2) / 12) }),
   tap: () => tone(520, { dur: 0.05, vol: 0.08 }),
   boing: () => tone(300, { dur: 0.25, type: 'triangle', slideTo: 150 }),
   step: () => tone(180, { dur: 0.04, vol: 0.05, type: 'triangle' }),

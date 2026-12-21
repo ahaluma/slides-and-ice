@@ -21,6 +21,7 @@ import * as land from '../view/landpaint.js';
 import { shirtColor } from '../view/face.js';
 import { makeTextures, FINE } from '../view/svg.js';
 import { doorTextures } from '../view/doorart.js';
+import { bubbleTextures } from '../view/bubblesart.js';
 import { slideTextures } from '../view/slideart.js';
 import { iceTextures, ICE, ICE_SIZE } from '../view/iceart.js';
 import { CLOSE_UPS } from './closeups.js';
@@ -625,7 +626,11 @@ export class MapScene extends Phaser.Scene {
     if (!this.round.play()) return;
     sfx.tap();
     director.play([
-      { name: 'playground pictures', limit: 15000, run: () => makeTextures(this.textures, doorTextures(), FINE) },
+      {
+        name: 'playground pictures',
+        limit: 15000,
+        run: () => makeTextures(this.textures, { ...doorTextures(), ...bubbleTextures() }, FINE),
+      },
       () => {
         this.scene.launch('Playground', {
           round: this.round,

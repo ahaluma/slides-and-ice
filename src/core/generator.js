@@ -6,6 +6,7 @@ import { magicLevel, machineOpen, machineLevels } from '../machines/magic/logic.
 import { HELP } from './help.js';
 import { solvableTask } from './witness.js';
 import { activeTrap, trapsOpen, trapsControl, hastyNow } from './traps.js';
+import { askedKeys } from './asked.js';
 
 /**
  * The chance that guessing alone solves a task clean (learner.js, `LUCK`): a task type with few
@@ -42,6 +43,10 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   over the stretch. The first and the last task have no way round and stay at the child's
  *   level, like every other task on the way. (Offsets from the template's `difficulty`.)
  *   `validateMission` checks this rule.
+ * - **A bridge at the child's level.** A third of the skill tree has only bridges. So from three
+ *   tasks on, a round whose stretch is not a bridge lays one bridge on the way at the child's
+ *   level, with no way round, like a village (`levelBridge`), while the bridges have a focus skill
+ *   or a learned level of a bridge-only skill is due (it comes back there).
  * - **Which automat.** A place gets its obstacle from the skill the child should practise: a task
  *   type of that skill, then one of its obstacles that fits the child's level (see
  *   catalog.js, `obstaclesForChild`). Among those, a kind that this round has shown least comes
@@ -57,11 +62,21 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   played. The age plays no part in which skill or level comes; `age` sets only the size.
  * - **Learned things come back.** A level that is due again (see learner.js) is asked in the
  *   first or the last village (one per round, so a child who never takes a detour meets it too),
- *   further ones on an easy detour, where the round has one.
+ *   further ones on an easy detour, where the round has one. A skill that only bridges bring comes
+ *   back on the bridge at the child's level.
+ * - **Only heard.** On a device without speech, a skill that needs one only heard (numerals) opens
+ *   with its stand-in (skills.js, `quiet`).
  * - **Smaller numbers after struggling.** A task at the child's level is `eased` when the
  *   learner says so. A task type that cannot make smaller numbers itself is played at the level
  *   below (`easedFor`).
  *   `focus` is how many skills that is (the play tests set more, to reach every obstacle).
+ * - **Not the same question again.** Each task is made so that it is none of the questions of its
+ *   task type the child was asked lately, nor one this round asks already (core/asked.js). A level
+ *   with only a few questions is dealt like a deck of cards: every one before any comes back.
+ * - **Variety between rounds.** Among automats (and task types) this round has shown equally
+ *   often, the ones the last rounds showed less come first (`latelyPlayed`, the last LATELY tasks).
+ *   This only breaks ties, once the skill is chosen: which skills and levels come, and the variety
+ *   within the round, stay as they were.
  * - **Every round looks a little new:** which side the detour lies on, where the stretch
  *   stands and whether it is a bridge, the places a little off the line, the task kinds and the slides
  *   are random (seeded), and the result is checked so that paths, rivers and places don't
@@ -111,6 +126,24 @@ export function generateMission({
     if (validateMission(small).length === 0) break;
   }
   return small;
+}
+
+/** How many of the last tasks count as the last rounds, for the variety between rounds. */
+export const LATELY = 10;
+
+/**
+ * The obstacle kinds and task types of the last LATELY tasks played on the way (not at a
+ * practice station, not the magic machine), each with how often: { kinds, types } (Maps).
+ */
+export function latelyPlayed(history = [], n = LATELY) {
+  const kinds = new Map();
+  const types = new Map();
+  const last = history.filter((r) => r.obstacle && r.obstacle !== 'station' && r.skill !== 'transform').slice(-n);
+  for (const r of last) {
+    kinds.set(r.obstacle, (kinds.get(r.obstacle) ?? 0) + 1);
+    if (r.taskType) types.set(r.taskType, (types.get(r.taskType) ?? 0) + 1);
+  }
+  return { kinds, types };
 }
 
 /**
@@ -171,8 +204,11 @@ function build({
     nodes.push(n);
     return n;
   };
-  const open = openSkills(skills, learner);
   const playable = (list, at) => list.filter((s) => catalog.taskTypesFor(s, at).length);
+  // On a device without speech a skill only heard (numerals) cannot be played: what needs it opens
+  // with its stand-in (skills.js, `quiet`).
+  const canPlay = (sk) => playable([sk], 'node').length > 0 || playable([sk], 'bridge').length > 0;
+  const open = openSkills(skills, learner, canPlay);
   // The focus of each kind of place: the villages from the skills a village can bring, the
   // bridges from those a bridge can bring. A skill that has only bridges then takes no village's
   // place in the focus (it would stay there, with few tries, and leave the villages one skill).
@@ -215,6 +251,8 @@ function build({
   // Automats (and bridges) already standing in this round: the next place prefers another kind,
   // so a round does not show the same machine again and again.
   const used = new Map();
+  // The keys of the questions this round asks already, by task type.
+  const roundKeys = new Map();
   // Automats on the way (every task that is not on the detour): a
   // place there prefers a kind that does not stand there yet, so the short way does not show,
   // say, the question gate three times.
@@ -224,14 +262,19 @@ function build({
     const fresh = ids.filter((k) => !onShort.has(k));
     return fresh.length ? fresh : ids;
   };
+  // Automats and task types of the last rounds (`lately`): among those this round has shown
+  // equally often, the ones the last rounds showed less come first.
+  const lately = latelyPlayed(learner.history);
+  const shown = (k) => (used.get(k) ?? 0) * 100 + (lately.kinds.get(k) ?? 0);
   const fresh = (ids) => {
-    const least = Math.min(...ids.map((k) => used.get(k) ?? 0));
-    return ids.filter((k) => (used.get(k) ?? 0) === least);
+    const least = Math.min(...ids.map(shown));
+    return ids.filter((k) => shown(k) === least);
   };
   /** The kinds of obstacle a skill can bring at a place, for this child at this difficulty. */
   const kindsFor = (skill, at, difficulty) =>
     catalog.taskTypesFor(skill, at).flatMap((t) => catalog.obstaclesForChild(t, at, { difficulty }));
   /** How often the least shown kind a skill can bring stands in this round already. */
+  // The last rounds play no part here: they must not keep a skill whose only automat came lately from its practice.
   const seenOf = (sk, at, levelOf) => Math.min(...kindsFor(sk, at, levelOf(sk)).map((k) => used.get(k) ?? 0));
   const leastSeen = (list, at, levelOf) => Math.min(...list.map((sk) => seenOf(sk, at, levelOf)));
   /** Among skills, prefer those that can bring an obstacle kind this round has shown least. */
@@ -279,10 +322,13 @@ function build({
       preferNew(machine ? machineKinds(t, at, difficulty) : catalog.obstaclesForChild(t, at, { difficulty }), role);
     // A task type that brings a kind new to the short way first; then the kind least shown.
     const leastOf = (t) =>
-      (kindsOf(t).some((k) => !onShort.has(k)) || role === 'easy' ? 0 : 1000) +
-      Math.min(...kindsOf(t).map((k) => used.get(k) ?? 0));
+      (kindsOf(t).some((k) => !onShort.has(k)) || role === 'easy' ? 0 : 1000) + Math.min(...kindsOf(t).map(shown));
     const least = Math.min(...types.map(leastOf));
-    const type = rng.pick(types.filter((t) => leastOf(t) === least));
+    // Of the task types that are as good, one the last rounds played least (a door asks for an
+    // amount, a digit or what is missing: not the same of them every round).
+    const best = types.filter((t) => leastOf(t) === least);
+    const rare = Math.min(...best.map((t) => lately.types.get(t.id) ?? 0));
+    const type = rng.pick(best.filter((t) => (lately.types.get(t.id) ?? 0) === rare));
     const kind = rng.pick(fresh(kindsOf(type)));
     used.set(kind, (used.get(kind) ?? 0) + 1);
     if (role !== 'easy') onShort.add(kind);
@@ -301,8 +347,10 @@ function build({
       kind,
       type,
       { ...easedFor(type, difficulty, eased), rng, region, obstacle: kind, digits, ...(trap ? { trap } : {}) },
-      { machine: wanted },
+      // Not a question the child was asked lately, nor one this round asks already (core/asked.js).
+      { machine: wanted, recent: [...askedKeys(learner, type.id), ...(roundKeys.get(type.id) ?? [])] },
     );
+    roundKeys.set(type.id, [...(roundKeys.get(type.id) ?? []), made.key]);
     tasks[taskId] = {
       id: taskId,
       type: type.id,
@@ -316,6 +364,7 @@ function build({
       review,
       at: where,
       params: made.params,
+      key: made.key,
       guess: guessOf(type, made.params),
     };
     // Which traps the task makes possible: a clean task with one of them open shows the trap is gone.
@@ -447,9 +496,21 @@ function build({
   const jitter = () => rng.range(-0.12, 0.12);
   const wave = () => rng.range(-0.3, 0.3); // the line is not drawn with a ruler
   const slots = Math.max(WAY_MIN, Math.min(size, WAY_MAX));
+  // A learned level of a skill that only a bridge can bring comes back on the round's bridge at
+  // the child's level (below), never on the stretch: a review must be met on the way.
+  const bridgeReviews = [...due.keys()].filter(
+    (sk) => playable([sk], 'bridge').length && !playable([sk], 'node').length,
+  );
+  const bridgeReview = !first && bridgeReviews.length ? { skill: rng.pick(bridgeReviews) } : null;
+  if (bridgeReview) {
+    bridgeReview.level = due.get(bridgeReview.skill);
+    due.delete(bridgeReview.skill);
+  }
   const kinds = [];
   if (skillsFor('bridge', 'stretch').length) kinds.push('bridge');
   if (skillsFor('node', 'stretch').length) kinds.push('village');
+  // The review needs the round's one bridge at the child's level: the stretch is a village then.
+  if (bridgeReview && kinds.includes('village') && kinds.length > 1) kinds.splice(kinds.indexOf('bridge'), 1);
   // The stretch is never the first or the last task: those have no way round.
   const stretch =
     !first && slots >= 3 && kinds.length ? { slot: 2 + rng.int(0, slots - 3), kind: rng.pick(kinds) } : null;
@@ -463,6 +524,18 @@ function build({
     review.level = due.get(review.skill);
     due.delete(review.skill);
   }
+  // The bridge at the child's level: a third of the skill tree (shapes, patterns, lengths, ...)
+  // has only bridges, and the skills after them wait until it is shown. So every round after the
+  // first ones whose stretch is not a bridge lays one bridge on the way, at the child's level and
+  // with no way round, like a village: where the bridges have a focus skill, or a learned level of
+  // theirs is due. Never the first or the last task (a village each: the only way in and out).
+  // Right before or after the stretch, a plaza (`crossing`) on the bank nearer the stretch is where
+  // the detour leaves or joins, so the detour leads round the stretch only, never round the bridge.
+  const bridgeSlots = Array.from({ length: slots - 2 }, (_, i) => i + 2).filter((s) => s !== stretch?.slot);
+  const levelBridge =
+    !first && stretch?.kind !== 'bridge' && (bridgeReview || focusAt.bridge.length) && bridgeSlots.length
+      ? { slot: rng.pick(bridgeSlots) }
+      : null;
   const village = (x, y, role, slot = 0) => {
     const n = addNode('village', x, y, { obstacles: [] });
     n.obstacles.push(
@@ -496,10 +569,37 @@ function build({
       place(village(x, 0, 'village', slot));
       continue;
     }
+    if (levelBridge?.slot === slot) {
+      // Right after the stretch: the detour joins on a plaza before the bridge.
+      if (stretch && stretch.slot === slot - 1) {
+        x += W.fork;
+        place(addNode('crossing', x, 0));
+      }
+      const where = `b-${line.at(-1).id}`;
+      bridge = {
+        from: line.at(-1),
+        to: null,
+        stretch: false,
+        obstacle: bridgeReview
+          ? record('bridge', where, bridgeReview.skill, bridgeReview.level, 'village', true)
+          : makeObstacle('bridge', where, 'village'),
+      };
+      continue;
+    }
     const isStretch = stretch?.slot === slot;
+    // Right after the bridge at the child's level: the detour leaves from a plaza on its far bank.
+    if (isStretch && bridge && !bridge.to) {
+      x += W.bridge;
+      place(addNode('crossing', x, 0));
+    }
     if (isStretch) detour = { from: line.at(-1), to: null, over: null };
     if (isStretch && stretch.kind === 'bridge') {
-      bridge = { from: line.at(-1), to: null, obstacle: makeObstacle('bridge', `b-${line.at(-1).id}`, 'stretch') };
+      bridge = {
+        from: line.at(-1),
+        to: null,
+        stretch: true,
+        obstacle: makeObstacle('bridge', `b-${line.at(-1).id}`, 'stretch'),
+      };
       continue;
     }
     x += bridge && !bridge.to ? W.bridge : slot === 1 ? W.start : W.step;
@@ -538,7 +638,7 @@ function build({
       delete tasks[o.taskId];
       e.obstacle = { ...o, id: `o-${e.id}`, taskId };
       e.requires.push(taskId);
-      shortTask = taskId;
+      if (bridge.stretch) shortTask = taskId;
     }
   }
   // A dead end with no task: the way to it is open as soon as the child stands at the fork.

@@ -28,6 +28,7 @@ import { createEggs, choose as chooseBasket } from '../obstacles/eggs/logic.js';
 import { createJars, pour } from '../obstacles/jars/logic.js';
 import { createSlope, putIn as putInSlope, pull, rungOf, judge } from '../obstacles/slope/logic.js';
 import { createMagic, feed as feedMachine, revert, taken, rightPiece, transform } from '../machines/magic/logic.js';
+import { taskKey, freshness } from './asked.js';
 
 /**
  * Gives every place one piece that fits it, each piece used once (a search, so a piece that fits
@@ -262,25 +263,35 @@ const note = (what) => {
  *    played again, this time through the machine. If that fails `tries` times, the task comes
  *    without the machine.
  *
+ * `recent`: the keys of the questions of this task type asked lately, oldest first (core/asked.js).
+ * A task that comes out as one of them is made again, within the same `tries`; when every try is
+ * one of them, the one asked longest ago is taken. Without `recent` the first task that can be
+ * solved is taken, as always.
+ *
  * Each safe way out is noted (`fallbacks`, a warning); the child never sees a task without a
- * solution. Returns { params, machine } (machine null when it was left out).
+ * solution. Returns { params, machine, key } (machine null when it was left out; key the
+ * question's key, of the task before the machine).
  */
-export function solvableTask(kind, type, args, { machine = null, tries = 20 } = {}) {
+export function solvableTask(kind, type, args, { machine = null, tries = 20, recent = null } = {}) {
   let params = null;
-  for (let i = 0; i < tries && !params; i++) {
+  let best = -Infinity;
+  for (let i = 0; i < tries && best !== Infinity; i++) {
     const p = type.generate(args);
-    if (solves(kind, type, p)) params = p;
+    if (!solves(kind, type, p)) continue;
+    const score = recent?.length ? freshness(recent, taskKey(type, p)) : Infinity;
+    if (score > best) [params, best] = [p, score];
   }
   if (!params) {
     params = type.generate({ ...args, difficulty: 1, eased: true });
     if (!solves(kind, type, params)) throw new Error(`witness: ${type.id} on ${kind} made no task that can be solved`);
     note({ type: type.id, kind, difficulty: args.difficulty, step: 'obstacle' });
   }
-  if (!machine || !type.withMachine) return { params, machine: null };
+  const key = taskKey(type, params);
+  if (!machine || !type.withMachine) return { params, machine: null, key };
   for (let i = 0; i < tries; i++) {
     const p = type.withMachine(structuredClone(params), { level: machine.level, rng: args.rng, kind: machine.kind });
-    if (solves(kind, type, p)) return { params: p, machine };
+    if (solves(kind, type, p)) return { params: p, machine, key };
   }
   note({ type: type.id, kind, difficulty: args.difficulty, machine, step: 'machine' });
-  return { params, machine: null };
+  return { params, machine: null, key };
 }

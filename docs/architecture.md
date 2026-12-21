@@ -129,6 +129,9 @@ activity with `help.activity()`, and the solution with `this.result = round.solv
       obstacle on every level, eased or not, in every region, with digits or not and with every
       trap the type can make) stays green.
 - [ ] Unit tests for `generate` and the check; `test/catalog.test.js` stays green.
+- [ ] If parts of the params are only looks (where things stand, colours) and not the question,
+      give `key(params)` with only what makes the question, so the next rounds ask another
+      (`core/asked.js`).
 
 ### 4.2 New obstacle (automat or bridge)
 

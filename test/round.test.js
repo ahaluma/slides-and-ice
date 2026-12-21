@@ -43,7 +43,10 @@ const firstVillage = (m) =>
       ],
   );
 /** A round whose stretch is a bridge, with the detour round it. */
-const withBridge = () => mission(2, 1, (m) => m.edges.some((e) => e.type === 'bridge'));
+const withBridge = () =>
+  mission(2, 1, (m) =>
+    m.choices.some((ch) => m.edges.some((e) => e.type === 'bridge' && e.obstacle.taskId === ch.short.taskId)),
+  );
 /** Plays the obstacle the round is at: solve it and take the slide. */
 const solveHere = (round) => {
   expect(round.phase).toBe('obstacle');
@@ -260,7 +263,7 @@ describe('walking', () => {
 
   it('a bridge opens from the far bank too: tapped from there, it leads back over', () => {
     const m = withBridge();
-    const bridge = m.edges.find((e) => e.type === 'bridge');
+    const bridge = m.edges.find((e) => e.type === 'bridge' && e.obstacle.taskId === m.choices[0].short.taskId);
     const round = new Round(m);
     round.begin();
     // Round over the detour to the far bank; the bridge stays closed.
@@ -469,6 +472,7 @@ describe('what the learner model gets', () => {
       seconds: 0,
       obstacle: task.obstacle,
       guess: task.guess ?? 0,
+      key: task.key,
     });
     expect(round.results).toHaveLength(1);
   });

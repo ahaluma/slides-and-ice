@@ -5,6 +5,7 @@ import { iceChoices, dotsOf } from '../core/icechoice.js';
 import { STAGE } from '../obstacles/stage.js';
 import { ICE, ICE_SIZE, TUBS, TUB, WINDOW, WINDOW_MID, FLAVOR_NAMES } from '../view/iceart.js';
 import { CloseUp, Z, CHILD, PIKO } from './CloseUp.js';
+import { friendPoint } from '../view/paint.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size (see makeTextures)
 const BEAR = 0.8; // the bear, against its picture: small enough to fit the window with its whole head
@@ -243,7 +244,8 @@ export class IceCreamScene extends CloseUp {
       ...flavors.map((f) => this.scoopUp(f)),
       this.wait(250),
       this.handOver(0, () => ({ holder: this.child.body, local: { x: 66, y: 100 }, scale: CHILD })),
-      this.handOver(1, () => ({ holder: this.piko.body, local: { x: 120, y: 22 }, scale: PIKO / 0.7 })), // the friend's cone is a small one, in front of its mouth
+      // The friend holds its cone in the same hand as the child, a little smaller as the friend is.
+      this.handOver(1, () => ({ holder: this.piko.body, local: friendPoint(66, 100), scale: PIKO / 0.9 })),
       ...this.toBench(),
       this.eat(),
       () => this.finish(),

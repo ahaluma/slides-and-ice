@@ -34,7 +34,9 @@ the friend follows, on the map and in the close-ups. A guest plays the fox.
 **The friend:** in the profile the parents choose the friend's animal (one of the profile
 animals, a dino too) and give it a name, for example a dino called Grunosaurus. The friend walks
 with the child, helps where help is needed ([ux-guide.md](ux-guide.md), help levels) and eats ice cream with the child at the
-end. A guest's friend is a sheep without a name. In the code the friend is still called `piko`
+end. The friend looks like the child's own figure, on two legs, only a little smaller, without the
+backpack and in a shirt of its animal's colour; its head is its animal's face. A guest's friend is a
+sheep without a name. In the code the friend is still called `piko`
 (the game was called Piko the Lamb before), and below "Piko" means the friend.
 
 **Start of a round:** no words and no instruction. The map opens at the ice-cream shop (in a big

@@ -12,7 +12,7 @@ import { UNIT } from './maplayout.js';
  * - The orchard is always on the side of the start and the ice corner on the side of the shop;
  *   which of them is at the top changes from round to round, as the side of the detour does.
  * - **The friend's own animal is never scenery** (so the friend stays special): for a child
- *   whose friend is a dino or a penguin, the mountain corner with the yak takes that place.
+ *   whose friend is a dino, a penguin or a kangaroo, the mountain corner with the yak takes that place.
  * - Every corner keeps away from the ways and the places (`CORNER.room`), so a tap on the way
  *   is never caught by an animal.
  */
@@ -25,7 +25,7 @@ export const CORNER = {
 };
 
 /** The corner each of the friend's animals would live in. */
-const LIVES_IN = { dino: 'dino', penguin: 'ice' };
+const LIVES_IN = { dino: 'dino', penguin: 'ice', kangaroo: 'outback' };
 
 /**
  * What stands in a corner, around its middle, in world pixels: [picture, dx, dy, scale, flip].

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { ART } from '../src/ui/art.js';
-import { PICTURE_ANIMALS } from '../src/ui/avatars.js';
+import { PICTURE_ANIMALS, BODY_COLORS, animalSvg } from '../src/ui/avatars.js';
 import { ANIMALS } from '../src/core/profiles.js';
 
 describe('bundled pictures', () => {
@@ -21,5 +21,12 @@ describe('bundled pictures', () => {
       expect(readFileSync(license, 'utf8')).toMatch(/CC0/);
       expect(assets, pack).toContain(`src/assets/kenney/${pack}/`);
     }
+  });
+
+  it('every animal drawn in code has its own face and a shirt colour', () => {
+    const drawn = ANIMALS.filter((id) => !PICTURE_ANIMALS.includes(id));
+    const faces = drawn.map((id) => animalSvg(id));
+    expect(new Set(faces).size).toBe(drawn.length);
+    for (const id of ANIMALS) expect(BODY_COLORS[id], id).toBeTypeOf('number');
   });
 });

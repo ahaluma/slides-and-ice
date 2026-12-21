@@ -93,8 +93,8 @@ at what moves, has a face or is bright, and finds the way by landmarks, not by l
   dino valley (a long-neck plant eater and its baby) and the outback (eucalyptus, a kangaroo
   with its joey). Which corner is at the top changes between rounds, as the side of the detour does. Only a
   few trees and flowers are sprinkled between them.
-- **The friend's own animal is never scenery.** For a child whose friend is a dino or a
-  penguin, the mountain corner (snowy peaks, rhododendron, a yak) takes that place.
+- **The friend's own animal is never scenery.** For a child whose friend is a dino, a
+  penguin or a kangaroo, the mountain corner (snowy peaks, rhododendron, a yak) takes that place.
 - **A rainbow rises on the far horizon.** Along the top of the map the meadow ends in a line of
   hills with paler hills behind them, and behind those the rainbow's bow stands in the sky,
   wide and pale, its feet never seen. The horizon stays in its place while the map moves under

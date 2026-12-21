@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import Phaser from '../phaser.js';
 import { app } from '../app.js';
 import { director } from '../game.js';
 import { Round } from '../core/round.js';

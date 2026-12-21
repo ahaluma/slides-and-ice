@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import Phaser from '../phaser.js';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
 import { guessAmount } from '../core/piko.js';

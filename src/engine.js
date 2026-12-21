@@ -2,7 +2,7 @@
  * The Phaser part of the game: the canvas, every scene and the textures. It is loaded only when a
  * child starts to play (game.js imports it then), so the landing page does not wait for Phaser.
  */
-import Phaser from 'phaser';
+import Phaser from './phaser.js';
 import { MapScene } from './scenes/MapScene.js';
 import { DoorScene } from './scenes/DoorScene.js';
 import { FlashScene } from './scenes/FlashScene.js';

@@ -42,6 +42,7 @@ const css = (c, wall, floor) => `
 .${c} [data-pick]{cursor:pointer}
 .${c} [data-pick]::after{content:'';position:absolute;inset:-18px}
 .${c} .drag{transition:none!important;z-index:9!important}
+.${c} .sel{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 4px #fff)}
 .${c} .glow{filter:drop-shadow(0 0 8px rgba(255,222,80,1)) drop-shadow(0 0 6px rgba(255,222,80,1))}
 .${c} .aim{position:absolute;border-radius:22px;background:rgba(255,228,92,.38);border:5px solid #fff;box-sizing:border-box;box-shadow:0 0 14px rgba(255,222,80,1);pointer-events:none;z-index:6}
 .${c} .cnt{animation:pk-blink .5s}
@@ -270,11 +271,35 @@ export function createStage({
     resolver = null,
     counting = null,
     targets = null,
+    tapTargets = true,
     dragEl = null,
     start = null,
     grab = null,
     moved = false;
   const targetAt = (p, m) => nearestTarget(targets, p, m);
+  // Things to lay out (data-move, as the boards of the workbench's staircase): drag one to a place, or tap it and
+  // then the place. The places (mover.slots) pull from close by when there are several; mover.place(el, i) puts
+  // it there. Set by wait(kind, { mover }) for as long as the stage waits.
+  let mover = null,
+    sel = null;
+  const slotAt = (p, m) => nearestTarget(mover?.slots ?? [], p, m);
+  const unselect = () => {
+    sel?.classList.remove('sel');
+    sel = null;
+  };
+  const grabAt = (el, e) => {
+    e.preventDefault();
+    dragEl = el;
+    start = pt(e);
+    moved = false;
+    const b = box(el);
+    grab = { x: start.x - b.x, y: start.y - b.y, home: [b.x, b.y] };
+    try {
+      S.setPointerCapture(e.pointerId);
+    } catch {
+      /* not every browser */
+    }
+  };
   // The place that would take the thing if it were let go now glows, as the plates of the cookie tray do.
   let aimEl = null;
   const aim = (i) => {
@@ -296,27 +321,30 @@ export function createStage({
       counting();
       return;
     }
+    if (mover) {
+      const m = e.target.closest('[data-move]');
+      if (m) grabAt(m, e);
+      else if (sel && !e.target.closest('button')) {
+        const i = slotAt(pt(e), 40);
+        if (i !== null) {
+          const el = sel;
+          unselect();
+          mover.place(el, i);
+        }
+      }
+      return;
+    }
     if (asking !== 'pick') return;
     const t = e.target.closest('[data-pick]');
     if (!t) {
       // A tap on a target chooses it (when the thing to move is a single one, like a letter or a bead).
-      if (targets && !e.target.closest('button')) {
+      if (targets && tapTargets && !e.target.closest('button')) {
         const i = targetAt(pt(e), 0);
         if (i !== null) answer({ to: i });
       }
       return;
     }
-    e.preventDefault();
-    dragEl = t;
-    start = pt(e);
-    moved = false;
-    const b = box(t);
-    grab = { x: start.x - b.x, y: start.y - b.y, home: [b.x, b.y] };
-    try {
-      S.setPointerCapture(e.pointerId);
-    } catch {
-      /* not every browser */
-    }
+    grabAt(t, e);
   });
   S.addEventListener('pointermove', (e) => {
     if (!dragEl) return;
@@ -325,7 +353,8 @@ export function createStage({
       moved = true;
       dragEl.classList.add('drag');
     }
-    if (moved && targets) {
+    if (moved && mover) px(dragEl, p.x - grab.x, p.y - grab.y);
+    else if (moved && targets) {
       px(dragEl, p.x - grab.x, p.y - grab.y);
       aim(targetAt(p, pullOf(targets)));
     }
@@ -335,6 +364,23 @@ export function createStage({
     const el = dragEl;
     dragEl = null;
     el.classList.remove('drag');
+    if (el.dataset.move !== undefined) {
+      // A tap selects the thing (and a second tap lets it go); a drag lays it in the place it is let go near.
+      if (!moved) {
+        const was = sel === el;
+        unselect();
+        if (!was) {
+          sel = el;
+          el.classList.add('sel');
+        }
+        return;
+      }
+      unselect();
+      const i = slotAt(pt(e), pullOf(mover.slots));
+      if (i !== null) mover.place(el, i);
+      else px(el, ...grab.home);
+      return;
+    }
     if (!targets) {
       answer({ pick: el.dataset.pick, to: null });
       return;
@@ -358,8 +404,9 @@ export function createStage({
     }),
   );
 
-  // Waiting for an answer: 'num' (number cards), 'yesno' (tick and cross), 'done' (the tick after laying),
-  // 'pick' (a thing with data-pick; with opts.targets also a drag to, or a tap on, a target; with opts.done the
+  // Waiting for an answer: 'num' (number cards), 'yesno' (tick and cross), 'done' (the tick after laying; with
+  // opts.mover the things with data-move can be laid out meanwhile), 'pick' (a thing with data-pick; with
+  // opts.targets also a drag to, or a tap on, a target, unless opts.tapTargets is false; with opts.done the
   // tick shows too, and answers 'done'). When the child
   // takes about twice its usual time, the buttons or the things to choose pulse softly, without a word.
   // `lastMs`: how long the child took for the last answer, from the moment it could answer (the game's answer clock).
@@ -370,6 +417,8 @@ export function createStage({
     if (stopped) return hang();
     asking = kind;
     targets = kind === 'pick' ? (opts.targets ?? null) : null;
+    tapTargets = opts.tapTargets ?? true;
+    mover = opts.mover ?? null;
     $('.nums').classList.toggle('on', kind === 'num');
     $('.done').classList.toggle('on', kind === 'done' || (kind === 'pick' && !!opts.done));
     $('.yesno').classList.toggle('on', kind === 'yesno');
@@ -397,6 +446,8 @@ export function createStage({
     resolver = null;
     asking = null;
     targets = null;
+    mover = null;
+    unselect();
     S.querySelectorAll('.ui').forEach((u) => u.classList.remove('on'));
     r(typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v);
   }
@@ -535,8 +586,9 @@ export function createStage({
     get progress() {
       return progress;
     },
-    // One run: the planned steps in their order until two misses; the goodbye is a little hop of the things.
-    async run(ask, random) {
+    // One run: the planned steps in their order until two misses; the goodbye is a little hop of the things
+    // (hop: which things, as a selector in the scene; all of them by default).
+    async run(ask, random, { hop = ':scope > *' } = {}) {
       // The child left: everything stops where it is.
       let halt = null;
       const stopping = new Promise((resolve) => {
@@ -571,7 +623,7 @@ export function createStage({
       try {
         if ((await Promise.race([play(), stopping])) === 'stopped') return { results, progress, stopped: true };
         progress = finishRun(progress);
-        sceneEl.querySelectorAll(':scope > *').forEach((e) => e.classList.add('hop'));
+        sceneEl.querySelectorAll(hop).forEach((e) => e.classList.add('hop'));
         await sleep(1000);
       } finally {
         stopped = true;

@@ -6,6 +6,7 @@ import { magicLevel, machineOpen, machineLevels } from '../machines/magic/logic.
 import { HELP } from './help.js';
 import { solvableTask } from './witness.js';
 import { activeTrap, trapsOpen, trapsControl, hastyNow } from './traps.js';
+import { askedKeys } from './asked.js';
 
 /**
  * The chance that guessing alone solves a task clean (learner.js, `LUCK`): a task type with few
@@ -62,6 +63,13 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   learner says so. A task type that cannot make smaller numbers itself is played at the level
  *   below (`easedFor`).
  *   `focus` is how many skills that is (the play tests set more, to reach every obstacle).
+ * - **Not the same question again.** Each task is made so that it is none of the questions of its
+ *   task type the child was asked lately, nor one this round asks already (core/asked.js). A level
+ *   with only a few questions is dealt like a deck of cards: every one before any comes back.
+ * - **Variety between rounds.** Among automats (and task types) this round has shown equally
+ *   often, the ones the last rounds showed less come first (`latelyPlayed`, the last LATELY tasks).
+ *   This only breaks ties, once the skill is chosen: which skills and levels come, and the variety
+ *   within the round, stay as they were.
  * - **Every round looks a little new:** which side the detour lies on, where the stretch
  *   stands and whether it is a bridge, the places a little off the line, the task kinds and the slides
  *   are random (seeded), and the result is checked so that paths, rivers and places don't
@@ -111,6 +119,24 @@ export function generateMission({
     if (validateMission(small).length === 0) break;
   }
   return small;
+}
+
+/** How many of the last tasks count as the last rounds, for the variety between rounds. */
+export const LATELY = 10;
+
+/**
+ * The obstacle kinds and task types of the last LATELY tasks played on the way (not at a
+ * practice station, not the magic machine), each with how often: { kinds, types } (Maps).
+ */
+export function latelyPlayed(history = [], n = LATELY) {
+  const kinds = new Map();
+  const types = new Map();
+  const last = history.filter((r) => r.obstacle && r.obstacle !== 'station' && r.skill !== 'transform').slice(-n);
+  for (const r of last) {
+    kinds.set(r.obstacle, (kinds.get(r.obstacle) ?? 0) + 1);
+    if (r.taskType) types.set(r.taskType, (types.get(r.taskType) ?? 0) + 1);
+  }
+  return { kinds, types };
 }
 
 /**
@@ -215,6 +241,8 @@ function build({
   // Automats (and bridges) already standing in this round: the next place prefers another kind,
   // so a round does not show the same machine again and again.
   const used = new Map();
+  // The keys of the questions this round asks already, by task type.
+  const roundKeys = new Map();
   // Automats on the way (every task that is not on the detour): a
   // place there prefers a kind that does not stand there yet, so the short way does not show,
   // say, the question gate three times.
@@ -224,14 +252,19 @@ function build({
     const fresh = ids.filter((k) => !onShort.has(k));
     return fresh.length ? fresh : ids;
   };
+  // Automats and task types of the last rounds (`lately`): among those this round has shown
+  // equally often, the ones the last rounds showed less come first.
+  const lately = latelyPlayed(learner.history);
+  const shown = (k) => (used.get(k) ?? 0) * 100 + (lately.kinds.get(k) ?? 0);
   const fresh = (ids) => {
-    const least = Math.min(...ids.map((k) => used.get(k) ?? 0));
-    return ids.filter((k) => (used.get(k) ?? 0) === least);
+    const least = Math.min(...ids.map(shown));
+    return ids.filter((k) => shown(k) === least);
   };
   /** The kinds of obstacle a skill can bring at a place, for this child at this difficulty. */
   const kindsFor = (skill, at, difficulty) =>
     catalog.taskTypesFor(skill, at).flatMap((t) => catalog.obstaclesForChild(t, at, { difficulty }));
   /** How often the least shown kind a skill can bring stands in this round already. */
+  // The last rounds play no part here: they must not keep a skill whose only automat came lately from its practice.
   const seenOf = (sk, at, levelOf) => Math.min(...kindsFor(sk, at, levelOf(sk)).map((k) => used.get(k) ?? 0));
   const leastSeen = (list, at, levelOf) => Math.min(...list.map((sk) => seenOf(sk, at, levelOf)));
   /** Among skills, prefer those that can bring an obstacle kind this round has shown least. */
@@ -279,10 +312,13 @@ function build({
       preferNew(machine ? machineKinds(t, at, difficulty) : catalog.obstaclesForChild(t, at, { difficulty }), role);
     // A task type that brings a kind new to the short way first; then the kind least shown.
     const leastOf = (t) =>
-      (kindsOf(t).some((k) => !onShort.has(k)) || role === 'easy' ? 0 : 1000) +
-      Math.min(...kindsOf(t).map((k) => used.get(k) ?? 0));
+      (kindsOf(t).some((k) => !onShort.has(k)) || role === 'easy' ? 0 : 1000) + Math.min(...kindsOf(t).map(shown));
     const least = Math.min(...types.map(leastOf));
-    const type = rng.pick(types.filter((t) => leastOf(t) === least));
+    // Of the task types that are as good, one the last rounds played least (a door asks for an
+    // amount, a digit or what is missing: not the same of them every round).
+    const best = types.filter((t) => leastOf(t) === least);
+    const rare = Math.min(...best.map((t) => lately.types.get(t.id) ?? 0));
+    const type = rng.pick(best.filter((t) => (lately.types.get(t.id) ?? 0) === rare));
     const kind = rng.pick(fresh(kindsOf(type)));
     used.set(kind, (used.get(kind) ?? 0) + 1);
     if (role !== 'easy') onShort.add(kind);
@@ -301,8 +337,10 @@ function build({
       kind,
       type,
       { ...easedFor(type, difficulty, eased), rng, region, obstacle: kind, digits, ...(trap ? { trap } : {}) },
-      { machine: wanted },
+      // Not a question the child was asked lately, nor one this round asks already (core/asked.js).
+      { machine: wanted, recent: [...askedKeys(learner, type.id), ...(roundKeys.get(type.id) ?? [])] },
     );
+    roundKeys.set(type.id, [...(roundKeys.get(type.id) ?? []), made.key]);
     tasks[taskId] = {
       id: taskId,
       type: type.id,
@@ -316,6 +354,7 @@ function build({
       review,
       at: where,
       params: made.params,
+      key: made.key,
       guess: guessOf(type, made.params),
     };
     // Which traps the task makes possible: a clean task with one of them open shows the trap is gone.

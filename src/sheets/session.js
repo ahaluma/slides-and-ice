@@ -11,6 +11,7 @@ import { scenesOf } from './scenes/index.js';
 import { viewKnown, viewTried } from './views.js';
 import { TYPES } from './types/index.js';
 import { fallbacks } from '../core/witness.js';
+import { askedKeys, noteAsked, hashKey, freshness } from '../core/asked.js';
 
 /** A block of sheets of the same kind (same view, same scene): at least BLOCK.min, at most BLOCK.max. */
 export const BLOCK = { min: 3, max: 5 };
@@ -131,17 +132,29 @@ export function sheetSolvable(sheet) {
  * `seen` (the keys of the sheets a visit asked so far, `sheetKey`) makes a visit never ask the same
  * sheet twice: a sheet asked already is made again; when the level has nothing new left, the nearest
  * level of the type that has (a level lower first). The key of the new sheet goes into `seen`.
+ *
+ * `learner` (optional) brings the sheets asked in the last visits and rounds (core/asked.js, group
+ * `sheet:<skill>`): of the tries at the sheet's level, one not asked lately comes first, else the one
+ * asked longest ago. They never change the level. The new sheet is noted there as asked.
  */
-export function makeSheet(item, rng, { tries = 20, seen = null } = {}) {
+export function makeSheet(item, rng, { tries = 20, seen = null, learner = null } = {}) {
   const fresh = (made) => made && sheetSolvable(made) && !seen?.has(sheetKey(item, made));
+  const group = `sheet:${item.skill}`;
   const take = (made) => {
     seen?.add(sheetKey(item, made));
+    noteAsked(learner, group, hashKey(sheetKey(item, made)));
     return made;
   };
-  for (let i = 0; i < tries; i++) {
+  const recent = askedKeys(learner, group);
+  let best = null;
+  let score = -Infinity;
+  for (let i = 0; i < tries && score !== Infinity; i++) {
     const made = trySheet(item, rng);
-    if (fresh(made)) return take(made);
+    if (!fresh(made)) continue;
+    const s = recent.length ? freshness(recent, hashKey(sheetKey(item, made))) : Infinity;
+    if (s > score) [best, score] = [made, s];
   }
+  if (best) return take(best);
   if (seen) {
     const max = TYPES[item.skill]?.maxLevel ?? item.difficulty;
     for (const d of [-1, 1, -2, 2, -3, 3]) {

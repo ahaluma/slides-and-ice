@@ -469,6 +469,7 @@ describe('what the learner model gets', () => {
       seconds: 0,
       obstacle: task.obstacle,
       guess: task.guess ?? 0,
+      key: task.key,
     });
     expect(round.results).toHaveLength(1);
   });

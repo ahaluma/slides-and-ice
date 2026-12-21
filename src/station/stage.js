@@ -26,6 +26,7 @@ globalThis.__stage = { tasks: [], answers: [] };
  * Plays one visit on the stage of `stage` in `root`. Resolves with { results } (true for an answer
  * that fitted), or { results, stopped: true } when the child left first.
  *   items     the visit's items (from the question gate, or the probe's plan)
+ *   learner   the learner model: the cookie tray does not ask again what it asked lately (core/asked.js)
  *   memory    what the stage keeps about the child (its pace, its runs); keep(memory) stores it
  *   onResult(result, view)  an answer, as a result for the learner model
  *   silentRight  a right answer gets only the tick, no result said (the question gate)
@@ -35,6 +36,7 @@ export async function playStage({
   stage,
   skill,
   items,
+  learner = null,
   root,
   lang,
   memory = {},
@@ -45,7 +47,7 @@ export async function playStage({
   silentRight = false,
   hints = false,
 }) {
-  const tasks = stageTasks(skill, items, random);
+  const tasks = stageTasks(skill, items, random, learner);
   globalThis.__stage = { tasks, answers: [] };
   const play = await PLAYERS[stage]();
   const results = [];

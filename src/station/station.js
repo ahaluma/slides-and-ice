@@ -158,6 +158,7 @@ function openStage({ stage, learner, skill, plan, end, silentRight, memory, keep
         stage,
         skill,
         items,
+        learner,
         root: root.querySelector('.u-stage-root'),
         lang,
         memory: learner ? memory(stage) : {},

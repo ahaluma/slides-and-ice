@@ -246,6 +246,7 @@ that is not built yet can be written and tested first.
   trapsOpen(params),              // optional: the traps this task makes possible
   trapsControl(params),           // optional: the traps this task is the control for
   withMachine(params, { level, rng, kind }), // optional: the task with a magic machine
+  key(params),                    // optional: what makes two tasks the same question (default: all params)
 }
 ```
 
@@ -345,8 +346,12 @@ multiplies them by `UNIT = 170` world pixels (`core/maplayout.js`).
 
 Choosing an obstacle for a place (`record`) goes **skill → task type → obstacle kind**:
 the task type is picked among those that bring a kind least shown in this round (and, on the
-short way, a kind not yet on the short way); the kind comes from `obstaclesForChild`. The task is
-made by `solvableTask` (section 5.4) and gets an id `t-<placeId>` (`t-<placeId>-2` for a second
+short way, a kind not yet on the short way); the kind comes from `obstaclesForChild`. Where that
+still leaves a choice, the task type and the kind that the last `LATELY` (10) tasks on the way
+played least come first (`latelyPlayed`): variety between rounds, which only breaks ties and never
+changes which skill or level comes. The task is made by `solvableTask` (section 5.4) with the keys
+of the questions of its task type asked lately (`learner.asked`, section 5.6) and those this round
+already asks, so it is none of them where the level has another; it gets its `key` and an id `t-<placeId>` (`t-<placeId>-2` for a second
 task in the same village; `t-<edgeId>` for a bridge).
 
 ### 5.3 Validation
@@ -369,6 +374,11 @@ child. Only a task that opens the way with no mistake is returned. With a machin
 first changed by `withMachine` and the machine step is played as part of the solution.
 `solves(kind, type, params)` is the check; `witnessKinds()` lists the kinds that have a player.
 
+With `recent` (keys of questions asked lately, oldest first) a task that can be solved but is one
+of them is made again within the same `tries`; when every try is, the one asked longest ago is
+taken. Without `recent` the first task that can be solved is taken, as before. It returns
+`{ params, machine, key }`; `key` is the question's key (`taskKey`, of the task before the machine).
+
 `test/witness.test.js` plays every level, eased or not, in every region, with and without
 digits and with every trap, so a failure here is caught before it ships.
 
@@ -380,6 +390,26 @@ seed, ... })` builds a small map with exactly that obstacle. `app.newMission` us
 `app.practice` is set. A practice round is played as a guest: nothing is stored.
 
 ---
+
+### 5.6 Not the same question again (`src/core/asked.js`)
+
+Every task and every sheet has a **key**: the same key is the same question. It is a short hash
+(`hashKey`, FNV-1a) of the task type's `key(params)`, or of all its params (`taskKey`); a sheet's is
+its `sheetKey`, a cookie-tray question's its own key. The learner keeps the last `ASKED_KEEP` (6)
+keys of each group in `learner.asked`:
+
+| Group | Noted | Used by |
+| --- | --- | --- |
+| the task type id (`match-amount`, ...) | when the task is finished (`recordTask`, the result's `key`) | `generateMission` → `solvableTask` |
+| `sheet:<skill>` | when the sheet is made (`makeSheet` with `learner`) | the sheets of the stations and the question gate |
+| `stage:<skill>` | when the question is chosen (`stageTasks` with `learner`) | the cookie tray |
+
+Among the questions of the right level, one not in the list comes first, else the one asked longest
+ago (`freshness`). So a level with only two or three questions is dealt like a deck of cards, and
+never the same one twice in a row. The lists never change the level: the per-visit rule (`seen`,
+never twice in one visit) still comes first. The other stages (bus, beads, ...) make their own
+tasks and avoid repeats only within a visit (`freshTask`, [stages.md](stages.md)).
+`test/asked.test.js` checks it.
 
 ## 6. The mission format
 
@@ -415,6 +445,7 @@ and rebuilt from its seed.
       difficulty: 2, level: 2, role: 'village',    // 'village' | 'stretch' | 'easy'
       fresh: false, eased: false, review: false,
       at: 'v1', params: { ... }, guess: 0,
+      key: '1x2k9f',                               // the question's key (section 5.6)
       open: ['total'], control: [], trap: 'total', // only when the task has them
       machine: { kind, level, rules, tester },     // only with a magic machine
     },
@@ -886,7 +917,7 @@ it writes the new one, so it needs no extra room, and puts the old key back if a
 
 ```js
 { version, missionsCompleted, history: [result, ...] /* at most 300 */, kinds: { door: 3, ... },
-  stamina: { size, round, log },
+  stamina: { size, round, log }, asked: { [group]: [key, ...] /* at most 6, oldest first */ },
   skills: { [id]: { level, attempts, successes, cleanTasks, recent, tries, fails, eased,
                     review: null | { level, step, due }, done, traps } } }
 ```
@@ -1013,6 +1044,7 @@ cannot run in a browser.
 | `catalog.test.js` | `checkCatalog` finds no problem |
 | `skills.test.js` | the tree is sound (`checkTree`) |
 | `learner.test.js`, `stamina` (`stamina.test.js`), `traps.test.js` | the learner rules |
+| `asked.test.js` | no question again soon, variety between rounds |
 | `closeups.test.js` | every obstacle has a close-up |
 | `colors.test.js` | the colour sets stay apart for every kind of vision |
 | `languages.test.js`, `i18n.test.js` | every language has every key |
@@ -1096,6 +1128,8 @@ The numbers that shape the game, each in one place:
 | `choiceFrom` | 2 | `missions/piko-lost.json` | rounds of two tasks before the way may grow and hold a stretch |
 | `difficulty` | village 0, stretch +1, easy −1 | `missions/piko-lost.json` | level offsets by role |
 | `FOCUS` | 3 | `skills.js` | skills a round works on |
+| `LATELY` | 10 | `generator.js` | last tasks whose automats and task types give way to others |
+| `ASKED_KEEP` | 6 | `asked.js` | questions per task type that do not come again soon |
 | `SHOWN`, `CLEAN_TO_OPEN` | 2, 3 | `skills.js` | when the next branch opens |
 | `MASTERY` | window 4, clean 3, days 2 | `learner.js` | moving up a level |
 | `REVIEW_DAYS` | 2, 5, 10 | `learner.js` | when a learned level comes back |

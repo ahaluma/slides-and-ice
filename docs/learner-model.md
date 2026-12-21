@@ -101,6 +101,15 @@ way around and is at the child's level; the first or the last village brings bac
 level that is due (further ones wait on the detour). The way shows an automat at most once while
 another open skill at the child's level can bring a new one.
 
+**Not the same again.** The learner keeps the last six questions of every task type
+(`learner.asked`, `src/core/asked.js`). A new task is made so that it is none of them, and none that
+this round asks already; where a level has only a few questions (the ball door at level 1 knows
+three), they come like cards from a deck: each once before any comes back, never the same twice in
+a row. The sheets of the question gate and the stations, and the cookie tray, do the same. This
+never changes the skill or the level. And where a skill can be played on more than one automat
+or task type, the ones the last ten tasks showed least come first, so the same three focus skills
+look different from round to round.
+
 ### Size of a round (`src/core/stamina.js`)
 
 The size is the number of tasks on the way home: 2 in the smallest round, 7 in the largest. Every

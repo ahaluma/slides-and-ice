@@ -7,7 +7,7 @@ import { dragTo, practise, readyFor, sceneState, screenOf, throughTheDoor } from
 const liftState = (page) => sceneState(page, 'Lift', (s) => ({ open: s.slots.open, mistakes: s.slots.mistakes }));
 
 export async function fillLift(page) {
-  const magic = await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Lift').magic);
+  const magic = await page.evaluate(() => !!globalThis.__slidesAndIce.game.scene.getScene('Lift').magic);
   for (let k = 0; k < 4; k++) {
     const s = await liftState(page);
     if (!s.open.length) return;
@@ -36,7 +36,7 @@ export async function liftMachine(browser, url, { level = 1, shots = 'lift' } = 
   await shot(page, `${shots}-2-wrong-button`);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Lift').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Lift').resting,
     'the buttons rest after a mistake',
     20000,
   );

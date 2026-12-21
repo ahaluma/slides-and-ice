@@ -17,7 +17,7 @@ export async function firstRoundOnTheMap(browser, url) {
   await doorRound(page);
   check(await phaseIs(page, 'intro'), 'the round starts with the greeting');
   const first = await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     return { nodes: m.mission.nodes.length, goal: m.mission.goal, seed: m.mission.seed };
   });
   // A tap during the greeting does nothing: the child cannot walk off while Piko talks.
@@ -25,12 +25,12 @@ export async function firstRoundOnTheMap(browser, url) {
   check(await phaseIs(page, 'intro'), 'a tap during the greeting is ignored');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'the greeting ends',
     30000,
   );
   check(
-    !(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').signs.length)),
+    !(await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').signs.length)),
     'no hand and no instruction: the shop invites by itself',
   );
   check(
@@ -39,7 +39,11 @@ export async function firstRoundOnTheMap(browser, url) {
   );
   // The child taps home right away: the way is closed at the village, so the walk stops there.
   await tapPlace(page, first.goal);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map', 'the child walks');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'map',
+    'the child walks',
+  );
   // The walk ends at the village: the close-up of the automatic door opens.
   const saidBefore = (await page.evaluate(() => window.__said)).length;
   await waitFor(page, doorReady, 'the door is ready for the child', 40000);
@@ -50,30 +54,30 @@ export async function firstRoundOnTheMap(browser, url) {
     `the display shows the question without sound (${door.type})`,
   );
   check(
-    await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Door').arrow),
+    await page.evaluate(() => !!globalThis.__slidesAndIce.game.scene.getScene('Door').arrow),
     'an arrow points at the slot',
   );
   await shot(page, 'door-1-question');
   // The way back is there from the start. Looking and leaving is no try: nothing is recorded.
-  const back = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('back'));
+  const back = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').screenOf('back'));
   check(back && back.x > 0 && back.y > 0, 'every close-up has a way back to the map');
   await page.mouse.click(back.x, back.y);
   await waitFor(
     page,
     () =>
-      !globalThis.__piko.game.scene.isActive('Door') &&
-      globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+      !globalThis.__slidesAndIce.game.scene.isActive('Door') &&
+      globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'back on the map',
     30000,
   );
   check(
-    (await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === 0,
+    (await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results.length)) === 0,
     'looking at the door and going back is not counted as a try',
   );
   await tapPlace(page, first.goal);
   await waitFor(page, doorReady, 'the door is ready again', 40000);
   // A ball let go beside the slot rolls back: nothing is thrown in by accident.
-  const miss = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('ball'));
+  const miss = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').screenOf('ball'));
   await page.mouse.move(miss.x, miss.y);
   await page.mouse.down();
   await page.mouse.move(miss.x - 120, miss.y - 160, { steps: 3 });
@@ -86,14 +90,14 @@ export async function firstRoundOnTheMap(browser, url) {
   await playHome(page, 'first round', { shop: false });
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'end',
     'the child comes to the ice-cream shop',
     60000,
   );
   const home = await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const goal = m.byId[m.mission.goal];
-    const learner = JSON.parse(localStorage.getItem('piko.learner.x'));
+    const learner = JSON.parse(localStorage.getItem('slides-and-ice.learner.x'));
     return {
       far: Math.hypot(m.child.x - goal.x * 170, m.child.y - goal.y * 170),
       open: m.round.solved.size,
@@ -114,17 +118,20 @@ export async function firstRoundOnTheMap(browser, url) {
   await waitFor(
     page,
     () => {
-      const m = globalThis.__piko.game.scene.getScene('Map');
+      const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
       return m.round.phase === 'intro' || m.round.phase === 'map';
     },
     'a new round starts',
   );
-  const second = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.seed);
+  const second = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').mission.seed);
   check(second !== first.seed, 'the next round is a new one');
-  check(!(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Hud').next)), 'the next button is gone');
+  check(
+    !(await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Hud').next)),
+    'the next button is gone',
+  );
   await playHome(page, 'second round');
   check(
-    (await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).missionsCompleted)) === 2,
+    (await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.learner.x')).missionsCompleted)) === 2,
     'the second round is counted',
   );
   await tapHome(page, false);
@@ -140,7 +147,7 @@ export async function bigRoundOnTheMap(browser, url) {
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const { size, places } = await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map').mission;
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map').mission;
     return { size: m.size, places: m.nodes.length };
   });
   // Every village is closed: four tasks on the way.
@@ -148,7 +155,7 @@ export async function bigRoundOnTheMap(browser, url) {
   const taps = await playHome(page, 'big round');
   check(taps >= 2, `a big round needs several taps (${taps})`);
   const seen = await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const v = m.cameras.main.worldView;
     return { child: v.contains(m.child.x, m.child.y), all: m.round.solved.size, zoom: m.cameras.main.zoom };
   });
@@ -167,7 +174,7 @@ export async function anotherWay(browser, url) {
   await waitFor(page, gameShows, 'the game shows');
   // A round whose first choice has a village with a door on its short way.
   const found = await page.evaluate(() => {
-    const { app, game } = globalThis.__piko;
+    const { app, game } = globalThis.__slidesAndIce;
     const make = app.newMission.bind(app);
     for (let seed = 1; seed < 400; seed++) {
       const m = make(seed);
@@ -183,19 +190,19 @@ export async function anotherWay(browser, url) {
   await waitFor(
     page,
     () =>
-      globalThis.__piko.game.scene.getScene('Map').mission.seed !== undefined &&
-      globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+      globalThis.__slidesAndIce.game.scene.getScene('Map').mission.seed !== undefined &&
+      globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'the chosen round starts',
     40000,
   );
-  await page.evaluate(() => delete globalThis.__piko.app.newMission);
+  await page.evaluate(() => delete globalThis.__slidesAndIce.app.newMission);
   // Walk towards the door of the short way, solving what lies before it.
   let atDoor = false;
   for (let taps = 0; taps < 12 && !atDoor; taps++) {
     await waitFor(
       page,
       () =>
-        globalThis.__piko.game.scene.getScene('Map').round.phase === 'map' ||
+        globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map' ||
         [
           'Door',
           'Flash',
@@ -221,20 +228,26 @@ export async function anotherWay(browser, url) {
           'Stairs',
           'Board',
           'Pier',
-        ].some((k) => globalThis.__piko.game.scene.isActive(k)),
+        ].some((k) => globalThis.__slidesAndIce.game.scene.isActive(k)),
       'on the way to the choice',
       40000,
     );
-    if (!(await page.evaluate(() => globalThis.__piko.game.scene.isActive('Door'))) && (await playOnTheWay(page)))
+    if (
+      !(await page.evaluate(() => globalThis.__slidesAndIce.game.scene.isActive('Door'))) &&
+      (await playOnTheWay(page))
+    )
       continue;
-    if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Door'))) {
+    if (await page.evaluate(() => globalThis.__slidesAndIce.game.scene.isActive('Door'))) {
       await waitFor(page, doorReady, 'the door is ready', 40000);
-      atDoor = await page.evaluate((id) => globalThis.__piko.game.scene.getScene('Door').task.id === id, found.task);
+      atDoor = await page.evaluate(
+        (id) => globalThis.__slidesAndIce.game.scene.getScene('Door').task.id === id,
+        found.task,
+      );
       if (!atDoor) await playDoor(page);
       continue;
     }
     const target = await page.evaluate((id) => {
-      const m = globalThis.__piko.game.scene.getScene('Map');
+      const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
       return m.mission.nodes.find((n) => n.obstacles?.some((o) => o.taskId === id)).id;
     }, found.task);
     await tapPlace(page, target);
@@ -242,7 +255,7 @@ export async function anotherWay(browser, url) {
   }
   check(atDoor, 'the child stands at the door of the short way');
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').help.canFail),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').help.canFail),
     'this door has a way around it',
   );
   await answerWrong(page, 'first mistake');
@@ -259,20 +272,20 @@ export async function anotherWay(browser, url) {
   check((await helpLevel(page)) === 4, 'Piko does not solve it: he offers the other way');
   const after = await doorState(page);
   check(!after.open && after.inside !== after.target, 'nothing was solved for the child');
-  const back = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('back'));
+  const back = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').screenOf('back'));
   await page.waitForTimeout(500);
   await shot(page, 'help-4-other-way');
   await page.mouse.click(back.x, back.y);
   await waitFor(
     page,
     () =>
-      !globalThis.__piko.game.scene.isActive('Door') &&
-      globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+      !globalThis.__slidesAndIce.game.scene.isActive('Door') &&
+      globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'back on the map',
     30000,
   );
   const map = await page.evaluate((id) => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     return { closed: !m.round.solved.has(id), hand: m.signs.some((s) => s.isHand), result: m.round.results.at(-1) };
   }, found.task);
   check(map.closed, 'the door stays closed');
@@ -296,13 +309,13 @@ export async function ballsAlreadyInside(browser, url) {
   await waitFor(page, gameShows, 'the game shows');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   // A round whose first door on the way holds balls already.
   const found = await page.evaluate(() => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
       const node = m.nodes.find(
@@ -316,13 +329,13 @@ export async function ballsAlreadyInside(browser, url) {
   });
   check(found, 'some round has a door with balls already inside next to the start');
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, found.seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );

@@ -51,7 +51,7 @@ export async function openPage(
     errors.push(e.message + (process.env.STACK ? ' @ ' + e.stack.split('\n').slice(1, 4).join(' | ') : '')),
   );
   // The game reports what it caught itself (a step that hung, a broken step) as a warning.
-  page.on('console', (m) => m.text().includes('[piko]') && errors.push(m.text().split('\n')[0]));
+  page.on('console', (m) => m.text().includes('[slides&ice]') && errors.push(m.text().split('\n')[0]));
   await page.addInitScript(() => {
     window.__said = [];
     // A round works on every open skill, not only a few (core/skills.js, focusSkills): a seed can bring any obstacle.
@@ -85,7 +85,7 @@ export async function openPage(
   await page.evaluate(
     (profile) => {
       localStorage.clear();
-      localStorage.setItem('piko.profiles', JSON.stringify([profile]));
+      localStorage.setItem('slides-and-ice.profiles', JSON.stringify([profile]));
     },
     { ...PROFILE, age },
   );
@@ -101,7 +101,7 @@ export async function openPage(
     await page.evaluate(
       ([n, s, st]) =>
         localStorage.setItem(
-          'piko.learner.x',
+          'slides-and-ice.learner.x',
           JSON.stringify({ version: 3, missionsCompleted: n, skills: s, history: [], stamina: st }),
         ),
       [rounds, all, stamina],
@@ -122,7 +122,7 @@ export async function waitFor(page, fn, what, timeout = 20000) {
   }
   const state = await page
     .evaluate(() => {
-      const g = globalThis.__piko?.game;
+      const g = globalThis.__slidesAndIce?.game;
       return JSON.stringify({
         scenes: g?.scene.getScenes(true).map((x) => x.scene.key),
         canvas: g ? [g.canvas.width, g.canvas.height, Math.round(g.scale.displaySize.width)] : null,
@@ -147,7 +147,7 @@ export function check(cond, msg) {
 
 /** The game is on: both scenes run and the canvas fills the window. */
 export const gameShows = () => {
-  const g = globalThis.__piko?.game;
+  const g = globalThis.__slidesAndIce?.game;
   if (!g || document.body.className !== 'mode-game') return false;
   const keys = g.scene.getScenes(true).map((s) => s.scene.key);
   const box = g.canvas.getBoundingClientRect();
@@ -172,7 +172,7 @@ export const pagesShow = () =>
 export async function tapHome(page, phone) {
   const at = () =>
     page.evaluate(() => {
-      const g = globalThis.__piko.game;
+      const g = globalThis.__slidesAndIce.game;
       const r = g.canvas.getBoundingClientRect();
       const k = r.width / g.scale.width;
       const h = g.scene.getScene('Hud').homeAt();

@@ -28,7 +28,7 @@ export async function trainMachine(browser, url, { level = 1, shots = 'train' } 
   await shot(page, `${shots}-2-wagon-shakes`);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Train').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Train').resting,
     'the parcel rests after a mistake',
     20000,
   );

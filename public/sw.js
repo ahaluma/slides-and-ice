@@ -8,7 +8,11 @@
 // - Files under assets/ have a content hash in their name and never change: cache first.
 // - The files of older builds are removed when a page asks for it ('tidy', see main.js): it does
 //   so only outside a game, so a round that still runs on an older build keeps its files.
-const CACHE = 'piko-v4';
+// - On activate the caches of older workers are removed: only the game's own (`slides-and-ice-`,
+//   or `piko-` from before the new name), as another site on the same origin (GitHub Pages) may
+//   keep caches too.
+const CACHE = 'slides-and-ice-v5';
+const OURS = /^(slides-and-ice|piko)-/;
 const FILES = [];
 // A file is found by its address alone: a server's Vary header (the Origin of a script request,
 // say) must not hide a file that is in the cache.
@@ -43,7 +47,7 @@ self.addEventListener('install', (e) => e.waitUntil(precache().then(() => self.s
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+      for (const key of await caches.keys()) if (key !== CACHE && OURS.test(key)) await caches.delete(key);
       await self.clients.claim();
     })(),
   ),

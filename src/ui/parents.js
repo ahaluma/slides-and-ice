@@ -721,7 +721,7 @@ function backupSection() {
   const save = () => {
     const blob = new Blob([JSON.stringify(exportData())], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: `piko-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = h('a', { href: url, download: `slides-and-ice-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.append(a);
     a.click();
     a.remove();

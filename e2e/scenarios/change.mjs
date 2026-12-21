@@ -6,12 +6,12 @@ import { passIceCream, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
 const changeReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Change') && g.scene.getScene('Change').busy === false && !g.scene.getScene('Change').resting;
 };
 const changeState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Change');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Change');
     return {
       target: s.change.target,
       inside: s.change.inside,
@@ -28,7 +28,7 @@ const changeState = (page) =>
 /** Drags a piece ('rod' or 'one' from the shelf) onto the slot. */
 async function changeOne(page, kind) {
   const [a, b] = await page.evaluate((k) => {
-    const s = globalThis.__piko.game.scene.getScene('Change');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Change');
     return [s.screenOf(k), s.screenOf('slot')];
   }, kind);
   await page.mouse.move(a.x, a.y);
@@ -39,7 +39,7 @@ async function changeOne(page, kind) {
   await page.waitForTimeout(350);
 }
 const tapChange = async (page, what) => {
-  const at = await page.evaluate((w) => globalThis.__piko.game.scene.getScene('Change').screenOf(w), what);
+  const at = await page.evaluate((w) => globalThis.__slidesAndIce.game.scene.getScene('Change').screenOf(w), what);
   await page.mouse.click(at.x, at.y);
 };
 
@@ -57,24 +57,29 @@ export async function playChange(page) {
   await tapChange(page, 'button');
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Change'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Change'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
 }
 
 /** Starts a round whose place next to the start has the change automat at `level`, and walks there. */
 async function walkToChange(page, level) {
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   const found = await page.evaluate((level) => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
       const node = m.nodes.find(
@@ -88,13 +93,13 @@ async function walkToChange(page, level) {
   }, level);
   check(found, `some round has a change automat on level ${level} next to the start`);
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, found.seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );
@@ -138,7 +143,7 @@ export async function changeMachine(browser, url) {
   await shot(page, 'change-3-too-few');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Change').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Change').resting,
     'the pieces rest after a wrong amount',
     20000,
   );
@@ -155,13 +160,18 @@ export async function changeMachine(browser, url) {
   await tapChange(page, 'button');
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Change'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Change'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
-  const results = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
+  const results = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results);
   check(
     results.some((r) => r.skill === 'five-frame' && r.solved && r.mistakes === 1),
     `the round knows (${JSON.stringify(results)})`,

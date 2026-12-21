@@ -6,13 +6,13 @@ import { passIceCream, playHome, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
 const sorterReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   const s = g.scene.getScene('Sorter');
   return g.scene.isActive('Sorter') && s.busy === false && !s.resting;
 };
 const sorterState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Sorter');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Sorter');
     return { ...s.sorter, help: s.help.level, arrow: !!s.arrow, resting: s.resting };
   });
 
@@ -20,7 +20,7 @@ const sorterState = (page) =>
 async function sortPiece(page, id, index) {
   const [from, to] = await page.evaluate(
     ([id, index]) => {
-      const s = globalThis.__piko.game.scene.getScene('Sorter');
+      const s = globalThis.__slidesAndIce.game.scene.getScene('Sorter');
       return [s.screenOf(`piece:${id}`), s.screenOf(`slot:${index}`)];
     },
     [id, index],
@@ -46,7 +46,7 @@ export async function playSorter(page) {
     await waitFor(
       page,
       () => {
-        const g = globalThis.__piko.game;
+        const g = globalThis.__slidesAndIce.game;
         return (
           !g.scene.isActive('Sorter') ||
           g.scene.getScene('Sorter').busy === false ||
@@ -59,24 +59,29 @@ export async function playSorter(page) {
   }
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Sorter'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Sorter'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
 }
 
 /** Starts a round whose place next to the start has the sorting automat at `level`, and walks there. */
 async function walkToSorter(page, level) {
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   const found = await page.evaluate((level) => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
       const node = m.nodes.find(
@@ -90,13 +95,13 @@ async function walkToSorter(page, level) {
   }, level);
   check(found, `some round has a sorting automat on level ${level} next to the start`);
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, found.seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );
@@ -132,7 +137,7 @@ export async function sorterMachine(browser, url) {
   await sortPiece(page, piece.id, (home + 1) % 3);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Sorter').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Sorter').resting,
     'the pieces rest after a wrong slot',
     20000,
   );
@@ -149,8 +154,8 @@ export async function sorterMachine(browser, url) {
   await playSorter(page);
   // Every village is closed: the rest of the way home is played too.
   await playHome(page, 'home', { shop: false });
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'home', 60000);
-  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
+  await waitFor(page, () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'end', 'home', 60000);
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.learner.x')).history);
   check(
     history[0].skill === 'sort' && history[0].solved && history[0].mistakes === 1,
     `the learner model knows (${JSON.stringify(history[0])})`,

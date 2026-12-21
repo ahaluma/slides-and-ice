@@ -24,11 +24,11 @@ import { playEggs } from '../scenarios/eggs.mjs';
 import { playJars } from '../scenarios/jars.mjs';
 
 export const phaseIs = (page, phase) =>
-  page.evaluate((p) => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === p, phase);
+  page.evaluate((p) => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === p, phase);
 
 /** Taps a place of the map, or the middle of a bridge. */
 export async function tapPlace(page, id) {
-  const p = await page.evaluate((x) => globalThis.__piko.game.scene.getScene('Map').screenOf(x), id);
+  const p = await page.evaluate((x) => globalThis.__slidesAndIce.game.scene.getScene('Map').screenOf(x), id);
   check(
     p.x > 0 && p.x < page.viewportSize().width && p.y > 0 && p.y < page.viewportSize().height,
     `place ${id} is on the screen (${Math.round(p.x)}, ${Math.round(p.y)})`,
@@ -71,11 +71,11 @@ async function walkTowards(page, id) {
     'IceCream',
   ];
   const mapTakesTaps = (keys) =>
-    globalThis.__piko.game.scene.getScene('Map').round.phase === 'map' &&
-    !keys.some((k) => globalThis.__piko.game.scene.isActive(k));
+    globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map' &&
+    !keys.some((k) => globalThis.__slidesAndIce.game.scene.isActive(k));
   const walks = (keys) =>
-    globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map' ||
-    keys.some((k) => globalThis.__piko.game.scene.isActive(k));
+    globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'map' ||
+    keys.some((k) => globalThis.__slidesAndIce.game.scene.isActive(k));
   for (let tries = 0; tries < 4; tries++) {
     await waitFor(page, `() => (${mapTakesTaps})(${JSON.stringify(closeUps)})`, `the map takes a tap on ${id}`, 40000);
     await tapPlace(page, id);
@@ -92,7 +92,7 @@ async function walkTowards(page, id) {
 export async function passIceCream(page) {
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'reward',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'reward',
     'the map goes on',
     40000,
   );
@@ -108,7 +108,7 @@ export async function playShop(page, { pick = 'biggest' } = {}) {
   await waitFor(
     page,
     () => {
-      const g = globalThis.__piko.game;
+      const g = globalThis.__slidesAndIce.game;
       return g.scene.isActive('IceCream') && g.scene.getScene('IceCream').isBusy === false;
     },
     'the bear holds out the cards',
@@ -116,7 +116,7 @@ export async function playShop(page, { pick = 'biggest' } = {}) {
   );
   const said = (await page.evaluate(() => window.__said)).length;
   const { choices, at, n } = await page.evaluate((pick) => {
-    const s = globalThis.__piko.game.scene.getScene('IceCream');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('IceCream');
     const ns = s.choices.map((c) => c.n);
     const n = pick === 'smallest' ? Math.min(...ns) : Math.max(...ns);
     return { choices: s.choices, at: s.screenOf(`card:${n}`), n };
@@ -130,20 +130,22 @@ export async function playShop(page, { pick = 'biggest' } = {}) {
   await waitFor(
     page,
     () => {
-      const s = globalThis.__piko.game.scene.getScene('IceCream');
+      const s = globalThis.__slidesAndIce.game.scene.getScene('IceCream');
       return s.child.body.cones?.length && s.piko.body.cones?.length;
     },
     'the child and the friend each have an ice cream',
     40000,
   );
   const scoops = await page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('IceCream');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('IceCream');
     return [s.child.body.cones[0].scoops, s.piko.body.cones[0].scoops];
   });
   check(scoops[0] === n && scoops[1] === n, `as many scoops as the card shows, for both (${scoops} for ${n})`);
   await waitFor(
     page,
-    () => !!globalThis.__piko.game.scene.getScene('Hud').next || globalThis.__piko.game.scene.isActive('GoodNight'),
+    () =>
+      !!globalThis.__slidesAndIce.game.scene.getScene('Hud').next ||
+      globalThis.__slidesAndIce.game.scene.isActive('GoodNight'),
     'both eat on the bench, then "next"',
     30000,
   );
@@ -157,7 +159,7 @@ export async function playHome(page, what, { shop = true } = {}) {
   // Where nothing is left on the way, both walk home by themselves.
   await waitFor(
     page,
-    () => ['map', 'home', 'end'].includes(globalThis.__piko.game.scene.getScene('Map')?.round?.phase),
+    () => ['map', 'home', 'end'].includes(globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase),
     `${what}: the child may walk`,
     30000,
   );
@@ -165,22 +167,23 @@ export async function playHome(page, what, { shop = true } = {}) {
     if (await phaseIs(page, 'home'))
       await waitFor(
         page,
-        () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end',
+        () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'end',
         `${what}: home`,
         30000,
       );
     if (await phaseIs(page, 'end')) {
-      if (shop && (await page.evaluate(() => globalThis.__piko.game.scene.isActive('IceCream')))) await playShop(page);
+      if (shop && (await page.evaluate(() => globalThis.__slidesAndIce.game.scene.isActive('IceCream'))))
+        await playShop(page);
       return taps;
     }
     if (await phaseIs(page, 'map')) {
-      const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
+      const next = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').nextPlace());
       await walkTowards(page, next);
     }
     await waitFor(
       page,
       () =>
-        ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase) ||
+        ['map', 'end'].includes(globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase) ||
         [
           'Door',
           'Flash',
@@ -206,7 +209,7 @@ export async function playHome(page, what, { shop = true } = {}) {
           'Stairs',
           'Board',
           'Pier',
-        ].some((k) => globalThis.__piko.game.scene.isActive(k)),
+        ].some((k) => globalThis.__slidesAndIce.game.scene.isActive(k)),
       `${what}: the walk ends (tap ${taps + 1})`,
       40000,
     );
@@ -237,7 +240,7 @@ export async function playHome(page, what, { shop = true } = {}) {
           'Stairs',
           'Board',
           'Pier',
-        ].find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null,
+        ].find((k) => globalThis.__slidesAndIce.game.scene.isActive(k)) ?? null,
     );
     if (closeUp) {
       await {
@@ -269,7 +272,8 @@ export async function playHome(page, what, { shop = true } = {}) {
       await passIceCream(page);
       await waitFor(
         page,
-        () => ['map', 'walking', 'home', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase),
+        () =>
+          ['map', 'walking', 'home', 'end'].includes(globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase),
         `${what}: the map goes on after the ${closeUp}`,
         40000,
       );
@@ -283,7 +287,8 @@ export async function tapNext(page) {
   if (
     await page.evaluate(
       () =>
-        globalThis.__piko.game.scene.isActive('IceCream') && !globalThis.__piko.game.scene.getScene('IceCream').chosen,
+        globalThis.__slidesAndIce.game.scene.isActive('IceCream') &&
+        !globalThis.__slidesAndIce.game.scene.getScene('IceCream').chosen,
     )
   )
     await playShop(page);
@@ -292,12 +297,12 @@ export async function tapNext(page) {
   for (let tries = 0; tries < 4; tries++) {
     await waitFor(
       page,
-      () => globalThis.__piko.game.scene.getScene('Hud').next?.scale >= 1,
+      () => globalThis.__slidesAndIce.game.scene.getScene('Hud').next?.scale >= 1,
       'the next button shows',
       20000,
     );
     const p = await page.evaluate(() => {
-      const g = globalThis.__piko.game;
+      const g = globalThis.__slidesAndIce.game;
       const r = g.canvas.getBoundingClientRect();
       const k = r.width / g.scale.width;
       return { x: r.left + (g.scale.width - 120) * k, y: r.top + (g.scale.height - 110) * k };
@@ -305,7 +310,7 @@ export async function tapNext(page) {
     await page.mouse.click(p.x, p.y);
     const end = Date.now() + 5000;
     while (Date.now() < end) {
-      if (await page.evaluate(() => !globalThis.__piko.game.scene.getScene('Hud').next)) return;
+      if (await page.evaluate(() => !globalThis.__slidesAndIce.game.scene.getScene('Hud').next)) return;
       await page.waitForTimeout(100);
     }
   }
@@ -372,7 +377,7 @@ export function playerOf(scene) {
 /** If a close-up is open, the child plays it to the end and the map goes on. Returns its name, or null. */
 export async function playOnTheWay(page) {
   const open = await page.evaluate(
-    (keys) => keys.find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null,
+    (keys) => keys.find((k) => globalThis.__slidesAndIce.game.scene.isActive(k)) ?? null,
     CLOSE_UPS,
   );
   if (!open) return null;
@@ -380,7 +385,7 @@ export async function playOnTheWay(page) {
   await passIceCream(page);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     `the map goes on after the ${open}`,
     40000,
   );
@@ -403,13 +408,13 @@ export async function walkToBridge(page, kind, type, machine = false) {
   }[kind];
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   const seed = await page.evaluate(
     ([kind, want, machine]) => {
-      const { app } = globalThis.__piko;
+      const { app } = globalThis.__slidesAndIce;
       for (let s = 1; s < 4000; s++) {
         const m = app.newMission(s);
         if (
@@ -428,19 +433,19 @@ export async function walkToBridge(page, kind, type, machine = false) {
   );
   check(seed !== null, `some round has a ${kind} bridge with ${type}`);
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );
   const bridge = await page.evaluate(
     ([kind, want, machine]) => {
-      const m = globalThis.__piko.game.scene.getScene('Map');
+      const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
       return m.mission.edges.find(
         (e) =>
           e.obstacle?.kind === kind &&
@@ -480,12 +485,12 @@ export async function walkToBridge(page, kind, type, machine = false) {
           'Stairs',
           'Board',
           'Pier',
-        ].some((k) => globalThis.__piko.game.scene.isActive(k)) ||
-        globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+        ].some((k) => globalThis.__slidesAndIce.game.scene.isActive(k)) ||
+        globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
       'the walk ends',
       40000,
     );
-    if (await page.evaluate((k) => globalThis.__piko.game.scene.isActive(k), scene)) return bridge;
+    if (await page.evaluate((k) => globalThis.__slidesAndIce.game.scene.isActive(k), scene)) return bridge;
     // Another place on the way (a door, another bridge) is played first.
     await playOnTheWay(page);
   }

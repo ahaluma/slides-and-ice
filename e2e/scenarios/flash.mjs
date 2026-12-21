@@ -5,12 +5,12 @@ import { check, finish, gameShows, openPage, shot, waitFor } from '../lib/page.m
 import { passIceCream, playHome, tapPlace } from '../lib/map.mjs';
 
 const flashReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Flash') && g.scene.getScene('Flash').busy === false && !g.scene.getScene('Flash').resting;
 };
 const flashState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Flash');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Flash');
     return {
       ...s.flash,
       flap: s.flapOpen,
@@ -21,7 +21,7 @@ const flashState = (page) =>
     };
   });
 const tapFlash = async (page, what) => {
-  const at = await page.evaluate((w) => globalThis.__piko.game.scene.getScene('Flash').screenOf(w), what);
+  const at = await page.evaluate((w) => globalThis.__slidesAndIce.game.scene.getScene('Flash').screenOf(w), what);
   await page.mouse.click(at.x, at.y);
 };
 
@@ -35,12 +35,17 @@ export async function playFlash(page, { wrongFirst = false } = {}) {
   await tapFlash(page, 'right');
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Flash'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Flash'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
 }
 
 /**
@@ -58,7 +63,7 @@ export async function flashWindow(browser, url) {
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const found = await page.evaluate(() => {
-    const { app, game } = globalThis.__piko;
+    const { app, game } = globalThis.__slidesAndIce;
     const make = app.newMission.bind(app);
     for (let seed = 1; seed < 400; seed++) {
       const m = make(seed);
@@ -74,18 +79,20 @@ export async function flashWindow(browser, url) {
   });
   check(found, 'a first round with the flash window exists');
   await page.waitForTimeout(300);
-  await page.evaluate(() => (globalThis.__piko.app.newMission = globalThis.__newMission));
+  await page.evaluate(() => (globalThis.__slidesAndIce.app.newMission = globalThis.__newMission));
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
     'the greeting ends',
     30000,
   );
   const saidBefore = (await page.evaluate(() => window.__said)).length;
-  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.goal));
+  await tapPlace(page, await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').mission.goal));
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.isActive('Flash') && globalThis.__piko.game.scene.getScene('Flash').flapOpen,
+    () =>
+      globalThis.__slidesAndIce.game.scene.isActive('Flash') &&
+      globalThis.__slidesAndIce.game.scene.getScene('Flash').flapOpen,
     'the window shows its balls',
     40000,
   );
@@ -100,7 +107,12 @@ export async function flashWindow(browser, url) {
   await shot(page, 'flash-2-cups');
   // The eye opens the window again; looking is no mistake.
   await tapFlash(page, 'eye');
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Flash').flapOpen, 'the eye opens the window', 5000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Flash').flapOpen,
+    'the eye opens the window',
+    5000,
+  );
   await waitFor(page, flashReady, 'the window is closed again', 20000);
   const looked = await flashState(page);
   check(looked.looks === 1 && looked.mistakes === 0, 'looking again is counted as a look, not a mistake');
@@ -110,7 +122,7 @@ export async function flashWindow(browser, url) {
   await shot(page, 'flash-3-wrong-cup');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Flash').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Flash').resting,
     'the cups rest after a mistake',
     20000,
   );
@@ -130,11 +142,11 @@ export async function flashWindow(browser, url) {
   await playHome(page, 'through the door and home', { shop: false });
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'end',
     'through the door and home',
     90000,
   );
-  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.learner.x')).history);
   check(
     history.length >= 2 && history[0].skill === 'subitize' && history[0].solved && history[0].mistakes === 1,
     `the learner model knows (${JSON.stringify(history)})`,
@@ -159,12 +171,12 @@ export async function flashHarder(browser, url) {
   await waitFor(page, gameShows, 'the game shows');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   const found = await page.evaluate(() => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
       const node = m.nodes.find(
@@ -178,13 +190,13 @@ export async function flashHarder(browser, url) {
   });
   check(found, 'some round has a hard flash window next to the start');
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, found.seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );
@@ -209,6 +221,6 @@ export async function flashHarder(browser, url) {
   check(counted.length === start.target, `Piko counted the balls aloud (${counted.join(' / ')})`);
   await shot(page, 'flash-7-piko-counted');
   await tapFlash(page, 'right');
-  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Flash'), 'through the door', 60000);
+  await waitFor(page, () => !globalThis.__slidesAndIce.game.scene.isActive('Flash'), 'through the door', 60000);
   await finish(page, errors);
 }

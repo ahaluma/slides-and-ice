@@ -61,7 +61,7 @@ describe('the turned frame', () => {
     expect(boot).toContain('body:not(.upright) #frame { --t: max(env(safe-area-inset-top, 0px), ${SKY_BAND}px); }');
     // It notes when iOS turned the page sideways (auto-rotate on), for the hint on the parent page.
     expect(boot).toContain('AUTO_ROTATE_SEEN');
-    expect(AUTO_ROTATE_SEEN).toBe('piko.autoRotateSeen');
+    expect(AUTO_ROTATE_SEEN).toBe('slides-and-ice.autoRotateSeen');
   });
 
   it('the band of sky is 64 px, in the frame and in a browser tab alike', () => {

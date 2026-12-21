@@ -6,12 +6,12 @@ import { passIceCream, playHome, walkToBridge } from '../lib/map.mjs';
 import { dragTo, readyAt, screenOf } from '../lib/closeup.mjs';
 
 const planksReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Planks') && g.scene.getScene('Planks').busy === false;
 };
 const planksState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Planks');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Planks');
     return {
       open: [...s.deck.open],
       mistakes: s.deck.mistakes,
@@ -29,7 +29,7 @@ const planksState = (page) =>
 /** Drags a plank of the board ('right' or 'wrong' for the next gap) to the gap, or `beside` it, the way a finger does. */
 export async function dragPlank(page, which, { beside = false } = {}) {
   const [from, gap] = await page.evaluate((w) => {
-    const s = globalThis.__piko.game.scene.getScene('Planks');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Planks');
     return [s.screenOf(w), s.screenOf('gap')];
   }, which);
   check(from && gap, `there is a ${which} plank on the board and a gap`);
@@ -47,13 +47,16 @@ export async function playPlanks(page) {
     await waitFor(
       page,
       () =>
-        !globalThis.__piko.game.scene.isActive('Planks') ||
-        globalThis.__piko.game.scene.getScene('Planks').won ||
-        globalThis.__piko.game.scene.getScene('Planks').busy === false,
+        !globalThis.__slidesAndIce.game.scene.isActive('Planks') ||
+        globalThis.__slidesAndIce.game.scene.getScene('Planks').won ||
+        globalThis.__slidesAndIce.game.scene.getScene('Planks').busy === false,
       'the bridge is ready for the child',
       60000,
     );
-    if (!(await page.evaluate(() => globalThis.__piko.game.scene.isActive('Planks'))) || (await planksState(page)).won)
+    if (
+      !(await page.evaluate(() => globalThis.__slidesAndIce.game.scene.isActive('Planks'))) ||
+      (await planksState(page)).won
+    )
       break;
     // With the plus-1 machine a gap whose plank is not on the board gets one made by the machine.
     if (!(await screenOf(page, 'Planks', 'right'))) {
@@ -65,7 +68,7 @@ export async function playPlanks(page) {
   }
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Planks'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Planks'),
     'both are over the bridge and down the slide',
     60000,
   );
@@ -103,7 +106,7 @@ export async function plankBridge(browser, url) {
   await dragPlank(page, 'wrong');
   await page.waitForTimeout(150);
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Planks').busy),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Planks').busy),
     'a wrong plank gets a reaction at once',
   );
   await waitFor(page, planksReady, 'first mistake: the child may go on', 40000);
@@ -140,9 +143,9 @@ export async function plankBridge(browser, url) {
   await waitFor(
     page,
     () =>
-      !globalThis.__piko.game.scene.isActive('Planks') ||
-      globalThis.__piko.game.scene.getScene('Planks').won ||
-      globalThis.__piko.game.scene.getScene('Planks').busy === false,
+      !globalThis.__slidesAndIce.game.scene.isActive('Planks') ||
+      globalThis.__slidesAndIce.game.scene.getScene('Planks').won ||
+      globalThis.__slidesAndIce.game.scene.getScene('Planks').busy === false,
     'third mistake: the game goes on',
     60000,
   );
@@ -161,9 +164,13 @@ export async function plankBridge(browser, url) {
   await shot(page, 'planks-3-last-help');
   await playPlanks(page);
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'reward', 'the map is back');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'reward',
+    'the map is back',
+  );
   const after = await page.evaluate((bridge) => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const e = m.mission.edges.find((x) => x.id === bridge);
     return {
       open: m.round.solved.has(e.obstacle.taskId),
@@ -177,7 +184,7 @@ export async function plankBridge(browser, url) {
     `the bridge is whole and the child is on its far side (${JSON.stringify(after)})`,
   );
   const stands = await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const node = m.byId[m.round.at];
     return {
       phase: m.round.phase,
@@ -197,7 +204,7 @@ export async function plankBridge(browser, url) {
   await page.waitForTimeout(1200);
   await shot(page, 'planks-4-far-bank');
   await playHome(page, 'after the bridge');
-  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.learner.x')).history);
   check(
     history.some((h) => h.taskType === 'pattern-row' || h.type === 'pattern-row' || h.skill === 'pattern'),
     `the learner model keeps the bridge (${JSON.stringify(history).slice(0, 300)})`,
@@ -221,7 +228,7 @@ export async function numberBridge(browser, url) {
   check(start.type === 'number-row' && start.open.length >= 1, 'numbers are missing on the bridge');
   await shot(page, 'planks-5-numbers');
   await playPlanks(page);
-  const result = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.at(-1));
+  const result = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results.at(-1));
   check(
     result.solved && result.mistakes === 0 && result.maxHelp === 0,
     `laid right at once, without help (${JSON.stringify(result)})`,

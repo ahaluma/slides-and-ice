@@ -42,7 +42,7 @@ export function makeTextures(textures, pictures, scale = 2) {
               resolve();
             };
             img.onerror = () => {
-              console.warn('[piko]', new Error(`Picture ${key} could not be drawn`));
+              console.warn('[slides&ice]', new Error(`Picture ${key} could not be drawn`));
               resolve();
             };
             img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);

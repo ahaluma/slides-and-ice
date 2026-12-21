@@ -1,3 +1,5 @@
+import { PREFIX } from '../core/storage.js';
+
 /**
  * Whether the page only holds the turned frame (src/boot.js): in the iPhone and iPad home-screen
  * app, where landscape can't be locked, or when `?shell` asks for it. Never inside the frame.
@@ -34,9 +36,9 @@ export const standsUpright = (hash, phone = isPhone()) => phone && UPRIGHT_PAGES
 export const SKY_BAND = 64;
 
 /** When the iOS home-screen app last lay sideways outside the parent page (a time in ms). */
-export const AUTO_ROTATE_SEEN = 'piko.autoRotateSeen';
+export const AUTO_ROTATE_SEEN = `${PREFIX}autoRotateSeen`;
 /** When the parents put the auto-rotate hint away with "Got it" (a time in ms). */
-export const AUTO_ROTATE_HINT_DISMISSED = 'piko.autoRotateHintDismissed';
+export const AUTO_ROTATE_HINT_DISMISSED = `${PREFIX}autoRotateHintDismissed`;
 /** After this long, the hint may come back if the app lay sideways again since. */
 export const HINT_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 

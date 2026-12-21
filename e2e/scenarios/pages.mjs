@@ -17,7 +17,7 @@ export async function startAndComeBack(browser, url) {
     await tapHome(page, false);
     await waitFor(page, pagesShow, `back on the landing page (start ${turn})`);
   }
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.playtime.x') ?? 'null'));
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.playtime.x') ?? 'null'));
   check(stored && Object.values(stored.days)[0] > 0, 'play time is counted');
   check(
     !(await page.evaluate(() => Object.keys(localStorage).some((k) => k.includes('mission')))),
@@ -30,14 +30,18 @@ export async function startAndComeBack(browser, url) {
 export async function turnThePhone(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { viewport: { width: 390, height: 844 }, phone: true });
   await tap('.player');
-  await waitFor(page, () => globalThis.__piko?.game?.isPaused === true, 'the game waits behind the turn picture');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce?.game?.isPaused === true,
+    'the game waits behind the turn picture',
+  );
   check(
     await page.evaluate(() => getComputedStyle(document.getElementById('rotate')).display === 'flex'),
     'the turn picture shows',
   );
   check((await page.evaluate(() => window.__cancelled)) > 0, 'the voice stops behind the turn picture');
   await page.setViewportSize({ width: 844, height: 390 });
-  await waitFor(page, () => globalThis.__piko.game.isPaused === false, 'the game goes on in landscape');
+  await waitFor(page, () => globalThis.__slidesAndIce.game.isPaused === false, 'the game goes on in landscape');
   await waitFor(page, gameShows, 'the game fills the turned screen');
   check(
     await page.evaluate(() => getComputedStyle(document.getElementById('rotate')).display === 'none'),
@@ -58,23 +62,27 @@ export async function offlineAfterFirstVisit(browser, url) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
-  await page.evaluate((profile) => localStorage.setItem('piko.profiles', JSON.stringify([profile])), PROFILE);
+  await page.evaluate((profile) => localStorage.setItem('slides-and-ice.profiles', JSON.stringify([profile])), PROFILE);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   // A file of an older build, as an update leaves it behind.
   await page.evaluate(async () =>
-    (await caches.open('piko-v4')).put(new URL('assets/main-old.js', location.href).href, new Response('old')),
+    (await caches.open('slides-and-ice-v5')).put(
+      new URL('assets/main-old.js', location.href).href,
+      new Response('old'),
+    ),
   );
   await context.setOffline(true);
   await page.reload();
   await waitFor(page, pagesShow, 'the landing page without a network, after one visit');
   await waitFor(
     page,
-    async () => !(await (await caches.open('piko-v4')).match(new URL('assets/main-old.js', location.href).href)),
+    async () =>
+      !(await (await caches.open('slides-and-ice-v5')).match(new URL('assets/main-old.js', location.href).href)),
     'the file of the older build leaves the cache',
   );
   check(
     await page.evaluate(async () =>
-      (await (await caches.open('piko-v4')).keys()).some((r) => /assets\/main-.*\.js$/.test(r.url)),
+      (await (await caches.open('slides-and-ice-v5')).keys()).some((r) => /assets\/main-.*\.js$/.test(r.url)),
     ),
     'the game itself stays in the cache',
   );
@@ -104,12 +112,12 @@ export async function parentsPractiseOne(browser, url) {
   await page.click('[data-practice=play]');
   await waitFor(
     page,
-    () => globalThis.__piko?.game?.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce?.game?.scene.getScene('Map')?.round?.phase === 'map',
     'the map of the practice round',
     30000,
   );
   const tasks = await page.evaluate(() =>
-    Object.values(globalThis.__piko.game.scene.getScene('Map').mission.tasks).map((t) => ({
+    Object.values(globalThis.__slidesAndIce.game.scene.getScene('Map').mission.tasks).map((t) => ({
       obstacle: t.obstacle,
       difficulty: t.difficulty,
       machine: t.machine?.level ?? 0,
@@ -120,12 +128,15 @@ export async function parentsPractiseOne(browser, url) {
     'the round has just the stone bridge, level 2, with two machines',
   );
   const at = await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     return m.screenOf(m.mission.edges.find((e) => e.type === 'bridge').id);
   });
   await page.mouse.click(at.x, at.y);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Stones'), 'the stone bridge opens', 40000);
-  check(await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Stones').magic), 'with the magic machine');
+  await waitFor(page, () => globalThis.__slidesAndIce.game.scene.isActive('Stones'), 'the stone bridge opens', 40000);
+  check(
+    await page.evaluate(() => !!globalThis.__slidesAndIce.game.scene.getScene('Stones').magic),
+    'with the magic machine',
+  );
   await finish(page, errors);
 }
 
@@ -143,7 +154,7 @@ export async function parentsTryTheGame(browser, url) {
   await page.click('text=▶');
   await waitFor(page, gameShows, 'the game shows for a guest');
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').sun === null),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').sun === null),
     'a guest has no play time and sees no sun',
   );
   await tapHome(page, false);
@@ -156,5 +167,29 @@ export async function parentsTryTheGame(browser, url) {
     !(await page.evaluate(() => Object.keys(localStorage).some((k) => k.includes('guest')))),
     'a guest leaves nothing on the device',
   );
+  await finish(page, errors);
+}
+
+/**
+ * A device from before the name slides&ice keeps its keys with the prefix `piko.`: at the next
+ * start they move to the new prefix, the child is still there, and the game starts.
+ */
+export async function oldNamesMove(browser, url) {
+  const { page, errors, tap } = await openPage(browser, url);
+  await page.evaluate((profile) => {
+    localStorage.clear();
+    localStorage.setItem('piko.profiles', JSON.stringify([profile]));
+    localStorage.setItem('piko.playtime.x', JSON.stringify({ days: { '2026-12-01': 60 } }));
+    localStorage.setItem('other.site', 'stays');
+  }, PROFILE);
+  await page.reload();
+  await waitFor(page, pagesShow, 'the landing page after the move');
+  const keys = await page.evaluate(() => Object.keys(localStorage).sort());
+  check(!keys.some((k) => k.startsWith('piko.')), `no piko. key is left: ${keys.join(', ')}`);
+  check(keys.includes('slides-and-ice.profiles') && keys.includes('other.site'), `the keys moved: ${keys.join(', ')}`);
+  const playtime = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.playtime.x')));
+  check(playtime?.days?.['2026-12-01'] === 60, 'the play time came along');
+  await tap('.player');
+  await waitFor(page, gameShows, 'the child from before starts the game');
   await finish(page, errors);
 }

@@ -22,7 +22,7 @@ const stamp = `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC ·
 function precacheList() {
   let out = 'dist';
   return {
-    name: 'piko-precache-list',
+    name: 'slides-and-ice-precache-list',
     apply: 'build',
     configResolved(config) {
       out = config.build.outDir;

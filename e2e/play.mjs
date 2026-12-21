@@ -25,6 +25,7 @@ import { chromium } from 'playwright-core';
 import { animalCorners, backIsQuick, homeFromACloseUp, homeNeedsTwoTaps, sunSets } from './scenarios/frame.mjs';
 import {
   offlineAfterFirstVisit,
+  oldNamesMove,
   parentsPractiseOne,
   parentsTryTheGame,
   startAndComeBack,
@@ -94,6 +95,7 @@ const SECONDS = {
   otherStages: 200,
   stationProbes: 60,
   offlineAfterFirstVisit: 3,
+  oldNamesMove: 4,
   startAndComeBack: 7,
   turnThePhone: 6,
   parentsTryTheGame: 5,
@@ -168,6 +170,7 @@ const scenarios = {
   otherStages,
   stationProbes,
   offlineAfterFirstVisit,
+  oldNamesMove,
   startAndComeBack,
   homeNeedsTwoTaps,
   homeFromACloseUp,

@@ -7,7 +7,7 @@ import { dragTo, skillAt, practise, readyAt, screenOf } from '../lib/closeup.mjs
 
 const gapState = (page, scene) =>
   page.evaluate((k) => {
-    const s = globalThis.__piko.game.scene.getScene(k);
+    const s = globalThis.__slidesAndIce.game.scene.getScene(k);
     return {
       open: [...s.slots.open],
       free: [...s.slots.free],
@@ -26,7 +26,7 @@ const gapState = (page, scene) =>
 export async function dragPiece(page, scene, which, { beside = false } = {}) {
   const [from, place] = await page.evaluate(
     ([k, w]) => {
-      const s = globalThis.__piko.game.scene.getScene(k);
+      const s = globalThis.__slidesAndIce.game.scene.getScene(k);
       return [s.screenOf(w), s.screenOf('gap')];
     },
     [scene, which],
@@ -45,13 +45,14 @@ export async function playGap(page, scene) {
   for (let i = 0; i < 10; i++) {
     await waitFor(
       page,
-      `() => !globalThis.__piko.game.scene.isActive('${scene}') || globalThis.__piko.game.scene.getScene('${scene}').won || globalThis.__piko.game.scene.getScene('${scene}').busy === false`,
+      `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}') || globalThis.__slidesAndIce.game.scene.getScene('${scene}').won || globalThis.__slidesAndIce.game.scene.getScene('${scene}').busy === false`,
       `the ${scene} bridge is ready for the child`,
       60000,
     );
     if (
       await page.evaluate(
-        (k) => !globalThis.__piko.game.scene.isActive(k) || globalThis.__piko.game.scene.getScene(k).won,
+        (k) =>
+          !globalThis.__slidesAndIce.game.scene.isActive(k) || globalThis.__slidesAndIce.game.scene.getScene(k).won,
         scene,
       )
     )
@@ -61,21 +62,22 @@ export async function playGap(page, scene) {
   }
   await waitFor(
     page,
-    `() => !globalThis.__piko.game.scene.isActive('${scene}')`,
+    `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}')`,
     `both are over the ${scene} bridge and down the slide`,
     60000,
   );
 }
 /** A bridge that may have a magic machine (stones, stairs): a place that no piece fits gets one made by the machine first. */
 async function playMachineGap(page, scene) {
-  const magic = await page.evaluate((k) => !!globalThis.__piko.game.scene.getScene(k).magic, scene);
+  const magic = await page.evaluate((k) => !!globalThis.__slidesAndIce.game.scene.getScene(k).magic, scene);
   if (!magic) return playGap(page, scene);
   const ready = readyAt(scene);
   for (let i = 0; i < 12; i++) {
     await waitFor(page, ready, `the ${scene} bridge is ready for the child`, 60000);
     if (
       await page.evaluate(
-        (k) => !globalThis.__piko.game.scene.isActive(k) || globalThis.__piko.game.scene.getScene(k).won,
+        (k) =>
+          !globalThis.__slidesAndIce.game.scene.isActive(k) || globalThis.__slidesAndIce.game.scene.getScene(k).won,
         scene,
       )
     )
@@ -90,7 +92,7 @@ async function playMachineGap(page, scene) {
   }
   await waitFor(
     page,
-    `() => !globalThis.__piko.game.scene.isActive('${scene}')`,
+    `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}')`,
     `both are over the ${scene} bridge and down the slide`,
     60000,
   );
@@ -110,8 +112,8 @@ export const playPier = (page) => playGap(page, 'Pier');
  */
 async function gapBridge(browser, url, { scene, kind, type, shots, open = {} }) {
   const { page, errors, tap } = await openPage(browser, url, { rounds: 12, ...open });
-  const ready = `() => { const g = globalThis.__piko.game; return g.scene.isActive('${scene}') && g.scene.getScene('${scene}').busy === false; }`;
-  const goesOn = `() => !globalThis.__piko.game.scene.isActive('${scene}') || globalThis.__piko.game.scene.getScene('${scene}').won || globalThis.__piko.game.scene.getScene('${scene}').busy === false`;
+  const ready = `() => { const g = globalThis.__slidesAndIce.game; return g.scene.isActive('${scene}') && g.scene.getScene('${scene}').busy === false; }`;
+  const goesOn = `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}') || globalThis.__slidesAndIce.game.scene.getScene('${scene}').won || globalThis.__slidesAndIce.game.scene.getScene('${scene}').busy === false`;
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   const bridge = await walkToBridge(page, kind, type);
@@ -126,17 +128,17 @@ async function gapBridge(browser, url, { scene, kind, type, shots, open = {} }) 
   await shot(page, `${shots}-1-question`);
 
   // Looking and going back is no try.
-  const tries = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length);
-  const back = await page.evaluate((k) => globalThis.__piko.game.scene.getScene(k).screenOf('back'), scene);
+  const tries = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results.length);
+  const back = await page.evaluate((k) => globalThis.__slidesAndIce.game.scene.getScene(k).screenOf('back'), scene);
   await page.mouse.click(back.x, back.y);
   await waitFor(
     page,
-    `() => !globalThis.__piko.game.scene.isActive('${scene}') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map'`,
+    `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}') && globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map'`,
     'back on the map',
     30000,
   );
   check(
-    (await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.length)) === tries,
+    (await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results.length)) === tries,
     `looking at the ${scene} bridge and going back is not counted`,
   );
   await tapPlace(page, bridge);
@@ -153,7 +155,7 @@ async function gapBridge(browser, url, { scene, kind, type, shots, open = {} }) 
   await dragPiece(page, scene, 'wrong');
   await page.waitForTimeout(150);
   check(
-    await page.evaluate((k) => globalThis.__piko.game.scene.getScene(k).busy, scene),
+    await page.evaluate((k) => globalThis.__slidesAndIce.game.scene.getScene(k).busy, scene),
     'a piece that does not fit gets a reaction at once',
   );
   await waitFor(page, ready, 'first mistake: the child may go on', 40000);
@@ -171,7 +173,7 @@ async function gapBridge(browser, url, { scene, kind, type, shots, open = {} }) 
     Math.random = () => 0.1;
   });
   const left = await gapState(page, scene);
-  const wrong = await page.evaluate((k) => !!globalThis.__piko.game.scene.getScene(k).screenOf('wrong'), scene);
+  const wrong = await page.evaluate((k) => !!globalThis.__slidesAndIce.game.scene.getScene(k).screenOf('wrong'), scene);
   if (wrong) {
     await dragPiece(page, scene, 'wrong');
     await page.waitForTimeout(150);
@@ -187,9 +189,13 @@ async function gapBridge(browser, url, { scene, kind, type, shots, open = {} }) 
 
   await playGap(page, scene);
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'reward', 'the map is back');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase !== 'reward',
+    'the map is back',
+  );
   const after = await page.evaluate((bridge) => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const e = m.mission.edges.find((x) => x.id === bridge);
     const node = m.byId[m.round.at];
     return {

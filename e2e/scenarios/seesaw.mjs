@@ -5,14 +5,15 @@ import { check, finish, gameShows, openPage, shot, waitFor } from '../lib/page.m
 import { walkToBridge } from '../lib/map.mjs';
 
 const seesawReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Seesaw') && g.scene.getScene('Seesaw').busy === false;
 };
 const seesawOver = () =>
-  !globalThis.__piko.game.scene.isActive('Seesaw') || globalThis.__piko.game.scene.getScene('Seesaw').won;
+  !globalThis.__slidesAndIce.game.scene.isActive('Seesaw') ||
+  globalThis.__slidesAndIce.game.scene.getScene('Seesaw').won;
 const seesawState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Seesaw');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Seesaw');
     return {
       near: [...s.see.near],
       far: s.task.params.far,
@@ -38,7 +39,7 @@ async function dragThing(page, from, to) {
   for (let i = 0; i < 50 && !(a && b); i++) {
     [a, b] = await page.evaluate(
       ([f, t]) => {
-        const s = globalThis.__piko.game.scene.getScene('Seesaw');
+        const s = globalThis.__slidesAndIce.game.scene.getScene('Seesaw');
         return s.pile.some((thing) => thing.flying) ? [null, null] : [s.screenOf(f), s.screenOf(t)];
       },
       [from, to],
@@ -51,7 +52,7 @@ async function dragThing(page, from, to) {
   await page.mouse.move((a.x + b.x) / 2, Math.min(a.y, b.y) - 50, { steps: 3 });
   await page.mouse.move(b.x, b.y, { steps: 3 });
   // The basket moves while the board swings: the thing is let go where the place is now.
-  const now = await page.evaluate((t) => globalThis.__piko.game.scene.getScene('Seesaw').screenOf(t), to);
+  const now = await page.evaluate((t) => globalThis.__slidesAndIce.game.scene.getScene('Seesaw').screenOf(t), to);
   if (now) await page.mouse.move(now.x, now.y);
   await page.mouse.up();
   await page.waitForTimeout(260);
@@ -63,9 +64,9 @@ export async function playSeesaw(page) {
     await waitFor(
       page,
       () =>
-        !globalThis.__piko.game.scene.isActive('Seesaw') ||
-        globalThis.__piko.game.scene.getScene('Seesaw').won ||
-        globalThis.__piko.game.scene.getScene('Seesaw').busy === false,
+        !globalThis.__slidesAndIce.game.scene.isActive('Seesaw') ||
+        globalThis.__slidesAndIce.game.scene.getScene('Seesaw').won ||
+        globalThis.__slidesAndIce.game.scene.getScene('Seesaw').busy === false,
       'the seesaw is ready for the child',
       60000,
     );
@@ -79,7 +80,7 @@ export async function playSeesaw(page) {
   }
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Seesaw'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Seesaw'),
     'both are over the seesaw and down the slide',
     60000,
   );
@@ -118,9 +119,9 @@ export async function seesawBridge(browser, url) {
   const kind = Object.keys(start.far)[0];
   // The board is judged when it has stood still for a moment. A slow test machine must not be
   // judged at the right amount on the way to one too many, so the moment is long until the last one.
-  await page.evaluate(() => (globalThis.__piko.game.scene.getScene('Seesaw').stillMs = 20000));
+  await page.evaluate(() => (globalThis.__slidesAndIce.game.scene.getScene('Seesaw').stillMs = 20000));
   for (let i = 0; i < start.count; i++) await dragThing(page, `put:${kind}`, 'basket');
-  await page.evaluate(() => (globalThis.__piko.game.scene.getScene('Seesaw').stillMs = 1300));
+  await page.evaluate(() => (globalThis.__slidesAndIce.game.scene.getScene('Seesaw').stillMs = 1300));
   await dragThing(page, `put:${kind}`, 'basket');
   const over = await seesawState(page);
   check(
@@ -165,7 +166,7 @@ export async function seesawBridge(browser, url) {
 
   await playSeesaw(page);
   const after = await page.evaluate((bridge) => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     const e = m.mission.edges.find((x) => x.id === bridge);
     return {
       open: m.round.solved.has(e.obstacle.taskId),

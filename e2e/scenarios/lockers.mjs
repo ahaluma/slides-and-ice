@@ -6,18 +6,18 @@ import { passIceCream, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
 const lockersReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return (
     g.scene.isActive('Lockers') && g.scene.getScene('Lockers').busy === false && !g.scene.getScene('Lockers').resting
   );
 };
 const lockersState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Lockers');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Lockers');
     return { ...s.lockers, help: s.help.level, arrow: !!s.arrow, params: s.task.params, type: s.task.type };
   });
 const tapLockers = async (page, what) => {
-  const at = await page.evaluate((w) => globalThis.__piko.game.scene.getScene('Lockers').screenOf(w), what);
+  const at = await page.evaluate((w) => globalThis.__slidesAndIce.game.scene.getScene('Lockers').screenOf(w), what);
   await page.mouse.click(at.x, at.y);
 };
 
@@ -31,24 +31,29 @@ export async function playLockers(page, { wrongFirst = false } = {}) {
   await tapLockers(page, 'right');
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Lockers'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Lockers'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
 }
 
 /** Starts a round whose first village is the locker wall and walks there. */
 async function walkToLockers(page) {
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   const found = await page.evaluate(() => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
       const node = m.nodes.find(
@@ -62,13 +67,13 @@ async function walkToLockers(page) {
   });
   check(found, 'some round has the locker wall next to the start');
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, found.seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );
@@ -92,7 +97,7 @@ export async function lockersWall(browser, url) {
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
   await walkToLockers(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Lockers'), 'the locker wall shows', 40000);
+  await waitFor(page, () => globalThis.__slidesAndIce.game.scene.isActive('Lockers'), 'the locker wall shows', 40000);
   await waitFor(page, lockersReady, 'the locker wall is ready for the child', 40000);
   const start = await lockersState(page);
   const said = await page.evaluate(() => window.__said);
@@ -116,7 +121,7 @@ export async function lockersWall(browser, url) {
   await shot(page, 'lockers-2-wrong-door-empty');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Lockers').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Lockers').resting,
     'the doors rest after a mistake',
     20000,
   );
@@ -133,13 +138,18 @@ export async function lockersWall(browser, url) {
   await shot(page, 'lockers-4-backpack');
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Lockers'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Lockers'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
-  const history = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
+  const history = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results);
   check(
     history.some((r) => r.skill === 'numerals' && r.solved && r.mistakes === 1),
     `the round knows (${JSON.stringify(history)})`,
@@ -185,7 +195,7 @@ export async function lockersSilent(browser, url) {
   await waitFor(page, gameShows, 'the game shows');
   await page.waitForTimeout(2000); // the browser has had time to list its voices
   const seen = await page.evaluate(() => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     let lockers = 0;
     for (let s = 1; s < 300; s++)
       for (const t of Object.values(app.newMission(s).tasks))

@@ -6,9 +6,9 @@
 import { check, openPage, waitFor } from './page.mjs';
 import { passIceCream } from './map.mjs';
 export const readyAt = (scene) =>
-  `() => !globalThis.__piko.game.scene.isActive('${scene}') || globalThis.__piko.game.scene.getScene('${scene}').won || (globalThis.__piko.game.scene.getScene('${scene}').busy === false && !globalThis.__piko.game.scene.getScene('${scene}').resting)`;
+  `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}') || globalThis.__slidesAndIce.game.scene.getScene('${scene}').won || (globalThis.__slidesAndIce.game.scene.getScene('${scene}').busy === false && !globalThis.__slidesAndIce.game.scene.getScene('${scene}').resting)`;
 export const screenOf = (page, scene, what) =>
-  page.evaluate(([k, w]) => globalThis.__piko.game.scene.getScene(k).screenOf(w), [scene, what]);
+  page.evaluate(([k, w]) => globalThis.__slidesAndIce.game.scene.getScene(k).screenOf(w), [scene, what]);
 
 /** Drags one thing of a close-up onto another, the way a finger does. */
 export async function dragTo(page, scene, what, where) {
@@ -34,11 +34,11 @@ export const skillAt = (level) => ({
 
 /** Is the close-up `scene` on and ready for the child (nothing plays, nothing rests)? As source, for waitFor. */
 export const readyFor = (scene) =>
-  `() => { const g = globalThis.__piko.game; const s = g.scene.getScene('${scene}'); return g.scene.isActive('${scene}') && s.busy === false && !s.resting; }`;
+  `() => { const g = globalThis.__slidesAndIce.game; const s = g.scene.getScene('${scene}'); return g.scene.isActive('${scene}') && s.busy === false && !s.resting; }`;
 export const sceneState = (page, scene, pick) =>
   page.evaluate(
     ([k, src]) => {
-      const s = globalThis.__piko.game.scene.getScene(k);
+      const s = globalThis.__slidesAndIce.game.scene.getScene(k);
       return {
         ...new Function('s', `return (${src})(s)`)(s),
         help: s.help.level,
@@ -58,12 +58,17 @@ export async function tapOn(page, scene, what) {
 export async function throughTheDoor(page, scene) {
   await waitFor(
     page,
-    `() => !globalThis.__piko.game.scene.isActive('${scene}')`,
+    `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}')`,
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
 }
 
 /**
@@ -95,12 +100,12 @@ export async function practise(
   await page.click('[data-practice=play]');
   await waitFor(
     page,
-    () => globalThis.__piko?.game?.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce?.game?.scene.getScene('Map')?.round?.phase === 'map',
     'the map of the practice round',
     30000,
   );
   const at = await page.evaluate(() => {
-    const m = globalThis.__piko.game.scene.getScene('Map');
+    const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
     return m.screenOf(
       (m.mission.nodes.find((n) => n.obstacles?.length) ?? m.mission.nodes.find((n) => n.type === 'junction')).id,
     );

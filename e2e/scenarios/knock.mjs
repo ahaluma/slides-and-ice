@@ -42,7 +42,7 @@ export async function knockMachine(browser, url) {
   await tapOn(page, 'Knock', 'drum');
   await page.waitForTimeout(400);
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Knock').busy === false),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Knock').busy === false),
     'a tap on the drum behind the glass does nothing, it does not play again',
   );
   await strikeOwn(page, start.params.target + 1);
@@ -57,13 +57,13 @@ export async function knockMachine(browser, url) {
   await shot(page, 'knock-2-compare');
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Knock').resting,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Knock').resting,
     'the bell rests after a mistake',
     20000,
   );
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Knock').knock.listens === 1,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Knock').knock.listens === 1,
     'the drum beats once more after the mistake',
     20000,
   );

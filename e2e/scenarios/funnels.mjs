@@ -8,12 +8,12 @@ import { playGap } from './gaps.mjs';
 import { skillAt, practise } from '../lib/closeup.mjs';
 
 const funnelsReady = () => {
-  const g = globalThis.__piko.game;
+  const g = globalThis.__slidesAndIce.game;
   return g.scene.isActive('Funnels') && g.scene.getScene('Funnels').busy === false;
 };
 const funnelsState = (page) =>
   page.evaluate(() => {
-    const s = globalThis.__piko.game.scene.getScene('Funnels');
+    const s = globalThis.__slidesAndIce.game.scene.getScene('Funnels');
     return {
       ...s.funnels,
       help: s.help.level,
@@ -29,11 +29,12 @@ const funnelsState = (page) =>
  * waits until the funnel counts the ball, and reaches again (at most three times) if it does not.
  */
 async function dropBall(page, side) {
-  const inFunnel = () => page.evaluate((side) => globalThis.__piko.game.scene.getScene('Funnels').funnels[side], side);
+  const inFunnel = () =>
+    page.evaluate((side) => globalThis.__slidesAndIce.game.scene.getScene('Funnels').funnels[side], side);
   const before = await inFunnel();
   for (let attempt = 0; attempt < 3; attempt++) {
     const [from, to] = await page.evaluate((side) => {
-      const s = globalThis.__piko.game.scene.getScene('Funnels');
+      const s = globalThis.__slidesAndIce.game.scene.getScene('Funnels');
       return [s.screenOf('ball'), s.screenOf(side)];
     }, side);
     await page.mouse.move(from.x, from.y);
@@ -49,7 +50,7 @@ async function dropBall(page, side) {
 }
 
 const pressFunnels = async (page) => {
-  const at = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Funnels').screenOf('button'));
+  const at = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Funnels').screenOf('button'));
   await page.mouse.click(at.x, at.y);
 };
 
@@ -73,12 +74,17 @@ export async function playFunnels(page) {
   await pressFunnels(page);
   await waitFor(
     page,
-    () => !globalThis.__piko.game.scene.isActive('Funnels'),
+    () => !globalThis.__slidesAndIce.game.scene.isActive('Funnels'),
     'through the door and onto the slide',
     60000,
   );
   await passIceCream(page);
-  await waitFor(page, () => globalThis.__piko.game.scene.isActive('Map'), 'down the slide and back on the map', 60000);
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
+    'down the slide and back on the map',
+    60000,
+  );
 }
 
 /** Starts a round whose place next to the start has the two-funnel automat at `level`, and walks there. */
@@ -86,12 +92,12 @@ export async function playFunnels(page) {
 async function walkToFunnels(page, level) {
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the first greeting ends',
     30000,
   );
   const found = await page.evaluate((level) => {
-    const { app } = globalThis.__piko;
+    const { app } = globalThis.__slidesAndIce;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
       const node = m.nodes.find(
@@ -109,13 +115,13 @@ async function walkToFunnels(page, level) {
   }, level);
   check(found, `some round has a two-funnel automat on level ${level} next to the start`);
   await page.evaluate((seed) => {
-    globalThis.__piko.director.clear();
-    globalThis.__piko.game.scene.start('Map', { seed });
+    globalThis.__slidesAndIce.director.clear();
+    globalThis.__slidesAndIce.game.scene.start('Map', { seed });
   }, found.seed);
   await page.waitForTimeout(300);
   await waitFor(
     page,
-    () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map')?.round?.phase === 'map',
     'the greeting ends',
     40000,
   );
@@ -213,7 +219,7 @@ export async function funnelsOnIphone(browser, url) {
   });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
-  const top = await page.evaluate(() => globalThis.__piko.game.canvas.getBoundingClientRect().top);
+  const top = await page.evaluate(() => globalThis.__slidesAndIce.game.canvas.getBoundingClientRect().top);
   check(top >= 40, `the game starts a band below the top of the page (${top})`);
   await walkToFunnels(page, 1);
   await shot(page, 'funnels-iphone');
@@ -235,14 +241,14 @@ export async function splitTen(browser, url) {
   await finish(page, errors);
   ({ page, errors } = await practise(browser, url, { kind: 'pier', type: 'plank-pair', level: 4, scene: 'Pier' }));
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Pier').task.params.total === 10),
+    await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Pier').task.params.total === 10),
     'the river is ten wide',
   );
   await shot(page, 'split-ten-2-pier');
   await playGap(page, 'Pier');
   await finish(page, errors);
   ({ page, errors } = await practise(browser, url, { kind: 'door', type: 'complete-amount', level: 4, scene: 'Door' }));
-  const door = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').task.params);
+  const door = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Door').task.params);
   check(
     door.target === 10 && door.already >= 1 && door.already <= 9,
     `the door wants ten, some balls are inside (${door.already})`,
@@ -266,7 +272,9 @@ export async function funnelsFive(browser, url) {
     'the two funnels want five, after the board, only the digit',
   );
   check(
-    await page.evaluate(() => globalThis.__piko.game.scene.getScene('Funnels').shown.every((b) => b.alpha === 0)),
+    await page.evaluate(() =>
+      globalThis.__slidesAndIce.game.scene.getScene('Funnels').shown.every((b) => b.alpha === 0),
+    ),
     'the balls of the display are hidden',
   );
   await shot(page, 'funnels-five-1');

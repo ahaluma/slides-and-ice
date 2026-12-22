@@ -222,7 +222,7 @@ needs its own decision first, written down here, before any code changes.
 
 After the second last task and before the last, a fork leads to a dead end, the **playground**
 (a striped tent, `WAY.playground`). There the child may play for fun before the last task: memory
-and "find the pair", with shapes and digits, alone or with the friend, and the bubbles, alone. Nothing there counts for
+and "find the pair", with shapes and digits, with the friend, and the bubbles, for one. Nothing there counts for
 the learner model; see [Playground](#playground).
 
 **Every village is closed**: each holds a task, generated for every round from the learner model.
@@ -297,8 +297,9 @@ another device.
 ### Playground
 
 The playground (`src/playground/`, `src/scenes/PlaygroundScene.js`) is a place for play, not for
-tasks. It is wordless like the rest: a tap on a game, then on a row (the child's face alone, or the
-child's and the friend's) and on one, two or three stars.
+tasks. It is wordless like the rest: a tap on a game, then on one, two or three stars. There is
+nothing else to choose, so a small child is not lost before the game begins: whether the friend
+plays along belongs to the game and is not asked.
 
 - **Two games in a round:** the child plays at most two games on one way to the shop, any of them
   (twice the same or one of each), so play stays a short break before the last task. A game counts
@@ -311,7 +312,7 @@ child's and the friend's) and on one, two or three stars.
   3 pictures a card, each shape in its own colour. Two stars: 5 pictures, shapes and digits, in
   different sizes. Three stars: 7 pictures, shapes in every colour (the same shape in another
   colour is not the pair), turned and in different sizes. Digits never turn (a 6 would be a 9).
-  5, 7 or 9 cards, so a game with the friend always has a winner.
+  5, 7 or 9 cards, so a game always has a winner.
 - **Bubbles** (for one): bubbles hang from the top of the table and the child shoots one up from
   below; three or more of a kind pop, and what then hangs on nothing falls. A finger on the table
   shows the way of the shot as a line of dots, also off the walls; letting go shoots, so a tap on a
@@ -320,7 +321,7 @@ child's and the friend's) and on one, two or three stars.
   5 rows of smaller bubbles, and the line ends at the first wall. The game cannot be lost: nothing
   moves down, nothing runs out, and after three shots that popped nothing a rainbow bubble comes
   that pops whatever it touches. Until the first shot ever a hand shows how it is played.
-- **With the friend:** the game plays the friend's moves. At memory the friend takes turns and
+- **The friend plays along** at memory and "find the pair", always: the game plays the friend's moves. At memory the friend takes turns and
   remembers each card it saw with a chance; at "find the pair" it looks for the pair and its paw
   takes the card when it finds it first. How strong it plays is one number per game and level, kept
   per child (`playground.<id>`): up a little after the child won, twice as much down after the child

@@ -4,7 +4,7 @@ import { sfx } from '../core/sfx.js';
 import { createRng, randomSeed } from '../core/random.js';
 import { STAGE } from '../obstacles/stage.js';
 import * as paint from '../view/paint.js';
-import { shirtColor, FACE, FRIEND_FACE } from '../view/face.js';
+import { shirtColor } from '../view/face.js';
 import { tapButton } from '../view/tapbutton.js';
 import { drawFace, drawStars } from '../view/playgroundart.js';
 import { EDGE } from '../view/place.js';
@@ -32,10 +32,10 @@ const LEFT_DISC = 424; // the middle of the left round card; the right one is it
  *
  * 1. Which game: memory (cards face down), "find the pair" (two round cards with one picture in
  *    common) or the bubbles (scenes/bubbletable.js). Pictures are shapes and digits (src/playground).
- * 2. Who plays and how hard: a row for the child alone and a row for the child with the friend,
- *    each with three buttons of one, two and three stars. The bubbles are for the child alone.
- * 3. The game. With the friend, the game plays the friend's moves, and the friend gets stronger
- *    or weaker so that the child wins about two games of three (src/playground/friend.js).
+ * 2. How hard: three buttons of one, two and three stars, and nothing else to choose.
+ * 3. The game. The friend always plays along at memory and "find the pair": the game plays its
+ *    moves, and it gets stronger or weaker so that the child wins about two games of three
+ *    (src/playground/friend.js). At the bubbles the child plays and the friend watches.
  *
  * The child plays at most two games in a round of the way, whichever they are (`PLAYGROUND_GAMES`,
  * core/round.js). A game counts from its first move, so a game only looked at costs nothing. After
@@ -57,7 +57,7 @@ export class PlaygroundScene extends Phaser.Scene {
 
   create() {
     this.memory = app.playgroundMemory();
-    this.screen = null; // 'games' | 'who' | 'memory' | 'pairs' | 'bubbles' | 'end'
+    this.screen = null; // 'games' | 'levels' | 'memory' | 'pairs' | 'bubbles' | 'end'
     // The scene is the same object on every visit: without this, the way back stayed shut after the first.
     this.leaving = false;
     this.layer = null; // everything of the screen that shows now
@@ -168,7 +168,7 @@ export class PlaygroundScene extends Phaser.Scene {
     ];
     games.forEach(([game, icon], i) => {
       const draw = () => this.add.container(0, 0, icon()).setScale(0.76);
-      this.button(640 + (i - 1) * 284, 376, 262, 330, draw, () => this.showWho(game), {
+      this.button(640 + (i - 1) * 284, 376, 262, 330, draw, () => this.showLevels(game), {
         glow: this.memory.last?.game === game,
       }).setName(`game-${game}`);
     });
@@ -251,44 +251,22 @@ export class PlaygroundScene extends Phaser.Scene {
     return [g, f];
   }
 
-  /** Screen 2: alone or with the friend, and how hard (one, two or three stars). */
-  showWho(game) {
+  /** Screen 2: how hard, three big buttons of one, two and three stars. */
+  showLevels(game) {
     this.clearScreen();
-    this.screen = 'who';
+    this.screen = 'levels';
     this.gameId = game;
     this.setPlayers(null);
-    const last = this.memory.last?.game === game ? this.memory.last : null;
-    const rows =
-      game === 'bubbles'
-        ? [{ together: false, y: 376, faces: [FACE] }]
-        : [
-            { together: false, y: 250, faces: [FACE] },
-            { together: true, y: 500, faces: [FACE, FRIEND_FACE] },
-          ];
-    for (const row of rows) {
-      // Who plays: the child's face, or the child's face and the friend's.
-      const faces = row.faces.map((key, i) => {
-        const x = 330 + (i - (row.faces.length - 1) / 2) * 74;
-        if (this.textures.exists(key)) return this.add.image(x, row.y, key).setDisplaySize(96, 96);
-        return this.add.circle(x, row.y, 46, i ? 0xfff8ec : 0xf6c9a0).setStrokeStyle(4, EDGE);
-      });
-      this.layer.add(faces);
-      for (const level of [1, 2, 3]) {
-        const glow = last && last.together === row.together && last.level === level;
-        this.button(
-          480 + level * 150,
-          row.y,
-          130,
-          130,
-          () => drawStars(this, level, 38),
-          () => this.start(game, level, row.together),
-          { glow },
-        ).setName(`level-${row.together ? 'friend' : 'alone'}-${level}`);
-      }
+    const { last } = this.memory;
+    for (const level of [1, 2, 3]) {
+      const draw = () => drawStars(this, level, 64);
+      this.button(640 + (level - 2) * 270, 376, 230, 230, draw, () => this.start(game, level), {
+        glow: last?.game === game && last.level === level,
+      }).setName(`level-${level}`);
     }
   }
 
-  /** Who stands at the table: the child always; the friend steps up when it plays along. */
+  /** Who stands at the table: the child always; the friend steps back at the bubbles, which are for one. */
   setPlayers(together) {
     this.together = !!together;
     this.scores = { child: 0, friend: 0 };
@@ -297,14 +275,14 @@ export class PlaygroundScene extends Phaser.Scene {
     this.friend.setAlpha(together === false ? 0.45 : 1);
   }
 
-  start(game, level, together) {
+  start(game, level) {
     this.begun = false;
-    this.memory = { ...this.memory, last: { game, level, together } };
+    this.memory = { ...this.memory, last: { game, level } };
     app.savePlaygroundMemory(this.memory);
     this.level = level;
     this.strength = strengthOf(this.memory, game, level);
-    if (game === 'memory') this.startMemory(level, together);
-    else if (game === 'pairs') this.startPairs(level, together);
+    if (game === 'memory') this.startMemory(level);
+    else if (game === 'pairs') this.startPairs(level);
     else this.startBubbles(level);
   }
 
@@ -327,7 +305,7 @@ export class PlaygroundScene extends Phaser.Scene {
 
   /** From a game: to the choice, or to the map when it was the last one. */
   afterPlay() {
-    if (this.mayPlay()) this.showWho(this.gameId);
+    if (this.mayPlay()) this.showLevels(this.gameId);
     else this.leave();
   }
 
@@ -335,7 +313,7 @@ export class PlaygroundScene extends Phaser.Scene {
   goBack() {
     sfx.tap();
     if (this.screen === 'games') return this.leave();
-    if (this.screen === 'who') return this.showGames();
+    if (this.screen === 'levels') return this.showGames();
     return this.afterPlay();
   }
 
@@ -352,10 +330,10 @@ export class PlaygroundScene extends Phaser.Scene {
 
   // ---------- memory ----------
 
-  startMemory(level, together) {
+  startMemory(level) {
     this.clearScreen();
     this.screen = 'memory';
-    this.setPlayers(together);
+    this.setPlayers(true);
     const deal = dealMemory(level, this.rng);
     this.gameId = 'memory';
     this.mem = new Memory(deal);
@@ -388,11 +366,10 @@ export class PlaygroundScene extends Phaser.Scene {
     this.showTurn();
   }
 
-  /** A soft glow under whoever's turn it is (only with the friend). */
+  /** A soft glow under whoever's turn it is. */
   showTurn() {
     this.turnGlow?.destroy();
     this.turnGlow = null;
-    if (!this.together) return;
     const at = SPOT[this.turnOf];
     this.turnGlow = paint.glow(this, at.x, at.y - 120, 130).setDepth(4);
   }
@@ -455,7 +432,7 @@ export class PlaygroundScene extends Phaser.Scene {
     sfx.tap();
     await Promise.all(back.map((k) => this.flip(k, false)));
     if (token !== this.token) return;
-    if (this.together) this.turnOf = this.turnOf === 'child' ? 'friend' : 'child';
+    this.turnOf = this.turnOf === 'child' ? 'friend' : 'child';
     this.showTurn();
     this.busy = false;
     if (this.turnOf === 'friend') this.friendTurn();
@@ -493,16 +470,16 @@ export class PlaygroundScene extends Phaser.Scene {
 
   // ---------- find the pair ----------
 
-  startPairs(level, together) {
+  startPairs(level) {
     this.clearScreen();
     this.screen = 'pairs';
-    this.setPlayers(together);
+    this.setPlayers(true);
     this.gameId = 'pairs';
     this.deal = dealPairs(level, this.rng);
     this.showCards();
   }
 
-  /** The two round cards of this turn, and the friend's clock when it plays along. */
+  /** The two round cards of this turn, and the friend's clock. */
   showCards() {
     const R = 200;
     this.discs = [
@@ -536,10 +513,9 @@ export class PlaygroundScene extends Phaser.Scene {
     this.discs[1].setScale(0.3).setAlpha(0);
     this.tweens.add({ targets: this.discs[1], scale: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
     this.busy = false;
-    if (this.together)
-      this.friendClock = this.time.delayedCall(spotDelay(this.level, this.friendStrength(), this.rng), () =>
-        this.friendSpots(),
-      );
+    this.friendClock = this.time.delayedCall(spotDelay(this.level, this.friendStrength(), this.rng), () =>
+      this.friendSpots(),
+    );
   }
 
   /** The child tapped a picture: the pair, or a shake and a short rest. */
@@ -657,7 +633,7 @@ export class PlaygroundScene extends Phaser.Scene {
   }
 
   /**
-   * The game is over. Alone: a fanfare. With the friend: the winner's pile glows and the winner
+   * The game is over: a fanfare. With the friend, the winner's pile glows and the winner
    * hops (both at a draw); the friend's strength moves for the next game. Then the tick leads
    * back to the choice, and the same game can start again; after the last game it leads to the map.
    */

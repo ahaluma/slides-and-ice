@@ -1,7 +1,7 @@
 /**
- * The friend as the other player at the playground. The child may play alone or with the friend;
- * with the friend, the game plays the friend's moves, and it plays them so that the child wins
- * about two games of three (`TARGET`).
+ * The friend as the other player at the playground. At memory and "find the
+ * pair" the friend always plays along: the game plays its moves, and it plays them so that the
+ * child wins about two games of three (`TARGET`).
  *
  * How strong the friend plays is one number per game and level, from 0 (very weak) to 1 (strong),
  * kept per child. It moves after every game the child played with the friend: a little up after

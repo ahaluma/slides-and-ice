@@ -1,0 +1,9 @@
+# Search and AI answers: yes. Training AI models: no.
+#   search    building a search index and showing search results
+#   ai-input  using the content for AI answers, for example as a source
+#   ai-train  training or fine-tuning AI models
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+Sitemap: https://ahaluma.org/sitemap.xml

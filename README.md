@@ -120,6 +120,8 @@ need not exist beforehand: the first deploy creates it. The custom domain `slide
 - **Search engines:** `index.html` names `https://slides-and-ice.ahaluma.org/` as the one address to
   list, because GitHub Pages serves the same build. The preview picture for shared links is on the
   main site (`https://ahaluma.org/images/vorschau.jpg`).
+  `public/robots.txt` allows search and AI answers and asks not to train AI models on the content; it
+  names the main site's sitemap, which lists the game.
 - **Android and iOS:** landscape only in the game. Android gets fullscreen and an install button;
   on iPhone and iPad the game runs without browser bars when added to the home screen. Where the
   device is held upright, a picture asks to turn it, and the game and its speech wait. The

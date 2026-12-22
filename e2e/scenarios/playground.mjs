@@ -58,7 +58,7 @@ const onTheMap = (page, what) =>
 
 /**
  * The playground off the fork before the last village: the child walks there, plays memory with the friend (the friend
- * takes its turns by itself), goes out and in again and plays "find the pair" alone. That was the second
+ * takes its turns by itself), goes out and in again and plays "find the pair" with the friend too. That was the second
  * game, so the tent is shut; the round goes on as before.
  */
 export async function playground(browser, url) {
@@ -110,11 +110,11 @@ export async function playground(browser, url) {
   await tapIn(page, 'game-memory');
   await waitFor(
     page,
-    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'who',
-    'who plays and how hard',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'levels',
+    'how hard',
   );
-  await shot(page, 'playground-2-who');
-  await tapIn(page, 'level-friend-2');
+  await shot(page, 'playground-2-levels');
+  await tapIn(page, 'level-2');
   await waitFor(
     page,
     () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'memory',
@@ -186,7 +186,7 @@ export async function playground(browser, url) {
   await tapIn(page, 'next');
   await waitFor(
     page,
-    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'who',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'levels',
     'back to the choice',
   );
   // The way back: to the games, to the map. One game is left, so the tent opens again.
@@ -204,9 +204,9 @@ export async function playground(browser, url) {
     30000,
   );
   await page.waitForTimeout(400);
-  // Find the pair alone, level 3: a wrong picture shakes, the right one takes the card.
-  await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Playground').showWho('pairs'));
-  await tapIn(page, 'level-alone-3');
+  // Find the pair, level 3, the friend looks too: a wrong picture shakes, the right one takes the card.
+  await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Playground').showLevels('pairs'));
+  await tapIn(page, 'level-3');
   await waitFor(
     page,
     () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'pairs',
@@ -242,7 +242,10 @@ export async function playground(browser, url) {
       await page.waitForTimeout(500);
       continue;
     }
-    await tapIn(page, `pic-1-${state.shared}`);
+    // The friend may be first: then the picture is on its way or gone, and the next card comes.
+    await frames(page);
+    const at = await inPlayground(page, (pg, n) => pg.screenOf(n), `pic-1-${state.shared}`);
+    if (at) await page.mouse.click(at.x, at.y);
     await page.waitForTimeout(1600);
   }
   await waitFor(
@@ -251,7 +254,10 @@ export async function playground(browser, url) {
     'find the pair ends',
     60000,
   );
-  check((await inPlayground(page, (pg) => pg.scores.child)) === 9, "alone, every card is the child's");
+  const cards = await inPlayground(page, (pg) => pg.scores);
+  check(cards.child + cards.friend === 9 && cards.child > 0, `every card went to a player (${JSON.stringify(cards)})`);
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('slides-and-ice.playground.x')));
+  check(Number.isFinite(after['pairs-3']), 'the friend played along at find the pair');
   // That was the second game, the last one of this round: the tick leads to the map, the tent is shut.
   await page.waitForTimeout(1800);
   await tapIn(page, 'next');
@@ -283,7 +289,7 @@ export async function playground(browser, url) {
 }
 
 /**
- * The bubbles, alone: the hand shows how, an aim below the loaded bubble shoots nothing, a tap on the
+ * The bubbles, for one: the hand shows how, an aim below the loaded bubble shoots nothing, a tap on the
  * next bubble changes the two, and drags play a whole game of level 1 on a computer and of level 3
  * on a phone. The game counts as one of the two of this round from its first shot.
  */
@@ -311,11 +317,14 @@ async function playBubbles(browser, url, level, options) {
   await page.waitForTimeout(400);
   await shot(page, `bubbles-${level}-0-games`);
   await tapIn(page, 'game-bubbles');
-  await waitFor(page, () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'who', 'how hard');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'levels',
+    'how hard',
+  );
   await frames(page);
-  check((await inPlayground(page, (pg) => pg.screenOf('level-friend-1'))) === null, 'the bubbles are for one');
-  await shot(page, `bubbles-${level}-1-who`);
-  await tapIn(page, `level-alone-${level}`);
+  await shot(page, `bubbles-${level}-1-levels`);
+  await tapIn(page, `level-${level}`);
   await waitFor(
     page,
     () => globalThis.__slidesAndIce.game.scene.getScene('Playground').bubbles?.demo,
@@ -404,11 +413,11 @@ async function playBubbles(browser, url, level, options) {
   await tapIn(page, 'next');
   await waitFor(
     page,
-    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'who',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'levels',
     'back to the choice',
   );
   // Out of a running game: nothing of it goes on.
-  await tapIn(page, `level-alone-${level}`);
+  await tapIn(page, `level-${level}`);
   await waitFor(
     page,
     () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'bubbles',

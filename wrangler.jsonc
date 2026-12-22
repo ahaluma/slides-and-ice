@@ -8,6 +8,6 @@
   },
   // No routes here: the custom domain slides-and-ice.ahaluma.org is set in the Cloudflare
   // dashboard (Worker > Settings > Domains & Routes), and a deploy without routes leaves it alone.
-  // The *.workers.dev address stays on as a second way in.
-  "workers_dev": true
+  // The *.workers.dev address is off: without this line every deploy would turn it on again.
+  "workers_dev": false
 }

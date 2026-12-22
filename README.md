@@ -115,7 +115,11 @@ need not exist beforehand: the first deploy creates it. The custom domain `slide
 - **Imprint and privacy policy:** not part of the game. They live on the main site,
   `https://ahaluma.org/impressum.html` and `https://ahaluma.org/datenschutz.html` (German), one
   copy for all games, linked small at the foot of the landing page and on the parent page
-  (`src/ui/legal.js`). The links need the internet.
+  (`src/ui/legal.js`), next to a link to the main site, which presents the game to parents. The
+  links need the internet.
+- **Search engines:** `index.html` names `https://slides-and-ice.ahaluma.org/` as the one address to
+  list, because GitHub Pages serves the same build. The preview picture for shared links is on the
+  main site (`https://ahaluma.org/images/vorschau.jpg`).
 - **Android and iOS:** landscape only in the game. Android gets fullscreen and an install button;
   on iPhone and iPad the game runs without browser bars when added to the home screen. Where the
   device is held upright, a picture asks to turn it, and the game and its speech wait. The

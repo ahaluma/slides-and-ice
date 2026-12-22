@@ -2,7 +2,18 @@ import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/random.js';
 import { MEMORY_LEVELS, dealMemory, Memory } from '../src/playground/memory.js';
 import { PAIRS_LEVELS, dealPairs, nextPairs, isPair, slotsOf } from '../src/playground/pairs.js';
-import { strengthOf, afterGame, outcomeOf, friendMove, spotDelay, START, TARGET } from '../src/playground/friend.js';
+import {
+  strengthOf,
+  strengthNow,
+  afterGame,
+  outcomeOf,
+  friendMove,
+  spotDelay,
+  START,
+  STEP,
+  FAST_STEP,
+  TARGET,
+} from '../src/playground/friend.js';
 import { COLORS } from '../src/playground/symbols.js';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -104,12 +115,18 @@ describe('find the pair', () => {
 });
 
 describe('the friend as the other player', () => {
-  it('starts weak, goes up after a win and twice as far down after a loss, within 0 and 1', () => {
+  it('starts weak, moves in big steps until the other player wins, then up a little and twice as far down', () => {
     expect(strengthOf({}, 'memory', 1)).toBe(START);
     const up = afterGame({}, 'memory', 1, 'win');
     expect(strengthOf(up, 'memory', 1)).toBeGreaterThan(START);
-    const down = afterGame({}, 'memory', 1, 'loss');
-    expect(START - strengthOf(down, 'memory', 1)).toBeCloseTo(2 * (strengthOf(up, 'memory', 1) - START));
+    const s = (memory) => strengthOf(memory, 'memory', 1);
+    const next = (memory, outcome) => afterGame(memory, 'memory', 1, outcome);
+    const up2 = next(next(up, 'draw'), 'win'); // a draw changes nothing
+    expect(s(up2) - s(up)).toBeCloseTo(FAST_STEP);
+    const lost = next(up2, 'loss'); // the friend wins for the first time: from now on small steps
+    expect(s(up2) - s(lost)).toBeCloseTo(2 * STEP);
+    expect(s(next(lost, 'win')) - s(lost)).toBeCloseTo(STEP);
+    expect(START - s(next({}, 'loss'))).toBeCloseTo(FAST_STEP);
     expect(strengthOf(afterGame({}, 'memory', 1, 'draw'), 'memory', 1)).toBe(START);
     expect(strengthOf(up, 'pairs', 1)).toBe(START); // each game and level on its own
     let m = {};
@@ -154,14 +171,16 @@ describe('the friend as the other player', () => {
   });
 
   /** A child who needs `ms()` to spot a pair plays many games of "find the pair" with the friend. */
-  const playPairs = (level, ms, games, rng) => {
+  const playPairs = (level, ms, games, rng, friendCards = []) => {
     let memory = {};
     const wins = [];
     for (let g = 0; g < games; g++) {
       const s = strengthOf(memory, 'pairs', level);
       let child = 0;
       let friend = 0;
-      for (let r = 0; r < PAIRS_LEVELS[level - 1].rounds; r++) ms() < spotDelay(level, s, rng) ? child++ : friend++;
+      for (let r = 0; r < PAIRS_LEVELS[level - 1].rounds; r++)
+        ms() < spotDelay(level, strengthNow(s, child, friend), rng) ? child++ : friend++;
+      friendCards.push(friend);
       const outcome = outcomeOf(child, friend);
       wins.push(outcome === 'win');
       memory = afterGame(memory, 'pairs', level, outcome);
@@ -173,6 +192,7 @@ describe('the friend as the other player', () => {
     for (const [level, lo, hi] of [
       [1, 1500, 4000],
       [1, 4000, 9000],
+      [1, 10000, 25000],
       [2, 2500, 6000],
       [3, 6000, 14000],
     ]) {
@@ -182,6 +202,41 @@ describe('the friend as the other player', () => {
       expect(rate, `level ${level}, child ${lo}-${hi} ms`).toBeGreaterThan(TARGET - 0.08);
       expect(rate, `level ${level}, child ${lo}-${hi} ms`).toBeLessThan(TARGET + 0.08);
     }
+  });
+
+  it('within a game it catches up when it is behind and lets go when it is ahead', () => {
+    expect(strengthNow(0.5, 2, 2)).toBe(0.5);
+    expect(strengthNow(0.5, 3, 1)).toBeGreaterThan(strengthNow(0.5, 2, 1));
+    expect(strengthNow(0.5, 1, 3)).toBeLessThan(0.5);
+    expect(strengthNow(0.9, 8, 0)).toBe(1);
+    expect(strengthNow(0.1, 0, 8)).toBe(0);
+  });
+
+  it('at "find the pair" the friend gets a card in every game but perhaps the first two', () => {
+    for (const [level, lo, hi] of [
+      [1, 1500, 4000],
+      [2, 2500, 6000],
+      [3, 6000, 14000],
+    ])
+      for (const seed of SEEDS) {
+        const rng = createRng(seed);
+        const cards = [];
+        playPairs(level, () => rng.range(lo, hi), 20, rng, cards);
+        expect(Math.min(...cards.slice(2)), `level ${level}, seed ${seed}`).toBeGreaterThan(0);
+      }
+  });
+
+  it('at "find the pair" the friend wins one of the first games of a fast child too', () => {
+    for (const [level, lo, hi] of [
+      [1, 1000, 2000],
+      [2, 2500, 6000],
+      [3, 6000, 14000],
+    ])
+      for (const seed of SEEDS) {
+        const rng = createRng(seed);
+        const wins = playPairs(level, () => rng.range(lo, hi), 8, rng);
+        expect(wins, `level ${level}, child ${lo}-${hi} ms, seed ${seed}`).toContain(false);
+      }
   });
 
   it('at memory the child wins about two games of three against a child who remembers half', () => {
@@ -197,7 +252,7 @@ describe('the friend as the other player', () => {
         const score = [0, 0];
         let who = 0;
         while (!game.done) {
-          const m = friendMove(game, seen, who === 0 ? skill : s, rng);
+          const m = friendMove(game, seen, who === 0 ? skill : strengthNow(s, ...score), rng);
           game.turn(m.first);
           seen.set(m.first, game.deal.cards[m.first].pair);
           const second = m.second(game.deal.cards[m.first].pair);

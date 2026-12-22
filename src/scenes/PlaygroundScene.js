@@ -13,7 +13,7 @@ import { BubbleTable } from './bubbletable.js';
 import { bubbleKey } from '../view/bubblesart.js';
 import { dealMemory, Memory } from '../playground/memory.js';
 import { dealPairs, nextPairs, isPair } from '../playground/pairs.js';
-import { strengthOf, afterGame, outcomeOf, friendMove, spotDelay } from '../playground/friend.js';
+import { strengthOf, strengthNow, afterGame, outcomeOf, friendMove, spotDelay } from '../playground/friend.js';
 
 /** Where the two players stand, and where the cards they win pile up, in stage pixels. */
 const SPOT = { child: { x: 110, y: 690 }, friend: { x: 1175, y: 690 } };
@@ -308,6 +308,11 @@ export class PlaygroundScene extends Phaser.Scene {
     else this.startBubbles(level);
   }
 
+  /** The friend's strength as the game stands now: it catches up when it is behind. */
+  friendStrength() {
+    return strengthNow(this.strength, this.scores.child, this.scores.friend);
+  }
+
   /** The first move of a game: from now on it is one of the child's games of this round. */
   begin() {
     if (this.begun) return;
@@ -460,7 +465,7 @@ export class PlaygroundScene extends Phaser.Scene {
   async friendTurn() {
     this.busy = true;
     const token = this.token;
-    const move = friendMove(this.mem, this.seen, this.strength, this.rng);
+    const move = friendMove(this.mem, this.seen, this.friendStrength(), this.rng);
     await this.pause(THINK_MS);
     if (token !== this.token) return;
     await this.pointFriend(this.cards[move.first]);
@@ -532,7 +537,7 @@ export class PlaygroundScene extends Phaser.Scene {
     this.tweens.add({ targets: this.discs[1], scale: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
     this.busy = false;
     if (this.together)
-      this.friendClock = this.time.delayedCall(spotDelay(this.level, this.strength, this.rng), () =>
+      this.friendClock = this.time.delayedCall(spotDelay(this.level, this.friendStrength(), this.rng), () =>
         this.friendSpots(),
       );
   }

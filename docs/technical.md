@@ -791,9 +791,10 @@ games in a round, all games and visits together; then the tent on the map is shu
 | `playground/bubbles.js` | the bubbles: `BUBBLES_LEVELS`, `dealBubbles`, the `Bubbles` class (`trace` the way of a shot, `shoot`, `swap`, `feed` the child's two bubbles), `RAINBOW_AFTER`, `TIDY_AFTER` |
 | `scenes/bubbletable.js` | the bubbles on the screen: aiming, flying, popping; pictures in `view/bubblesart.js` |
 | `playground/symbols.js` | shapes and digits on the cards, coloured from the `basic` colour set |
-| `playground/friend.js` | the friend as a player: its strength per game and level moves towards the child winning `TARGET = 2/3` of games (`STEP`, `START`, `afterGame`, `friendMove`, `spotDelay`) |
+| `playground/friend.js` | the friend as a player: its strength per game and level moves towards the child winning `TARGET = 2/3` of games (`STEP`, `FAST_STEP` until both have won once, `START`, `afterGame`, `friendMove`, `spotDelay`); within a game it catches up when it is behind (`strengthNow`, `CATCH_UP`) |
 
-The friend's strength is kept per child under `playground.<id>` (`app.playgroundMemory`), with `shot`: the
+The friend's strength is kept per child under `playground.<id>` (`app.playgroundMemory`), with
+`<game>-<level>-streak` (who has won every game so far, or `over`) and `shot`: the
 child has shot a bubble once, so the hand no longer shows how.
 
 ---

@@ -324,7 +324,11 @@ child's and the friend's) and on one, two or three stars.
   remembers each card it saw with a chance; at "find the pair" it looks for the pair and its paw
   takes the card when it finds it first. How strong it plays is one number per game and level, kept
   per child (`playground.<id>`): up a little after the child won, twice as much down after the child
-  lost. That settles where the child wins about two games of three (`src/playground/friend.js`,
+  lost. That settles where the child wins about two games of three. In the first games it moves in
+  bigger steps, until the other player wins for the first time, so a quick child soon meets a friend
+  who wins too, and a slow child one who waits long enough. Within a game
+  the friend plays stronger while it is behind and weaker while it is ahead, so neither is without a
+  chance (`src/playground/friend.js`,
   tested in `test/playground.test.js` with simulated children who are fast, slow, or remember
   much or little).
 

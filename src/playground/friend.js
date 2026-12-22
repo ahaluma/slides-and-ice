@@ -8,8 +8,18 @@
  * the child won, twice as much down after the child lost, and not at all after a draw. Such a
  * staircase settles where the child wins as often as `down / (up + down)`: two games of three.
  * So the friend gets better as the child does, and weaker on a day the child finds it hard.
+ *
+ * The first games of a game and level are for finding the child's strength: the friend moves in
+ * big steps (`FAST_STEP`, the same both ways) until the other player wins for the first time.
+ * Then it has gone as far as it should, and the small steps begin.
+ *
+ * Within a game the friend catches up when it is behind (`strengthNow`), so it is never without a
+ * chance, and it lets go when it is ahead.
  */
 export const STEP = 0.06; // up after a win; down after a loss is twice as much
+export const FAST_STEP = 0.18; // up and down while the same player has won every game so far
+export const CATCH_UP = 0.12; // within a game, for each card or pair the friend is behind
+export const MAX_CATCH_UP = 0.48;
 export const TARGET = 2 / 3;
 export const START = 0.3; // a new game starts with a weak friend: the child should win the first games
 
@@ -19,11 +29,28 @@ export function strengthOf(memory, game, level) {
   return Number.isFinite(s) ? clamp(s) : START;
 }
 
-/** After a game with the friend: 'win' (the child won), 'loss' or 'draw'. Returns a new memory. */
+/**
+ * After a game with the friend: 'win' (the child won), 'loss' or 'draw'. Returns a new memory.
+ * `<game>-<level>-streak` in it is who has won every game so far ('win' or 'loss'), and 'over'
+ * once both have won.
+ */
 export function afterGame(memory, game, level, outcome) {
-  const s = strengthOf(memory, game, level);
-  const next = outcome === 'win' ? s + STEP : outcome === 'loss' ? s - 2 * STEP : s;
-  return { ...(memory ?? {}), [`${game}-${level}`]: clamp(next) };
+  if (outcome === 'draw') return { ...(memory ?? {}) };
+  const key = `${game}-${level}`;
+  const before = memory?.[`${key}-streak`] ?? outcome;
+  const streak = before === outcome ? outcome : 'over';
+  const [up, down] = streak === 'over' ? [STEP, 2 * STEP] : [FAST_STEP, FAST_STEP];
+  const next = strengthOf(memory, game, level) + (outcome === 'win' ? up : -down);
+  return { ...(memory ?? {}), [key]: clamp(next), [`${key}-streak`]: streak };
+}
+
+/**
+ * How strong the friend plays right now, in a game that stands `child` to `friend`: stronger while
+ * it is behind, weaker while it is ahead. So neither is without a chance, not even in the first
+ * games, when the friend does not know the child yet.
+ */
+export function strengthNow(strength, child, friend) {
+  return clamp(strength + Math.max(-MAX_CATCH_UP, Math.min(MAX_CATCH_UP, (child - friend) * CATCH_UP)));
 }
 
 /** Who won a game of two scores: 'win', 'loss' or 'draw' for the child. */
@@ -71,12 +98,16 @@ export function friendMove(game, seen, strength, rng) {
 // ---------- the friend at "find the pair" ----------
 
 /** How long the friend looks for the pair on one card, on average at strength 0 and 1, by level (ms). */
-export const SPOT_MS = { 1: [14000, 1600], 2: [18000, 2400], 3: [24000, 3400] };
+export const SPOT_MS = { 1: [36000, 500], 2: [45000, 900], 3: [60000, 1400] };
 
-/** How long the friend needs to find the pair on this card: weaker is slower, never exactly the same. */
+/**
+ * How long the friend needs to find the pair on this card: weaker is slower, never exactly the same.
+ * Every step of strength makes it slower or faster by the same part, not by the same seconds, so a
+ * step feels alike to a child who needs two seconds and to one who needs twenty.
+ */
 export function spotDelay(level, strength, rng) {
   const [slow, fast] = SPOT_MS[level];
-  const mean = slow + (fast - slow) * clamp(strength);
+  const mean = slow * (fast / slow) ** clamp(strength);
   return Math.round(mean * rng.range(0.75, 1.25));
 }
 

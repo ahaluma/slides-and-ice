@@ -229,6 +229,7 @@ describe('voices', () => {
       'piko.hello',
       'end.thanks',
       'lockers.where',
+      'knock.listen',
       'ice.which',
       'funnels.another',
       'something.else',

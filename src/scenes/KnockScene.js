@@ -1,6 +1,7 @@
+import { app } from '../app.js';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
-import { speakNumber } from '../core/i18n.js';
+import { speak, speakNumber } from '../core/i18n.js';
 import { guessAmount } from '../core/piko.js';
 import { createKnock, listen, strike, takeBack, press, setKnocks, REST_MS, ROOM } from '../obstacles/knock/logic.js';
 import { AT, STAGE, LAMP, lampSpots } from '../obstacles/knock/layout.js';
@@ -25,7 +26,8 @@ const HIT = 12; // its angle when it beats the drum
  * bell rests for a moment, and the drum plays once more. Tapping a lit lamp takes the last strike
  * back (no mistake).
  *
- * Nobody speaks. Help after a pause or a mistake (core/help.js): Piko's hand goes to the pink bell
+ * In the first three plays the friend says at the start what to do: listen how often the drum plays,
+ * then tap the bell as often (core/controls.js, `needsTelling`). After that nobody speaks. Help after a pause or a mistake (core/help.js): Piko's hand goes to the pink bell
  * and the button; then Piko strikes the pink bell himself and counts aloud (right only about half
  * the time); at the end the right lamps light and the button blinks, or Piko offers another way.
  */
@@ -162,11 +164,31 @@ export class KnockScene extends CloseUp {
 
   // ---------- the question shows itself ----------
 
-  /** The drum beats once; then the pink bell, the lamps and the button light up, and an arrow points at the pink bell. */
+  /**
+   * The first plays: the friend says what to do before the drum plays, so nothing is said while the
+   * child keeps the number in mind. The thing each sentence is about lights up with it.
+   */
+  tell() {
+    const line = (key, x, y, r) => ({
+      name: `say ${key}`,
+      limit: 15000,
+      run: () => new Promise((resolve) => speak(key, { onStart: () => this.light(x, y, r).run(), onEnd: resolve })),
+    });
+    return [
+      () => this.tweens.add({ targets: this.piko.body, y: '-=24', duration: 150, yoyo: true, ease: 'Quad.easeOut' }),
+      line('knock.listen', AT.drum.x, AT.drum.y, 80),
+      line('knock.repeat', AT.own.x, AT.own.y, 86),
+      () => app.recordTold(this.obstacle.kind),
+      this.wait(500),
+    ];
+  }
+
+  /** The friend explains (first plays only); the drum beats once; then the pink bell, the lamps and the button light up, and an arrow points at the pink bell. */
   intro() {
+    const drumLight = this.lightUp([[AT.drum.x, AT.drum.y, 80]]);
     director.play([
       this.wait(600),
-      ...this.lightUp([[AT.drum.x, AT.drum.y, 80]]),
+      ...(app.needsTelling(this.obstacle.kind) ? this.tell() : drumLight),
       this.strikes(),
       ...this.lightUp([
         [AT.own.x, AT.own.y, 86],

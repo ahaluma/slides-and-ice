@@ -95,7 +95,8 @@ level names an age; the age sets only how big a round may get.
 ### 1.1 What every obstacle has in common
 
 - **The question is shown, not said.** A display, a sign, gaps in a deck, a crooked seesaw, a
-  plan on a crate. Nobody speaks, except where the question can only be heard (the locker wall).
+  plan on a crate. Nobody speaks, except where the question can only be heard (the locker
+  wall), and in the first three plays of the knocking automat.
 - **The material lies right beside it**: on a high shelf where there is one place to put it, and on
   a board that hangs over the targets where there are several (bridges, sorter, two funnels,
   jar automat, parcel train), so no target lies on the way to another one. There is
@@ -413,6 +414,11 @@ often.
   mistake. Then the drum plays once more by itself (bell and button grey again), and the child may
   try again.
 - Tapping the lit lamps takes the last strike back. Not a mistake.
+
+- **The first three plays are explained in words.** Before the drum plays, the friend says "Listen
+  carefully: how many times does the drum play?" (the drum lights up) and "Then tap the bell just as
+  many times!" (the bell lights up). From the fourth play on, and on a device that cannot speak,
+  nobody says anything (`needsTelling` in `core/controls.js`).
 
 **Skill.** `count` (Zählen), asked in another way than at the automatic door: the beats do not
 stay, so the child counts while they happen. Without sound the mallet and the flash still show

@@ -714,7 +714,7 @@ task played counts as tired); at the shop `app.finishRound()` calls `stamina.end
 | `skills.js` | the tree: `openSkills`, `isSkillOpen`, `focusSkills`, `hasReached`, `depthOf`, `checkTree`; `ROOT = 'sort'` |
 | `stamina.js` | the size of a round: `roundSize`, `maxSize`, `beginRound`, `playing`, `endRound`, `hadTrouble` |
 | `traps.js` | named wrong answers per skill, hasty play (`isHasty`, `hastyNow`), the parents' answer report |
-| `controls.js` | which obstacle controls the child masters (`needsGuide`, `recordControl`) |
+| `controls.js` | which obstacle controls the child masters (`needsGuide`, `recordControl`), and which are still explained in words (`needsTelling`, `recordTold`) |
 | `slides-and-ice.js` | the friend's guesses (`guessAmount`, `guessChoice`, `PIKO_RIGHT = 0.5`) |
 | `progress.js` | the parent report: `skillProgress`, `aloneShare`, `routeChoices` |
 | `takeover.js` | brings the old practice app's progress (`uebung.learner.<id>`) into the learner once |
@@ -925,7 +925,7 @@ it writes the new one, so it needs no extra room, and puts the old key back if a
 | `slides-and-ice.learner.<id>` | the learner model (section 9) | after every task |
 | `slides-and-ice.playtime.<id>` | `{ days: { 'YYYY-MM-DD': seconds }, extra?: { day, rounds } }`, last 30 days | the Hud every 5 s; `startRound` |
 | `slides-and-ice.backpack.<id>` | `{ fruit: ['apple', ...] }`, at most 12 | the map |
-| `slides-and-ice.controls.<id>` | `{ [kind]: plays solved with own hands }` | after each close-up |
+| `slides-and-ice.controls.<id>` | `{ [kind]: plays solved with own hands, 'told.<kind>': plays explained in words }` | after each close-up; after the explanation |
 | `slides-and-ice.stages.<id>` | `{ [stage]: memory }` (pace, runs) | the stages |
 | `slides-and-ice.playground.<id>` | the friend's strength per game and level, the last choice | the playground |
 | `slides-and-ice.uebung.learner.<id>` | the old practice app's learner; read once, then removed | legacy |

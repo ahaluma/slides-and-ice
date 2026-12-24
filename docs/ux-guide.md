@@ -198,7 +198,8 @@ map shows the day's play time as a sun (`src/core/daylight.js`):
 - The child never sees written text. The game draws only digits (and Piko's sleeping "z z z").
 - Only a few lines are spoken: a hello, Piko's help ("Let me try!",
   "Let's go another way!"), and a line where a picture cannot say it (the locker number, "Two
-  balls are already in. Count them too!"). The automats and bridges themselves are silent.
+  balls are already in. Count them too!", what to do at the knocking automat in its first three
+  plays). The other automats and bridges themselves are silent.
 - All lines live in language files: German, English and Nepali, chosen per child; more
   languages can be added without code changes (`src/data/lang/`).
 - Written text is only for the parent pages.
@@ -349,7 +350,8 @@ The numbers stay fixed, because code and other documents refer to them.
 **Few words**
 
 19. **As few words as possible; pictures carry the meaning.** At the start of a task there is no
-    line at all, unless the question can only be heard. No word limit: a line is as long as it
+    line at all, unless the question can only be heard, or in the first three plays of the knocking
+    automat, whose steps the pictures did not make clear enough. No word limit: a line is as long as it
     must be to be clear and complete, and no longer.
 20. **A math question is unambiguous in picture, and in words where there are words.** A display
     shows the digit together with its amount; a spoken line that names a number names it with the

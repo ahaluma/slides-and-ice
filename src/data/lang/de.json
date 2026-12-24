@@ -175,6 +175,8 @@
   "piko.alreadyOne": "Eine Kugel ist schon drin. Zähl sie mit!",
   "piko.alreadyMany": "{n} Kugeln sind schon drin. Zähl sie mit!",
   "lockers.where": "Mein Rucksack ist im Fach {n}!",
+  "knock.listen": "Hör genau zu, wie oft die Trommel spielt!",
+  "knock.repeat": "Dann drück genauso oft auf die Glocke!",
   "jars.more": "In den großen Behälter kommen mehr Kugeln.",
   "parent.startTitle": "Die ersten Runden",
   "parent.startText": "Am Anfang brauchen viele Kinder Hilfe bei der Bedienung. Spielen Sie die ersten Runden am besten gemeinsam.",

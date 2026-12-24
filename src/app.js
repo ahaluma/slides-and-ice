@@ -5,7 +5,7 @@ import { recordView } from './sheets/views.js';
 import { practiceMission } from './core/practice.js';
 import { migrateLearner, recordTask, completeMission } from './core/learner.js';
 import { createBackpack } from './core/backpack.js';
-import { createControls, recordControl, needsGuide } from './core/controls.js';
+import { createControls, recordControl, needsGuide, needsTelling, recordTold } from './core/controls.js';
 import { initialLearner, newProfile, friendOf } from './core/profiles.js';
 import { addSeconds, isTimeUp, allowExtraRound, startRound, secondsToday } from './core/playtime.js';
 import { dayPart } from './core/daylight.js';
@@ -153,6 +153,18 @@ export const app = {
   /** Does the close-up of `kind` still show how its controls work? */
   needsGuide(kind) {
     return needsGuide(this.controls, kind);
+  },
+
+  /** Is `kind` still explained in words at the start? Only the first plays, and only where the device can speak. */
+  needsTelling(kind) {
+    return canSpeak() && needsTelling(this.controls, kind);
+  },
+
+  /** The explanation of `kind` was heard to its end. */
+  recordTold(kind) {
+    if (!this.controls) return;
+    recordTold(this.controls, kind);
+    save(this.key('controls'), this.controls);
   },
 
   addPlaySeconds(seconds) {

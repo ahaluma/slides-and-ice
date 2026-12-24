@@ -29,6 +29,7 @@ const SPEAKERS = [
   ['friend.', 'piko'],
   ['lockers.where', 'piko'],
   ['jars.', 'piko'],
+  ['knock.', 'piko'],
   ['number.', 'piko'],
   ['funnels.', 'machine'],
 ];

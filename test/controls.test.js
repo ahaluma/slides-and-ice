@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { createControls, recordControl, needsGuide, MASTERED } from '../src/core/controls.js';
+import {
+  createControls,
+  recordControl,
+  needsGuide,
+  needsTelling,
+  recordTold,
+  MASTERED,
+  TOLD,
+} from '../src/core/controls.js';
 import { HELP } from '../src/core/help.js';
 import { nearest } from '../src/core/drop.js';
 import { catches, AT, STAGE, basketSpots } from '../src/obstacles/door/layout.js';
@@ -35,6 +43,17 @@ describe('which controls a child masters', () => {
     recordControl(c, 'door', { solved: false, maxHelp: HELP.NONE });
     recordControl(c, 'door', null);
     expect(c.door ?? 0).toBe(0);
+  });
+
+  it('the first three plays are explained in words, also for a child who already masters the controls', () => {
+    const c = { knock: 5 };
+    expect(TOLD).toBe(3);
+    for (let i = 0; i < TOLD; i++) {
+      expect(needsTelling(c, 'knock')).toBe(true);
+      recordTold(c, 'knock');
+    }
+    expect(needsTelling(c, 'knock')).toBe(false);
+    expect(c.knock).toBe(5);
   });
 });
 

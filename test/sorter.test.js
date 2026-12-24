@@ -39,11 +39,11 @@ describe('sorting: the task', () => {
     expect(mixed).toBeGreaterThan(600);
   });
 
-  it('has three different slots, enough pieces for each, and one more', () => {
+  it('has three different slots, and exactly as many pieces as fit into each compartment', () => {
     each((p) => {
       expect(new Set(p.values).size).toBe(3);
-      for (const v of p.values) expect(p.pieces.filter((x) => x[p.feature] === v).length).toBeGreaterThanOrEqual(p.per);
-      expect(p.pieces.length).toBe(3 * p.per + 1);
+      for (const v of p.values) expect(p.pieces.filter((x) => x[p.feature] === v).length).toBe(p.per);
+      expect(p.pieces.length).toBe(3 * p.per);
       for (const x of p.pieces) expect(p.values).toContain(x[p.feature]);
     });
   });
@@ -73,9 +73,11 @@ describe('sorting: the machine', () => {
   });
 
   it('sends a piece into a full compartment back, but that is no mistake', () => {
-    const s = createSorter(p);
-    const home = [0, 1, 2].find((i) => p.pieces.filter((x) => homeOf(s, x.id) === i).length > p.per);
-    const same = p.pieces.filter((x) => homeOf(s, x.id) === home);
+    // The task never has a piece too many; here one is added.
+    const pieces = [...p.pieces, { ...p.pieces[0], id: p.pieces.length }];
+    const s = createSorter({ ...p, pieces });
+    const home = homeOf(s, 0);
+    const same = pieces.filter((x) => homeOf(s, x.id) === home);
     for (const x of same.slice(0, p.per)) putIn(s, x.id, home);
     expect(putIn(s, same[p.per].id, home)).toMatchObject({ result: 'full' });
     expect(s.mistakes).toBe(0);
@@ -98,7 +100,7 @@ describe('sorting: the machine', () => {
 describe('sorting: where things are', () => {
   it('the pieces on the board keep clear gaps between their grab areas, and no funnel catches them there', () => {
     for (const r of [SIZE.tray.small, SIZE.tray.medium, SIZE.tray.big]) {
-      const s = boardSpots(Array(7).fill(r));
+      const s = boardSpots(Array(6).fill(r));
       for (let i = 0; i < s.length; i++)
         for (let k = i + 1; k < s.length; k++)
           expect(Math.hypot(s[i].x - s[k].x, s[i].y - s[k].y)).toBeGreaterThan(2 * GRAB + 2);
@@ -110,7 +112,7 @@ describe('sorting: where things are', () => {
   });
 
   it('the board hangs over the machine, clear of the back button, and each piece stands on it', () => {
-    const b = boardOf(7); // three slots of two, and one more
+    const b = boardOf(6); // three slots of two
     expect(b.x - b.width / 2).toBeGreaterThanOrEqual(300); // clear of the way back and the help button
     expect(b.x + b.width / 2).toBeLessThan(1100);
     const s = boardSpots([SIZE.tray.big, SIZE.tray.small]);
@@ -120,7 +122,7 @@ describe('sorting: where things are', () => {
   it('no funnel lies on the way to another one, from any piece, whatever its size', () => {
     const aims = AT.slots.map((s) => ({ x: s.x, y: AT.funnel.y }));
     for (const r of [SIZE.tray.small, SIZE.tray.medium, SIZE.tray.big])
-      for (const n of [4, 7]) expect(crossedWays(boardSpots(Array(n).fill(r)), aims, catchSlot)).toEqual([]);
+      for (const n of [3, 6]) expect(crossedWays(boardSpots(Array(n).fill(r)), aims, catchSlot)).toEqual([]);
   });
 
   it('even a small piece is big enough to see, and the sizes stay easy to tell apart', () => {

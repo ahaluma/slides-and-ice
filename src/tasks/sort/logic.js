@@ -15,8 +15,8 @@ const COLORS = colorSet(data.colors);
  * Harder is a harder question (a feature that is less obvious, with the others mixed in to
  * distract), not more pieces.
  *
- * Each compartment wants `per` pieces (one when the child struggled); one piece more lies on the
- * tray than needed, so the last one has no place and the child has to look, not just put all in.
+ * Each compartment wants `per` pieces (one when the child struggled), and exactly as many lie on the
+ * tray: every piece has its place, and none is left over.
  *
  * params: { feature, values, per, pieces: [{ id, color, shape, size }] }
  *   values: what the three slots take, from left to right
@@ -39,8 +39,7 @@ export const sortPieces = {
       return p;
     };
     const wanted = values.flatMap((v) => Array.from({ length: per }, () => piece(v)));
-    const spare = Array.from({ length: lvl.spare }, () => piece(rng.pick(values)));
-    const pieces = rng.shuffle([...wanted, ...spare]).map((p, i) => ({ id: i, ...p }));
+    const pieces = rng.shuffle(wanted).map((p, i) => ({ id: i, ...p }));
     return { feature: lvl.feature, values, per, pieces };
   },
   /** Does piece `id` belong in the compartment at `index`? */

@@ -84,11 +84,11 @@ const PLAYERS = {
     },
   }),
   sorter: (type) => ({
-    // Every slot's mark is a value some piece has; every compartment can be filled; one piece is left over.
+    // Every slot's mark is a value some piece has; every compartment can be filled; no piece is left over.
     question: (p) =>
       p.values.length === 3 &&
-      p.values.every((v) => p.pieces.filter((x) => x[p.feature] === v).length >= p.per) &&
-      p.pieces.length > p.values.length * p.per,
+      p.values.every((v) => p.pieces.filter((x) => x[p.feature] === v).length === p.per) &&
+      p.pieces.length === p.values.length * p.per,
     wrong: (p) => {
       const s = createSorter(p);
       const piece = p.pieces[0];

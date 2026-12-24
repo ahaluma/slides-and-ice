@@ -303,7 +303,8 @@ plays along belongs to the game and is not asked.
 
 - **Two games in a round:** the child plays at most two games on one way to the shop, any of them
   (twice the same or one of each), so play stays a short break before the last task. A game counts
-  from its first move. After the second the tick leads to the map and the tent is shut; a tap on it
+  from its first move. After the first game the green tick leads back to the choice of games, so the
+  child picks the second one; after the second it leads to the map and the tent is shut; a tap on it
   only shakes it. The next round opens it again (`PLAYGROUND_GAMES`, `src/core/round.js`).
 - **Memory:** cards face down; two the same stay open. One star: 3 pairs of shapes. Two stars:
   6 pairs of shapes and digits. Three stars: 8 pairs, each a digit and as many dots.

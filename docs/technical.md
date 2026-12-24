@@ -794,7 +794,8 @@ games in a round, all games and visits together; then the tent on the map is shu
 | `playground/symbols.js` | shapes and digits on the cards, coloured from the `basic` colour set |
 | `playground/friend.js` | the friend as a player: its strength per game and level moves towards the child winning `TARGET = 2/3` of games (`STEP`, `FAST_STEP` until both have won once, `START`, `afterGame`, `friendMove`, `spotDelay`); within a game it catches up when it is behind (`strengthNow`, `CATCH_UP`) |
 
-A game is chosen in two taps: the game, then the level (`showGames`, `showLevels`). The friend
+A game is chosen in two taps: the game, then the level (`showGames`, `showLevels`). The tick at the
+end of a game (`afterTick`) shows the games again while one is left, else it leads to the map. The friend
 always plays at memory and find the pair, never at the bubbles.
 
 The friend's strength is kept per child under `playground.<id>` (`app.playgroundMemory`), with

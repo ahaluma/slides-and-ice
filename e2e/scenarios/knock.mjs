@@ -34,6 +34,10 @@ export async function knockMachine(browser, url) {
     level: 2,
     scene: 'Knock',
   });
+  // A guest hears the language of the pages, so either language may be spoken here.
+  const said = await page.evaluate(() => window.__said);
+  const told = said.map((t) => (/Trommel|drum/.test(t) ? 'drum' : /Glocke|bell/.test(t) ? 'bell' : t));
+  check(told.join() === 'drum,bell', `the friend says once what to do: drum, then bell (${said.join(' / ')})`);
   const start = await knockState(page);
   check(
     start.knocks === 0 && start.listens === 0 && start.arrow && start.params.beats.length === start.params.target,
@@ -78,5 +82,9 @@ export async function knockMachine(browser, url) {
   await strikeOwn(page, start.params.target);
   await tapOn(page, 'Knock', 'button');
   await throughTheDoor(page, 'Knock');
+  check(
+    (await page.evaluate(() => window.__said.filter((t) => /Trommel|drum/.test(t)).length)) === 1,
+    'after a mistake the drum plays again without the explanation',
+  );
   await finish(page, errors);
 }

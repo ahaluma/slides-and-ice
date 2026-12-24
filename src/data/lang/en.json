@@ -175,6 +175,8 @@
   "piko.alreadyOne": "One ball is already in. Count it too!",
   "piko.alreadyMany": "{n} balls are already in. Count them too!",
   "lockers.where": "My backpack is in locker {n}!",
+  "knock.listen": "Listen carefully: how many times does the drum play?",
+  "knock.repeat": "Then tap the bell just as many times!",
   "jars.more": "More balls go into the big jar.",
   "parent.startTitle": "The first rounds",
   "parent.startText": "At first many children need help with the controls. It works best to play the first rounds together.",

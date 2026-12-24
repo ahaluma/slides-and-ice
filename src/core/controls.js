@@ -14,9 +14,13 @@ import { HELP } from './help.js';
  * "With its own hands": solved, and Piko did no more than show the steps with his hand
  * (help level HINT). When Piko filled in or the right answer came by itself, it does not count.
  *
- * state: { [kind]: number of plays solved with the child's own hands }
+ * A few kinds are also explained in words in the first TOLD plays, solved or not (`needsTelling`,
+ * `recordTold`). That is counted on its own, under `told.<kind>`.
+ *
+ * state: { [kind]: number of plays solved with the child's own hands, ['told.' + kind]: plays explained in words }
  */
 export const MASTERED = 1;
+export const TOLD = 3;
 
 export function createControls() {
   return {};
@@ -32,4 +36,14 @@ export function recordControl(controls, kind, result) {
 /** Does the close-up of this kind still show how its controls work? */
 export function needsGuide(controls, kind) {
   return (controls?.[kind] ?? 0) < MASTERED;
+}
+
+/** Is this kind still explained in words at the start of a play? */
+export function needsTelling(controls, kind) {
+  return (controls?.[`told.${kind}`] ?? 0) < TOLD;
+}
+
+/** The child has heard the explanation to its end, once more. */
+export function recordTold(controls, kind) {
+  controls[`told.${kind}`] = (controls[`told.${kind}`] ?? 0) + 1;
 }

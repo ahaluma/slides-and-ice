@@ -232,7 +232,7 @@
   "parent.tips.what.door": "The display shows a digit and as many balls. The child throws in that many balls and presses the button when it thinks there are enough.",
   "parent.tips.what.flash": "The window shows some balls for a moment and closes again. The child picks the cup that shows as many.",
   "parent.tips.what.funnels": "The child drops balls into two funnels. The glass box below shows both parts and the whole at once.",
-  "parent.tips.what.sorter": "Three slots each take one colour, one shape or one size. The child drops the mixed pieces into the right slot; one piece is left over.",
+  "parent.tips.what.sorter": "Three slots each take one colour, one shape or one size. The child drops the mixed pieces into the right slot until every compartment is full.",
   "parent.tips.what.scale": "Balls lie in one pan of a balance. The child puts the weight with the matching digit into the other pan until the balance is level.",
   "parent.tips.what.lockers": "The friend says which locker his backpack is in. The child taps the door with that digit.",
   "parent.tips.what.change": "The child lays an amount with five-rods and single balls in a ten-frame. From six on it needs a rod: five and some more.",

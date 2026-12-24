@@ -32,13 +32,12 @@ import { drawDoorway, openDoorAndSlide } from './doorway.js';
  * and with a round mark
  * of what it takes (a colour, a shape, or a size); a glass compartment under each shows with empty
  * rings how many pieces it still wants. Mixed pieces lie on a board that hangs high over the machine,
- * one more than needed, as the planks over a bridge. The child drags each piece down into a funnel;
+ * exactly as many as fit into the compartments, as the planks over a bridge. The child drags each piece down into a funnel;
  * only a funnel and its column catch, so a piece let go on the way goes back to the board.
  *
  * Right slot: the piece drops into its compartment. When every compartment is full, the door opens.
  * Wrong slot: the piece goes in, jumps out again with a boing and wobbles back to the board; the
- * pieces are grey for a moment (they rest), so trying every slot does not win. A full compartment
- * of the right kind sends a piece back too, but that is no mistake.
+ * pieces are grey for a moment (they rest), so trying every slot does not win.
  *
  * Nobody speaks. Help after a pause or a mistake (core/help.js): Piko's hand carries one piece to
  * the slot that takes it; then Piko puts one in himself (right only about half the time); at the

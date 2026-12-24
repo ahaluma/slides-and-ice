@@ -99,7 +99,8 @@ level names an age; the age sets only how big a round may get.
 - **The material lies right beside it**: on a high shelf where there is one place to put it, and on
   a board that hangs over the targets where there are several (bridges, sorter, two funnels,
   jar automat, parcel train), so no target lies on the way to another one. There is
-  always more than needed, so a wrong answer is possible.
+  always more than needed, so a wrong answer is possible (not at the sorter: there every piece has
+  its slot, and the wrong slot is the wrong answer).
 - **A mistake shows with the body, never with "wrong":** balls fall back, a piece wobbles and
   jumps back, the seesaw tips, a board tips into the water. Each mistake is
   counted for the learner model.
@@ -272,13 +273,11 @@ aloud (one funnel off by one about half the time); at the end a right split (the
 
 **What happens.** Three slots on top of the machine, each with a round mark of what it takes (a
 colour, a shape or a size). Under each slot a glass compartment shows with empty rings how many
-pieces it still wants. Mixed pieces lie on a board that hangs over the machine, one more than needed, so the last one has no
-place and the child must look, not just put everything in. The slot nearest to where a piece is
-let go takes it.
+pieces it still wants. Mixed pieces lie on a board that hangs over the machine, exactly as many as
+fit into the compartments, so none is left over. The slot nearest to where a piece is let go takes it.
 
 - **Right slot:** the piece drops into its compartment. All compartments full: the door opens.
 - **Wrong slot:** the piece jumps out with a boing and wobbles back; the pieces rest (1.2 s). One mistake.
-- **Full compartment of the right kind:** the piece jumps back, but that is no mistake.
 
 **Skill.** `sort` (Sortieren): sort by one feature while ignoring the others.
 
@@ -290,7 +289,7 @@ let go takes it.
 | 2 | shape (circle, square, triangle) | mixed colours |
 | 3 | size (small, middle, big) | mixed colours and shapes |
 
-Each compartment wants 2 pieces (1 when eased), plus one spare piece. Colours come from the
+Each compartment wants 2 pieces (1 when eased); there is no spare piece. Colours come from the
 `basic` set (`src/data/colors.json`).
 
 **Help.** Hand carries one piece to its slot; Piko puts one in (right slot about half the time);

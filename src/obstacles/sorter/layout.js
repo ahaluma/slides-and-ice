@@ -49,7 +49,7 @@ export function compartmentSpots(index, per) {
 
 /**
  * Where the pieces lie on the hanging board: in one row over the middle of the machine, with gaps of
- * at least a finger between the grab areas. `radii` are the pieces' radii, at most seven; each piece
+ * at least a finger between the grab areas. `radii` are the pieces' radii, at most six; each piece
  * stands on the board. Returns [{ x, y }], the middle of each piece.
  */
 export const STEP = 96;

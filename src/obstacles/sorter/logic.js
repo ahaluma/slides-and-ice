@@ -9,7 +9,8 @@ import { guessChoice } from '../../core/piko.js';
  *   is full, the door opens.
  * - Into a slot that does not take it: it jumps back onto the tray. It counts as a mistake, and
  *   the pieces rest for a moment (`REST_MS`), so trying every slot does not win.
- * - Into a full compartment of the right kind: it jumps back, but that is no mistake.
+ * - Into a full compartment of the right kind: it jumps back, but that is no mistake. (The task lays
+ *   out only as many pieces as fit, so this is only a safeguard.)
  *
  * state: { feature, values, per, pieces, inside: [[ids], [ids], [ids]], mistakes, open }
  * The task type (src/tasks/sort) makes the params.

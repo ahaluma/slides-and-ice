@@ -41,7 +41,8 @@ const LEFT_DISC = 424; // the middle of the left round card; the right one is it
  * core/round.js). A game counts from its first move, so a game only looked at costs nothing. After
  * the last one every way out leads to the map, where the tent is shut.
  *
- * The way back (top left) leads from a game to the choice, and from the choice to the map.
+ * The tick after a finished game leads to the games (1.) while one is left. The way back (top left)
+ * leads from a game to how hard, from there to the games, and from the games to the map.
  * Started by the map with { round, onDone }.
  */
 export class PlaygroundScene extends Phaser.Scene {
@@ -303,18 +304,18 @@ export class PlaygroundScene extends Phaser.Scene {
     return !this.round || this.round.gamesLeft() > 0;
   }
 
-  /** From a game: to the choice, or to the map when it was the last one. */
-  afterPlay() {
-    if (this.mayPlay()) this.showLevels(this.gameId);
+  /** The tick after a game: to the games, so the child can pick another, or to the map after the last one. */
+  afterTick() {
+    if (this.mayPlay()) this.showGames();
     else this.leave();
   }
 
-  /** The way back: from a game to the choice, from the choice to the games, from there to the map. */
+  /** The way back: from a game to how hard, from there to the games, from the games to the map. */
   goBack() {
     sfx.tap();
     if (this.screen === 'games') return this.leave();
     if (this.screen === 'levels') return this.showGames();
-    return this.afterPlay();
+    return this.mayPlay() ? this.showLevels(this.gameId) : this.leave();
   }
 
   leave() {
@@ -635,7 +636,7 @@ export class PlaygroundScene extends Phaser.Scene {
   /**
    * The game is over: a fanfare. With the friend, the winner's pile glows and the winner
    * hops (both at a draw); the friend's strength moves for the next game. Then the tick leads
-   * back to the choice, and the same game can start again; after the last game it leads to the map.
+   * back to the games, where the child picks the next one; after the last game it leads to the map.
    */
   async endGame() {
     this.busy = true;
@@ -668,7 +669,7 @@ export class PlaygroundScene extends Phaser.Scene {
     next.setInteractive({ useHandCursor: true });
     next.once('pointerup', () => {
       sfx.tap();
-      this.afterPlay();
+      this.afterTick();
     });
     this.layer.add(next);
     this.tweens.add({ targets: next, scale: 1.1, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

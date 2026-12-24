@@ -186,14 +186,13 @@ export async function playground(browser, url) {
   await tapIn(page, 'next');
   await waitFor(
     page,
-    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'levels',
-    'back to the choice',
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'games',
+    'the tick leads to the games: one is left',
   );
-  // The way back: to the games, to the map. One game is left, so the tent opens again.
-  for (let n = 0; n < 2; n++) {
-    await tapBack(page);
-    await page.waitForTimeout(400);
-  }
+  await page.waitForTimeout(400);
+  await shot(page, 'playground-4b-games-again');
+  // The way back to the map. One game is left, so the tent opens again.
+  await tapBack(page);
   await onTheMap(page, 'back on the map');
   await page.waitForTimeout(400);
   await tapPlace(page, id);
@@ -413,8 +412,14 @@ async function playBubbles(browser, url, level, options) {
   await tapIn(page, 'next');
   await waitFor(
     page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'games',
+    'the tick leads to the games: one is left',
+  );
+  await tapIn(page, 'game-bubbles');
+  await waitFor(
+    page,
     () => globalThis.__slidesAndIce.game.scene.getScene('Playground').screen === 'levels',
-    'back to the choice',
+    'how hard again',
   );
   // Out of a running game: nothing of it goes on.
   await tapIn(page, `level-${level}`);

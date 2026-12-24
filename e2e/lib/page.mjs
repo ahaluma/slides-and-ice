@@ -59,7 +59,14 @@ export async function openPage(
     window.__overlap = [];
     window.__cancelled = 0;
     let busy = null;
+    // As on an iPhone: nothing is heard, without any error, until a line starts inside a tap.
+    // (A probe opens questions without any tap and sets __speechUnlocked itself.)
+    window.__speechUnlocked = false;
     speechSynthesis.speak = (u) => {
+      if (window.event?.isTrusted && /^(click|pointerup|touchend)$/.test(window.event.type))
+        window.__speechUnlocked = true;
+      if (!window.__speechUnlocked) return;
+      if (u.volume === 0) return void setTimeout(() => u.onend?.());
       if (busy) window.__overlap.push(`${busy.text} || ${u.text}`);
       busy = u;
       window.__said.push(u.text);

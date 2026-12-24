@@ -1,5 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { setLanguage, setVariantPicker, speak, stopSpeech, isSpeaking } from '../src/core/i18n.js';
+import {
+  setLanguage,
+  setVariantPicker,
+  speak,
+  stopSpeech,
+  isSpeaking,
+  canSpeak,
+  unlockSpeech,
+} from '../src/core/i18n.js';
 import { VOICES, speakerOf } from '../src/core/voices.js';
 
 /** A fake speech engine: records what started and lets the test end lines by hand. */
@@ -226,5 +234,42 @@ describe('voices', () => {
       'something.else',
     ])
       expect(VOICES[speakerOf(key)]).toBeTruthy();
+  });
+});
+
+describe('an iPhone', () => {
+  afterEach(() => {
+    stopSpeech();
+    vi.useRealTimers();
+    delete globalThis.speechSynthesis;
+  });
+
+  it('speaks a line that comes later by itself, once a tap has unlocked speech', () => {
+    vi.useFakeTimers();
+    let inTap = false;
+    let unlocked = false;
+    const heard = [];
+    fakeSynth();
+    globalThis.speechSynthesis.speak = (u) => {
+      unlocked ||= inTap;
+      if (unlocked && u.text) heard.push(u.text);
+    };
+    setLanguage({ a: 'Wie viele?' });
+    inTap = true;
+    unlockSpeech();
+    inTap = false;
+    speak('a');
+    expect(heard).toEqual(['Wie viele?']);
+  });
+
+  it('counts as speaking when its voices are listed only after the first check', async () => {
+    vi.useFakeTimers();
+    let voices = [];
+    globalThis.speechSynthesis = { getVoices: () => voices, cancel() {} };
+    setLanguage({ meta: { voice: 'de-DE' } });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(canSpeak()).toBe(false);
+    voices = [{ lang: 'de-DE', name: 'Anna' }];
+    expect(canSpeak()).toBe(true);
   });
 });

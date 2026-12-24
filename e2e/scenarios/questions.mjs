@@ -9,6 +9,7 @@ import { check, finish, openPage, shot, waitFor } from '../lib/page.mjs';
 async function probe(page, skill, level, scene = null) {
   // The page may still be starting (or reloading once for a new service worker): wait for the hook.
   await page.waitForFunction(() => globalThis.__gate?.probe, null, { timeout: 20000 });
+  await page.evaluate(() => (window.__speechUnlocked = true));
   await page.evaluate(
     ([s, l, sc]) => globalThis.__gate.probe({ skill: s, level: l, scene: sc }),
     [skill, level, scene],

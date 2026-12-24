@@ -159,7 +159,8 @@ runs). Much of the code checks this class instead of keeping its own flag.
 browsers allow sound, speech and fullscreen only from a user gesture. It does, in this order and
 before anything waits:
 
-1. `unlockAudio()` (`src/core/sfx.js`) resumes the Web Audio context.
+1. `unlockAudio()` (`src/core/sfx.js`) resumes the Web Audio context, and `unlockSpeech()`
+   (`src/core/i18n.js`) says an empty line: an iPhone stays silent until a tap itself has spoken.
 2. `useLanguage(...)`: the child's language, or the page language for a guest.
 3. `enterGame()` (`src/services/screen.js`): fullscreen and landscape where possible.
 4. `app.useProfile(profile, { guest, practice })` loads the child's state (section 15).
@@ -1216,6 +1217,7 @@ The script runs the source through Vite (`ssrLoadModule`), so nothing is built f
 | --- | --- | --- |
 | Empty screen after coming back to the game | the canvas was measured 0 x 0 while hidden | `fit()` in `engine.js` |
 | A sequence hangs, then goes on with a `[slides&ice] A step took too long` warning | a step's promise never settled (destroyed tween, a voice without `onend`) | the step named in the warning; give it a `limit` |
+| Nothing is spoken on an iPhone | no line was started inside a tap | `unlockSpeech()` in the tap handler (`startGame`) |
 | Two lines spoken at once | speech started outside `speak()` | always use `core/i18n.js` |
 | An obstacle never appears in rounds | its skill is not open or not in focus, it needs sound on a silent device, or `fromLevel` is not reached | `skills.json`, `obstacles.json` (`sound`), the task type's `fromLevel`; try with `__focusAll = true` |
 | `validateMission` keeps failing in a test | a change to the way broke a rule (crossing paths, river over a place) | the problem list it returns |

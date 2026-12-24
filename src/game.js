@@ -4,7 +4,7 @@ import { faceDataUrl } from './view/face.js';
 import { closeGateQuestions } from './gate/questions.js';
 import { enterGame, leaveGame } from './services/screen.js';
 import { unlockAudio } from './core/sfx.js';
-import { stopSpeech } from './core/i18n.js';
+import { stopSpeech, unlockSpeech } from './core/i18n.js';
 import { useLanguage, useUiLanguage, uiLanguage } from './ui/language.js';
 
 const container = () => document.getElementById('game');
@@ -37,6 +37,7 @@ export function preloadGame() {
  */
 export function startGame(profile, { guest = false, practice = null, onExit }) {
   unlockAudio();
+  unlockSpeech();
   // Piko speaks the child's language; a guest hears the language of the pages. Nothing is said
   // at the start: no hello.
   useLanguage(!guest && profile?.lang ? profile.lang : uiLanguage());

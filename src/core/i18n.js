@@ -34,7 +34,26 @@ export function setLanguage(data, audioFiles = {}) {
  */
 let speaks = null;
 export function canSpeak() {
+  // An iPhone may list its voices only after the first check gave up, so a "no" is looked at again.
+  if (speaks === false && findVoice(voiceLang)) speaks = true;
   return speaks !== false;
+}
+
+/**
+ * Must be called from a tap, before anything waits. An iPhone or iPad says nothing at all, and
+ * reports no error, until a tap itself has started a line; the game's first line often comes
+ * later by itself (the question gate). An empty, silent line in the tap opens speech for the page.
+ */
+export function unlockSpeech() {
+  try {
+    const synth = globalThis.speechSynthesis;
+    if (!synth || !globalThis.SpeechSynthesisUtterance || current) return;
+    const u = new SpeechSynthesisUtterance('');
+    u.volume = 0;
+    synth.speak(u);
+  } catch {
+    // no speech output
+  }
 }
 
 function checkVoice(lang) {

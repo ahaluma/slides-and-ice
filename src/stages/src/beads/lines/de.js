@@ -29,11 +29,11 @@ export default {
   number: (n) => W(n),
   sort: 'In welche Kiste gehört die Perle?',
   sortResult: 'Jede Perle liegt in ihrer Kiste.',
-  copy: 'Fädle die gleiche Kette auf.',
+  copy: 'Mach unten die gleiche Kette.',
   copyResult: 'Jetzt sind beide Ketten gleich.',
   next: 'Welche Perle kommt als Nächste?',
   gap: 'Welche Perle fehlt in der Lücke?',
-  transfer: 'Leg das Muster mit Formen weiter.',
+  transfer: 'Wie geht die Kette unten weiter?',
   transferResult: 'Die Formen haben jetzt das gleiche Muster.',
   core: 'Welches Stück kommt immer wieder?',
   // Das Ergebnis liest nur die Kette vor, die da liegt.

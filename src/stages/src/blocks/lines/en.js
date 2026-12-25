@@ -11,8 +11,8 @@ export default {
   number: (n) => W(n),
   mirror: 'Which half makes the picture whole?',
   mirrorResult: 'Now both halves fit together.',
-  slope: 'Which block rolls down the ramp?',
-  tower: 'Which block stays on top of the tower?',
+  slope: 'What rolls down the ramp?',
+  tower: 'What stays on top of the tower?',
   solid: { ball: 'The ball', cube: 'The cube', pyramid: 'The pyramid', roll: 'The roll' },
   // Only what happens here: this block on this ramp, on this tower.
   rolls: (solid) => `${solid} rolls down.`,

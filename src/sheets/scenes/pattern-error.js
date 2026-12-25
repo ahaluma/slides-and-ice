@@ -2,7 +2,7 @@
  * Fehler im Muster (block 25) as everyday scenes, on the game's loom task (src/tasks/pattern-error):
  * a string of beads with one wrong bead; the first beads show how the pattern goes.
  * - say: find the wrong bead, then the right colour for it (two steps, as in the game).
- * - check: one bead has an arrow: "Is that right? The bead with the arrow is the wrong one."
+ * - check: one bead has an arrow: "Is the bead under the arrow right?" Yes means it fits the pattern.
  */
 import * as type from '../types/pattern-error.js';
 import { css } from '../../core/colors.js';
@@ -24,7 +24,7 @@ export const say = {
     const m = { ...mend, prompt: 'uebung.scene.patternError.mend' };
     return { ...s, ...f, steps: [f, m] };
   },
-  // Beads, as the question says ("one bead on the string is wrong"), not the cards of the plain sheet.
+  // Beads, as the question says ("Which bead is wrong?"), not the cards of the plain sheet.
   scene: (step) => type.scene(step, { bead: true }),
   card: (step, i) => type.card(step, i, { bead: true }),
 };
@@ -36,16 +36,16 @@ export const check = {
   game,
   sheet(params, rng) {
     const period = params.unit.length;
-    const truth = rng.next() < 0.5;
+    const fits = rng.next() < 0.5;
     const others = params.cards.map((_, i) => i).filter((i) => i >= period && i !== params.wrong);
-    const at = truth || !others.length ? params.wrong : rng.pick(others);
+    const at = fits && others.length ? rng.pick(others) : params.wrong;
     return {
       prompt: 'uebung.scene.patternError.check',
       hint: 'uebung.patternError.findHint',
       row: params.cards,
       period,
       at,
-      ...thumbs(at === params.wrong),
+      ...thumbs(at !== params.wrong),
     };
   },
   scene: (step) => {

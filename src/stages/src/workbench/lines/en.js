@@ -31,7 +31,7 @@ export default {
   fitResult: (shape) => `${shape} fits.`,
   measure: 'How many blocks long is the board?',
   measureResult: (n) => `The board is ${w(n)} blocks long.`,
-  weigh: 'Which side goes down?',
+  weigh: 'Which is heavier?',
   thing: {
     feather: 'The feather',
     leaf: 'The leaf',
@@ -43,6 +43,6 @@ export default {
     stone: 'The stone',
   },
   weighResult: (thing) => `${thing} is heavier.`,
-  balance: 'How many blocks go on the other side?',
+  balance: 'How many blocks must go on the empty side so that both weigh the same?',
   balanceResult: (a, b) => `${W(a)} and ${w(b)}. The scale is level.`,
 };

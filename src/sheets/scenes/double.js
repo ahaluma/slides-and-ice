@@ -1,13 +1,14 @@
 /**
  * Verdoppeln (block 21) as everyday scenes, on the game's mirror task (src/tasks/double):
- * - say: a butterfly has some dots, on each wing as many: "How many dots are on one wing?"
- * - apply: the dots lie on a tray: "Put the dots on the wings, on each wing as many." All of
+ * - say: "The butterfly has six dots, the same number on each wing. How many are on one wing?"
+ * - apply: the dots lie on a tray: "Put all the dots on the wings, the same number on each." All of
  *   them on one wing is the game's trap `no-mirror`.
  * The whole amount (on level 3 only as a number) comes from the game's task.
  */
 import * as type from '../types/double.js';
 import { svg, digit, balls } from '../draw.js';
 import { butterflyBody } from '../art.js';
+import { num } from './kit.js';
 
 const game = type.game;
 const dot = (x, y, r) =>
@@ -21,7 +22,7 @@ export const say = {
   sheet(params, rng) {
     return {
       ...type.sheet(params, rng),
-      prompt: params.digit ? 'uebung.scene.double.sayNumber' : 'uebung.scene.double.say',
+      prompt: { key: 'uebung.scene.double.say', params: { n: num(params.total) } },
       hint: 'uebung.scene.double.hint',
     };
   },

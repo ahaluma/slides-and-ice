@@ -20,7 +20,7 @@ export default {
   fitResult: (shape) => `${shape} मिल्छ।`,
   measure: 'फल्याक कतिवटा ब्लक लामो छ?',
   measureResult: (n) => `फल्याक ${w(n)}वटा ब्लक लामो छ।`,
-  weigh: 'कुन पट्टि तल झर्छ?',
+  weigh: 'कुन चाहिँ गह्रौँ छ?',
   thing: {
     feather: 'प्वाँख',
     leaf: 'पात',
@@ -32,6 +32,6 @@ export default {
     stone: 'ढुङ्गा',
   },
   weighResult: (thing) => `${thing} गह्रौँ छ।`,
-  balance: 'अर्को पट्टि कतिवटा ब्लक राख्नुपर्छ?',
+  balance: 'दुवै पट्टि बराबर गह्रौँ बनाउन खाली पट्टि कतिवटा ब्लक राख्नुपर्छ?',
   balanceResult: (a, b) => `${w(a)} र ${w(b)}। तराजु बराबर भयो।`,
 };

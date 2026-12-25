@@ -138,7 +138,7 @@ test('measure: boards of 2 to 4 blocks first, the rack is five a row, the cards 
 });
 
 test('every language has every line; every question is a question by its words', () => {
-  const first = { de: ['Wie', 'Welches', 'Welcher', 'Welche'], en: ['How', 'Which'] };
+  const first = { de: ['Wie', 'Welches', 'Welcher', 'Welche', 'Was'], en: ['How', 'Which'] };
   const keys = Object.keys(LINES.en).sort();
   for (const code of CODES) {
     const L = LINES[code];

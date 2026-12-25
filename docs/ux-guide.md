@@ -247,6 +247,9 @@ same rules as the close-ups, and these besides:
   …?", "Wo …?") or a verb ("Sind auf beiden Tellern gleich viele Kekse?"). No fragments such as
   "Gleich viele?", no tricks with the pitch. A how-many question names the place it is about ("auf
   dem roten Teller"), so it is clear without looking.
+- **A question sounds like a child would say it:** everyday words and one thought at a time ("Wie viele rote
+  Knöpfe sind allein?", not "… haben keinen blauen Partner?"). No word with a second meaning ("Glocke" for
+  a lid, "gleich verteilen"), and no question where "yes" means that something is wrong.
 - **A red circle marks the place a question is about**; a red laser dot points at single things.
 - **The answer buttons carry no words:** a tick, a cross, number cards with the digit and its dots,
   or a tap on a thing in the scene. No answer is ever a card with a word on it

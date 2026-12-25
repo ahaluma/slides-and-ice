@@ -301,7 +301,7 @@ test('every language has every line; every question is a question or a request b
   assert.equal(toyLines.de.whereResult('red.behind', false), 'Der Ball liegt hinter der roten Kiste.');
   assert.equal(toyLines.de.ordinal(3), 'Leg den Ball in den dritten Wagen.');
   assert.equal(buttonLines.de.fivesResult(7), 'Fünf und zwei. Sieben Knöpfe.');
-  assert.equal(buttonLines.de.diffResult(1), 'Ein roter Knopf mehr.');
+  assert.equal(buttonLines.de.diffResult(1), 'Ein roter Knopf ist allein.');
   assert.equal(busLines.de.on(1), 'Wo hält der Bus, wenn er eine Haltestelle weiterfährt?');
   assert.equal(busLines.de.clockResult(1), 'Ein Uhr. Der Bus kommt.');
   assert.equal(beadLines.de.groups(['red', 'blue', 'red', 'blue'], 2), 'Rot, blau. Rot, blau.');

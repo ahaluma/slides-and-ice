@@ -14,7 +14,7 @@ export default {
   reachResult: (colour) => `Das ${colour} Brett reicht.`,
   order: 'Bau eine Treppe aus den Brettern.',
   orderResult: 'Unten das längste Brett, oben das kürzeste.',
-  pour: 'Welcher Becher füllt das Glas genau?',
+  pour: 'Welcher Becher macht das Glas genau voll?',
   pourResult: (colour) => `Der ${colour} Becher macht das Glas voll.`,
   compose: 'Welcher Stein macht das Loch voll?',
   composeTwo: 'Welche zwei Steine machen das Loch voll?',
@@ -31,7 +31,7 @@ export default {
   fitResult: (shape) => `${shape} passt.`,
   measure: 'Wie viele Klötze lang ist das Brett?',
   measureResult: (n) => `Das Brett ist ${w(n)} Klötze lang.`,
-  weigh: 'Welche Seite geht nach unten?',
+  weigh: 'Was ist schwerer?',
   thing: {
     feather: 'Die Feder',
     leaf: 'Das Blatt',
@@ -43,6 +43,6 @@ export default {
     stone: 'Der Stein',
   },
   weighResult: (thing) => `${thing} ist schwerer.`,
-  balance: 'Wie viele Klötze müssen auf die andere Seite?',
+  balance: 'Wie viele Klötze müssen auf die leere Seite, damit beide gleich schwer sind?',
   balanceResult: (a, b) => `${W(a)} und ${w(b)}. Die Waage ist gerade.`,
 };

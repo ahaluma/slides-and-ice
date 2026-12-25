@@ -129,7 +129,7 @@ export async function oneMoreTwoSteps(browser, url) {
   );
   await waitFor(
     page,
-    () => /Glocke|cover/.test(window.__said.at(-1)) && !!document.querySelector('.ck-stage .ui.nums.on'),
+    () => /Deckel|cover/.test(window.__said.at(-1)) && !!document.querySelector('.ck-stage .ui.nums.on'),
     'then it asks how many now',
     20000,
   );

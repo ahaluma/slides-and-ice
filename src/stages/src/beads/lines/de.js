@@ -33,8 +33,8 @@ export default {
   copyResult: 'Jetzt sind beide Ketten gleich.',
   next: 'Welche Perle kommt als Nächste?',
   gap: 'Welche Perle fehlt in der Lücke?',
-  transfer: 'Wie geht die Kette unten weiter?',
-  transferResult: 'Die Formen haben jetzt das gleiche Muster.',
+  transfer: 'Welches Tier kommt als Nächstes?',
+  transferResult: 'Jetzt haben die Tiere das gleiche Muster wie die Perlen.',
   core: 'Welches Stück kommt immer wieder?',
   // Das Ergebnis liest nur die Kette vor, die da liegt.
   chain: (list) => say(list),

@@ -110,10 +110,10 @@ These have no automat of their own. They hang in the tree and open like the othe
 | `solids` | Solids: ball, cube, cylinder | 0 / 1 / 2 | `shapes` | building corner (`solids`) |
 | `money` | Pay with coins | 0 / 1 / 2 | `numerals`, `count` (level 3) | machine (`money`) |
 | `clock` | Full hours on the clock | 0 / 1 / 2 | `numerals` (level 3) | bus stop (`clock`) |
-| `difference` | How many more | 0 / 1 / 2 | `compare-sets`, `one-to-one` | button box (`diff`); also on a bridge: the ladder bridge, 2 more / 2 or 3 more or fewer / 1–3 more or fewer with the digit on the flag (`slope-diff`, [obstacles.md](obstacles.md) 3.10) |
+| `difference` | How many more (how many get none) | 0 / 1 / 2 | `compare-sets`, `one-to-one` | button box (`diff`); also on a bridge: the ladder bridge, 2 more / 2 or 3 more or fewer / 1–3 more or fewer with the digit on the flag (`slope-diff`, [obstacles.md](obstacles.md) 3.10) |
 | `estimate` | Guess about how many | 0 / 1 / 2 | `subitize`, `five-frame` | button box (`guess`) |
 | `pattern-copy` | Copy a pattern | 0 / 1 / 2 | `pattern` | bead chain (`copy`) |
-| `pattern-transfer` | Make a pattern again in other beads | 0 / 1 / 2 | `pattern-copy` | bead chain (`transfer`) |
+| `pattern-transfer` | Make a pattern again with other things (animals for beads) | 0 / 1 / 2 | `pattern-copy` | bead chain (`transfer`) |
 | `first-then` | What comes first, what then | 0 / 1 / 2 | `ordinal` | toy room (`order`) |
 
 The stages speak German, English and Nepali.

@@ -173,7 +173,7 @@ function shuffle(list, random) {
 }
 
 // Weigh: a scale held level by two blocks under its pans. Level 0: two things of very different weight, the
-// heavy one also the bigger one (a stone and a feather); which side goes down? Level 1: the same question, but
+// heavy one also the bigger one (a stone and a feather); which is heavier? Level 1: the same question, but
 // the size misleads (a big balloon and a small pebble). Level 2: blocks on the left pan (1 to 5); how many blocks
 // go on the other side so that the scale is level? Weights only compare; they are no numbers the child sees.
 export const THINGS = {
@@ -238,35 +238,55 @@ export function fallsAt(rows) {
   return null;
 }
 
-// Pour: a jar and two or three cups full of water; which cup makes the jar just full? Sizes in px, the water a
-// cup holds is its width times its height (UNIT_AREA is one part). The jar holds four parts.
-// Level 0: two cups of the same width, the right one twice as tall. Level 1: three cups of the same width
-// (two, four and six parts). Level 2: the shape misleads: a tall thin cup holds less than a short wide one.
+// Pour: two or three cups full of water; into which does the most fit? To see it, each is poured into a glass, and
+// the glasses are all alike, so the highest water was the most. Sizes in px; what a cup holds is its width times
+// its height (UNIT_AREA is one part).
+// Level 0: two cups of the same width, one clearly taller. Level 1: three cups of the same height, one clearly
+// wider. Level 2: the shape misleads: the tallest cup holds less than a short wide one.
 export const UNIT_AREA = 3600;
-export const JAR = { w: 160, h: 90, parts: 4 };
+export const GLASS = { w: 90, parts: 6 };
 export const CUPS = [
   [
-    { w: 90, h: 160 },
-    { w: 90, h: 80 },
+    [
+      { w: 90, h: 80 },
+      { w: 90, h: 200 },
+    ],
+    [
+      { w: 90, h: 120 },
+      { w: 90, h: 240 },
+    ],
   ],
   [
-    { w: 90, h: 160 },
-    { w: 90, h: 80 },
-    { w: 90, h: 240 },
+    [
+      { w: 60, h: 120 },
+      { w: 90, h: 120 },
+      { w: 150, h: 120 },
+    ],
+    [
+      { w: 48, h: 150 },
+      { w: 72, h: 150 },
+      { w: 120, h: 150 },
+    ],
   ],
   [
-    { w: 144, h: 100 },
-    { w: 60, h: 180 },
-    { w: 90, h: 80 },
+    [
+      { w: 180, h: 100 },
+      { w: 60, h: 180 },
+      { w: 90, h: 80 },
+    ],
+    [
+      { w: 150, h: 120 },
+      { w: 48, h: 225 },
+      { w: 90, h: 80 },
+    ],
   ],
 ];
 export const parts = (cup) => (cup.w * cup.h) / UNIT_AREA;
 export function pourTask(state, random = Math.random) {
-  const cups = shuffle(CUPS[level(state, 'pour')], random);
-  return { cups, right: cups.findIndex((c) => parts(c) === JAR.parts) };
+  const cups = shuffle(any(CUPS[level(state, 'pour')], random), random);
+  const most = Math.max(...cups.map(parts));
+  return { cups, right: cups.findIndex((c) => parts(c) === most) };
 }
-// What the jar does with a cup poured into it: 'fits' just full, 'low' not full, 'over' it overflows.
-export const pourOutcome = (cup) => (parts(cup) === JAR.parts ? 'fits' : parts(cup) < JAR.parts ? 'low' : 'over');
 
 // Compose: a hole made of two parts (a square of two triangles, a long rectangle of two squares, a square of two
 // halves). Polygons in px, in the hole's own box. The blocks to choose from: the part that fills the gap exactly,

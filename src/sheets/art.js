@@ -149,3 +149,24 @@ export const gummy = (x, y, s = 10, color = '#e53935') =>
 /** A butterfly body (the line of the mirror), `h` long, centred at x. */
 export const butterflyBody = (x, y, h) =>
   `<g><ellipse cx="${x}" cy="${y + h / 2}" rx="7" ry="${h / 2 + 8}" fill="#5d4037"/><path d="M${x - 3} ${y - 6} q-8 -16 -16 -18 M${x + 3} ${y - 6} q8 -16 16 -18" stroke="#5d4037" stroke-width="3" fill="none"/></g>`;
+
+/**
+ * A butterfly with the dots of `spots` (core/amounts.js) on its left wing. The right wing is the mirror image:
+ * a question mark until the sheet is solved, then the same dots (`both`: the dots from the start).
+ */
+export function butterfly(spots, { both = false } = {}) {
+  const wing = (dir) =>
+    `<path d="M0 -8 C${dir * 30} -96 ${dir * 142} -96 ${dir * 138} -28 C${dir * 136} 6 ${dir * 104} 16 ${dir * 84} 20 C${dir * 124} 46 ${dir * 92} 92 ${dir * 56} 82 C${dir * 26} 74 ${dir * 8} 48 0 30 Z" fill="#ffb74d" stroke="#e65100" stroke-width="4" stroke-linejoin="round"/>`;
+  const dots = (dir) =>
+    spread(
+      spots.map((s) => ({ ...s, x: s.x * -dir })),
+      (x, y, r) =>
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#283593" stroke="#fff" stroke-width="2"/>`,
+      { x: dir * 72, y: -30, w: 84, h: 72, max: 26 },
+    );
+  const left = `<g class="u-count">${dots(-1)}</g>`;
+  const right = both
+    ? `<g class="u-count">${dots(1)}</g>`
+    : `<text x="74" y="-10" font-size="54" font-weight="800" text-anchor="middle" fill="#e65100" class="u-away" style="--dx:0px;--dy:0px">?</text><g class="u-come">${dots(1)}</g>`;
+  return `<g class="u-focus">${wing(-1)}${wing(1)}</g>${butterflyBody(0, -40, 96)}${left}${right}`;
+}

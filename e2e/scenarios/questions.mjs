@@ -285,3 +285,160 @@ export async function otherStages(browser, url) {
   }
   await finish(page, errors);
 }
+
+/** Waits for the stage's `n`-th answer; every tap in between lets the stage count on. */
+async function answerCounts(page, n, right, what) {
+  for (let i = 0; i < 60 && (await page.evaluate(() => globalThis.__stage.answers.length)) < n; i++) {
+    await page.mouse.click(640, 700);
+    await page.waitForTimeout(300);
+  }
+  await waitFor(page, `() => globalThis.__stage.answers.length === ${n}`, `${what}: the answer is taken`, 20000);
+  check(
+    (await page.evaluate((i) => globalThis.__stage.answers[i], n - 1)) === right,
+    `${what}: the answer ${right ? 'fits' : 'does not fit'}`,
+  );
+}
+
+/** Opens one skill on its stage and waits for its question. */
+async function openStage(page, skill, level, asks) {
+  await page.evaluate(() => {
+    globalThis.__stage = { tasks: [], answers: [] };
+    window.__said = [];
+  });
+  await probe(page, skill, level);
+  await waitFor(page, `() => window.__said.some((t) => ${asks}.test(t))`, `${skill}: the question`, 20000);
+}
+const leave = async (page) => {
+  await page.click('.u-overlay .u-home');
+  await waitFor(page, () => !document.querySelector('.u-overlay'), 'the way back closes the questions');
+};
+
+/**
+ * The bears and the ice creams (how many get none), the two bears who share, and the animals under the beads:
+ * each question is asked about what lies there, and a right answer fits. At the
+ * ice creams and the animals the first answer is wrong: the hint shows it, and the child answers again.
+ */
+export async function childrensSetups(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+
+  await openStage(page, 'difference', 1, '/kein Eis|no ice cream/');
+  await page.waitForSelector('.bt-stage .ui.nums.on', { timeout: 20000 });
+  const none = await page.evaluate(
+    () => document.querySelectorAll('.bt-stage .bear').length - document.querySelectorAll('.bt-stage .ice').length,
+  );
+  await shot(page, 'setup-1-bears-and-ice');
+  await page.click(`.bt-stage .ui.nums.on .tile[data-a="${none + 1}"]`);
+  await page.waitForSelector('.bt-stage .bear.glow', { timeout: 10000 });
+  await shot(page, 'setup-1-hint');
+  await page.waitForSelector('.bt-stage .ui.nums.on', { timeout: 20000 });
+  await page.click(`.bt-stage .ui.nums.on .tile[data-a="${none}"]`);
+  await answerCounts(page, 1, true, 'bears and ice creams');
+  await leave(page);
+
+  await openStage(page, 'share', 1, '/beide Bären|both bears/');
+  await page.waitForSelector('.ck-stage.sharing .ui.yn.on', { timeout: 20000 });
+  const even = await page.evaluate(() => document.querySelectorAll('.ck-stage .ck').length % 2 === 0);
+  await shot(page, 'setup-2-two-bears');
+  if (even) {
+    await page.click('.ck-stage .ui.yn.on [data-a="yes"]');
+    await page.waitForSelector('.ck-stage .ui.done', { state: 'attached' });
+  } else {
+    await page.click('.ck-stage .ui.yn.on [data-a="no"]');
+    await answerCounts(page, 1, true, 'two bears');
+  }
+  await leave(page);
+
+  await openStage(page, 'pattern-transfer', 2, '/Welches Tier|Which animal/');
+  const pick = async (face) => {
+    await page.waitForSelector('.bd-stage .slot.now', { timeout: 20000 });
+    await page.evaluate((f) => {
+      const el = [...document.querySelectorAll('.bd-stage .bead[data-pick]')].find((b) => b.innerHTML === f);
+      window.__at = el.getBoundingClientRect().toJSON();
+    }, face);
+    const r = await page.evaluate(() => window.__at);
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  };
+  // The animals of the example, left to right, under the first part of the chain.
+  const example = await page.evaluate(() =>
+    [...document.querySelectorAll('.bd-stage .bead:not([data-pick])')]
+      .filter((b) => b.style.top === '410px')
+      .map((b) => b.innerHTML),
+  );
+  check(example.length === 3, `the example is one whole part (${example.length})`);
+  await shot(page, 'setup-3-animals');
+  const other = example.find((f) => f !== example[0]);
+  await pick(other);
+  await pick(example[1]);
+  await pick(example[2]);
+  check(await page.evaluate(() => globalThis.__stage.answers.length === 0), 'the first miss is not yet an answer');
+  // The wrong animal goes away, and its place waits again.
+  await pick(example[0]);
+  await answerCounts(page, 1, true, 'animals');
+  await leave(page);
+  await finish(page, errors);
+}
+
+/** Three cups: the one into which the most fits is tapped; then each is poured into a glass, all glasses alike. */
+export async function cupsIntoGlasses(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  await openStage(page, 'capacity', 3, '/passt am meisten|holds the most/');
+  // The cups can be tapped once the question has been said.
+  await waitFor(page, () => !document.querySelector('.wb-stage.talking'), 'cups: the question has been said', 20000);
+  const most = await page.evaluate(() => {
+    const area = (el) => parseFloat(el.style.width) * parseFloat(el.style.height);
+    const cups = [...document.querySelectorAll('.wb-stage .vessel[data-pick]')];
+    const best = cups.reduce((a, b) => (area(b) > area(a) ? b : a));
+    return best.getBoundingClientRect().toJSON();
+  });
+  await shot(page, 'setup-4-cups');
+  await page.mouse.click(most.x + most.width / 2, most.y + most.height / 2);
+  await page.waitForSelector('.wb-stage .glass', { timeout: 10000 });
+  await page.waitForTimeout(3400);
+  await shot(page, 'setup-4-glasses');
+  await answerCounts(page, 1, true, 'cups');
+  await leave(page);
+  await finish(page, errors);
+}
+
+/**
+ * The butterfly: the child makes the right wing like the left one, which stays as it is, then says how many
+ * dots there are altogether. The string of beads: the wrong bead is tapped on the string itself, then the
+ * right colour for the gap.
+ */
+export async function sheetsInTwoSteps(browser, url) {
+  const { page, errors } = await openPage(browser, url);
+  await probe(page, 'double', 1, 'double.butterfly-dots');
+  await page.waitForSelector('.u-place .u-ready:not([disabled])', { timeout: 20000 });
+  const half = await page.evaluate(() => globalThis.__gate.sheet.lay.solution[1]);
+  const full = (i) => page.locator(`.u-target[data-i="${i}"] .u-slot.is-full`).count();
+  await page.click('.u-target[data-i="0"] .u-slot.is-full');
+  await page.click('.u-target[data-i="1"] .u-plate');
+  check((await full(0)) === half && (await full(1)) === 0, 'the finished wing gives no dot away');
+  for (let i = 0; i < half; i++) {
+    await page.click('.u-tray .u-slot.is-full');
+    await page.click('.u-target[data-i="1"] .u-plate');
+  }
+  check((await full(1)) === half, 'the right wing has as many dots');
+  await shot(page, 'setup-5-wings');
+  await page.click('.u-ready');
+  await waitFor(page, () => !globalThis.__gate.sheet.lay, 'then the sheet asks how many altogether');
+  await page.waitForSelector('.u-card:not([disabled])', { timeout: 20000 });
+  const step = await page.evaluate(() => ({ ...globalThis.__gate.sheet, trapOf: null }));
+  check(step.cards[step.answer] === 2 * half, 'both wings together are the double');
+  await shot(page, 'setup-5-together');
+  await page.click(`.u-card[data-i="${step.answer}"]`);
+  await waitFor(page, () => document.querySelectorAll('.u-dots .is-done').length === 1, 'the sheet is done');
+  await leave(page);
+
+  await probe(page, 'pattern-error', 1, 'pattern-error.beads');
+  await page.waitForSelector('.u-chain .u-card:not([disabled])', { timeout: 20000 });
+  await shot(page, 'setup-6-string');
+  await page.click(`.u-chain .u-card[data-i="${await page.evaluate(() => globalThis.__gate.sheet.answer)}"]`);
+  await waitFor(page, () => globalThis.__gate.sheet.gap !== undefined, 'then the string has a gap');
+  await page.waitForSelector('.u-card:not([disabled])', { timeout: 20000 });
+  await shot(page, 'setup-6-gap');
+  await page.click(`.u-card[data-i="${await page.evaluate(() => globalThis.__gate.sheet.answer)}"]`);
+  await waitFor(page, () => document.querySelectorAll('.u-dots .is-done').length === 1, 'the sheet is done');
+  await leave(page);
+  await finish(page, errors);
+}

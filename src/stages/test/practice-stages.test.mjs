@@ -160,7 +160,7 @@ test('bus: the bus stays on the road; the clock starts at another hour', () => {
   assert.equal(bus.handAngle(12), 0);
 });
 
-test('buttons: a glance fits a dice picture; the difference has fewer blue; a guess fits the nearest card', () => {
+test('buttons: a glance fits a dice picture; there are fewer ice creams than bears; a guess fits the nearest card', () => {
   for (let l = 0; l < LEVELS; l++) {
     for (let i = 0; i < 10; i++) {
       const r = rnd();
@@ -176,7 +176,7 @@ test('buttons: a glance fits a dice picture; the difference has fewer blue; a gu
       const k = buttons.keepTask(at('keep', l), r);
       assert.equal(k.answer, k.ask === 'same' ? 'yes' : 'no');
       const d = buttons.diffTask(at('diff', l), r);
-      assert.ok(d.blue >= 1 && d.red - d.blue === d.answer && d.answer >= 1);
+      assert.ok(d.ices >= 1 && d.bears - d.ices === d.answer && d.answer >= 1);
       const q = buttons.guessTask(at('guess', l), r);
       assert.ok(q.cards.includes(q.answer) && q.n >= 2 && q.n <= 20);
       for (const c of q.cards) assert.ok(Math.abs(c - q.n) >= Math.abs(q.answer - q.n));
@@ -301,7 +301,7 @@ test('every language has every line; every question is a question or a request b
   assert.equal(toyLines.de.whereResult('red.behind', false), 'Der Ball liegt hinter der roten Kiste.');
   assert.equal(toyLines.de.ordinal(3), 'Leg den Ball in den dritten Wagen.');
   assert.equal(buttonLines.de.fivesResult(7), 'Fünf und zwei. Sieben Knöpfe.');
-  assert.equal(buttonLines.de.diffResult(1), 'Ein roter Knopf ist allein.');
+  assert.equal(buttonLines.de.diffResult(1), 'Ein Bär hat kein Eis. Es ist ein Bär mehr als Eis.');
   assert.equal(busLines.de.on(1), 'Wo hält der Bus, wenn er eine Haltestelle weiterfährt?');
   assert.equal(busLines.de.clockResult(1), 'Ein Uhr. Der Bus kommt.');
   assert.equal(beadLines.de.groups(['red', 'blue', 'red', 'blue'], 2), 'Rot, blau. Rot, blau.');

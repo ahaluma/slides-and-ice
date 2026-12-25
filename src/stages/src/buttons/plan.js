@@ -4,7 +4,7 @@
 //
 // At a glance (N2) and in rows of five (N13): the buttons show for a moment, the lid closes, the child says how
 // many; the lid opens and they are counted. The same after spreading (N7): one row spreads out; the buttons
-// slide back into pairs. The difference (N19): the pairs show which buttons have no partner. A guess (N22):
+// slide back into pairs. The difference (N19): bears and ice creams, one for each; how many bears get none. A guess (N22):
 // the jar is poured out into rows of five and counted; the nearest card fits.
 import { makeLevels, any, shuffle } from '../practice/levels.js';
 
@@ -67,7 +67,7 @@ export function keepTask(state, random = Math.random) {
   };
 }
 
-// The difference: a red row of n, a blue row of m, m smaller. How many red ones more? Level 0: n up to 4,
+// The difference: n bears and m ice creams, m smaller. How many bears get none? Level 0: n up to 4,
 // difference 1 or 2. Level 1: n up to 6, difference 1 to 3. Level 2: n up to 8, difference 2 to 4.
 const DIFF = [
   { n: [3, 4], d: [1, 2] },
@@ -78,7 +78,7 @@ export function diffTask(state, random = Math.random) {
   const t = DIFF[level(state, 'diff')];
   const n = any(t.n, random),
     d = Math.min(any(t.d, random), n - 1);
-  return { red: n, blue: n - d, answer: d };
+  return { bears: n, ices: n - d, answer: d };
 }
 
 // A guess: a jar of buttons shows for a moment; three or four cards. The card nearest to the real number fits.

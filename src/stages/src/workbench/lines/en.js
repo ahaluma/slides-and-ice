@@ -14,8 +14,8 @@ export default {
   reachResult: (colour) => `The ${colour} board is long enough.`,
   order: 'Build a staircase with the boards.',
   orderResult: 'The longest board at the bottom, the shortest at the top.',
-  pour: 'Which cup makes the jar just full?',
-  pourResult: (colour) => `The ${colour} cup fills the jar.`,
+  pour: (cups) => `Which cup holds ${cups > 2 ? 'the most' : 'more'} water?`,
+  pourResult: (colour, cups) => `The ${colour} cup holds ${cups > 2 ? 'the most' : 'more'} water.`,
   compose: 'Which block fills the hole?',
   composeTwo: 'Which two blocks fill the hole?',
   // Only what the child sees here: no rule about shapes, which would not always hold.

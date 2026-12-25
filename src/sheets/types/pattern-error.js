@@ -67,7 +67,8 @@ export const scene = (task, { bead = false } = {}) => {
     return svg(`-6 -6 ${task.period * 36 + 12} 62`, `<g class="u-focus">${frame}${rule}</g>`);
   }
   const row = task.row.map((c, i) => tile(c, i * 36, { gap: i === task.gap, bead })).join('');
-  return svg(`-6 -6 ${w + 12} 62`, `${frame}<g class="u-focus">${row}</g>`);
+  const string = bead ? `<path d="M-4 25 H${w + 4}" stroke="#8d6e63" stroke-width="3"/>` : '';
+  return svg(`-6 -6 ${w + 12} 62`, `${frame}${string}<g class="u-focus">${row}</g>`);
 };
 
 export const card = (task, i, { bead = false } = {}) => {

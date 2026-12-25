@@ -24,9 +24,9 @@ import {
   orderTask,
   fallsAt,
   pourTask,
-  pourOutcome,
   parts,
-  JAR,
+  GLASS,
+  UNIT_AREA,
   composeTask,
   COMPOSITES,
   bounds,
@@ -118,10 +118,7 @@ const CSS = `
 .wb-stage .vessel{position:absolute;border:5px solid ${INK};border-top:none;border-radius:0 0 18px 18px;box-sizing:content-box;background:rgba(255,255,255,.55);overflow:hidden;transform-origin:50% 0;transition:left .8s ease,top .8s ease,transform .7s ease;z-index:3}
 .wb-stage .vessel .water{position:absolute;left:0;right:0;bottom:0;background:#4FA8E8;transition:height 1.2s ease}
 .wb-stage .vessel .rim{position:absolute;left:0;right:0;top:0;height:8px}
-/* The jar looks like a glass jar, not like one more cup: a glass shine and a rim at its top. */
-.wb-stage .jar{background:linear-gradient(90deg,rgba(230,244,255,.8) 0 14%,rgba(255,255,255,.95) 14% 24%,rgba(230,244,255,.8) 24%);z-index:2}
-.wb-stage .jarlip{height:14px;border-radius:8px;background:#C9D6DF;border:5px solid ${INK};z-index:4}
-.wb-stage .puddle{height:18px;border-radius:50%;background:#4FA8E8;opacity:.85;transition:width 1s ease,left 1s ease;z-index:1}
+.wb-stage .glass{background:linear-gradient(90deg,rgba(230,244,255,.8) 0 14%,rgba(255,255,255,.95) 14% 24%,rgba(230,244,255,.8) 24%);animation:pk-pop .35s ease-out;z-index:2}
 .wb-stage .stream{width:14px;background:#4FA8E8;border-radius:7px;z-index:2;transition:height .3s}
 `;
 
@@ -511,15 +508,16 @@ export async function playWorkbench({
       clearMarks();
       return;
     }
-    // How many blocks balance the left pan? A rack of ten (5x2) holds the blocks for the right pan.
+    // How many blocks balance the left pan? A rack of ten (two fives) holds the blocks for the right pan.
     const n = task.n,
       block = () => '<div class="sb"></div>';
     load('left').innerHTML = block().repeat(n);
-    const rx = 960,
-      ry = 560,
+    // It stands upright beside the scale, clear of the pan.
+    const rx = 1100,
+      ry = 350,
       cell = 56;
-    add('abs rack', rx, ry, '', `width:${5 * cell + 16}px;height:${2 * cell + 16}px`);
-    const spot = (i) => [rx + 8 + (i % 5) * cell, ry + 8 + Math.floor(i / 5) * cell];
+    add('abs rack', rx, ry, '', `width:${2 * cell + 16}px;height:${5 * cell + 16}px`);
+    const spot = (i) => [rx + 8 + Math.floor(i / 5) * cell, ry + 8 + (i % 5) * cell];
     for (let i = 0; i < 10; i++)
       add('mu', ...spot(i), String(i + 1), `width:${cell - 4}px;height:${cell - 4}px;font-size:20px`);
     const spare = Array.from({ length: 10 }, (_, i) => add('abs sb', spot(i)[0] + 5, spot(i)[1] + 5, '', 'z-index:3'));
@@ -669,28 +667,18 @@ export async function playWorkbench({
     clearMarks();
   };
 
-  // Pour: a glass jar on the bench, two or three cups full of water beside it. The cup the child chooses is
-  // poured into the jar: too little leaves it not full, too much runs over into a puddle. Then the jar is emptied
-  // and the right cup fills it to the top.
+  // Pour: two or three cups full of water; the child taps the one into which the most fits. Then a glass comes
+  // beside each cup, all glasses alike, and every cup is poured into its glass: the highest water was the most.
   ask.pour = async () => {
-    const task = fresh('pour', (s) => pourTask(s, random));
+    const task = fresh('pour', (s) => pourTask(s, random)),
+      n = task.cups.length;
     open('pour', '');
     const FLOOR = 640,
-      jx = 640 - JAR.w / 2,
-      jy = FLOOR - JAR.h;
-    const jar = add(
-      'vessel jar',
-      jx,
-      jy,
-      '<div class="water" style="height:0"></div>',
-      `width:${JAR.w}px;height:${JAR.h}px`,
-    );
-    add('abs jarlip', jx - 9, jy - 12, '', `width:${JAR.w + 18}px`);
-    const puddle = add('abs puddle', 640, FLOOR + 2, '', 'width:0');
-    const colours = Object.keys(BOARD_COLOURS);
-    const spots = task.cups.length === 2 ? [300, 980] : [250, 450, 1030];
+      gh = (GLASS.parts * UNIT_AREA) / GLASS.w,
+      colours = Object.keys(BOARD_COLOURS);
+    const mid = (i) => 640 + (i - (n - 1) / 2) * 400 - 40;
     const cups = task.cups.map((c, i) => {
-      const x = spots[i] - c.w / 2,
+      const x = mid(i) - c.w / 2,
         y = FLOOR - c.h;
       const el = add(
         'vessel',
@@ -703,82 +691,56 @@ export async function playWorkbench({
       el.dataset.home = `${x},${y}`;
       return el;
     });
-    const fill = (frac) => {
-      jar.firstElementChild.style.height = `${Math.min(1, frac) * 100}%`;
-    };
-    const pourIn = async (i) => {
-      const c = task.cups[i],
-        el = cups[i];
-      px(el, jx - c.w + 10, jy - c.h - 30);
-      await sleep(850);
-      el.style.transform = 'rotate(100deg)';
-      await sleep(500);
-      const stream = add('abs stream', jx + 6, jy - 30, '', 'height:0');
-      stream.style.height = `${JAR.h + 30}px`;
-      el.firstElementChild.style.height = '0';
-      const frac = parts(c) / JAR.parts;
-      fill(frac);
-      if (frac > 1) {
-        await sleep(700);
-        puddle.style.width = `${Math.round((frac - 1) * 260)}px`;
-        puddle.style.left = `${640 - Math.round((frac - 1) * 130)}px`;
-      }
-      await sleep(1300);
-      stream.remove();
-      el.style.transform = '';
-      px(el, ...el.dataset.home.split(',').map(Number));
-      await sleep(800);
-      return pourOutcome(c);
-    };
-    const jarBox = { x: jx - 20, y: jy - 20, w: JAR.w + 40, h: JAR.h + 40 };
-    ring(jarBox);
-    await say(pick(L.pour, random));
-    ring(jarBox);
-    // The hint: the chosen cup is poured, the jar shows not full or running over, and is emptied again.
-    const first = await wait('pick', onto(jarBox));
+    await say(pick(L.pour(n), random));
+    // Pouring one cup would already tell the answer where there are two, so the hint is the question once more.
     const a = pickOf(
       await again(
-        first,
+        await wait('pick'),
         (v) => pickOf(v) === task.right,
-        async () => {
-          ring();
-          const out = await pourIn(pickOf(first));
-          (out === 'low' ? jar : puddle).classList.add('glow');
-          await sleep(1100);
-          (out === 'low' ? jar : puddle).classList.remove('glow');
-          fill(0);
-          puddle.style.width = '0';
-          puddle.style.left = '640px';
-          await sleep(1300);
-          ring(jarBox);
-        },
+        () => say(pick(L.pour(n), random)),
         'pick',
-        onto(jarBox),
       ),
     );
-    ring();
     const fits = a === task.right;
-    if (quick('pour', fits)) {
-      await pourIn(a);
-      await yesMark();
-    } else {
-      const out = await pourIn(a);
-      if (!fits) {
-        // Not full (the empty part of the jar glows) or run over (the puddle glows); then the jar is emptied.
-        (out === 'low' ? jar : puddle).classList.add('glow');
-        await sleep(1100);
-        (out === 'low' ? jar : puddle).classList.remove('glow');
-        fill(0);
-        puddle.style.width = '0';
-        puddle.style.left = '640px';
+    cups[a].classList.add('glow');
+    await sleep(500);
+    cups[a].classList.remove('glow');
+    const glasses = task.cups.map((_, i) =>
+      add(
+        'vessel glass',
+        mid(i) + 110,
+        FLOOR - gh,
+        '<div class="water" style="height:0"></div>',
+        `width:${GLASS.w}px;height:${gh}px`,
+      ),
+    );
+    await sleep(500);
+    await Promise.all(
+      task.cups.map(async (c, i) => {
+        const gx = mid(i) + 110,
+          gy = FLOOR - gh;
+        px(cups[i], gx - c.w + 10, gy - 40 - c.w / 2);
+        await sleep(850);
+        cups[i].style.transform = 'rotate(100deg)';
+        await sleep(500);
+        const stream = add('abs stream', gx + 12, gy - 24, '', 'height:0');
+        stream.style.height = `${gh + 24}px`;
+        cups[i].firstElementChild.style.height = '0';
+        glasses[i].firstElementChild.style.height = `${(parts(c) / GLASS.parts) * 100}%`;
         await sleep(1300);
-        laserOn(cups[task.right]);
-        await sleep(700);
-        laserAt(null);
-        await pourIn(task.right);
-      }
+        stream.remove();
+        cups[i].style.transform = '';
+        px(cups[i], ...cups[i].dataset.home.split(',').map(Number));
+        await sleep(800);
+      }),
+    );
+    if (quick('pour', fits)) await yesMark();
+    else {
+      glasses[task.right].classList.add('glow');
+      cups[task.right].classList.add('glow');
+      await sleep(600);
     }
-    await result(fits, L.pourResult(L.colour[colours[task.right]]));
+    await result(fits, L.pourResult(L.colour[colours[task.right]], n));
     answered('pour', fits);
     clearMarks();
   };

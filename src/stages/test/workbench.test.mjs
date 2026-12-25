@@ -5,10 +5,9 @@ import {
   COMPOSITES,
   placeIn,
   pourTask,
-  pourOutcome,
   parts,
   CUPS,
-  JAR,
+  GLASS,
   orderTask,
   fallsAt,
   STAIRS,
@@ -138,14 +137,16 @@ test('measure: boards of 2 to 4 blocks first, the rack is five a row, the cards 
 });
 
 test('every language has every line; every question is a question by its words', () => {
-  const first = { de: ['Wie', 'Welches', 'Welcher', 'Welche', 'Was'], en: ['How', 'Which'] };
+  const first = { de: ['Wie', 'Welches', 'Welcher', 'Welche', 'Was', 'In'], en: ['How', 'Which'] };
   const keys = Object.keys(LINES.en).sort();
   for (const code of CODES) {
     const L = LINES[code];
     assert.ok(L, `lines in ${code}`);
     assert.deepEqual(Object.keys(L).sort(), keys);
     for (const key of ['reach', 'fit', 'measure', 'weigh', 'balance', 'pour', 'compose', 'composeTwo']) {
-      for (const line of [L[key]].flat()) {
+      // The cups are asked about in two ways: two cups (more) and three (most).
+      const lines = key === 'pour' ? [2, 3].map((n) => L.pour(n)) : L[key];
+      for (const line of [lines].flat(2)) {
         assert.match(line, /\?$/);
         // Nepali asks with a question word inside the sentence, its verb last.
         if (code === 'ne') assert.match(line, /(कति|कुन)/, `ne.${key}: ${line}`);
@@ -213,19 +214,32 @@ test('order: a staircase holds the ball only with each board below longer than t
   for (const code of CODES) assert.match(LINES[code].order, /^(Bau|Leg|Build|Lay) |बनाऊ।$/);
 });
 
-test('pour: exactly one cup fills the jar; on the top level the tallest cup holds less than a wide one', () => {
-  for (const l of [0, 1, 2]) {
-    const t = pourTask(at('pour', l), () => 0.3);
-    assert.equal(t.cups.filter((c) => parts(c) === JAR.parts).length, 1);
-    assert.equal(pourOutcome(t.cups[t.right]), 'fits');
-  }
-  assert.deepEqual(CUPS[1].map(parts).sort(), [2, 4, 6], 'not full, just full, running over');
-  const top = CUPS[2],
-    tallest = top.reduce((a, b) => (b.h > a.h ? b : a));
-  assert.ok(parts(tallest) < JAR.parts, 'the tallest cup is not the one');
-  assert.equal(pourOutcome({ w: 90, h: 80 }), 'low');
-  assert.equal(pourOutcome({ w: 90, h: 240 }), 'over');
-  assert.equal(LINES.de.pourResult(LINES.de.colour.blue), 'Der blaue Becher macht das Glas voll.');
+test('pour: into exactly one cup the most fits, and every cup fits into its glass; at the top the tallest is not it', () => {
+  CUPS.forEach((sets, l) => {
+    for (const cups of sets) {
+      const most = Math.max(...cups.map(parts));
+      assert.equal(cups.filter((c) => parts(c) === most).length, 1);
+      assert.ok(most <= GLASS.parts, 'no glass runs over');
+      for (const c of cups) assert.ok(parts(c) === most || parts(c) <= most - 1, 'a difference to see in the glasses');
+      const tallest = Math.max(...cups.map((c) => c.h));
+      if (l === 1)
+        assert.ok(
+          cups.every((c) => c.h === tallest),
+          'all of one height: only the width counts',
+        );
+      if (l === 2)
+        assert.ok(
+          cups.every((c) => c.h < tallest || parts(c) < most),
+          'the tallest cup is not the one',
+        );
+    }
+    for (const r of [0, 0.3, 0.9]) {
+      const t = pourTask(at('pour', l), () => r);
+      assert.equal(parts(t.cups[t.right]), Math.max(...t.cups.map(parts)));
+    }
+  });
+  assert.equal(LINES.de.pour(2), 'In welchen Becher passt mehr Wasser?');
+  assert.equal(LINES.de.pourResult(LINES.de.colour.blue, 3), 'In den blauen Becher passt am meisten Wasser.');
 });
 
 test('compose: the right part fills its gap, a smaller block goes in but leaves room, a big one stays on the rim', () => {

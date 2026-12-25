@@ -153,6 +153,15 @@
 .u-plate { background: #ffffff; border: 4px solid #455a64; }
 .u-plate.is-wing { background: #ffe0b2; border-color: #e65100; border-radius: 40% 12px 12px 40%; }
 .u-target:nth-child(2) .u-plate.is-wing { border-radius: 12px 40% 40% 12px; }
+/* The two plates are the wings of one butterfly (the picture of `butterfly` in art.js), the places in a row on
+   each wing; the wing to match shows only its dots. */
+.u-targets.is-wing { position: relative; display: block; width: min(100%, 34rem, 76vh); aspect-ratio: 300 / 190; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-150 -96 300 190'%3E%3Cpath d='M0 -8 C-30 -96 -142 -96 -138 -28 C-136 6 -104 16 -84 20 C-124 46 -92 92 -56 82 C-26 74 -8 48 0 30 Z' fill='%23ffb74d' stroke='%23e65100' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M0 -8 C30 -96 142 -96 138 -28 C136 6 104 16 84 20 C124 46 92 92 56 82 C26 74 8 48 0 30 Z' fill='%23ffb74d' stroke='%23e65100' stroke-width='4' stroke-linejoin='round'/%3E%3Cellipse cx='0' cy='8' rx='7' ry='56' fill='%235d4037'/%3E%3Cpath d='M-3 -46 q-8 -16 -16 -18 M3 -46 q8 -16 16 -18' stroke='%235d4037' stroke-width='3' fill='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.u-targets.is-wing .u-target { position: absolute; top: 12%; width: 37%; height: 48%; left: 8%; justify-content: center; }
+.u-targets.is-wing .u-target:nth-child(2) { left: 55%; }
+.u-targets.is-wing .u-plate, .u-cards.u-place.is-right .u-targets.is-wing .u-plate { background: transparent; border: 0; padding: 0; }
+.u-targets.is-wing .u-slot:not(.is-full) { border-color: #bf4400; }
+.u-targets.is-wing .u-target:first-child .u-slot:not(.is-full) { visibility: hidden; }
+.u-targets.is-wing .u-target:first-child, .u-targets.is-wing .u-target:first-child .u-slot { cursor: default; }
 /* The wings fill from the body outwards, the left one from right to left: as many look mirrored. */
 .u-target:first-child .u-plate.is-wing { direction: rtl; }
 .u-plate.is-cake { background: #fce4ec; border-color: #ad1457; }
@@ -194,9 +203,18 @@
   .u-card { max-width: 9rem; }
 }
 
-/* the pattern itself as cards: narrow cards close together, in one row */
-.u-cards.u-chain .u-card, .u-cards.u-chain[data-n] .u-card { max-width: 4.2rem; min-width: 0; min-height: 0; padding: 3px; border-width: 3px; border-radius: 12px; }
-.u-cards.u-chain { gap: 4px; }
+/* the string of beads itself as cards: big beads side by side on one string, the first part framed */
+.u-cards.u-chain, .u-cards.u-chain[data-n] { position: relative; flex: 1; align-items: center; gap: 0; max-width: 56rem; width: 100%; }
+.u-cards.u-chain::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: #8d6e63; }
+.u-cards.u-chain .u-card, .u-cards.u-chain[data-n] .u-card {
+  position: relative; flex: 1 1 0; max-width: 6.6rem; min-width: 0; min-height: 0; padding: 14px 0;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; transition: transform 0.6s ease-in, opacity 0.6s ease-in;
+}
+.u-cards.u-chain .u-card.is-rule::before { content: ''; position: absolute; inset: 0 -1px; z-index: -1; background: #fff8e1; border: solid #f9a825; border-width: 5px 0; }
+.u-cards.u-chain { isolation: isolate; }
+.u-cards.u-chain .u-card.is-rule:first-child::before { border-left-width: 5px; border-radius: 28px 0 0 28px; left: -6px; }
+.u-cards.u-chain .u-card.is-rule:has(+ .u-card:not(.is-rule))::before { border-right-width: 5px; border-radius: 0 28px 28px 0; }
+.u-cards.u-chain .u-card.is-right { background: transparent; transform: translateY(8rem); opacity: 0; }
 
 /* parent page and its gate: plain text for grown-ups, in portrait and landscape */
 .u-parents, .u-gate { align-items: stretch; max-width: 40rem; margin: 0 auto; }

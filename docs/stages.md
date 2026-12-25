@@ -191,7 +191,7 @@ A big red vending machine. It trains numerals and money. Both are conventions; t
 
 ### The toy room (`toyroom`, `src/stages/src/toyroom/`)
 
-A table, boxes, baskets, a toy train and little jobs. The game's voice asks; the ball lands where the child puts it, and the world shows whether that is the place asked for. It trains where things are, left and right, the order in a row and what comes first.
+A table, boxes, baskets, a toy train and clothes to put on. The game's voice asks; the ball lands where the child puts it, and the world shows whether that is the place asked for. It trains where things are, left and right, the order in a row and what comes first.
 
 | Step | Skill | Question (English / German) | What the stage shows |
 | --- | --- | --- | --- |
@@ -199,9 +199,9 @@ A table, boxes, baskets, a toy train and little jobs. The game's voice asks; the
 | front | `front` | Put the ball behind the red box. / Leg den Ball hinter die rote Kiste. | As above; a ball behind a box is half hidden by it, a ball in front of it covers its lower edge. Result: "Der Ball liegt hinter der roten Kiste." |
 | side | `side` | Put the ball in the left basket. / Leg den Ball in den linken Korb. | Baskets in a row, seen from the child: the child's own left and right. As above. Result: "Der Ball liegt im linken Korb." |
 | ordinal | `ordinal` | Put the ball in the third wagon. / Leg den Ball in den dritten Wagen. | A toy train. The ball goes into the wagon chosen; the wagons are counted from the engine ("Erster, zweiter, dritter."); a wrong wagon's ball glows and moves on. Result: "Der Ball ist im dritten Wagen." |
-| order | `order` | What comes first? / Was kommt zuerst? (then: What comes next? / Was kommt dann?) | Picture cards of the steps of a little job; the child chooses them in order and they go into numbered slots. The stage does the job in that order and stops at the first step that does not work: the ball bounces off the shut lid, the big block tips off the small one, the juice runs onto the floor. Then the job again in the right order. Result: "Erst den Deckel auf, dann den Ball hinein." |
+| order | `order` | What do you put on first? / Was ziehst du zuerst an? (then: What do you put on next? / Was ziehst du dann an?) | Getting dressed, which every child knows. Level 0: a bare foot, a sock and a shoe; level 1: a bear, a sweater and a jacket; level 2: also a T-shirt. The child chooses the cards in order and they go into numbered slots; then the clothes go on in that order. A piece that belongs under something already worn does not go on: it stops there and falls to the floor. Then again in the right order. Result: "Erst die Socke, dann der Schuh." |
 
-No line states a rule that is not always true: the results say only where this ball is and in which order this job worked.
+No line states a rule that is not always true: the results say only where this ball is and in which order these clothes went on.
 
 ### The bead chain (`beads`, `src/stages/src/beads/`)
 

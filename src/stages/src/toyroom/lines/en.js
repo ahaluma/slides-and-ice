@@ -40,13 +40,12 @@ export default {
     return n === 1 ? s[0].toUpperCase() + s.slice(1) : s;
   },
   ordinalResult: (n) => `The ball is in the ${ORD[n]} wagon.`,
-  first: 'What comes first?',
-  then: 'What comes next?',
+  first: 'What do you put on first?',
+  then: 'What do you put on next?',
   orderResult: {
-    box: 'First the lid open, then the ball in.',
-    box3: 'First the lid open, then the ball in, then the lid shut.',
-    tower: 'First the big block, then the small one.',
-    cup: 'First the cup down, then the juice in.',
+    shoe: 'First the sock, then the shoe.',
+    jacket: 'First the sweater, then the jacket.',
+    jacket3: 'First the T-shirt, then the sweater, then the jacket.',
   },
   colour: { yellow: 'yellow', green: 'green', red: 'red', purple: 'purple' },
 };

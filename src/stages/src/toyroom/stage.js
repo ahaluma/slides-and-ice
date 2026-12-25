@@ -1,4 +1,4 @@
-// The toy room on the screen (docs/stages.md): a table, boxes, baskets, a toy train and little jobs. The
+// The toy room on the screen (docs/stages.md): a table, boxes, baskets, a toy train and getting dressed. The
 // game's voice asks; the ball lands where the child puts it, and the world shows whether that is the place
 // asked for. The tasks and the progress are pure (src/toyroom/plan.js); this file draws, moves and speaks. The
 // common parts are in src/practice/kit.js.
@@ -19,6 +19,7 @@ import {
 } from './plan.js';
 import { LINES } from './lines.js';
 import { BALL, wherePlaces, frontPlaces, sidePlaces, ordinalPlaces, ballStart } from './places.js';
+import { wearer, worn, cardOf } from './clothes.js';
 import { SOURCE } from '../core/languages.js';
 
 const WOOD = '#C98A4B',
@@ -34,26 +35,11 @@ const STYLE = `
 .tr-stage .wheel{width:40px;height:40px;border-radius:50%;background:${INK};z-index:5}
 .tr-stage .engine{z-index:4}
 .tr-stage .rail{left:0;width:1280px;height:12px;background:#7A5A3A;z-index:2}
-.tr-stage .step{width:150px;height:150px;border-radius:22px;background:#fff;border:5px solid ${INK};box-sizing:border-box;box-shadow:0 8px 0 #1C1208;z-index:8;transition:left .6s ease-in-out,top .6s ease-in-out;display:flex;align-items:center;justify-content:center}
-.tr-stage .step svg{width:110px;height:110px}
-.tr-stage .slot{width:150px;height:150px;border-radius:22px;border:4px dashed rgba(255,255,255,.7);box-sizing:border-box;color:rgba(255,255,255,.85);font:700 44px/142px Fredoka,sans-serif;text-align:center;z-index:2}
-.tr-stage .lid{transform-origin:0 100%;transition:transform .7s ease-in-out;z-index:6}
-.tr-stage .block{transition:left .8s ease-in-out,top .8s ease-in-out,transform .8s ease-in-out;z-index:5}
-.tr-stage .stream{width:14px;border-radius:7px;background:#F28C28;z-index:5}
-.tr-stage .juice{background:#F28C28;z-index:6;transition:height 1s ease-in-out}
-.tr-stage .puddle{border-radius:50%;background:#F28C28;opacity:.85;z-index:3;transition:opacity .5s}
-.tr-stage .jug{transform-origin:0 100%;transition:transform .7s ease-in-out;z-index:6}
+.tr-stage .step{width:190px;height:190px;border-radius:22px;background:#fff;border:5px solid ${INK};box-sizing:border-box;box-shadow:0 8px 0 #1C1208;z-index:8;transition:left .6s ease-in-out,top .6s ease-in-out;display:flex;align-items:center;justify-content:center}
+.tr-stage .step svg{width:150px;height:150px}
+.tr-stage .slot{width:190px;height:190px;border-radius:22px;border:4px dashed rgba(255,255,255,.7);box-sizing:border-box;color:rgba(255,255,255,.85);font:700 56px/182px Fredoka,sans-serif;text-align:center;z-index:2}
+.tr-stage .piece{z-index:5;transition:left .8s ease-in-out,top .8s ease-in-out,transform .8s ease-in-out}
 `;
-
-const ICON = {
-  open: `<svg viewBox="0 0 110 110"><rect x="15" y="50" width="80" height="50" rx="6" fill="${WOOD}" stroke="${INK}" stroke-width="5"/><rect x="10" y="12" width="14" height="44" rx="4" fill="#A86E35" stroke="${INK}" stroke-width="5"/><path d="M60 40 V12 M48 24 L60 12 L72 24" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
-  ball: `<svg viewBox="0 0 110 110"><rect x="15" y="60" width="80" height="40" rx="6" fill="${WOOD}" stroke="${INK}" stroke-width="5"/><circle cx="55" cy="26" r="18" fill="#F2C230" stroke="${INK}" stroke-width="5"/><path d="M55 46 V56" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></svg>`,
-  shut: `<svg viewBox="0 0 110 110"><rect x="15" y="50" width="80" height="50" rx="6" fill="${WOOD}" stroke="${INK}" stroke-width="5"/><rect x="10" y="38" width="90" height="14" rx="4" fill="#A86E35" stroke="${INK}" stroke-width="5"/><path d="M55 8 V30 M43 18 L55 30 L67 18" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
-  big: `<svg viewBox="0 0 110 110"><rect x="12" y="40" width="86" height="60" rx="6" fill="#3D7FD9" stroke="${INK}" stroke-width="5"/></svg>`,
-  small: `<svg viewBox="0 0 110 110"><rect x="35" y="60" width="40" height="40" rx="5" fill="#F2C230" stroke="${INK}" stroke-width="5"/></svg>`,
-  cup: `<svg viewBox="0 0 110 110"><path d="M30 40 H80 L74 100 H36 Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></svg>`,
-  pour: `<svg viewBox="0 0 110 110"><path d="M20 30 H62 V92 H20 Z" fill="#F28C28" stroke="${INK}" stroke-width="5" transform="rotate(-30 40 60)"/><path d="M78 56 Q86 76 84 100" stroke="#F28C28" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`,
-};
 
 export async function playToyroom({
   root,
@@ -237,16 +223,18 @@ export async function playToyroom({
       await close('ordinal', fits, L.ordinalResult(task.nth));
     },
 
-    // First and then: picture cards of the steps; the child chooses the order, the stage does the steps in it.
+    // First and then: getting dressed. The child chooses the order of the clothes on the cards, and the
+    // foot or the bear beside them puts them on in it.
     async order() {
       const task = k.fresh('order', (s) => orderTask(s, random));
       k.open();
       const n = task.steps.length;
-      const slotX = (i) => Math.round(640 - (n * 170 - 20) / 2) + i * 170;
-      for (let i = 0; i < n; i++) add('abs slot', slotX(i), 40, String(i + 1));
-      const cardX = (i) => Math.round(640 - (n * 190 - 40) / 2) + i * 190;
+      const SLOT_Y = 36,
+        CARD_Y = 380;
+      const slotX = (i) => Math.round(860 - (n * 220 - 30) / 2) + i * 220;
+      for (let i = 0; i < n; i++) add('abs slot', slotX(i), SLOT_Y, String(i + 1));
       const cards = task.cards.map((s, i) => {
-        const c = add('abs step', cardX(i), 230, ICON[s]);
+        const c = add('abs step', slotX(i), CARD_Y, cardOf(s));
         c.dataset.pick = s;
         c.dataset.step = s;
         return c;
@@ -260,17 +248,17 @@ export async function playToyroom({
           const c = cards.find((x) => x.dataset.pick === a.pick);
           chosen.push(a.pick);
           delete c.dataset.pick;
-          px(c, slotX(i), 40);
+          px(c, slotX(i), SLOT_Y);
           await sleep(600);
         }
         const last = cards.find((c) => c.dataset.pick);
         chosen.push(last.dataset.pick);
         delete last.dataset.pick;
-        px(last, slotX(n - 1), 40);
+        px(last, slotX(n - 1), SLOT_Y);
         await sleep(700);
       };
-      // The stage does the job in the chosen order; it stops at the first step that does not work.
-      const job = JOB[task.job.replace('3', '')](add, sleep);
+      // The clothes go on in the chosen order; it stops at the first piece that does not go on.
+      const job = dressing(task);
       const play = async () => {
         for (let i = 0; i < n; i++) {
           const ok = await job.do(chosen[i]);
@@ -282,8 +270,8 @@ export async function playToyroom({
         }
       };
       await lay();
-      // At the gate the first try is the hint: the job is done in the chosen order and stops where it does not
-      // work; then the cards go back to the table and the child lays them again.
+      // At the gate the first try is the hint: the clothes go on in the chosen order until one does
+      // not; then the cards go back to the table and the child lays them again.
       await k.again(
         chosen,
         (v) => firstWrong(task.job, v) === null,
@@ -296,8 +284,8 @@ export async function playToyroom({
           task.cards.forEach((st, i) =>
             px(
               cards.find((c) => c.dataset.step === st),
-              cardX(i),
-              230,
+              slotX(i),
+              CARD_Y,
             ),
           );
           await job.reset();
@@ -316,7 +304,7 @@ export async function playToyroom({
           px(
             cards.find((c) => c.dataset.step === s),
             slotX(i),
-            40,
+            SLOT_Y,
           ),
         );
         await job.reset();
@@ -326,156 +314,44 @@ export async function playToyroom({
     },
   };
 
-  // The little jobs: each step does what it would really do, and answers whether it worked.
-  const JOB = {
-    box(add, sleep) {
-      let lid, ball, open, inside;
-      const draw = () => {
-        k.S.querySelectorAll('.job').forEach((e) => e.remove());
-        add('abs job wood', 500, 470, '', 'width:280px;height:150px;z-index:5');
-        lid = add('abs job wood lid', 490, 450, '', 'width:300px;height:26px;background:#A86E35');
-        ball = add('abs job ball', 180, 520);
-        open = false;
-        inside = false;
-      };
-      draw();
-      return {
-        async reset() {
-          draw();
-          await sleep(500);
-        },
-        async do(s) {
-          if (s === 'open') {
-            lid.style.transform = 'rotate(-100deg)';
-            open = true;
-            await sleep(900);
-            return true;
-          }
-          if (s === 'shut') {
-            lid.style.transform = 'rotate(0deg)';
-            open = false;
-            await sleep(900);
-            return inside;
-          }
-          // The ball: into the open box, or it bounces off the lid.
-          px(ball, 595, open ? 470 : 362);
-          await sleep(900);
-          if (open) {
-            ball.style.zIndex = 4;
-            inside = true;
-            return true;
-          }
-          px(ball, 180, 520);
-          await sleep(900);
-          return false;
-        },
-      };
-    },
-    tower(add, sleep) {
-      let big, small, down;
-      const draw = () => {
-        k.S.querySelectorAll('.job').forEach((e) => e.remove());
-        big = add(
-          'abs job block',
-          160,
-          500,
-          ICON.big.replace(
-            'viewBox="0 0 110 110"',
-            'viewBox="12 40 86 60" width="220" height="150" preserveAspectRatio="none"',
-          ),
-          'width:220px;height:150px',
-        );
-        small = add(
-          'abs job block',
-          980,
-          530,
-          ICON.small.replace('viewBox="0 0 110 110"', 'viewBox="35 60 40 40" width="100" height="100"'),
-          'width:100px;height:100px',
-        );
-        down = [];
-      };
-      draw();
-      return {
-        async reset() {
-          draw();
-          await sleep(500);
-        },
-        async do(s) {
-          const el = s === 'big' ? big : small;
-          const w = s === 'big' ? 220 : 100,
-            h = s === 'big' ? 150 : 100;
-          const top = down.length ? (down[0] === 'big' ? 620 - 150 : 620 - 100) - h : 620 - h;
-          px(el, 640 - w / 2, top);
-          await sleep(900);
-          down.push(s);
-          if (down.length === 2 && s === 'big') {
-            // The big block does not hold on the small one: it tips off.
-            el.style.transform = 'rotate(28deg)';
-            px(el, 700, 620 - h);
-            await sleep(900);
-            return false;
-          }
-          return true;
-        },
-      };
-    },
-    cup(add, sleep) {
-      let cup, juice, jug, placed;
-      const draw = () => {
-        k.S.querySelectorAll('.job').forEach((e) => e.remove());
-        cup = add(
-          'abs job',
-          1000,
-          500,
-          ICON.cup.replace('viewBox="0 0 110 110"', 'viewBox="28 38 54 64" width="120" height="140"'),
-          'width:120px;height:140px;z-index:5;transition:left .8s ease-in-out',
-        );
-        jug = add(
-          'abs job jug',
-          660,
-          280,
-          `<svg viewBox="0 0 120 150" width="120" height="150"><path d="M10 20 H90 V140 H10 Z" fill="#F28C28" stroke="${INK}" stroke-width="6"/><path d="M90 40 Q118 70 90 110" stroke="${INK}" stroke-width="6" fill="none"/></svg>`,
-          'width:120px;height:150px',
-        );
-        juice = null;
-        placed = false;
-      };
-      draw();
-      return {
-        async reset() {
-          draw();
-          await sleep(500);
-        },
-        async do(s) {
-          if (s === 'cup') {
-            px(cup, 520, 480);
-            placed = true;
-            await sleep(900);
-            return true;
-          }
-          jug.style.transform = 'rotate(-60deg)';
-          await sleep(800);
-          const stream = add('abs job stream', 578, 410, '', `height:${placed ? 80 : 200}px`);
-          if (placed) {
-            juice = add('abs job juice', 542, 610, '', 'width:76px;height:0');
-            await sleep(50);
-            juice.style.height = '70px';
-            juice.style.top = '540px';
-            await sleep(1100);
-            stream.remove();
-            jug.style.transform = 'rotate(0deg)';
-            await sleep(600);
-            return true;
-          }
-          add('abs job puddle', 475, 595, '', 'width:220px;height:40px');
+  // Getting dressed: each piece goes on over what is worn already. A piece that belongs under something worn
+  // does not go on: it stops at it and falls to the floor. `do` answers whether the piece went on.
+  const dressing = (task) => {
+    const at = { x: 110, y: 215 };
+    let on;
+    const draw = () => {
+      k.S.querySelectorAll('.job').forEach((e) => e.remove());
+      add('abs job', at.x, at.y, wearer(task.job === 'shoe' ? 'foot' : 'bear'), 'z-index:3');
+      on = [];
+    };
+    draw();
+    return {
+      async reset() {
+        draw();
+        await sleep(500);
+      },
+      async do(piece) {
+        const el = add('abs job piece', at.x + 420, at.y, worn(piece));
+        el.dataset.piece = piece;
+        await sleep(60);
+        const rank = task.steps.indexOf(piece);
+        if (on.every((p) => task.steps.indexOf(p) < rank)) {
+          px(el, at.x, at.y);
+          on.push(piece);
           await sleep(1000);
-          stream.remove();
-          jug.style.transform = 'rotate(0deg)';
-          await sleep(600);
-          return false;
-        },
-      };
-    },
+          return true;
+        }
+        px(el, at.x + 110, at.y);
+        await sleep(900);
+        el.classList.add('wobble');
+        await sleep(1000);
+        el.classList.remove('wobble');
+        el.style.transform = 'rotate(50deg)';
+        px(el, at.x + 270, at.y + 50);
+        await sleep(900);
+        return false;
+      },
+    };
   };
 
   return k.run(ask, random);

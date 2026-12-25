@@ -55,13 +55,12 @@ export default {
   ordinal: (n) => `Leg den Ball in den ${ORD[n]} Wagen.`,
   ordinalWord: (n) => ORD_NOM[n],
   ordinalResult: (n) => `Der Ball ist im ${ORD[n]} Wagen.`,
-  first: 'Was kommt zuerst?',
-  then: 'Was kommt dann?',
+  first: 'Was ziehst du zuerst an?',
+  then: 'Was ziehst du dann an?',
   orderResult: {
-    box: 'Erst den Deckel auf, dann den Ball hinein.',
-    box3: 'Erst den Deckel auf, dann den Ball hinein, dann den Deckel zu.',
-    tower: 'Erst der große Klotz, dann der kleine.',
-    cup: 'Erst den Becher hinstellen, dann den Saft eingießen.',
+    shoe: 'Erst die Socke, dann der Schuh.',
+    jacket: 'Erst der Pulli, dann die Jacke.',
+    jacket3: 'Erst das T-Shirt, dann der Pulli, dann die Jacke.',
   },
   colour: COLOUR,
 };

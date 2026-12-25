@@ -52,7 +52,7 @@ import { funnelsBoard, funnelsFive, funnelsOnIphone, funnelsTogether, splitTen }
 import { sorterByShape, sorterBySize, sorterMachine } from './scenarios/sorter.mjs';
 import { scaleDigits, scaleMachine, scaleTwoWeights } from './scenarios/scale.mjs';
 import { lockersSilent, lockersSixDoors, lockersWall } from './scenarios/lockers.mjs';
-import { gateOwnSkills, gateQuestions } from './scenarios/gate.mjs';
+import { gateDressing, gateOwnSkills, gateQuestions } from './scenarios/gate.mjs';
 import { changeDigits, changeMachine } from './scenarios/change.mjs';
 import { knockMachine } from './scenarios/knock.mjs';
 import { plugsMachine, plugsTen } from './scenarios/plugs.mjs';
@@ -124,6 +124,7 @@ const SECONDS = {
   changeMachine: 39,
   changeDigits: 39,
   gateQuestions: 100,
+  gateDressing: 60,
   knockMachine: 45,
   plugsMachine: 35,
   plugsTen: 35,
@@ -206,6 +207,7 @@ const scenarios = {
   changeDigits,
   gateQuestions,
   gateOwnSkills,
+  gateDressing,
   knockMachine,
   plugsMachine,
   plugsTen,

@@ -5,8 +5,8 @@
 // Where (S1) and in front, behind, between (S2): the child puts the ball where the voice says; the ball lies
 // there, and where it does not lie right, it glows and goes to the right place. Left and right (S3): baskets in
 // a row. The order in a row (N11): the wagons of a toy train are counted from the engine. First and then (M6):
-// the stage does the steps in the order the child chose, and the world shows whether that order works.
-import { makeLevels, any, shuffle } from '../practice/levels.js';
+// the clothes go on in the order the child chose, and the world shows whether that order works.
+import { makeLevels, shuffle } from '../practice/levels.js';
 
 // Ids never change once released: the child's progress hangs on them.
 export const STEPS = [
@@ -107,18 +107,16 @@ export function ordinalTask(state, random = Math.random) {
 // The wagon at a place on the screen, counted from the engine.
 export const nthAt = (task, at) => (task.engine === 'left' ? at + 1 : task.n - at);
 
-// First and then: the steps of a little job, in the right order. Level 0: the box (lid open, ball in). Level
-// 1: the tower (big block, small block) or the cup (cup down, juice in). Level 2: the box with three steps (lid
-// open, ball in, lid shut).
+// First and then: getting dressed, which every child does each morning. Level 0: a sock and a shoe on a bare
+// foot. Level 1: a sweater and a jacket on a bear. Level 2: a T-shirt, a sweater and a jacket on the bear.
 export const JOBS = {
-  box: ['open', 'ball'],
-  tower: ['big', 'small'],
-  cup: ['cup', 'pour'],
-  box3: ['open', 'ball', 'shut'],
+  shoe: ['sock', 'shoe'],
+  jacket: ['sweater', 'jacket'],
+  jacket3: ['shirt', 'sweater', 'jacket'],
 };
+const ORDER = ['shoe', 'jacket', 'jacket3'];
 export function orderTask(state, random = Math.random) {
-  const l = level(state, 'order');
-  const job = l === 0 ? 'box' : l === 1 ? any(['tower', 'cup'], random) : 'box3';
+  const job = ORDER[level(state, 'order')];
   return { job, steps: JOBS[job], cards: shuffle(JOBS[job], random) };
 }
 // Whether an order works, and the first step that does not.

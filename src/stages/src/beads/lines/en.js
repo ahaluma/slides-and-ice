@@ -29,11 +29,11 @@ export default {
   number: (n) => W(n),
   sort: 'Which box does the bead go in?',
   sortResult: 'Every bead is in its box.',
-  copy: 'Thread the same chain.',
+  copy: 'Make the same chain at the bottom.',
   copyResult: 'Now both chains are the same.',
   next: 'Which bead comes next?',
   gap: 'Which bead is missing in the gap?',
-  transfer: 'Make the rest of the pattern with shapes.',
+  transfer: 'How does the chain at the bottom go on?',
   transferResult: 'Now the shapes have the same pattern.',
   core: 'Which part comes again and again?',
   // The result only reads out the chain that lies there.

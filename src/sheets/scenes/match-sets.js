@@ -1,10 +1,10 @@
 /**
  * Gleiche Menge, anders gezeigt (block 15) as everyday scenes, on the game's plug task
  * (src/tasks/match-sets):
- * - say: a die (or a hand) above, cards with apples, marbles or fingers: "Where are as many as on
- *   the die?"
- * - check: the die and one card beside it: "Is that right? There are as many apples as dots on
- *   the die." The ways of showing come from the game's levels.
+ * - say: a die (or a hand) above, cards with apples, marbles or fingers: "Where are there just as many as on
+ *   the dice?"
+ * - check: the die and one card beside it: "Are there the same number of dots and
+ *   apples?" The ways of showing come from the game's levels.
  */
 import { matchPlugs } from '../../tasks/match-sets/logic.js';
 import { svg, balls, hands, counted } from '../draw.js';

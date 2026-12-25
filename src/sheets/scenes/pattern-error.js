@@ -1,7 +1,7 @@
 /**
  * Fehler im Muster (block 25) as everyday scenes, on the game's loom task (src/tasks/pattern-error):
- * a string of beads with one wrong bead; the first beads show how the pattern goes.
- * - say: find the wrong bead, then the right colour for it (two steps, as in the game).
+ * a string of beads with one wrong bead; the first beads, framed, show how the pattern goes.
+ * - say: tap the wrong bead on the string itself (it drops off), then the right colour for it (two steps, as in the game).
  * - check: one bead has an arrow: "Is the bead under the arrow right?" Yes means it fits the pattern.
  */
 import * as type from '../types/pattern-error.js';
@@ -24,8 +24,9 @@ export const say = {
     const m = { ...mend, prompt: 'uebung.scene.patternError.mend' };
     return { ...s, ...f, steps: [f, m] };
   },
-  // Beads, as the question says ("Which bead is wrong?"), not the cards of the plain sheet.
-  scene: (step) => type.scene(step, { bead: true }),
+  // The string is the row of beads to tap, so there is only one string on the screen; then the same string with
+  // a gap.
+  scene: (step) => (step.chain ? '' : type.scene(step, { bead: true })),
   card: (step, i) => type.card(step, i, { bead: true }),
 };
 

@@ -22,6 +22,7 @@
 // has to hit anything. With no tap for a while, the stage counts on by itself.
 import { toStage } from '../core/stage-point.js';
 import { tick, cross, buttonCss } from '../stage/marks.js';
+import { animalSvg } from './animals.js';
 import { Speaker } from '../stage/speech.js';
 import {
   planRun,
@@ -236,6 +237,8 @@ ${buttonCss('ck-stage')}
 .ck-stage .caption span:empty{display:none}
 .ck-stage .cover{left:510px;top:-420px;width:620px;height:190px;border-radius:300px 300px 24px 24px;background:#D7E3EA;box-shadow:inset 0 -10px 0 #B9C9D3;z-index:6;transition:top .8s ease,opacity .4s}
 .ck-stage .cover.see{opacity:.3}
+.ck-stage .bear{opacity:0;transition:opacity .4s;pointer-events:none}
+.ck-stage.sharing .bear{opacity:1}
 .ck-stage .bird{width:110px;height:80px;z-index:9;left:1400px;top:60px;transition:left 1.2s ease,top 1.2s ease}
 @media (prefers-reduced-motion:reduce){.ck-stage *{transition:none!important;animation:none!important}}
 `;
@@ -278,6 +281,14 @@ export async function playCookies({
       hollows += `<div class="${loc === 'tray' ? 'mu' : 'pl'}" data-loc="${loc}" data-i="${i}" style="left:${x - (HOLLOW - COOKIE) / 2}px;top:${y - (HOLLOW - COOKIE) / 2}px">${i + 1}</div>`;
     }
   }
+  // For sharing, a bear sits behind each plate, beside the tray: the two who get the cookies.
+  const bearSize = Math.min(190, zones.red.y - G.table.y);
+  const bears = [zones.red.x + 20, zones.blue.x + zones.blue.w - 20 - bearSize]
+    .map(
+      (x) =>
+        `<div class="abs bear" style="left:${x}px;top:${zones.red.y - bearSize + 12}px">${animalSvg('bear', bearSize)}</div>`,
+    )
+    .join('');
   const most = Math.max(6, count0);
   const tiles = Array.from({ length: most }, (_, i) => i + 1)
     .map(
@@ -292,6 +303,7 @@ export async function playCookies({
     <div data-zone="red" class="zone" style="${Z('red')};border-radius:22px;background:#E5534B"><div class="abs" style="inset:14px;border-radius:14px;background:#FFF8F6"></div></div>
     <div data-zone="blue" class="zone" style="${Z('blue')};border-radius:22px;background:#3D7FD9"><div class="abs" style="inset:14px;border-radius:14px;background:#F6FAFF"></div></div>
     ${hollows}
+    ${bears}
     <div class="abs cover"></div>
     <div class="abs bird">${BIRD}</div>
     <div class="abs laser"></div>
@@ -1108,6 +1120,7 @@ export async function playCookies({
       await hidden(10);
     },
     async share() {
+      S.classList.add('sharing');
       await arrange(0, 0);
       const n = cookies.length,
         { each, over } = fairShare(n);
@@ -1142,6 +1155,7 @@ export async function playCookies({
       await result(fits, L.shareResult(each, over));
       answered('share', fits);
       clearMarks();
+      S.classList.remove('sharing');
     },
   };
 

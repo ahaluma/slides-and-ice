@@ -7,6 +7,7 @@
 // Choosing a bead: tap it, or drag it to the empty place, which pulls it in from a generous distance. Sorting:
 // drag the bead to a box, or tap the box.
 import { createStage, INK, px, choose } from '../practice/kit.js';
+import { ANIMALS, animalSvg } from '../practice/animals.js';
 import {
   level,
   secure,
@@ -27,8 +28,6 @@ import { SOURCE } from '../core/languages.js';
 
 const BEAD = 76,
   STEP = 100;
-// Moving a pattern to shapes: the game lays this many shapes first, as the example.
-const GIVEN = 2;
 const FILL = { red: '#E5534B', blue: '#3D7FD9', yellow: '#F2C230', green: '#3FA34D' };
 const SHAPE_FILL = '#8E5CC4';
 const SHAPE = {
@@ -36,8 +35,9 @@ const SHAPE = {
   square: '<rect x="8" y="8" width="84" height="84" rx="6"/>',
   triangle: '<path d="M50 5 L96 90 L4 90 Z"/>',
 };
-// A bead: a coloured ball with a hole, or a purple shape.
+// A bead: a coloured ball with a hole, or a purple shape; or an animal (moving a pattern).
 export const beadSvg = (kind, size = BEAD) => {
+  if (ANIMALS.includes(kind)) return animalSvg(kind, size);
   const body = SHAPE[kind]
     ? `<g fill="${SHAPE_FILL}" stroke="${INK}" stroke-width="5" stroke-linejoin="round">${SHAPE[kind]}</g>`
     : `<circle cx="50" cy="50" r="44" fill="${FILL[kind]}" stroke="${INK}" stroke-width="5"/><ellipse cx="34" cy="32" rx="12" ry="8" fill="rgba(255,255,255,.45)"/>`;
@@ -50,6 +50,8 @@ const STYLE = `
 .bd-stage .bead{width:${BEAD}px;height:${BEAD}px;z-index:4;transition:left .6s ease,top .6s ease,transform .4s ease,opacity .5s}
 .bd-stage .wire{height:6px;border-radius:3px;background:${INK};z-index:2}
 .bd-stage .slot{width:${BEAD}px;height:${BEAD}px;border:5px dashed #8A6A48;border-radius:50%;box-sizing:border-box;z-index:1}
+.bd-stage .slot.now{border-style:solid;border-color:#fff;background:rgba(255,228,92,.55)}
+.bd-stage .link{width:0;height:42px;border-left:5px dotted #8A6A48;z-index:1}
 .bd-stage .box{width:210px;height:150px;border:5px solid ${INK};border-radius:20px;box-sizing:border-box;box-shadow:0 8px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2}
 .bd-stage .seg{border:5px solid ${INK};border-radius:20px;background:#FFF8E8;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;z-index:4;transition:left .6s ease,top .6s ease}
 .bd-stage .fall{transform:translateY(260px) rotate(40deg);opacity:0}
@@ -283,36 +285,44 @@ export async function playBeads({
       k.open();
       const n = task.model.length;
       const model = drawChain(task.model, 280);
-      wire(n, 410);
+      // One place for an animal under each bead, tied to it by a dotted line.
       const slots = task.model.map((_, i) => slot(...at(n, i, 410)));
+      task.model.forEach((_, i) => add('abs link', at(n, i, 0)[0] + BEAD / 2 - 2, 280 + BEAD + 6));
       const pal = choices(task.palette);
       const wireBox = boxOf(left(n), 410, (n - 1) * STEP + BEAD, BEAD);
       const kinds = [],
         built = [];
-      // The example: the first two places (two different colours in every pattern here) get two shapes.
-      for (let i = 0; i < GIVEN; i++) {
-        await sleep(400);
-        kinds.push(task.palette[i]);
-        model[i].classList.add('glow');
-        built.push(bead(kinds[i], ...at(n, i, 410)));
-        built[i].classList.add('glow');
+      const put = (i, kind) => {
+        kinds[i] = kind;
+        built[i] = bead(kind, ...at(n, i, 410));
         slots[i].style.opacity = 0;
-        await sleep(700);
+      };
+      // The example: the first part of the pattern, whole.
+      const given = task.given.length;
+      for (let i = 0; i < given; i++) {
+        await sleep(300);
+        model[i].classList.add('glow');
+        put(i, task.given[i]);
+        built[i].classList.add('glow');
+        await sleep(600);
         model[i].classList.remove('glow');
         built[i].classList.remove('glow');
       }
-      ring(wireBox);
+      // The child's animal for place i, which is lit up while it is its turn.
+      const layAt = async (i) => {
+        slots[i].classList.add('now');
+        const a = await wait('pick', { targets: [wireBox] });
+        slots[i].classList.remove('now');
+        home(pal[Number(a.pick)]);
+        put(i, task.palette[Number(a.pick)]);
+      };
+      const nextBox = boxOf(...at(n, given, 410));
+      ring(nextBox);
       await say(ask1('transfer'));
       ring();
-      for (let i = GIVEN; i < n; i++) {
-        const a = await wait('pick', { targets: [wireBox] });
-        kinds.push(task.palette[Number(a.pick)]);
-        home(pal[Number(a.pick)]);
-        built.push(bead(kinds[i], ...at(n, i, 410)));
-        slots[i].style.opacity = 0;
-      }
+      for (let i = given; i < n; i++) await layAt(i);
       await sleep(500);
-      // At the gate, the hint: the shapes where the pattern breaks fall off, the colour above each place lights
+      // At the gate, the hint: the animals where the pattern breaks go away, the colour above each place lights
       // up, and the child lays those places again.
       await k.again(
         patternBreaks(task.model, kinds),
@@ -331,35 +341,14 @@ export async function playBeads({
         null,
       );
       if (k.hinted) {
-        for (const i of patternBreaks(task.model, kinds)) {
-          const a = await wait('pick', { targets: [wireBox] });
-          kinds[i] = task.palette[Number(a.pick)];
-          home(pal[Number(a.pick)]);
-          built[i] = bead(kinds[i], ...at(n, i, 410));
-          slots[i].style.opacity = 0;
-        }
+        for (const i of patternBreaks(task.model, kinds)) await layAt(i);
         await sleep(500);
       }
       const bad = patternBreaks(task.model, kinds);
       const fits = bad.length === 0;
       if (!fits) {
-        // The shapes that fit: each colour keeps the shape the child gave it first, unless another colour has
-        // it already; then it gets a shape still free.
-        const map = new Map(),
-          used = new Set();
-        task.model.forEach((m, i) => {
-          if (!map.has(m) && !used.has(kinds[i])) {
-            map.set(m, kinds[i]);
-            used.add(kinds[i]);
-          }
-        });
-        task.model.forEach((m) => {
-          if (!map.has(m)) {
-            const s = task.palette.find((p) => !used.has(p));
-            map.set(m, s);
-            used.add(s);
-          }
-        });
+        // The animals that fit: each colour has the one the example shows.
+        const map = new Map(task.given.map((animal, i) => [task.model[i], animal]));
         for (let i = 0; i < n; i++) {
           if (kinds[i] === map.get(task.model[i])) continue;
           built[i].classList.add('glow', 'wobble');

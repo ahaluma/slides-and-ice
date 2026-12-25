@@ -298,7 +298,7 @@ export function runSheet(
       box.dataset.n = step.cards.length;
       const label = (i) => (step.thumbs ? ` aria-label="${esc(t(i === 0 ? 'uebung.yes' : 'uebung.no'))}"` : '');
       const face = (i) => (step.thumbs ? thumb(i === 0) : kit.card(step, i));
-      box.innerHTML = `${side.before ?? ''}${step.cards.map((_, i) => `<button class="u-card" data-i="${i}"${label(i)} disabled>${face(i)}</button>`).join('')}${side.after ?? ''}`;
+      box.innerHTML = `${side.before ?? ''}${step.cards.map((_, i) => `<button class="u-card${step.chain && i < step.period ? ' is-rule' : ''}" data-i="${i}"${label(i)} disabled>${face(i)}</button>`).join('')}${side.after ?? ''}`;
       cards = [...box.querySelectorAll('.u-card')];
       cards.forEach((c, i) => c.addEventListener('click', () => tap(c, i)));
       ready = null;
@@ -318,6 +318,21 @@ export function runSheet(
     }, 300);
   };
 
+  // A step is right: the sheet is done, or the next step comes with its picture and question; the help starts
+  // again.
+  const advance = () => {
+    if (k + 1 >= steps.length) return solved();
+    readyAt = 0;
+    setTimeout(() => {
+      if (finished) return;
+      step = steps[++k];
+      ladder.level = HELP.NONE;
+      ladder.paused = false;
+      ladder.activity();
+      draw();
+    }, NEXT_MS / 2);
+  };
+
   const tap = (c, i) => {
     if (finished || c.disabled) return;
     if (firstMs == null) firstMs = Math.round(performance.now() - readyAt);
@@ -325,18 +340,7 @@ export function runSheet(
       c.classList.add('is-right');
       cards.forEach((o) => (o.disabled = true));
       fly(c);
-      if (k + 1 >= steps.length) return solved();
-      // The next step: its picture and question; the help starts again.
-      readyAt = 0;
-      setTimeout(() => {
-        if (finished) return;
-        step = steps[++k];
-        ladder.level = HELP.NONE;
-        ladder.paused = false;
-        ladder.activity();
-        draw();
-      }, NEXT_MS / 2);
-      return;
+      return advance();
     }
     mistakes += 1;
     const trap = step.trapOf?.(i);
@@ -350,6 +354,8 @@ export function runSheet(
   // the picture glows; what was about to happen there happens (the birds fly off).
   const fly = (c) => {
     scene.classList.add('is-glow', 'is-solved');
+    // The wrong bead of a chain has no picture to fly into: it drops off the chain (style.css).
+    if (step.chain) return;
     const from = c.getBoundingClientRect();
     const spot = scene.querySelector('.u-claim') ?? scene;
     const to = spot.getBoundingClientRect();
@@ -382,12 +388,15 @@ export function runSheet(
   const left = () => step.lay.pile - sum(counts);
   const amountAt = (w) => (w === 'tray' ? left() : counts[Number(w)]);
   const move = (from, to) => {
+    // A plate that is finished from the start (the pattern to match) stays as it is.
+    if ([from, to].some(isFixed)) return false;
     if (from === to || amountAt(from) <= 0) return false;
     if (to !== 'tray' && counts[Number(to)] >= capOf(step.lay)) return false;
     if (from !== 'tray') counts[Number(from)] -= 1;
     if (to !== 'tray') counts[Number(to)] += 1;
     return true;
   };
+  const isFixed = (w) => w !== 'tray' && Boolean(step.lay.fixed?.includes(Number(w)));
   const whereOf = (el) => el?.closest?.('[data-where]')?.dataset.where ?? null;
 
   const drawPlace = () => {
@@ -401,9 +410,11 @@ export function runSheet(
       ).join('');
     const cap = capOf(pl);
     const rest = left();
-    const trayRows = pl.pile <= 5 ? 1 : pl.pile <= 10 ? 2 : Math.ceil(pl.pile / 5);
+    // The tray holds what the child can lay: not the things of a finished plate.
+    const supply = pl.pile - sum((pl.fixed ?? []).map((i) => pl.start[i]));
+    const trayRows = supply <= 5 ? 1 : supply <= 10 ? 2 : Math.ceil(supply / 5);
     box.innerHTML = `
-      <div class="u-targets" data-n="${counts.length}" style="--cols:${counts.length <= 3 ? counts.length : Math.ceil(counts.length / 2)}">${counts
+      <div class="u-targets${pl.look ? ` is-${pl.look}` : ''}" data-n="${counts.length}" style="--cols:${counts.length <= 3 ? counts.length : Math.ceil(counts.length / 2)}">${counts
         .map(
           (n, i) => `<div class="u-target" data-i="${i}" data-where="${i}" aria-label="${n}">
             ${pl.label ? pl.label(i) : ''}<div class="u-plate${pl.look ? ` is-${pl.look}` : ''}">${slots(n, cap, String(i))}</div></div>`,
@@ -422,7 +433,13 @@ export function runSheet(
       if (finished || !readyAt || !step.lay) return;
       const w = whereOf(e.target);
       if (w == null) return;
-      drag = { w, item: Boolean(e.target.closest('.u-slot.is-full')), x: e.clientX, y: e.clientY, ghost: null };
+      drag = {
+        w,
+        item: Boolean(e.target.closest('.u-slot.is-full')) && !isFixed(w),
+        x: e.clientX,
+        y: e.clientY,
+        ghost: null,
+      };
     });
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -468,7 +485,7 @@ export function runSheet(
       ready.disabled = true;
       box.classList.add('is-right');
       scene.classList.add('is-glow', 'is-solved');
-      return solved();
+      return advance();
     }
     mistakes += 1;
     const trap = step.trapOfCounts?.(counts);

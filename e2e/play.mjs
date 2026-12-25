@@ -68,6 +68,9 @@ import {
   oneMoreTwoSteps,
   otherStages,
   sheetProbes,
+  childrensSetups,
+  cupsIntoGlasses,
+  sheetsInTwoSteps,
 } from './scenarios/questions.mjs';
 import { bubbles, bubblesOnAPhone, playground } from './scenarios/playground.mjs';
 import { sceneChecks } from './scenarios/scenes.mjs';
@@ -87,6 +90,9 @@ if (!existsSync('dist/index.html')) throw new Error('Build first: npm run build'
 // share the scenarios by these times, so that all of them are done at about the same moment.
 // A new scenario without a time counts as a minute; add its time here once it has run.
 const SECONDS = {
+  childrensSetups: 80,
+  cupsIntoGlasses: 20,
+  sheetsInTwoSteps: 10,
   playground: 100,
   bubbles: 60,
   bubblesOnAPhone: 60,
@@ -174,6 +180,9 @@ const scenarios = {
   friendsTwoSteps,
   otherStages,
   sheetProbes,
+  childrensSetups,
+  cupsIntoGlasses,
+  sheetsInTwoSteps,
   offlineAfterFirstVisit,
   oldNamesMove,
   startAndComeBack,

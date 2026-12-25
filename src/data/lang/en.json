@@ -108,7 +108,7 @@
   "parent.trap.longer-row": "Takes the longer row for more instead of counting.",
   "parent.trap.wide-row": "Thinks the row that was pulled wide has more, though no ball was added.",
   "parent.trap.wrong-way": "Puts one less where one more is asked (or the other way round).",
-  "parent.trap.no-mirror": "Puts in as many balls as the top wants and forgets that the mirror doubles every ball.",
+  "parent.trap.no-mirror": "Counts only the dots on the one wing and forgets that the other has just as many again.",
   "parent.trapGone": "Earlier: {trap}",
   "parent.hasty": "Often tapped quickly in the last days. Rounds may be a little long.",
   "parent.faster": "Clearly faster now at: {list}",

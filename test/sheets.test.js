@@ -148,8 +148,27 @@ describe('the named wrong answers of the game, on the cards', () => {
       fn(makeSheet({ skill, difficulty: level, ...(typeof scene === 'string' ? { scene } : {}) }, createRng(seed)));
   };
 
-  it('double: the whole amount is on a card and is `no-mirror`', () => {
-    each('double', 2, (s) => expect(s.trapOf(s.cards.indexOf(s.total))).toBe('no-mirror'));
+  it('double: both wings together are right, the one wing alone is on a card and is `no-mirror`', () => {
+    each('double', 2, (s) => {
+      const together = s.steps?.[1] ?? s;
+      expect(together.cards[together.answer]).toBe(2 * together.spots.length);
+      expect(together.trapOf(together.cards.indexOf(together.spots.length))).toBe('no-mirror');
+      expect(together.trapOf(together.answer)).toBeNull();
+    });
+  });
+
+  it('double: the left wing is finished; the child lays the right one, with dots to spare', () => {
+    for (let level = 1; level <= 3; level++)
+      for (let seed = 1; seed <= 50; seed++) {
+        const { lay, params } = makeSheet(
+          { skill: 'double', difficulty: level, scene: 'double.butterfly-dots' },
+          createRng(seed),
+        );
+        expect(lay.start).toEqual([params.half, 0]);
+        expect(lay.fixed).toEqual([0]);
+        expect(lay.pile - params.half).toBeGreaterThan(params.half);
+        expect(lay.check([params.half, params.half + 1])).toBe(false);
+      }
   });
 });
 

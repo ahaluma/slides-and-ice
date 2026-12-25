@@ -46,7 +46,7 @@ export default (thing = 'cookie') => {
     fill: `Wie viele ${K} passen noch auf den roten Teller?`,
     hidden: `Wie viele ${K} liegen noch unter dem Deckel?`,
     bond: (a, b, t) => `${W(a)} und ${w(b)} sind ${w(t)}.`,
-    share: `Kannst du alle ${K} verteilen, auf jeden Teller gleich viele?`,
+    share: `Bekommen beide Bären gleich viele, wenn du alle ${K} verteilst?`,
     shareYourself: 'Verteil sie.',
     shareResult: (each, over) => `${W(each)} und ${w(each)}. ${over ? `${einer} bleibt übrig.` : 'Gleich viele.'}`,
     yes: 'Ja',

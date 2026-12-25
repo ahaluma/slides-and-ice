@@ -33,8 +33,8 @@ export default {
   copyResult: 'Now both chains are the same.',
   next: 'Which bead comes next?',
   gap: 'Which bead is missing in the gap?',
-  transfer: 'How does the chain at the bottom go on?',
-  transferResult: 'Now the shapes have the same pattern.',
+  transfer: 'Which animal comes next?',
+  transferResult: 'Now the animals have the same pattern as the beads.',
   core: 'Which part comes again and again?',
   // The result only reads out the chain that lies there.
   chain: (list) => say(list),

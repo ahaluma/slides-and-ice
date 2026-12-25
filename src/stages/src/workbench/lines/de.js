@@ -14,8 +14,8 @@ export default {
   reachResult: (colour) => `Das ${colour} Brett reicht.`,
   order: 'Bau eine Treppe aus den Brettern.',
   orderResult: 'Unten das längste Brett, oben das kürzeste.',
-  pour: 'Welcher Becher macht das Glas genau voll?',
-  pourResult: (colour) => `Der ${colour} Becher macht das Glas voll.`,
+  pour: (cups) => `In welchen Becher passt ${cups > 2 ? 'am meisten' : 'mehr'} Wasser?`,
+  pourResult: (colour, cups) => `In den ${colour}n Becher passt ${cups > 2 ? 'am meisten' : 'mehr'} Wasser.`,
   compose: 'Welcher Stein macht das Loch voll?',
   composeTwo: 'Welche zwei Steine machen das Loch voll?',
   // Only what the child sees here: no rule about shapes, which would not always hold.

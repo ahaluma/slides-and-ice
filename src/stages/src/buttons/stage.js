@@ -5,6 +5,7 @@
 //
 //   playButtons({ root, lang, mute, fast, progress, random }) resolves to { results, progress }
 import { createStage, INK, px, choose } from '../practice/kit.js';
+import { animalSvg } from '../practice/animals.js';
 import {
   level,
   secure,
@@ -35,9 +36,14 @@ const STYLE = `
 .bt-stage .frame i:nth-child(5n){border-right:0}
 .bt-stage .cloth{background:repeating-linear-gradient(45deg,#E5534B 0 24px,#F2F2F2 24px 48px);border:6px solid ${INK};box-sizing:border-box;border-radius:16px;z-index:6;transition:left .6s ease-in-out}
 .bt-stage .pair{width:8px;background:${INK};border-radius:4px;z-index:3}
+.bt-stage .bear{width:92px;height:92px;z-index:3}
+.bt-stage .ice{width:58px;height:96px;z-index:4;transition:left .5s ease-in-out,top .5s ease-in-out}
 .bt-stage .jar{border:6px solid ${INK};border-top:0;border-radius:0 0 50px 50px;background:rgba(200,235,255,.55);box-sizing:border-box;z-index:2;transition:opacity .5s}
 .bt-stage .jar::before{content:'';position:absolute;left:-18px;right:-18px;top:-20px;height:26px;border-radius:10px;background:#C9D6DF;border:6px solid ${INK}}
 `;
+
+// A cone with one scoop.
+const ICE = `<svg width="58" height="96" viewBox="0 0 58 96" aria-hidden="true" style="display:block"><path d="M10 40 L29 92 L48 40 Z" fill="#E8B467" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M18 42 L36 70 M40 42 L22 70" stroke="#B97F35" stroke-width="3"/><circle cx="29" cy="25" r="22" fill="#FFF3D9" stroke="${INK}" stroke-width="4"/><path d="M8 32 Q14 46 20 38 Q26 48 32 38 Q40 48 50 32" fill="#FFF3D9" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="21" cy="17" rx="6" ry="4" fill="#fff"/></svg>`;
 
 export async function playButtons({
   root,
@@ -193,47 +199,54 @@ export async function playButtons({
       await close('keep', fits, L.keepResult(task.n));
     },
 
-    // The difference: a red row and a shorter blue row, each blue one right under a red one (a pair), so the
-    // red ones with no partner stand out; "how many more" alone is too hard at four to six.
+    // The difference: a row of bears, and an ice cream for each as long as there are any, handed out one by one.
+    // "Who gets none?" asks for the difference in words a child of four knows; "how many more" is too hard.
     async diff() {
       const task = k.fresh('diff', (s) => diffTask(s, random));
       k.open();
-      const gap = 110,
-        x0 = Math.round(640 - ((task.red - 1) * gap) / 2) - 35;
-      const yr = 320,
-        yb = 480;
-      const red = Array.from({ length: task.red }, (_, i) => button(x0 + i * gap, yr, RED));
-      Array.from({ length: task.blue }, (_, i) => button(x0 + i * gap, yb, BLUE));
-      const alone = red.slice(task.blue);
-      await sleep(800);
+      const gap = 118,
+        x0 = Math.round(640 - ((task.bears - 1) * gap) / 2);
+      const yb = 300,
+        yi = 450;
+      const bears = Array.from({ length: task.bears }, (_, i) =>
+        add('abs bear', x0 + i * gap - 46, yb, animalSvg('bear', 92)),
+      );
+      const ices = Array.from({ length: task.ices }, (_, i) => add('abs ice', x0 + i * gap - 29, 760, ICE));
+      const without = bears.slice(task.ices);
+      await sleep(600);
+      for (const ice of ices) {
+        ice.style.top = `${yi}px`;
+        await sleep(300);
+      }
+      await sleep(500);
       let a = await askNumber(L.diff, Math.max(4, task.answer + 1));
-      // The hint: the pairs are joined, then the red buttons with no partner blink one by one.
+      // Every bear with an ice cream takes it up to its mouth; the others have none.
+      const eat = (up) =>
+        ices.forEach((ice) => {
+          ice.style.top = `${up ? yb + 58 : yi}px`;
+        });
       a = await k.again(
         a,
         (v) => v === task.answer,
         async () => {
           await sleep(400);
           k.hideCard();
-          const pairs = red
-            .slice(0, task.blue)
-            .map((_, i) => add('abs pair', x0 + i * gap + 31, yr + 70, '', `height:${yb - yr - 70}px`));
-          await sleep(800);
-          await k.blink(alone);
-          pairs.forEach((p) => p.remove());
-          await sleep(400);
+          eat(true);
+          await sleep(900);
+          await k.blink(without);
+          eat(false);
+          await sleep(600);
         },
         'num',
       );
       if (k.hinted) showCard(a);
       const fits = a === task.answer;
       await sleep(400);
+      eat(true);
+      await sleep(700);
       if (!quick('diff', fits)) {
-        red
-          .slice(0, task.blue)
-          .forEach((_, i) => add('abs pair', x0 + i * gap + 31, yr + 70, '', `height:${yb - yr - 70}px`));
-        alone.forEach((b) => b.classList.add('glow'));
-        await sleep(800);
-        await count(alone);
+        without.forEach((b) => b.classList.add('glow'));
+        await count(without);
       }
       await close('diff', fits, L.diffResult(task.answer));
     },

@@ -17,8 +17,11 @@ export default {
   keepSame: 'Are there the same number of buttons at the top and at the bottom?',
   keepMore: 'Are there more buttons in the long row?',
   keepResult: (n) => `${W(n)} red and ${w(n)} blue buttons. The same.`,
-  diff: 'How many red buttons are on their own?',
-  diffResult: (d) => (d === 1 ? 'One red button is on its own.' : `${W(d)} red buttons are on their own.`),
+  diff: 'How many bears get no ice cream?',
+  diffResult: (d) =>
+    d === 1
+      ? 'One bear has no ice cream. There is one more bear than ice creams.'
+      : `${W(d)} bears have no ice cream. There are ${w(d)} more bears than ice creams.`,
   guess: 'How many buttons are in the jar?',
   guessResult: (n, near) => (n === near ? `${btn(n)}. Exactly ${w(near)}.` : `${btn(n)}. About ${w(near)}.`),
 };

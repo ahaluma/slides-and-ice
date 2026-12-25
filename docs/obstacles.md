@@ -656,11 +656,11 @@ explaining.
 | `one-to-one` | cookie tray | as many on blue as on red (`match`) |
 | `take-away` | cookie tray | a bird takes one (`take`), how many are left on the tray (`left`) |
 | `one-more` | cookie tray | one rolls under the cover (`add`), a bird takes one (`take`) |
-| `share` | cookie tray | can both plates get the same number (`share`) |
+| `share` | cookie tray | do both bears get the same number (`share`) |
 | `conserve` | button box | still the same after one row spreads out (`keep`) |
-| `double` | sheets | the views of the doubling sheets (say, apply, ...) |
+| `double` | sheets | a butterfly whose wings look the same: how many dots has it, or make the right wing like the left one |
 | `match-sets` | sheets | the views of the matching sheets |
-| `pattern-error` | sheets | the views of the pattern mistake sheets |
+| `pattern-error` | sheets | one long string of beads: tap the wrong bead, then choose the right one for the gap |
 
 **Levels.** The skill's level is the level of the stage (`src/data/stages.json`) or of the sheets.
 Always one main question, asked one level lower when eased. `guess` is the chance of that question (`questionGuess` in `src/core/stages.js`), so the
@@ -669,8 +669,8 @@ learner model's guess guard sees how easily it is guessed.
 **Help.** None of the ladder. A first answer that does not fit gets a hint and one more try (`again` in
 the stages): a picture where there is one (the things to count blink one after another, the free places
 light up, the cover turns see-through, the buttons light up pair by pair, the chosen block or cup or order
-is tried out and comes back, the beads that break the pattern fall off). Only where no picture can show it
-without giving the answer away is the question said again (the clock, the scale, sharing). Right after the
+is tried out and comes back, the animal that breaks the pattern goes away). Only where no picture can show it
+without giving the answer away is the question said again (the clock, the scale, the cups, sharing). Right after the
 hint the question is solved with help: one mistake, and it does not come again. Wrong after the hint too:
 the stage shows the answer and says it, and the question comes once more. A right answer is not said:
 only the short tick shows, and the door that opens at the end tells the child the answers were right

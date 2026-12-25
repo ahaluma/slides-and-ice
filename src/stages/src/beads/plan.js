@@ -6,6 +6,7 @@
 // other things (P6), and last the part that repeats (P7). Patterns are judged by prediction: the stage carries
 // the chain on itself and shows what really comes.
 import { makeLevels, any, shuffle } from '../practice/levels.js';
+import { ANIMALS } from '../practice/animals.js';
 
 // Ids never change once released: the child's progress hangs on them.
 export const STEPS = [
@@ -21,6 +22,7 @@ export const { SKILLS, fresh, level, secure, record, planRun } = makeLevels(STEP
 
 export const COLOURS = ['red', 'blue', 'yellow', 'green'];
 export const SHAPES = ['circle', 'square', 'triangle'];
+export { ANIMALS };
 
 // A core as letters (ABB) made into beads: each letter gets its own kind.
 export const fromCore = (core, kinds) => [...core].map((c) => kinds[c.charCodeAt(0) - 65]);
@@ -97,8 +99,9 @@ export function gapTask(state, random = Math.random) {
   return { core, full, at, right: full[at], choices: shuffle([...kinds, ...extra], random) };
 }
 
-// The same pattern with other things: a chain of colours, made again with shapes. Any shapes fit, as long as
-// the pattern is the same: the same colour gets the same shape, another colour another shape.
+// The same pattern with other things: a chain of colours, made again with animals, one under each bead. The
+// stage sets the first part (`given`), so it is seen once whole which animal goes with which colour; the child
+// goes on.
 const TRANSFER = [
   ['AB', 4],
   ['ABB', 6],
@@ -107,10 +110,16 @@ const TRANSFER = [
 export function transferTask(state, random = Math.random) {
   const [core, n] = TRANSFER[level(state, 'transfer')];
   const kinds = kindsFor(core, COLOURS, random);
-  return { core, model: chain(fromCore(core, kinds), n), palette: shuffle(SHAPES, random) };
+  const animals = shuffle(ANIMALS, random);
+  return {
+    core,
+    model: chain(fromCore(core, kinds), n),
+    palette: shuffle(ANIMALS, random),
+    given: fromCore(core, animals),
+  };
 }
-// Whether `built` (shapes) has the pattern of `model` (colours): place by place, the same colour goes with the
-// same shape and another colour with another shape. Returns the places that break it (empty when it fits).
+// Whether `built` (animals) has the pattern of `model` (colours): place by place, the same colour goes with the
+// same animal and another colour with another animal. Returns the places that break it (empty when it fits).
 export function patternBreaks(model, built) {
   const map = new Map(),
     back = new Map(),

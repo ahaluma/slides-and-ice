@@ -108,7 +108,7 @@
   "parent.trap.longer-row": "Hält die längere Reihe für mehr, statt zu zählen.",
   "parent.trap.wide-row": "Hält die auseinandergezogene Reihe für mehr, obwohl keine Kugel dazukam.",
   "parent.trap.wrong-way": "Legt eins mehr hin, wo eins weniger gefragt ist (oder umgekehrt).",
-  "parent.trap.no-mirror": "Legt so viele Kugeln hin, wie oben gewollt sind, und vergisst, dass der Spiegel jede Kugel verdoppelt.",
+  "parent.trap.no-mirror": "Zählt nur die Punkte auf dem einen Flügel und vergisst, dass der andere noch einmal genauso viele hat.",
   "parent.trapGone": "Früher: {trap}",
   "parent.hasty": "Hat in den letzten Tagen oft schnell getippt. Die Runden sind vielleicht etwas lang.",
   "parent.faster": "Jetzt deutlich schneller bei: {list}",

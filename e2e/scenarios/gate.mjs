@@ -155,3 +155,76 @@ export async function gateQuestions(browser, url) {
   await throughTheDoor(page, 'Gate');
   await finish(page, errors);
 }
+
+/** Lays the cards of "first and then" in this order; the last one goes to its place by itself. */
+async function dress(page, order) {
+  for (const piece of order.slice(0, -1)) {
+    await page.waitForSelector(`.tr-stage .step[data-pick="${piece}"]`, { timeout: 20000 });
+    // The question starts a moment after the last card is laid; a card is taken once it is asked.
+    await page.waitForTimeout(1000);
+    await page.waitForSelector('.tr-stage:not(.talking)', { timeout: 20000 });
+    await page.waitForTimeout(100);
+    await page.click(`.tr-stage .step[data-pick="${piece}"]`);
+  }
+}
+
+/**
+ * First and then at the gate: getting dressed. In the wrong order the sock does not go over the shoe (the
+ * hint, no answer yet); then the cards lie on the table again, and in the right order the gate opens.
+ */
+export async function gateDressing(browser, url) {
+  const levels = [
+    [1, ['sock', 'shoe'], ['shoe', 'sock']],
+    [2, ['sweater', 'jacket'], null],
+    [3, ['shirt', 'sweater', 'jacket'], ['sweater', 'shirt', 'jacket']],
+  ];
+  // Each level in its own tab, side by side.
+  await Promise.all(
+    levels.map(async ([level, right, wrong]) => {
+      const { page, errors } = await practise(browser, url, {
+        kind: 'gate',
+        type: 'gate.first-then',
+        level,
+        scene: 'Gate',
+        ready: gateAsks,
+      });
+      await page.waitForSelector('.tr-stage .step[data-pick]', { timeout: 20000 });
+      await page.waitForTimeout(1500);
+      await shot(page, `gate-dressing-${level}-1`);
+      if (wrong) {
+        await dress(page, wrong);
+        await page.waitForSelector('.tr-stage .step.glow', { timeout: 20000 });
+        await shot(page, `gate-dressing-${level}-2-wrong`);
+        check(
+          await page.evaluate(() => globalThis.__stage.answers.length === 0),
+          'the first miss is not yet an answer',
+        );
+        await waitFor(
+          page,
+          `() => document.querySelectorAll('.tr-stage .step[data-pick]').length === ${right.length} && !document.querySelector('.tr-stage .piece')`,
+          'the cards lie on the table again',
+          20000,
+        );
+      }
+      await dress(page, right);
+      await waitFor(
+        page,
+        `() => document.querySelectorAll('.tr-stage .piece').length === ${right.length}`,
+        'every piece goes on',
+        20000,
+      );
+      await page.waitForTimeout(900);
+      await shot(page, `gate-dressing-${level}-3-right`);
+      await waitFor(page, () => globalThis.__stage.answers[0] === true, 'the right order fits', 20000);
+      await waitFor(
+        page,
+        () =>
+          !globalThis.__slidesAndIce.game.scene.isActive('Gate') ||
+          globalThis.__slidesAndIce.game.scene.getScene('Gate').result?.solved,
+        'the gate is solved',
+        30000,
+      );
+      await finish(page, errors);
+    }),
+  );
+}

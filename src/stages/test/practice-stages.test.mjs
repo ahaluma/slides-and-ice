@@ -203,9 +203,9 @@ test('toy room: the place asked for is there; the basket asked for exists; wagon
       assert.deepEqual([...t.cards].sort(), [...t.steps].sort());
     }
   }
-  assert.equal(toyroom.firstWrong('box', ['open', 'ball']), null);
-  assert.equal(toyroom.firstWrong('box', ['ball', 'open']), 0);
-  assert.equal(toyroom.firstWrong('box3', ['open', 'shut', 'ball']), 1);
+  assert.equal(toyroom.firstWrong('shoe', ['sock', 'shoe']), null);
+  assert.equal(toyroom.firstWrong('shoe', ['shoe', 'sock']), 0);
+  assert.equal(toyroom.firstWrong('jacket3', ['shirt', 'jacket', 'sweater']), 1);
 });
 
 test('every language has every line; every question is a question or a request by its words', () => {

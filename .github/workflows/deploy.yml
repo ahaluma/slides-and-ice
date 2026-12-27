@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages and Cloudflare
+name: Deploy to Cloudflare
 
 on:
   push:
@@ -7,11 +7,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 
 jobs:
@@ -26,9 +24,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
+          name: dist
           path: dist
+          if-no-files-found: error
 
   # Plays the built game in a headless browser, side by side with the build job.
   e2e:
@@ -51,16 +51,6 @@ jobs:
           SHARD: ${{ matrix.share }}/8
           PARALLEL: 2
 
-  deploy:
-    needs: [build, e2e]
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
   # Puts the same tested build live on Cloudflare Workers, once the tests and play-throughs pass.
   # Needs the repository secrets CLOUDFLARE_API_TOKEN (permission "Workers Scripts: Edit") and
   # CLOUDFLARE_ACCOUNT_ID. Cloudflare's own Git connection (Workers Builds) must stay off, or it
@@ -73,11 +63,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # The build job's dist/, exactly as GitHub Pages receives it.
+      # The build job's dist/, exactly as it was tested.
       - uses: actions/download-artifact@v4
         with:
-          name: github-pages
-      - run: mkdir dist && tar -xf artifact.tar -C dist && rm artifact.tar
+          name: dist
+          path: dist
       - name: Check the Cloudflare secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

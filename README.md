@@ -70,17 +70,16 @@ npm run simulate  # simulated children play many rounds: how the game behaves ov
 
 ## Deployment
 
-Every push to `main` runs the tests, builds the game and deploys `dist/` to GitHub Pages
-(`.github/workflows/pages.yml`); `.github/workflows/test.yml` runs the tests on every pull request.
-In the repository settings, Pages must use **Source: GitHub Actions**: serving the branch
-directly does not work, because the browser cannot run the unbuilt source.
+Every push to `main` runs the tests, builds the game and deploys `dist/` to Cloudflare Workers
+(`.github/workflows/deploy.yml`); `.github/workflows/test.yml` runs the tests on every pull request.
+The game is no longer on GitHub Pages.
 
 ### Cloudflare Workers
 
 `wrangler.jsonc` serves `dist/` as static assets, with no Worker script. The job `cloudflare` in
-`.github/workflows/pages.yml` deploys it with `npx wrangler deploy`, after the tests and the
-play-throughs pass and from the same build that goes to GitHub Pages, so a failing `main` never
-goes live on Cloudflare either. It needs two repository secrets (Settings > Secrets and variables
+`.github/workflows/deploy.yml` deploys it with `npx wrangler deploy`, after the tests and the
+play-throughs pass and from the build that was tested, so a failing `main` never
+goes live. It needs two repository secrets (Settings > Secrets and variables
 > Actions):
 
 - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the template "Edit Cloudflare Workers"
@@ -119,7 +118,7 @@ need not exist beforehand: the first deploy creates it. The custom domain `slide
   (`src/ui/legal.js`), next to a link to the game's page for parents there
   (`https://ahaluma.org/slides-and-ice/`). The links need the internet.
 - **Search engines:** `index.html` names `https://slides-and-ice.ahaluma.org/` as the one address to
-  list, because GitHub Pages serves the same build. The preview picture for shared links is on the
+  list. The preview picture for shared links is on the
   main site (`https://ahaluma.org/images/vorschau.jpg`).
   `public/robots.txt` allows search and AI answers and asks not to train AI models on the content; it
   names the main site's sitemap, which lists the game.

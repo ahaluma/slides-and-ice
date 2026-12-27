@@ -1,6 +1,6 @@
 {
   // Cloudflare Workers, static assets only: no Worker script, no logging.
-  // Deployed by the job "cloudflare" in .github/workflows/pages.yml after the tests pass.
+  // Deployed by the job "cloudflare" in .github/workflows/deploy.yml after the tests pass.
   "name": "slides-and-ice",
   "compatibility_date": "2026-12-20",
   "assets": {

@@ -59,7 +59,7 @@ If this document disagrees with the code, the code wins: fix the document in the
 | Language | Plain JavaScript, ES modules (`"type": "module"`) | no TypeScript, no framework |
 
 There is no server, no account, no database and no network call at run time. The build is a
-folder of static files (`dist/`) served by GitHub Pages and by Cloudflare Workers (section 17.3). Everything a child does stays in the
+folder of static files (`dist/`) served by Cloudflare Workers (section 17.3). Everything a child does stays in the
 browser's `localStorage`.
 
 **Target devices:** phones and tablets in landscape (Android Chrome, iPhone and iPad Safari), and
@@ -1003,8 +1003,7 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 
 ### 17.1 The build (`vite.config.js`)
 
-- `base: './'`: the build works from any folder (GitHub Pages serves it under the repository
-  name, Cloudflare at the root of its own domain).
+- `base: './'`: the build works from any folder (Cloudflare serves it at the root of its own domain).
 - `define: { __BUILD__ }`: a stamp `YYYY-MM-DD HH:MM UTC · <short commit>` shown on the parent page.
 - Plugin `slides-and-ice-precache-list`: after the bundle is written, lists every file of `dist/` (except
   `sw.js` and `index.html`; the page is listed as `./`) and writes the list into `dist/sw.js` in
@@ -1037,21 +1036,19 @@ Both are plain DOM (`src/ui/`, helpers in `dom.js`), no Phaser.
 | Workflow | When | Jobs |
 | --- | --- | --- |
 | `test.yml` | every pull request | `unit` (`npm ci`, `npm run lint`, `npm test`) and `e2e` (8 shards, `PARALLEL=2`) |
-| `pages.yml` | every push to `main`, or by hand | `build` (`npm test`, `npm run build`, upload `dist`), `e2e` (8 shards), then, once both pass, `deploy` to GitHub Pages and `cloudflare` to Cloudflare Workers |
+| `deploy.yml` | every push to `main`, or by hand | `build` (`npm test`, `npm run build`, upload `dist`), `e2e` (8 shards), then, once both pass, `cloudflare` to Cloudflare Workers |
 
-**Cloudflare Workers** gets the same build: the job `cloudflare` downloads the `dist/` that the
-`build` job handed to GitHub Pages and runs `npx wrangler deploy` once `build` and every `e2e` shard
-have passed, so neither host ever serves a build that failed its tests. `wrangler.jsonc` serves
+**Cloudflare Workers** gets the tested build: the job `cloudflare` downloads the `dist/` that the
+`build` job uploaded and runs `npx wrangler deploy` once `build` and every `e2e` shard
+have passed, so the site never serves a build that failed its tests. `wrangler.jsonc` serves
 `dist/` as static assets with no Worker script. The job needs the repository secrets
 `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID`, and fails with a clear
-error while either is missing; GitHub Pages still deploys then. Cloudflare's own Git connection
+error while either is missing. Cloudflare's own Git connection
 (Workers Builds) is off: it deployed every push to `main` without waiting for the tests, and its
 preview build failed on every pull request branch. Pull requests therefore show only `unit` and the
 `e2e` shards.
 
-All jobs use Node 22 on `ubuntu-latest`. In the repository settings, Pages must use
-**Source: GitHub Actions**: serving the branch directly does not work, because the unbuilt source
-cannot run in a browser.
+All jobs use Node 22 on `ubuntu-latest`.
 
 ---
 

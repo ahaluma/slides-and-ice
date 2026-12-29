@@ -45,8 +45,7 @@ export const Z = {
 };
 const { LAND } = land;
 const SKY = { top: BACKGROUNDS.skyTop, middle: 0xc2e9fb, low: BACKGROUNDS.skyLow };
-export const CHILD = 0.7; // size of the child's figure in a close-up
-export const PIKO = 0.56;
+export const CHILD = 0.7; // size of the child's figure in a close-up; the friend is just as big
 export const SMALL = 0.42; // how much smaller both are on the slide, which stands further back
 // The way back to the map, in screen pixels from the top left corner: a little in from the edge,
 // where the hand that holds a phone rests, and far from the Home button (top right).
@@ -318,16 +317,18 @@ export class CloseUp extends Phaser.Scene {
   }
 
   placeFigures() {
-    this.child = paint
-      .child(this, this.figuresAt.child.x, this.figuresAt.child.y, {
-        scale: CHILD,
-        shirt: shirtColor(app.guest ? null : app.profile?.avatar),
+    const scale = this.figuresAt.figures ?? CHILD;
+    // The friend first: where the two stand close together, the child is in front.
+    this.piko = paint
+      .friend(this, this.figuresAt.piko.x, this.figuresAt.piko.y, {
+        scale,
+        animal: app.friend().animal,
       })
       .setDepth(Z.figure);
-    this.piko = paint
-      .friend(this, this.figuresAt.piko.x, this.figuresAt.piko.y - 54 * PIKO, {
-        scale: PIKO,
-        animal: app.friend().animal,
+    this.child = paint
+      .child(this, this.figuresAt.child.x, this.figuresAt.child.y, {
+        scale,
+        shirt: shirtColor(app.guest ? null : app.profile?.avatar),
       })
       .setDepth(Z.figure);
   }
@@ -678,8 +679,8 @@ export class CloseUp extends Phaser.Scene {
           .setDepth(Z.rider + 1)
           .setAlpha(1);
         this.piko
-          .setScale(PIKO * SMALL)
-          .setPosition(base.x, base.y - 54 * PIKO * SMALL)
+          .setScale(CHILD * SMALL)
+          .setPosition(base.x, base.y)
           .setDepth(Z.rider)
           .setAlpha(0);
       },
@@ -700,7 +701,7 @@ export class CloseUp extends Phaser.Scene {
       // On the sand: one happy hop each, a little apart.
       () => {
         this.child.setPosition(sand.x + 14, sand.y).setAngle(0);
-        this.piko.setPosition(sand.x - 24, sand.y - 54 * PIKO * SMALL).setAngle(0);
+        this.piko.setPosition(sand.x - 24, sand.y).setAngle(0);
       },
       this.together({
         targets: [this.child.body, this.piko.body],
@@ -750,7 +751,7 @@ export class CloseUp extends Phaser.Scene {
    * slide he has his own chute). In a tunnel a rider is out of sight.
    */
   ride(child, way, hidden, piko, pikoWay, top) {
-    const along = (figure, points, lift, delay, done) => {
+    const along = (figure, points, delay, done) => {
       const total = lengthOf(points);
       const state = { s: 0 };
       this.tweens.add({
@@ -762,7 +763,7 @@ export class CloseUp extends Phaser.Scene {
         onStart: () => sfx.whee(),
         onUpdate: () => {
           const p = pointAt(points, state.s);
-          figure.setPosition(p.x, p.y - lift);
+          figure.setPosition(p.x, p.y);
           figure.setAngle(Phaser.Math.Clamp(Phaser.Math.RadToDeg(Math.atan2(p.dy, p.dx)) * 0.35, -22, 22));
           const share = state.s / total;
           figure.setVisible(!(hidden && points === way && share > hidden[0] && share < hidden[1]));
@@ -775,14 +776,13 @@ export class CloseUp extends Phaser.Scene {
       limit: 20000,
       run: () =>
         new Promise((resolve) => {
-          const lift = 54 * PIKO * SMALL;
-          along(child, way, 0, 150);
+          along(child, way, 150);
           this.tweens.add({
             targets: piko,
-            y: top.y - lift,
+            y: top.y,
             duration: 800,
             ease: 'Sine.easeInOut',
-            onComplete: () => along(piko, pikoWay, lift, 100, resolve),
+            onComplete: () => along(piko, pikoWay, 100, resolve),
           });
         }),
     };

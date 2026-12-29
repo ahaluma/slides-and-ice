@@ -7,7 +7,7 @@ import { STAGE } from '../stage.js';
  * far bank. The tiles wait on a board that hangs over the bridge.
  */
 export const AT = {
-  piko: { x: 40, y: 650 },
+  piko: { x: 58, y: 650 },
   child: { x: 150, y: 648 },
   left: 300, // the edges of the two banks
   right: 880,

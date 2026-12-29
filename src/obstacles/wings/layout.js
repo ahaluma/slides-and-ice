@@ -9,7 +9,7 @@ import { boardLayout as planBoard } from '../plan/layout.js';
  * building-plan bridge.
  */
 export const AT = {
-  piko: { x: 40, y: 650 },
+  piko: { x: 58, y: 650 },
   child: { x: 150, y: 648 },
   left: 300,
   right: 880,

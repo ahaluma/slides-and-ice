@@ -398,7 +398,7 @@ export class MapScene extends Phaser.Scene {
     const start = placeOf(this.byId[this.mission.start]);
     this.trail = [{ x: start.x - FOLLOW, y: start.y + 6 }, start];
     this.child = paint.child(this, start.x, start.y, { shirt: shirtColor(app.guest ? null : app.profile?.avatar) });
-    this.piko = paint.friend(this, start.x - FOLLOW, start.y + 6, { scale: 0.4, animal: app.friend().animal });
+    this.piko = paint.friend(this, start.x - FOLLOW, start.y + 6, { animal: app.friend().animal });
     this.child.setDepth(start.y + 30);
     this.piko.setDepth(start.y + 31);
   }

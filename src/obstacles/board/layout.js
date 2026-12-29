@@ -11,7 +11,7 @@ export const THICK = 50; // how thick a board is
 const PITCH = THICK + 32; // from one row of boards to the next: room for a finger between them
 
 export const BASE = {
-  piko: { x: 52, y: 650 },
+  piko: { x: 58, y: 650 },
   child: { x: 172, y: 648 },
   left: 600, // the near edge of the stream; the far edge comes from the task
   field: { from: 300, to: 670 }, // the boards lie between these, each in its own row

@@ -8,7 +8,7 @@ import { STAGE } from '../stage.js';
 export const PLANK = { width: 92, height: 68 }; // a plank at full size
 
 export const AT = {
-  piko: { x: 52, y: 650 },
+  piko: { x: 58, y: 650 },
   child: { x: 172, y: 648 },
   left: 300, // the edges of the two banks
   right: 880,
@@ -23,8 +23,9 @@ export const AT = {
  */
 export const MAGIC_AT = {
   ...AT,
-  piko: { x: 44, y: 650 },
-  child: { x: 128, y: 648 },
+  piko: { x: 49, y: 650 },
+  child: { x: 134, y: 648 },
+  figures: 0.6, // little room here: both figures are smaller
   machine: { x: 180 },
   left: 400,
   right: 928,

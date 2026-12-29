@@ -3,7 +3,7 @@ import { content } from '../content.js';
 import { sfx } from '../core/sfx.js';
 import { nextSlot, place, helperPlaces, fitting, pikoPicks, rescuePick } from '../obstacles/slots.js';
 import { FINE } from '../view/svg.js';
-import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
+import { CloseUp, Z, CHILD, SMALL } from './CloseUp.js';
 
 export const HALF = 1 / FINE; // the pictures are drawn twice as fine as their size
 
@@ -406,8 +406,8 @@ export class GapScene extends CloseUp {
             this.tweens.add({
               targets: this.piko,
               x: base.x - 30,
-              y: base.y - 54 * PIKO * SMALL,
-              scale: PIKO * SMALL,
+              y: base.y,
+              scale: CHILD * SMALL,
               duration: 800,
               ease: 'Sine.easeInOut',
               onComplete: resolve,

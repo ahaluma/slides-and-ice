@@ -28,8 +28,9 @@ export const AT = {
  */
 export const MAGIC_AT = {
   ...AT,
-  piko: { x: 44, y: 650 },
-  child: { x: 128, y: 648 },
+  piko: { x: 49, y: 650 },
+  child: { x: 134, y: 648 },
+  figures: 0.6, // little room here: both figures are smaller
   shelf: { ...AT.shelf, board: 262 },
   machine: { x: 204 },
 };

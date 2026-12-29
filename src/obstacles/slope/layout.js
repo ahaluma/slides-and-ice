@@ -19,8 +19,9 @@ export const RUNG = 32; // one step of the far path
 export const RUNGS = 4; // how far the far end can go, in steps, over and under the near path
 
 export const AT = {
-  piko: { x: 24, y: NEAR + 5 },
-  child: { x: 74, y: NEAR + 3 },
+  piko: { x: 41, y: NEAR + 5 },
+  child: { x: 100, y: NEAR + 3 },
+  figures: 0.5, // little room here: both figures are smaller
   pile: { x: 216, y: NEAR }, // the middle of the fruit stand
   pit: { left: 352, right: 572, bottom: NEAR + 150 },
   hinge: { x: 590, y: NEAR }, // the top of the board over the hinge

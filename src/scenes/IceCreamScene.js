@@ -4,7 +4,7 @@ import { createRng, randomSeed } from '../core/random.js';
 import { iceChoices, dotsOf } from '../core/icechoice.js';
 import { STAGE } from '../obstacles/stage.js';
 import { ICE, ICE_SIZE, TUBS, TUB, WINDOW, WINDOW_MID, FLAVOR_NAMES } from '../view/iceart.js';
-import { CloseUp, Z, CHILD, PIKO } from './CloseUp.js';
+import { CloseUp, Z, CHILD } from './CloseUp.js';
 import { friendPoint } from '../view/paint.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size (see makeTextures)
@@ -30,7 +30,7 @@ export const AT = {
   bench: { x: 300, y: STAGE.ground + 6 },
   child: { x: 520, y: STAGE.ground },
   piko: { x: 400, y: STAGE.ground },
-  seat: { child: { x: 385, y: STAGE.ground - 34 }, piko: { x: 200, y: STAGE.ground - 30 } },
+  seat: { child: { x: 385, y: STAGE.ground - 34 }, piko: { x: 200, y: STAGE.ground - 34 } },
 };
 const CARD = { width: 118, height: 150 };
 const SCOOP = 0.95; // a scoop on a cone, against its picture
@@ -237,8 +237,8 @@ export class IceCreamScene extends CloseUp {
       ...flavors.map((f) => this.scoopUp(f)),
       this.wait(250),
       this.handOver(0, () => ({ holder: this.child.body, local: { x: 66, y: 100 }, scale: CHILD })),
-      // The friend holds its cone in the same hand as the child, a little smaller as the friend is.
-      this.handOver(1, () => ({ holder: this.piko.body, local: friendPoint(66, 100), scale: PIKO / 0.9 })),
+      // The friend holds its cone in the same hand as the child.
+      this.handOver(1, () => ({ holder: this.piko.body, local: friendPoint(66, 100), scale: CHILD })),
       ...this.toBench(),
       this.eat(),
       () => this.finish(),
@@ -369,14 +369,14 @@ export class IceCreamScene extends CloseUp {
       },
       () => {
         // They sit: a little lower, facing the picture again.
-        for (const [who, seat, size] of [
-          [this.child, AT.seat.child, CHILD],
-          [this.piko, AT.seat.piko, PIKO],
+        for (const [who, seat] of [
+          [this.child, AT.seat.child],
+          [this.piko, AT.seat.piko],
         ]) {
           who.scaleX = Math.abs(who.scaleX);
           this.tweens.add({
             targets: who,
-            y: seat.y - (who === this.piko ? 54 * size : 0),
+            y: seat.y,
             duration: 260,
             ease: 'Quad.easeOut',
           });

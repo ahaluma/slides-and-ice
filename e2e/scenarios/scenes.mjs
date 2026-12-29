@@ -37,6 +37,7 @@ async function sceneCheck(browser, url, scene) {
     const box = g.canvas.getBoundingClientRect();
     return {
       missing,
+      sizes: [s.child, s.piko].map((f) => f && Math.abs(f.scaleX)),
       back: s.back ? s.onScreen(s.back) : null,
       box: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
       hudOnTop: g.scene.getIndex('Hud') > g.scene.getIndex(k),
@@ -53,6 +54,7 @@ async function sceneCheck(browser, url, scene) {
       seen.back.y < seen.box.bottom,
     `the way back of the ${scene} close-up is on the screen`,
   );
+  check(seen.sizes[0] === seen.sizes[1], `child and friend are equally big in the ${scene} close-up`);
   check(seen.hudOnTop, `the Hud lies over the ${scene} close-up`);
   check(seen.mapSleeps, `the map sleeps while the ${scene} close-up is open`);
   await playerOf(scene)(page);

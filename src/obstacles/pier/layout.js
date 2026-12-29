@@ -23,7 +23,7 @@ export function pierAt(params) {
   const left = Math.round(MIDDLE - (params.total * unit) / 2);
   return {
     unit,
-    piko: { x: 52, y: 650 },
+    piko: { x: 58, y: 650 },
     child: { x: 172, y: 648 },
     left,
     right: left + params.total * unit,

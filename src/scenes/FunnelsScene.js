@@ -233,6 +233,11 @@ export class FunnelsScene extends CloseUp {
     return side ? { x: AT.funnels[side].x, y: AT.funnels[side].y, r: MOUTH } : null;
   }
 
+  /** A tapped ball may go into either funnel. */
+  tapSpots() {
+    return ['left', 'right'].map((side) => ({ ...AT.funnels[side], r: MOUTH }));
+  }
+
   /** Let go at a funnel (its mouth or the machine right under it), it goes in; anywhere else it goes back to the board. */
   letGo(ball) {
     if (!this.basket.letGo(ball)) return;

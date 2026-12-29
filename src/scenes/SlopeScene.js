@@ -375,12 +375,14 @@ export class SlopeScene extends CloseUp {
     const free = [...this.pile, ...this.near].filter((t) => !t.flying);
     const thing = nearest(free, pointer.worldX, pointer.worldY, PILE.reach);
     if (!thing) return;
+    this.strayed = 0;
     this.grip = { id: pointer.id, dx: thing.x - pointer.worldX, dy: Math.min(thing.y - pointer.worldY, -18) };
     this.pickUp(thing);
   }
 
   drag(pointer) {
     if (!this.held || pointer.id !== this.grip?.id) return;
+    this.strayed = Math.max(this.strayed, Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY));
     this.held.setPosition(pointer.worldX + this.grip.dx, pointer.worldY + this.grip.dy);
   }
 
@@ -388,7 +390,15 @@ export class SlopeScene extends CloseUp {
     if (!this.held || pointer.id !== this.grip?.id) return;
     this.drag(pointer);
     this.grip = null;
+    if (this.wasTap(pointer, this.strayed) && this.tapped(this.held)) return;
     this.letGo(this.held);
+  }
+
+  /** A tapped thing flies into the near basket, and out of the basket back to the pile. */
+  tapSpots(thing) {
+    if (this.near.includes(thing)) return [{ x: AT.pile.x, y: AT.pile.y - 150, r: 60 }];
+    const b = this.basketAt();
+    return [{ x: b.x, y: b.y - 30, r: 60 }];
   }
 
   pickUp(thing) {

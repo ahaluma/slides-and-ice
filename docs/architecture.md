@@ -153,7 +153,8 @@ activity with `help.activity()`, and the solution with `this.result = round.solv
 - [ ] `src/view/<k>art.js` (textures) and `src/scenes/<K>Scene.js` (extends `CloseUp` or `GapScene`).
 - [ ] One line in `src/scenes/closeups.js` and the class in `SCENES` in `src/game.js`.
 - [ ] Its scene in `CLOSE_UPS` and its player in `playOnTheWay` (`e2e/lib/map.mjs`), which also
-      gives it a scene check (`e2e/scenarios/scenes.mjs`).
+      gives it a scene check (`e2e/scenarios/scenes.mjs`). An obstacle with things to move also gives
+      `tapSpots(thing)`, so that a tap is enough, and joins `MOVES` in `e2e/scenarios/taps.mjs`.
 - [ ] A browser scenario in `e2e/scenarios/<k>.mjs` that plays it wrong, then right, listed in
       `scenarios` in `e2e/play.mjs` with its time in `SECONDS`.
 - [ ] A section in [obstacles.md](obstacles.md): what happens, skill, levels, help, code.

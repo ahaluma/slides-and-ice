@@ -227,6 +227,11 @@ export class DoorScene extends CloseUp {
     this.help.activity();
   }
 
+  /** A tapped ball flies to the slot. */
+  tapSpots() {
+    return [{ x: AT.slot.x, y: AT.slot.y - 20, r: 60 }];
+  }
+
   /** Let go anywhere on the machine, the ball goes in through the slot; anywhere else it rolls back to its place. */
   letGo(ball) {
     if (!this.basket.letGo(ball)) return;

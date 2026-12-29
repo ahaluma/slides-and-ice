@@ -198,6 +198,14 @@ export class PlugsScene extends CloseUp {
     return j < 0 ? null : { ...socketOf(this.rightCards[j], 'right'), r: REACH + 8 };
   }
 
+  /** A tapped plug may go into every free socket; a tap on the card means its socket. */
+  tapSpots() {
+    const onCard = (card) => (x, y) => Math.abs(x - card.x) < CARD.width / 2 && Math.abs(y - card.y) < CARD.height / 2;
+    return this.rightCards
+      .filter((_, j) => !this.plugs.links.includes(j))
+      .map((card) => ({ ...socketOf(card, 'right'), r: REACH + 4, hit: onCard(card) }));
+  }
+
   letGo(plug) {
     if (!plug.held) return;
     plug.held = false;

@@ -158,6 +158,11 @@ export class GapScene extends CloseUp {
     sfx.tap();
   }
 
+  /** A tapped piece may go into every place that is open. */
+  tapSpots() {
+    return this.slots.open.map((i) => ({ x: this.lay.spots[i].x, y: this.lay.spots[i].y, r: this.glow(i) }));
+  }
+
   /** Let go over a place, the piece is tried there; anywhere else it goes back to the board, and that is no mistake. */
   letGo(piece) {
     if (piece !== this.held) return;

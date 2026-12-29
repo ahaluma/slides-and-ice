@@ -18,7 +18,7 @@ import {
   pikoPicksMagic,
   fitsAfter,
 } from '../machines/magic/logic.js';
-import { magicLayout, overMachine } from '../machines/magic/layout.js';
+import { magicLayout, overMachine, magicSpot } from '../machines/magic/layout.js';
 import { machineKey, STAR_KEY } from '../view/magicart.js';
 import { CloseUp, Z } from './CloseUp.js';
 import { drawDoorway, openDoorAndSlide } from './doorway.js';
@@ -273,6 +273,15 @@ export class LiftScene extends CloseUp {
         onComplete: resolve,
       });
     });
+  }
+
+  /** A tapped button may go into every gap that is open, and into the machine; the test button only into the machine. */
+  tapSpots(piece) {
+    const machine = this.magic ? [magicSpot(this.mlay)] : [];
+    if (piece === this.tester) return machine;
+    const { gaps } = this.params;
+    const x = this.AT.column.x;
+    return [...this.slots.open.map((k) => ({ x, y: this.ys[gaps[k]], r: this.r + 6 })), ...machine];
   }
 
   letGo(piece) {

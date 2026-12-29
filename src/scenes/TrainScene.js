@@ -213,6 +213,11 @@ export class TrainScene extends CloseUp {
     return index < 0 ? null : { x: this.spots.wagons[index].x, y: wagonTop() + 20, r: WAGON.width / 2 + 8 };
   }
 
+  /** The tapped parcel may go into every wagon. */
+  tapSpots() {
+    return this.spots.wagons.map((w) => ({ x: w.x, y: wagonTop() + 20, r: WAGON.width / 2 + 4 }));
+  }
+
   letGo(parcel) {
     if (!parcel.held) return;
     parcel.held = false;

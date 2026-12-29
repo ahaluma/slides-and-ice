@@ -12,6 +12,8 @@ import * as land from '../view/landpaint.js';
 import { shirtColor } from '../view/face.js';
 import { lengthOf, pointAt } from '../core/maplayout.js';
 import { tapButton } from '../view/tapbutton.js';
+import { isTap } from '../core/tap.js';
+import { nearest } from '../core/drop.js';
 import { hastyNow, HASTY } from '../core/traps.js';
 import { MEADOW, BACKDROP } from '../core/corners.js';
 import { farKey, sceneryKey } from '../view/sceneryart.js';
@@ -53,6 +55,8 @@ export const BACK = { x: 140, y: 130, scale: 0.33 };
 // and the controls no longer show themselves at the start. A tap shows them once more.
 export const HELP_BUTTON = { x: 260, y: 130, scale: 0.3 };
 const IDLE = IDLE_MS; // so long without a move, and Piko helps one level more
+const FLIGHT = 260; // so long a tapped thing flies to its place (ms)
+const FINGER = 56; // a tap this close to a glowing place means that place, however small it is
 const HASTY_REST = 1.6; // after hasty play, the rest after a wrong answer is this much longer
 
 /**
@@ -112,6 +116,8 @@ export class CloseUp extends Phaser.Scene {
     this.offered = false;
     this.result = null;
     this.arrow = this.pointer = null;
+    this.chosen = null; // the thing the child tapped, while its places glow: { thing, spots, glow }
+    this.carried = new Set(); // things that fly to their place after a tap
     // Does the child still learn how this obstacle is played? Then its parts light up at the
     // start and an arrow shows where the next thing goes (see core/controls.js). Piko's help
     // brings the arrow back.
@@ -330,6 +336,7 @@ export class CloseUp extends Phaser.Scene {
 
   /** Takes away what points at something. An obstacle with more signs adds its own. */
   clearSigns() {
+    this.unchoose();
     this.arrow?.destroy();
     this.pointer?.destroy();
     this.arrow = this.pointer = null;
@@ -401,25 +408,149 @@ export class CloseUp extends Phaser.Scene {
    *
    * With `lift`, a thing taken with a finger rides well over the fingertip, so the finger does
    * not hide it and the child sees where it goes. A mouse does not hide anything: there it stays.
+   *
+   * Dragging is never needed: a tap is enough (see `tapped`).
    */
   dragInput({ lift = false } = {}) {
     const inHand = (thing) => thing.held || thing === this.held;
     const rise = (pointer) =>
       lift && pointer.wasTouch ? LIFT / (this.game.canvas.getBoundingClientRect().width / this.scale.width || 1) : 0;
     this.input.on('dragstart', (pointer, thing) => {
+      // While a tapped thing flies, a scene that keeps one thing in the hand takes no second one.
+      if (this.carried.has(thing) || this.carried.has(this.held)) return;
       this.pickUp(thing, pointer);
+      if (inHand(thing)) this.unchoose();
+      thing.strayed = 0;
       thing.lift = inHand(thing) ? rise(pointer) : 0;
       if (thing.lift) thing.y -= thing.lift;
     });
     this.input.on('drag', (pointer, thing, x, y) => {
-      if (!inHand(thing)) return;
+      if (!inHand(thing) || this.carried.has(thing)) return;
+      thing.strayed = Math.max(thing.strayed, Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY));
       thing.setPosition(x, y - (thing.lift ?? 0));
       this.aim(thing);
     });
     this.input.on('dragend', (pointer, thing) => {
+      if (this.carried.has(thing)) return;
       this.aim(null);
+      if (inHand(thing) && this.wasTap(pointer, thing.strayed) && this.tapped(thing)) return;
       this.letGo(thing, pointer);
     });
+    // After a tap on a thing with several places: the next tap says which place.
+    this.input.on('pointerdown', (pointer) => this.tapPlace(pointer.worldX, pointer.worldY));
+  }
+
+  /** Did the finger only touch, without going anywhere on the way (`strayed`: how far it went at most)? */
+  wasTap(pointer, strayed = 0) {
+    const down = { time: pointer.downTime, x: pointer.downX, y: pointer.downY };
+    return isTap(down, { time: pointer.upTime, x: pointer.downX + strayed, y: pointer.downY });
+  }
+
+  /**
+   * Where a tapped thing may go: [{ x, y, r }], every place that is open, right or wrong, with
+   * the size of its glow; `to` where the thing itself is let go, when that is not its middle;
+   * `hit(x, y)` when a tap further away means it too (the card behind a socket).
+   * Without places a tap is the scene's own (a cup, an egg basket) or does nothing.
+   */
+  tapSpots() {
+    return [];
+  }
+
+  /**
+   * A small finger taps better than it drags. With one place, a tapped thing flies there by
+   * itself; with several, it lights up with all of its places, and a tap on one sends it there.
+   * What happens there is what happens after a drag: `letGo` judges it. Which place is right
+   * is never shown. Returns false when a tap means nothing special here.
+   */
+  tapped(thing) {
+    const spots = this.busy || this.resting ? [] : this.tapSpots(thing);
+    if (!spots.length) return false;
+    if (spots.length === 1) this.carry(thing, spots[0]);
+    else {
+      this.putBack(thing);
+      this.choose(thing, spots);
+    }
+    return true;
+  }
+
+  /** A tapped thing goes back to where it lay: let go there, it is on no place, and that is no mistake. */
+  putBack(thing) {
+    this.letGo(thing);
+  }
+
+  /** The thing in the hand flies to `spot` and is let go there. */
+  carry(thing, spot) {
+    const { x, y } = spot.to ?? spot;
+    this.carried.add(thing);
+    const flight = this.tweens.add({
+      targets: thing,
+      x,
+      y,
+      duration: FLIGHT,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        // Something took it out of the hand meanwhile (the button was pressed): it is not ours any more.
+        if (!(thing.held || thing === this.held)) {
+          flight.stop();
+          this.carried.delete(thing);
+        } else this.follow?.(thing);
+      },
+      onComplete: () => {
+        this.carried.delete(thing);
+        this.letGo(thing);
+      },
+    });
+  }
+
+  /** The tapped thing and its places glow until the next tap. */
+  choose(thing, spots) {
+    this.unchoose();
+    const glow = spots.map((s) => {
+      const g = this.add.graphics({ x: s.x, y: s.y }).setDepth(Z.shown + 0.5);
+      // Only a ring: a filled light would change the colour a place shows.
+      g.lineStyle(14, 0xffffff, 0.95);
+      g.strokeCircle(0, 0, s.r);
+      g.lineStyle(7, 0xffb300, 1);
+      g.strokeCircle(0, 0, s.r);
+      return g;
+    });
+    this.tweens.add({ targets: [...glow], scale: 0.86, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // A light behind the thing itself; it goes with the thing back to its place.
+    const box = thing.getBounds();
+    const ring = this.add.graphics().setDepth(Z.ball - 0.5);
+    const [w, h] = [box.width + 16, box.height + 16];
+    const round = Math.min(w, h) * 0.3;
+    ring.fillStyle(0xffd83d, 0.9);
+    ring.fillRoundedRect(-w / 2, -h / 2, w, h, round);
+    ring.lineStyle(6, 0xffffff, 0.95);
+    ring.strokeRoundedRect(-w / 2, -h / 2, w, h, round);
+    const stay = () => {
+      const b = thing.active && thing.getBounds();
+      if (b) ring.setPosition(b.centerX, b.centerY);
+    };
+    stay();
+    this.tweens.add({ targets: ring, scale: 1.08, duration: 420, yoyo: true, repeat: -1, onUpdate: stay });
+    this.chosen = { thing, spots, glow: [...glow, ring] };
+  }
+
+  unchoose() {
+    if (!this.chosen) return;
+    for (const g of this.chosen.glow) {
+      this.tweens.killTweensOf(g);
+      g.destroy();
+    }
+    this.chosen = null;
+  }
+
+  /** A tap while a thing is chosen: on one of its places, it goes there; anywhere else it is not chosen any more. */
+  tapPlace(x, y) {
+    if (!this.chosen) return;
+    const { thing, spots } = this.chosen;
+    const spot = spots.find((s) => s.hit?.(x, y)) ?? nearest(spots, x, y, Math.max(FINGER, ...spots.map((s) => s.r)));
+    this.unchoose();
+    if (!spot || this.busy || this.resting || !thing.active) return;
+    this.pickUp(thing);
+    if (thing.held || thing === this.held) this.carry(thing, spot);
   }
 
   /**

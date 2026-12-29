@@ -274,7 +274,8 @@ export class ScaleScene extends CloseUp {
 
   pickUp(w) {
     if (this.busy || this.resting) return;
-    if (this.bal.pan.includes(w.id)) {
+    w.wasIn = this.bal.pan.includes(w.id);
+    if (w.wasIn) {
       // Out of the pan again: the balance lifts at once. No mistake.
       takeOut(this.bal, w.id);
       this.settle();
@@ -285,6 +286,13 @@ export class ScaleScene extends CloseUp {
     this.tweens.killTweensOf(w);
     w.setScale(HALF * HELD);
     sfx.tap();
+  }
+
+  /** A tapped weight flies into the pan, and out of the pan back to the shelf. */
+  tapSpots(w) {
+    if (w.wasIn) return [{ ...this.spots[w.spot], r: 50 }];
+    const pan = panAt(SIDE.weights, this.angle);
+    return [{ x: pan.x, y: pan.rim - 30, r: 60 }];
   }
 
   letGo(w) {

@@ -660,7 +660,7 @@ And reports to the round and the help ladder:
 Setting `this.busy = false` calls `round.ready()`: while busy, nothing but the way back answers
 taps. `restMs(base)` lengthens the rest after a wrong answer by 1.6 x when the child plays
 hastily. `LIFT = 64` px: how far a dragged thing rides above the fingertip. `Z` is the depth
-order of every close-up. `dragInput()`, `aim()`, `light()`, `hand()` and `pointAt()` are the shared
+order of every close-up. `dragInput()`, `tapSpots()`, `aim()`, `light()`, `hand()` and `pointAt()` are the shared
 tools for dragging and pointing.
 
 The way back (top left, `BACK`) calls `round.leave()` and `onLeave`. The help button (`HELP_BUTTON`)

@@ -227,6 +227,16 @@ export class JarsScene extends CloseUp {
     return jarAt(bowl.x, bowl.y - BOWL.height / 2, this.jars.length);
   }
 
+  /** A tapped bowl may be poured into every jar that is still empty. */
+  tapSpots() {
+    return this.jarAt
+      .filter((_, j) => this.state.filled[j] === null)
+      .map((jar) => {
+        const y = (jar.top + jar.bottom) / 2;
+        return { x: jar.x, y, r: jar.width / 2 + 14, to: { x: jar.x, y: y + BOWL.height / 2 } };
+      });
+  }
+
   /** Let go over the machine, the bowl is poured into the jar of that part; anywhere else it goes back to the board. */
   letGo(bowl) {
     if (!bowl.held) return;

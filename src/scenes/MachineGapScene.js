@@ -13,7 +13,7 @@ import {
   pikoPicksMagic,
   fitsAfter,
 } from '../machines/magic/logic.js';
-import { magicLayout, overMachine } from '../machines/magic/layout.js';
+import { magicLayout, overMachine, magicSpot } from '../machines/magic/layout.js';
 import { machineKey } from '../view/magicart.js';
 import { Z } from './CloseUp.js';
 import { GapScene, HALF } from './GapScene.js';
@@ -127,6 +127,13 @@ export class MachineGapScene extends GapScene {
     this.pointer = null;
     piece.setDepth(Z.drag);
     sfx.tap();
+  }
+
+  /** A tapped piece may also go into the machine; the test piece only there. */
+  tapSpots(piece) {
+    if (!this.magic) return super.tapSpots(piece);
+    const machine = [magicSpot(this.mlay)];
+    return piece === this.testerImg ? machine : [...super.tapSpots(piece), ...machine];
   }
 
   /** Let go on the machine, the piece goes in; the test piece anywhere else hops home. Everything else is the bridge's. */

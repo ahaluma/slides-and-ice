@@ -43,3 +43,6 @@ export function magicLayout({ x = 180, width = 172, stacked = false } = {}) {
 /** Is the point (x, y) over the machine, where a piece let go goes in? */
 export const overMachine = (lay, x, y) =>
   x >= lay.drop.left && x <= lay.drop.right && y >= lay.drop.top && y <= lay.drop.bottom;
+
+/** Where a tapped piece flies into the machine, and how big that place glows. */
+export const magicSpot = (lay) => ({ x: lay.funnel.x, y: lay.funnel.top + 20, r: lay.funnel.width / 2 + 6 });

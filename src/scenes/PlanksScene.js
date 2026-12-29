@@ -5,7 +5,7 @@ import { sfx } from '../core/sfx.js';
 import { createDeck, nextGap, place, helperPlaces, pikoPicks, rescuePick } from '../obstacles/planks/logic.js';
 import { AT, MAGIC_AT, deckLayout, boardLayout } from '../obstacles/planks/layout.js';
 import { transform } from '../machines/magic/logic.js';
-import { magicLayout, overMachine } from '../machines/magic/layout.js';
+import { magicLayout, overMachine, magicSpot } from '../machines/magic/layout.js';
 import { machineKey, STAR_KEY } from '../view/magicart.js';
 import { guessChoice } from '../core/piko.js';
 import { machineRun } from './magicrig.js';
@@ -221,6 +221,13 @@ export class PlanksScene extends CloseUp {
     plank.setDepth(Z.drag).setAngle(0);
     if (plank !== this.tester) plank.setScale(HALF * this.board.scale * 1.12);
     sfx.tap();
+  }
+
+  /** A tapped plank may go into every gap that is open, and into the machine; the test plank only into the machine. */
+  tapSpots(plank) {
+    const machine = this.rules ? [magicSpot(this.mlay)] : [];
+    if (plank === this.tester) return machine;
+    return [...this.deck.open.map((i) => ({ x: this.lay.spots[i].x, y: this.lay.spots[i].y, r: 56 })), ...machine];
   }
 
   /** Let go over a gap, the plank is laid there; anywhere else it goes back to the board. */

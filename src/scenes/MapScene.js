@@ -61,6 +61,9 @@ const ANIMAL = { tap: 80, hop: 46, rest: 1400 }; // an animal answers a tap near
 // The evening light lies over the whole map; the sun stands in the horizon's sky, so it never
 // hides a place. How often both are measured (ms).
 const SKY = { light: 1e6, every: 1000 };
+// The friend shows the way after a pause (see `showTheWay`): how long the child may look around
+// first (ms; shorter in the very first rounds), how far the friend runs ahead, and how fast.
+const GUIDE = { after: 8000, first: 4000, rounds: 2, ahead: 150, run: 520 };
 const BLINK = { times: 3, duration: 200, glow: 1, swell: 1.16 }; // how the shop lights up at the start: three quick, strong blinks
 
 /**
@@ -109,6 +112,9 @@ export class MapScene extends Phaser.Scene {
       const p = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
       this.tap(p.x, p.y);
     });
+    this.idle = 0; // so long nobody touched the map
+    this.shown = 0; // how often the friend showed the way since the last walk
+    this.guiding = null;
     this.greet();
   }
 
@@ -493,10 +499,92 @@ export class MapScene extends Phaser.Scene {
     );
   }
 
-  update(time) {
+  update(time, delta) {
+    this.waitForTheChild(delta);
     if (!this.sun || time - this.skyAt < SKY.every) return;
     this.skyAt = time;
     this.measureSky();
+  }
+
+  // ---------- a pause: the friend shows the way ----------
+
+  /** Nobody touches the map for a while, and it is the child's turn: the friend shows where it goes on. */
+  waitForTheChild(delta) {
+    if (this.guiding) return;
+    if (this.round.phase !== 'map' || director.busy || this.signs.length) {
+      this.idle = 0;
+      return;
+    }
+    this.idle += delta;
+    const early = (app.learner?.missionsCompleted ?? 0) < GUIDE.rounds;
+    if (this.idle >= (early ? GUIDE.first : GUIDE.after)) this.showTheWay();
+  }
+
+  /**
+   * The friend runs a little ahead on the way, hops and comes back, and the next place lights up
+   * softly. It knows where, not the math (docs/concept.md). Where the way forks, it shows one way
+   * after the other, so the choice stays the child's. The child can tap at any time.
+   */
+  showTheWay() {
+    this.idle = 0;
+    const ways = this.round.waysOn();
+    if (!ways.length) return;
+    const next = ways[this.shown % ways.length];
+    this.shown += 1;
+    // In a village whose task is still open the friend only hops there.
+    const stays = next === this.round.at;
+    const path = [this.round.at, next];
+    const points = stays ? [placeOf(this.byId[next])] : this.fromHere(routePoints(this.mission, path), path);
+    const edge = this.round.graph.edgeBetween(this.round.at, next);
+    const river = edge?.type === 'bridge' ? riverOf(this.mission, edge) : null;
+    const place = river ?? placeOf(this.byId[next]);
+    // Before a river the friend stops on the bank.
+    const most = stays ? 0 : lengthOf(points) * (river ? 0.25 : 0.5);
+    const ahead = Math.min(GUIDE.ahead, most);
+    const home = { x: this.piko.x, y: this.piko.y, scaleX: this.piko.scaleX };
+    const way = [{ x: home.x, y: home.y }, ...points.slice(0, 1)];
+    const lead = lengthOf(way);
+    const run = [...way, ...points.slice(1)];
+    // A soft light, stronger towards its middle.
+    const glow = this.add
+      .graphics({ x: place.x, y: place.y - (river ? 0 : 26) })
+      .setAlpha(0)
+      .setDepth(place.y - 60);
+    for (let i = 6; i >= 1; i--) glow.fillStyle(0xfff3a8, 0.24).fillEllipse(0, 0, 90 + 34 * i, 80 + 30 * i);
+    const state = { s: 0 };
+    const far = stays ? 0 : lead + ahead;
+    const go = () => {
+      const p = pointAt(run, state.s);
+      this.moveTo(this.piko, { x: p.x, y: p.y + (state.s < lead ? 0 : 6) }, 1);
+      this.piko.body.y = -Math.abs(Math.sin(state.s / 16)) * 16;
+    };
+    const time = Math.max(1, (far / GUIDE.run) * 1000);
+    const tweens = [
+      this.tweens.add({ targets: glow, alpha: 0.9, duration: 420, yoyo: true, repeat: 2, ease: 'Sine.easeInOut' }),
+      this.tweens.chain({
+        targets: state,
+        tweens: [
+          { s: far, duration: time, ease: 'Sine.easeInOut', onUpdate: go },
+          { s: far, duration: 520, onStart: () => this.hop(this.piko, 1)() },
+          { s: 0, duration: time, ease: 'Sine.easeInOut', onUpdate: go },
+        ],
+        onComplete: () => this.stopGuiding(),
+      }),
+    ];
+    this.guiding = { tweens, glow, home };
+  }
+
+  /** The friend is back where it stood, at once: the child tapped, or the showing is over. */
+  stopGuiding() {
+    if (!this.guiding) return;
+    const { tweens, glow, home } = this.guiding;
+    this.guiding = null;
+    for (const t of tweens) t.stop();
+    this.tweens.killTweensOf(this.piko.body);
+    glow.destroy();
+    this.piko.body.y = 0;
+    this.moveTo(this.piko, home, 1);
+    this.piko.scaleX = home.scaleX;
   }
 
   // ---------- the start ----------
@@ -583,7 +671,11 @@ export class MapScene extends Phaser.Scene {
 
   /** What the child tapped: a place, or a bridge. */
   tap(x, y) {
+    this.idle = 0;
     if (this.round.phase !== 'map') return;
+    // Asked before the friend goes back to its place: the child taps it where it is.
+    const figure = this.figureAt(x, y);
+    this.stopGuiding();
     let best = null;
     for (const n of this.mission.nodes) {
       const p = placeOf(n);
@@ -603,13 +695,69 @@ export class MapScene extends Phaser.Scene {
     const animal = best ? null : this.animalAt(x, y);
     if (animal) return this.tapAnimal(animal);
     const route = best?.route();
-    if (!route) return;
+    if (!route) return this.answerTap(x, y, figure);
     sfx.tap();
+    this.shown = 0;
     this.clearSigns();
     director.play([
       this.walk(this.fromHere(routePoints(this.mission, route.path), route.path), WALK),
       () => this.arrived(),
     ]);
+  }
+
+  /** The child's own figure or the friend, when the tap is on it: the nearer one, or null. */
+  figureAt(x, y) {
+    const near = [this.child, this.piko]
+      .map((who) => {
+        const box = who.getBounds();
+        return { who, box, d: Math.hypot(box.centerX - x, box.centerY - y) };
+      })
+      .filter(({ box }) => Phaser.Geom.Rectangle.Inflate(box, 10, 10).contains(x, y))
+      .sort((a, b) => a.d - b.d);
+    return near[0]?.who ?? null;
+  }
+
+  /**
+   * A tap that leads nowhere is still answered, so the child never thinks the game is stuck: a
+   * figure hops, a tree sways, and the meadow shows a small ring under the finger. No points and
+   * nothing to collect.
+   */
+  answerTap(x, y, figure) {
+    if (figure) {
+      if (this.tweens.isTweening(figure.body)) return;
+      sfx.pop();
+      this.hop(figure)();
+      return;
+    }
+    const tree = this.trees.findLast((t) => t.visible && t.getBounds().contains(x, y));
+    if (tree) {
+      if (this.tweens.isTweening(tree)) return;
+      sfx.step();
+      this.tweens.add({
+        targets: tree,
+        angle: { from: -4, to: 4 },
+        duration: 110,
+        yoyo: true,
+        repeat: 2,
+        ease: 'Sine.easeInOut',
+        onComplete: () => tree.setAngle(0),
+      });
+      return;
+    }
+    sfx.step();
+    const ring = this.add
+      .ellipse(x, y, 90, 54)
+      .setStrokeStyle(6, 0xffffff, 0.9)
+      .setScale(0.3)
+      .setDepth(GROUND + 2);
+    this.tweens.add({
+      targets: ring,
+      scale: 1,
+      alpha: 0,
+      duration: 420,
+      ease: 'Quad.easeOut',
+      onComplete: () => ring.destroy(),
+    });
   }
 
   arrived() {

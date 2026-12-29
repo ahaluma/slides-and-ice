@@ -194,6 +194,11 @@ export class SorterScene extends CloseUp {
     return index < 0 ? null : { x: AT.slots[index].x, y: AT.funnel.y + 4, r: MOUTH };
   }
 
+  /** A tapped piece may go into every funnel. */
+  tapSpots() {
+    return AT.slots.map((s, i) => ({ x: s.x, y: AT.funnel.y + 4, r: MOUTH, hit: (x, y) => catchSlot(x, y) === i }));
+  }
+
   letGo(piece) {
     if (!piece.held) return;
     piece.held = false;

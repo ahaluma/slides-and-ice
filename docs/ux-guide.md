@@ -167,6 +167,13 @@ map shows the day's play time as a sun (`src/core/daylight.js`):
 - **Tap to move:** the child taps a place and the figure walks there by itself.
 - **Walking by itself:** through an opened door, over a mended bridge, after the slide, and the
   last stretch home need no tap.
+- **After a pause on the map the friend shows the way:** it runs a little ahead, hops and comes
+  back, and the next place lights up softly (after 8 seconds, in the first two rounds after 4). At
+  a fork it shows one way after the other, so the choice stays the child's (`waysOn` in
+  `src/core/round.js`). A tap ends it at once. *(Tests: `round.test.js`; the play test
+  `friendShowsTheWay`.)*
+- **Every tap on the map is answered.** One that leads nowhere makes a figure hop, a tree sway or a
+  small ring appear on the meadow. No points, nothing to collect.
 - **Large targets** with generous hit areas; a ball let go anywhere on the machine goes in.
 - **Error tolerant:** a piece let go somewhere else goes back without a mistake.
 - **No menus for the child,** only a Home button; the edge buttons answer only real taps
@@ -178,6 +185,13 @@ map shows the day's play time as a sun (`src/core/daylight.js`):
 
 ### Interaction in a close-up
 
+- **A tap is enough; dragging is never needed.** A small finger taps better than it drags. With one
+  open place, a tapped thing flies there by itself (and a tapped thing in a pan or basket comes out
+  again). With several, the thing lights up and a ring marks **every** open place, right or wrong;
+  a tap on one sends the thing there, a tap beside them puts it down, and that is no mistake. The
+  ring is never filled, so it does not change a colour that means something. What happens at the
+  place is the same as after a drag (`tapSpots`, `tapped` in `CloseUp`). *(Tests: `node e2e/play.mjs
+  taps` plays every obstacle with things to move by taps alone.)*
 - Only tap and drag. With one target, targets are big; a ball let go anywhere on the machine goes in.
 - **With more than one target, no target lies on the way to another one, and none blocks the way.**
   The things to take hang on a board over the row of targets, as the planks over a bridge, and the

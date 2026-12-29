@@ -74,6 +74,7 @@ import {
 } from './scenarios/questions.mjs';
 import { bubbles, bubblesOnAPhone, playground } from './scenarios/playground.mjs';
 import { sceneChecks } from './scenarios/scenes.mjs';
+import { friendShowsTheWay, tapChecks, tapChooses } from './scenarios/taps.mjs';
 
 const started = Date.now();
 const CHROME = [
@@ -166,7 +167,9 @@ const SECONDS = {
   minusStairs: 70,
   plusPlanks: 70,
   // Each scene check takes about 20 s (measured here, two at a time).
-  ...Object.fromEntries(Object.keys(sceneChecks).map((name) => [name, 20])),
+  ...Object.fromEntries([...Object.keys(sceneChecks), ...Object.keys(tapChecks)].map((name) => [name, 20])),
+  tapChooses: 10,
+  friendShowsTheWay: 20,
 };
 const scenarios = {
   animalCorners,
@@ -252,9 +255,17 @@ const scenarios = {
   minusStairs,
   plusPlanks,
   ...sceneChecks,
+  ...tapChecks,
+  tapChooses,
+  friendShowsTheWay,
 };
-// `node e2e/play.mjs <name> ...` plays only the scenarios named; `scenes` stands for every scene check.
-const only = process.argv.slice(2).flatMap((name) => (name === 'scenes' ? Object.keys(sceneChecks) : [name]));
+// `node e2e/play.mjs <name> ...` plays only the scenarios named; `scenes` stands for every
+// scene check, `taps` for every obstacle played with taps alone.
+const only = process.argv
+  .slice(2)
+  .flatMap((name) =>
+    name === 'scenes' ? Object.keys(sceneChecks) : name === 'taps' ? Object.keys(tapChecks) : [name],
+  );
 const unknown = only.filter((name) => !scenarios[name]);
 if (unknown.length) throw new Error(`No such scenario: ${unknown.join(', ')}`);
 // `SHARD=2/8` plays the second of eight shares: the longest scenarios are dealt out first, each to

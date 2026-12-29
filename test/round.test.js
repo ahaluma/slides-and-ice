@@ -570,6 +570,48 @@ describe('another way', () => {
   });
 });
 
+describe('where the way goes on (the friend shows it after a pause)', () => {
+  it('names the next place, both ways at a fork, and never a way back or the playground', () => {
+    let forks = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const m = mission(seed % 2 ? 2 : 0, seed * 7);
+      const type = (id) => m.nodes.find((n) => n.id === id).type;
+      const round = new Round(m);
+      expect(round.waysOn()).toEqual([]); // the greeting still plays
+      round.begin();
+      for (let i = 0; i < 30 && !round.wayHome(); i++) {
+        if (round.phase === 'obstacle') {
+          solveHere(round);
+          continue;
+        }
+        const here = round.at;
+        const ways = round.waysOn();
+        expect(ways[0]).toBe(round.graph.findPath(here, m.goal, { solved: round.solved })[1]);
+        expect(ways.map(type)).not.toContain('playground');
+        for (const id of ways.slice(1)) {
+          expect(m.nodes.find((n) => n.id === id).x).toBeGreaterThan(m.nodes.find((n) => n.id === here).x);
+          expect(round.graph.findPath(id, m.goal, { solved: round.solved })).not.toContain(here);
+        }
+        if (ways.length > 1) forks += 1;
+        go(round, ways.at(-1)); // the other way at a fork leads home too
+      }
+      expect(round.wayHome()).not.toBeNull();
+    }
+    expect(forks).toBeGreaterThan(0);
+  });
+
+  it('is the village itself while its task is open', () => {
+    const m = small();
+    const round = new Round(m);
+    round.begin();
+    const village = firstVillage(m).id;
+    go(round, village);
+    round.leave();
+    expect(round.at).toBe(village);
+    expect(round.waysOn()).toEqual([village]);
+  });
+});
+
 describe('the playground', () => {
   /** A round whose child stands at the playground, everything solved on the way. */
   const atTheTent = () => {

@@ -359,6 +359,29 @@ export class Round {
     return this.graph.freePath(this.at, this.mission.goal, this.solved);
   }
 
+  /**
+   * The ways that lead on towards home from here: node ids of the next places, the shortest way
+   * first. At a fork before a stretch these are both ways, so a hint can show each in turn and
+   * the choice stays the child's. Never a way back, nor the playground. In a village whose task
+   * is still open it is the village itself: nothing leads on before that.
+   */
+  waysOn() {
+    if (this.phase !== 'map') return [];
+    if (this.graph.openObstacle(this.at, this.solved)) return [this.at];
+    const { goal } = this.mission;
+    const options = { solved: this.solved, open: this.openWays() };
+    const first = this.graph.findPath(this.at, goal, options)?.[1];
+    if (!first) return [];
+    const x = this.graph.node(this.at).x;
+    const others = this.graph
+      .edgesOf(this.at)
+      .map((e) => this.graph.other(e, this.at))
+      .filter((id) => id !== first && this.graph.node(id).x > x)
+      // It leads home without coming back through here.
+      .filter((id) => id === goal || this.graph.findPath(id, goal, options)?.includes(this.at) === false);
+    return [first, ...others];
+  }
+
   /** Starts the run home. Returns the path, or null when the way is not free yet. */
   runHome() {
     if (this.phase !== 'map') return null;

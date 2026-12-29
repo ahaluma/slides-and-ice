@@ -29,7 +29,7 @@ import { nearest } from '../core/drop.js';
 import { STAGE } from '../obstacles/stage.js';
 import { seesawSheet, itemKey, ITEM_ORIGIN } from '../view/seesawart.js';
 import { FINE } from '../view/svg.js';
-import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
+import { CloseUp, Z, CHILD, SMALL } from './CloseUp.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size
 const THING = (HALF * ITEM) / 17; // the things are drawn with a radius of 17
@@ -625,7 +625,7 @@ export class SeesawScene extends CloseUp {
   // ---------- the board is level: across and down the slide ----------
 
   /** One figure walks through points, bobbing. */
-  walkThrough(figure, points, lift, delay) {
+  walkThrough(figure, points, delay) {
     return new Promise((resolve) => {
       const rest = figure.body.y;
       this.tweens.chain({
@@ -633,7 +633,7 @@ export class SeesawScene extends CloseUp {
         delay,
         tweens: points.map((p) => ({
           x: p.x,
-          y: p.y - lift,
+          y: p.y,
           duration: p.ms,
           onUpdate: (tween) => ((figure.body.y = rest - Math.abs(Math.sin(tween.progress * 9)) * 10), this.stepSound()),
         })),
@@ -667,11 +667,10 @@ export class SeesawScene extends CloseUp {
         limit: 16000,
         run: () =>
           Promise.all([
-            this.walkThrough(this.child, way, 0, 0),
+            this.walkThrough(this.child, way, 0),
             this.walkThrough(
               this.piko,
               way.map((p) => ({ ...p, x: p.x - 20 })),
-              54 * PIKO,
               420,
             ),
           ]),
@@ -693,8 +692,8 @@ export class SeesawScene extends CloseUp {
             this.tweens.add({
               targets: this.piko,
               x: base.x - 30,
-              y: base.y - 54 * PIKO * SMALL,
-              scale: PIKO * SMALL,
+              y: base.y,
+              scale: CHILD * SMALL,
               duration: 700,
               ease: 'Sine.easeInOut',
               onComplete: resolve,

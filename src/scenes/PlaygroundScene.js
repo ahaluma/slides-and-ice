@@ -19,7 +19,6 @@ import { strengthOf, strengthNow, afterGame, outcomeOf, friendMove, spotDelay } 
 const SPOT = { child: { x: 110, y: 690 }, friend: { x: 1175, y: 690 } };
 const PILE = { child: { x: 110, y: 395 }, friend: { x: 1170, y: 395 } };
 const FIGURE = 0.5;
-const FRIEND = 0.62;
 const CARD_BACK = 0x3f8fe6;
 const THINK_MS = 750; // how long the friend looks before it turns a card at memory
 const SHOW_MS = 1100; // how long two different cards stay face up
@@ -70,7 +69,7 @@ export class PlaygroundScene extends Phaser.Scene {
       })
       .setDepth(5);
     this.friend = paint
-      .friend(this, SPOT.friend.x, SPOT.friend.y - 54 * FRIEND, { scale: FRIEND, animal: app.friend().animal })
+      .friend(this, SPOT.friend.x, SPOT.friend.y, { scale: FIGURE, animal: app.friend().animal })
       .setDepth(5);
     this.friend.scaleX = -Math.abs(this.friend.scaleX); // it looks at the table
     this.back = this.add.image(BACK.x, BACK.y, 'door-back').setScale(BACK.scale).setDepth(50);

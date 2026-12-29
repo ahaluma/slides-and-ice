@@ -169,7 +169,7 @@ export class GoodNightScene extends Phaser.Scene {
     const s = Math.min(w / 1280, h / 720);
     const ground = h * 0.8;
     const cx = w * 0.52;
-    const piko = friend(this, cx, ground + 6 * s, { animal: app.friend().animal, scale: 1.1 * s, asleep: true });
+    const piko = friend(this, cx, ground + 65 * s, { animal: app.friend().animal, scale: s, asleep: true });
     // Slow breathing.
     for (const [who, d] of [[piko, 700]])
       this.tweens.add({
@@ -193,7 +193,7 @@ export class GoodNightScene extends Phaser.Scene {
 
     // Little "z" rise from the friend's head, one after another.
     const zx = piko.x + 80 * s;
-    const zy = piko.y - 220 * s;
+    const zy = piko.y - 279 * s;
     this.time.addEvent({ delay: 1100, loop: true, startAt: 900, callback: () => this.zee(zx, zy, s) });
   }
 

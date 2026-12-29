@@ -344,25 +344,24 @@ const LIDS = {
   dino: { dx: 20, y: -7, r: 14.5, color: 0x66bb6a },
 };
 
-/** The friend is the child's figure, a little smaller. */
-const FRIEND_SIZE = 0.9;
-/** Where the friend's figure (in the child's body coordinates) starts: its soles stand at +54. */
-const FRIEND_TOP = 54 - 202 * FRIEND_SIZE;
+/** The soles of both figures: this far below the middle of the head. They stand on the figure's point. */
+const SOLES = 202;
+/** The size of both figures where a scene sets none (the map): the friend is just as big as the child. */
+const FIGURE_SCALE = 0.46;
 
 /** A point of the friend's figure, given in the child's body coordinates, in the friend's own. */
-export function friendPoint(x, y) {
-  return { x: x * FRIEND_SIZE, y: FRIEND_TOP + y * FRIEND_SIZE };
-}
+export const friendPoint = (x, y) => ({ x, y: y - SOLES });
 
 /**
  * The child's friend, chosen by the parents: it walks on two legs and looks like the child's
- * figure (no backpack, a shirt in its animal's colour), with its animal's face (the FRIEND_FACE
- * texture) as the head. Its frame: feet at +54, the inner `body` hops; so every scene places it alike.
+ * figure and is exactly as big (no backpack, a shirt in its animal's colour), with its animal's face
+ * (the FRIEND_FACE texture) as the head. It stands on x, y like the child; the inner `body` hops.
+ * Unlike the child's, its `body` rests at y 0.
  */
-export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = false } = {}) {
+export function friend(scene, x, y, { animal = 'sheep', scale = FIGURE_SCALE, asleep = false } = {}) {
   const shirt = SHIRT[animal] ?? SHIRT.sheep;
   const ground = scene.add.graphics();
-  shade(ground, 0, 54, 56, 11);
+  shade(ground, 0, 0, 62, 12);
   const parts = [figureBody(scene, shirt, false)];
   if (scene.textures.exists(FRIEND_FACE)) parts.push(scene.add.image(0, -4, FRIEND_FACE).setDisplaySize(164, 164));
   else {
@@ -387,7 +386,7 @@ export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = fa
     }
     parts.push(lids);
   }
-  const figure = scene.add.container(0, FRIEND_TOP, parts).setScale(FRIEND_SIZE);
+  const figure = scene.add.container(0, -SOLES, parts);
   const body = scene.add.container(0, 0, [figure]);
   const c = scene.add.container(x, y, [ground, body]).setScale(scale);
   c.body = body;
@@ -398,9 +397,9 @@ export function friend(scene, x, y, { animal = 'sheep', scale = 0.5, asleep = fa
  * The child's figure: a small body with a backpack, and the profile picture as its head (the
  * FACE texture; a plain friendly head when there is none). The inner `body` hops.
  */
-export function child(scene, x, y, { scale = 0.46, shirt = 0xffcf40 } = {}) {
+export function child(scene, x, y, { scale = FIGURE_SCALE, shirt = 0xffcf40 } = {}) {
   const ground = scene.add.graphics();
-  shade(ground, 0, 202, 62, 12);
+  shade(ground, 0, SOLES, 62, 12);
   const parts = [figureBody(scene, shirt, true)];
   if (scene.textures.exists(FACE)) parts.push(scene.add.image(0, -4, FACE).setDisplaySize(164, 164));
   else {
@@ -418,8 +417,8 @@ export function child(scene, x, y, { scale = 0.46, shirt = 0xffcf40 } = {}) {
     h.strokePath();
     parts.push(h);
   }
-  const body = scene.add.container(0, -202, parts);
-  const c = scene.add.container(x, y, [ground.setY(-202), body]).setScale(scale);
+  const body = scene.add.container(0, -SOLES, parts);
+  const c = scene.add.container(x, y, [ground.setY(-SOLES), body]).setScale(scale);
   c.body = body;
   return c;
 }

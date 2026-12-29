@@ -210,7 +210,7 @@ describe('the seesaw bridge: where things lie', () => {
       expect(all).toHaveLength(params.pile.length);
       expect(shelves.length).toBeLessThanOrEqual(4);
       for (const s of all) {
-        expect(s.x - PILE.r).toBeGreaterThan(AT.child.x + 50);
+        expect(s.x - PILE.r).toBeGreaterThan(AT.child.x + 82 * AT.figures);
         expect(s.x + PILE.r).toBeLessThan(AT.left);
         expect(s.y + PILE.r).toBeLessThanOrEqual(STAGE.ground);
         expect(s.y).toBeGreaterThan(STAGE.ground - 260);

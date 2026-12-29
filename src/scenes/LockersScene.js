@@ -257,7 +257,7 @@ export class LockersScene extends CloseUp {
       run: () =>
         new Promise((resolve) => {
           this.backpack.setDepth(Z.drag);
-          const to = { x: this.piko.x - 6, y: this.piko.y - 34 };
+          const to = { x: this.piko.x - 6, y: this.piko.y - 88 };
           this.tweens.add({ targets: this.backpack, x: to.x, duration: 700, ease: 'Sine.easeInOut' });
           this.tweens.add({
             targets: this.backpack,

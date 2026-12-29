@@ -11,7 +11,7 @@ import { guessChoice } from '../core/piko.js';
 import { machineRun } from './magicrig.js';
 import { plankKey, planksSheet, GAP_KEY, PLANK_ORIGIN } from '../view/planksart.js';
 import { FINE } from '../view/svg.js';
-import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
+import { CloseUp, Z, CHILD, SMALL } from './CloseUp.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size
 const TESTER = 0.7; // the test plank is drawn smaller than the planks of the board
@@ -614,8 +614,8 @@ export class PlanksScene extends CloseUp {
             this.tweens.add({
               targets: this.piko,
               x: base.x - 30,
-              y: base.y - 54 * PIKO * SMALL,
-              scale: PIKO * SMALL,
+              y: base.y,
+              scale: CHILD * SMALL,
               duration: 800,
               ease: 'Sine.easeInOut',
               onComplete: resolve,

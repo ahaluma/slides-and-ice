@@ -4,7 +4,7 @@ import { createBalls, wanted, turn, better, pikoChooses, rescueChooses } from '.
 import { AT, BALL, SMALL_BALL, MACHINE, placeLayout, machineLayout, globeSpots } from '../obstacles/balls/layout.js';
 import { ballKey, ringKey, MACHINE_KEY, GLASS_KEY, TRAY_KEY } from '../view/ballsart.js';
 import { FINE } from '../view/svg.js';
-import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
+import { CloseUp, Z, CHILD, SMALL } from './CloseUp.js';
 
 const HALF = 1 / FINE; // the pictures are drawn twice as fine as their size
 const IN_GLOBE = (HALF * SMALL_BALL) / BALL;
@@ -390,8 +390,8 @@ export class BallsScene extends CloseUp {
             this.tweens.add({
               targets: this.piko,
               x: base.x - 30,
-              y: base.y - 54 * PIKO * SMALL,
-              scale: PIKO * SMALL,
+              y: base.y,
+              scale: CHILD * SMALL,
               duration: 800,
               ease: 'Sine.easeInOut',
               onComplete: resolve,

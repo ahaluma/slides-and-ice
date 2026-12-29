@@ -7,8 +7,8 @@ import { STAGE } from '../stage.js';
  * the slide. The blocks lie on a rack that hangs over the bridge, one on each shelf.
  */
 export const AT = {
-  piko: { x: 40, y: 650 },
-  child: { x: 140, y: 648 },
+  piko: { x: 58, y: 650 },
+  child: { x: 148, y: 648 },
   left: 600, // the edges of the two banks
   right: 800,
   deck: 365, // the top of the high bridge
@@ -26,8 +26,9 @@ export const AT = {
  */
 export const MAGIC_AT = {
   ...AT,
-  piko: { x: 26, y: 650 },
-  child: { x: 100, y: 648 },
+  piko: { x: 42, y: 650 },
+  child: { x: 108, y: 648 },
+  figures: 0.5, // little room here: both figures are smaller
   machine: { x: 150 },
   left: 690,
   right: 850,

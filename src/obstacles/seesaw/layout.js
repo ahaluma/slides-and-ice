@@ -9,8 +9,9 @@ import { STAGE } from '../stage.js';
  * y up from its top is negative); `onBoard` turns them into stage points for a tilt.
  */
 export const AT = {
-  piko: { x: 24, y: 650 },
-  child: { x: 74, y: 648 },
+  piko: { x: 41, y: 650 },
+  child: { x: 100, y: 648 },
+  figures: 0.5, // little room here: both figures are smaller
   left: 332, // the edges of the two banks
   right: 880,
   pivot: { x: 618, y: 608 }, // the top of the board over the rock

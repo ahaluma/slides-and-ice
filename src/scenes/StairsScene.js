@@ -3,7 +3,7 @@ import { AT, MAGIC_AT, stairLayout, rackLayout } from '../obstacles/stairs/layou
 import { blockKey, testBlockKey } from '../view/stairsart.js';
 import { STAGE } from '../obstacles/stage.js';
 import { PLATE, dashedPath } from '../view/place.js';
-import { Z, PIKO } from './CloseUp.js';
+import { Z } from './CloseUp.js';
 import { HALF } from './GapScene.js';
 import { MachineGapScene } from './MachineGapScene.js';
 
@@ -190,7 +190,6 @@ export class StairsScene extends MachineGapScene {
   crossing() {
     const { left, right, deck, down } = this.AT;
     const foot = 648 - STAGE.ground;
-    const lift = 54 * PIKO;
     const x0 = this.stair.steps[0].x;
     const way = [
       { x: x0, y: STAGE.ground + foot, duration: 500 },
@@ -211,7 +210,7 @@ export class StairsScene extends MachineGapScene {
             this.tweens.chain({
               targets: this.piko,
               delay: 350,
-              tweens: way.map((w) => ({ ...w, x: w.x - 70, y: w.y - lift - foot + 2 })),
+              tweens: way.map((w) => ({ ...w, x: w.x - 70, y: w.y - foot + 2 })),
               onComplete: resolve,
             });
           }),

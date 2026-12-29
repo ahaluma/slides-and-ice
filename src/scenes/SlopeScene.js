@@ -37,7 +37,7 @@ import { seesawSheet, itemKey, ITEM_ORIGIN } from '../view/seesawart.js';
 import { FINE } from '../view/svg.js';
 import { LAND, gorgeGround } from '../view/landpaint.js';
 import { drawPlace } from '../view/place.js';
-import { CloseUp, Z, CHILD, PIKO, SMALL } from './CloseUp.js';
+import { CloseUp, Z, CHILD, SMALL } from './CloseUp.js';
 
 const HALF = 0.5; // the pictures are drawn twice as fine as their size
 const THING = (HALF * ITEM) / 17; // the things are drawn with a radius of 17
@@ -757,7 +757,7 @@ export class SlopeScene extends CloseUp {
 
   // ---------- the far end meets the far path: over the board and down the slide ----------
 
-  walkThrough(figure, points, lift, delay) {
+  walkThrough(figure, points, delay) {
     return new Promise((resolve) => {
       const rest = figure.body.y;
       this.tweens.chain({
@@ -765,7 +765,7 @@ export class SlopeScene extends CloseUp {
         delay,
         tweens: points.map((p) => ({
           x: p.x,
-          y: p.y - lift,
+          y: p.y,
           duration: p.ms,
           onUpdate: (tween) => ((figure.body.y = rest - Math.abs(Math.sin(tween.progress * 9)) * 10), this.stepSound()),
         })),
@@ -804,11 +804,10 @@ export class SlopeScene extends CloseUp {
         limit: 18000,
         run: () =>
           Promise.all([
-            this.walkThrough(this.child, way, 0, 0),
+            this.walkThrough(this.child, way, 0),
             this.walkThrough(
               this.piko,
               way.map((p) => ({ ...p, x: p.x - 20 })),
-              54 * PIKO,
               420,
             ),
           ]),
@@ -830,8 +829,8 @@ export class SlopeScene extends CloseUp {
             this.tweens.add({
               targets: this.piko,
               x: base.x - 30,
-              y: base.y - 54 * PIKO * SMALL,
-              scale: PIKO * SMALL,
+              y: base.y,
+              scale: CHILD * SMALL,
               duration: 700,
               ease: 'Sine.easeInOut',
               onComplete: resolve,

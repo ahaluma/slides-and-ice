@@ -26,27 +26,26 @@ export async function startAndComeBack(browser, url) {
   await finish(page, errors);
 }
 
-/** A phone held upright: the turn picture covers the game and the game waits; turned, it goes on. */
+/** The game goes on in whatever way the phone is held: upright, turned in the middle of an obstacle, and back. */
 export async function turnThePhone(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { viewport: { width: 390, height: 844 }, phone: true });
   await tap('.player');
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce?.game?.isPaused === true,
-    'the game waits behind the turn picture',
-  );
-  check(
-    await page.evaluate(() => getComputedStyle(document.getElementById('rotate')).display === 'flex'),
-    'the turn picture shows',
-  );
-  check((await page.evaluate(() => window.__cancelled)) > 0, 'the voice stops behind the turn picture');
-  await page.setViewportSize({ width: 844, height: 390 });
-  await waitFor(page, () => globalThis.__slidesAndIce.game.isPaused === false, 'the game goes on in landscape');
-  await waitFor(page, gameShows, 'the game fills the turned screen');
-  check(
-    await page.evaluate(() => getComputedStyle(document.getElementById('rotate')).display === 'none'),
-    'the turn picture is gone',
-  );
+  await waitFor(page, gameShows, 'the game fills a phone held upright');
+  const size = () => page.evaluate(() => [innerWidth, innerHeight, globalThis.__slidesAndIce.game.isPaused]);
+  check((await size())[2] === false, 'the game does not wait to be turned');
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const wide = viewport.width > viewport.height;
+    await waitFor(
+      page,
+      `() => { const s = globalThis.__slidesAndIce.game.scale; return (s.width > s.height) === ${wide} && Math.min(s.width, s.height) === 720; }`,
+      `the canvas turns with the phone (${viewport.width} x ${viewport.height})`,
+    );
+    await waitFor(page, gameShows, 'the game fills the turned screen');
+  }
   await tapHome(page, true);
   await waitFor(page, pagesShow, 'back on the landing page');
   await finish(page, errors);

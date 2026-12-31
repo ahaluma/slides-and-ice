@@ -5,6 +5,8 @@ import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/i18n.js';
 import { HelpLadder, HELP, IDLE_MS } from '../core/help.js';
 import { STAGE } from '../obstacles/stage.js';
+import { stageView, isUpright } from '../core/view.js';
+import { WORK } from '../obstacles/work.js';
 import { slideUse } from '../playthings/slide/shapes.js';
 import { slideKeys } from '../view/slideart.js';
 import * as paint from '../view/paint.js';
@@ -56,6 +58,7 @@ export const HELP_BUTTON = { x: 260, y: 130, scale: 0.3 };
 const IDLE = IDLE_MS; // so long without a move, and Piko helps one level more
 const FLIGHT = 260; // so long a tapped thing flies to its place (ms)
 const FINGER = 56; // a tap this close to a glowing place means that place, however small it is
+const WIDEN = 700; // so long the camera takes to show the whole stage (ms)
 const HASTY_REST = 1.6; // after hasty play, the rest after a wrong answer is this much longer
 
 /**
@@ -109,6 +112,7 @@ export class CloseUp extends Phaser.Scene {
   setStage() {
     this.busy = true; // while something plays, nothing can be touched (but the way back)
     this.leaving = false;
+    this.whole = false; // held upright: does the camera show the whole stage already (`showAll`)?
     this.kind = this.obstacle.slide ?? 'wave';
     this.use = slideUse(this.kind);
     this.back = null;
@@ -154,18 +158,54 @@ export class CloseUp extends Phaser.Scene {
     if (!this.busy && !this.holding()) this.help.tick(delta);
   }
 
-  /** The stage is always whole on the screen, in the middle; the backdrop fills the rest. */
+  /** The part of the stage the child plays in, for a screen held upright (obstacles/work.js). */
+  get work() {
+    return this.whole ? null : WORK[this.scene.key];
+  }
+
+  /**
+   * In landscape the stage is always whole on the screen, in the middle; held upright the camera
+   * stays with the part the child plays in until the way is open (`showAll`). The backdrop fills
+   * the rest.
+   */
   fitCamera() {
     const cam = this.cameras.main;
-    cam.setZoom(Math.min(this.scale.width / STAGE.width, this.scale.height / STAGE.height, 1.3));
-    cam.centerOn(STAGE.width / 2, STAGE.height / 2);
+    const view = stageView(this.scale, STAGE, this.work);
+    cam.panEffect.reset();
+    cam.zoomEffect.reset();
+    cam.setZoom(view.zoom);
+    cam.centerOn(view.x, view.y);
     // The way back keeps its place under the home button, however wide the screen is.
     const at = (p) => [
-      STAGE.width / 2 + (p.x - this.scale.width / 2) / cam.zoom,
-      STAGE.height / 2 + (p.y - this.scale.height / 2) / cam.zoom,
+      view.x + (p.x - this.scale.width / 2) / cam.zoom,
+      view.y + (p.y - this.scale.height / 2) / cam.zoom,
     ];
     this.back?.setPosition(...at(BACK)).setScale(BACK.scale / cam.zoom);
     this.helpButton?.setPosition(...at(HELP_BUTTON)).setScale(HELP_BUTTON.scale / cam.zoom);
+  }
+
+  /**
+   * The obstacle is solved: held upright, the camera steps back until the whole stage shows, the
+   * door or the bridge and the slide with it. In landscape it shows already.
+   */
+  showAll() {
+    return {
+      name: 'show the whole stage',
+      limit: 4000,
+      run: () =>
+        new Promise((resolve) => {
+          const was = this.whole;
+          this.whole = true;
+          if (was || !isUpright(this.scale)) return resolve();
+          this.back?.setVisible(false);
+          this.helpButton?.setVisible(false);
+          const view = stageView(this.scale, STAGE);
+          const cam = this.cameras.main;
+          cam.pan(view.x, view.y, WIDEN, 'Sine.easeInOut', true);
+          cam.zoomTo(view.zoom, WIDEN, 'Sine.easeInOut', true);
+          this.time.delayedCall(WIDEN, resolve);
+        }),
+    };
   }
 
   // ---------- drawing ----------
@@ -277,7 +317,8 @@ export class CloseUp extends Phaser.Scene {
     g.fillStyle(0x8a5a2f, 1);
     g.fillRect(-2600, LAND.low - 1, 5200 + STAGE.width, 1200);
     g.fillStyle(0x2f8fe0, 1);
-    g.fillRect(left, LAND.low - 1, right - left, 1200);
+    // The banks reach 8 px over the edges (view/landpaint.js, `riverGround`).
+    g.fillRect(left + 8, LAND.low - 1, right - left - 16, 1200);
   }
 
   /** The two posts, the ropes between them and the beam the deck lies on, at `deck`. */

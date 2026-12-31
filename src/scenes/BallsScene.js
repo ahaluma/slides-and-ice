@@ -369,6 +369,7 @@ export class BallsScene extends CloseUp {
         sfx.chime();
       },
       this.wait(350),
+      this.showAll(),
       this.move(this.child, { x: AT.right - 30, duration: 2300, bob: 14 }, this.piko, {
         x: AT.right - 150,
         delay: 260,

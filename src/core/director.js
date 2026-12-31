@@ -20,7 +20,7 @@
  * - `play(steps)` queues steps behind whatever is playing; the promise resolves with true when
  *   they have all been played, or false when they were dropped by `clear()`.
  * - `clear()` drops every waiting step and cuts off the running one (leaving a scene).
- * - `pause()` / `resume()` hold the next step back (the "turn the phone" picture). The running
+ * - `pause()` / `resume()` hold the next step back. The running
  *   step is held by the game itself, which stops its clock.
  */
 /** The slowest pace at which a limit runs by the clock: 20 frames a second. */

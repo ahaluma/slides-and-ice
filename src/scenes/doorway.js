@@ -46,6 +46,7 @@ export function drawDoorway(scene, at) {
 /** The door opens, both walk through, climb up and slide down. Steps for the director. */
 export function openDoorAndSlide(scene, at) {
   return [
+    scene.showAll(),
     {
       name: 'door opens',
       limit: 4000,

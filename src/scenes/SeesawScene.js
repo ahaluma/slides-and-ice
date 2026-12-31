@@ -662,6 +662,7 @@ export class SeesawScene extends CloseUp {
         this.piko.setDepth(Z.leaf + 1);
       },
       this.wait(450),
+      this.showAll(),
       {
         name: 'over the seesaw',
         limit: 16000,

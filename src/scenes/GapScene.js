@@ -373,6 +373,15 @@ export class GapScene extends CloseUp {
     return [...super.otherWay(), () => this.pointArrow()];
   }
 
+  /** Upright: a long board with many pieces hangs out over the part played in, so the view gets as wide as it is. */
+  get work() {
+    const part = super.work;
+    const board = this.board;
+    if (!part || !board) return part;
+    const half = board.width / 2 + 10;
+    return { from: Math.min(part.from, this.AT.board.x - half), to: Math.max(part.to, this.AT.board.x + half) };
+  }
+
   // ---------- the bridge is whole: across and down the slide ----------
 
   crossAndSlide() {
@@ -386,6 +395,7 @@ export class GapScene extends CloseUp {
         sfx.chime();
       },
       this.wait(350),
+      this.showAll(),
       ...(this.crossing?.() ?? [
         this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 }),
       ]),

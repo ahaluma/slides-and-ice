@@ -62,8 +62,8 @@ There is no server, no account, no database and no network call at run time. The
 folder of static files (`dist/`) served by Cloudflare Workers (section 17.3). Everything a child does stays in the
 browser's `localStorage`.
 
-**Target devices:** phones and tablets in landscape (Android Chrome, iPhone and iPad Safari), and
-desktop browsers. The game canvas is at least 1280 x 720 world pixels and expands to fill wider or
+**Target devices:** phones and tablets, in landscape and portrait (Android Chrome, iPhone and iPad Safari), and
+desktop browsers. The game canvas is at least 1280 x 720 world pixels (720 x 1280 held upright) and expands to fill wider or
 taller screens (section 14).
 
 **Commands:**
@@ -135,7 +135,6 @@ The rules that hold everywhere (from [architecture.md](architecture.md), section
 | `#landing` | the landing page (any address other than `#eltern`) |
 | `#parents` | the parent page (`#eltern`) |
 | `#game` | while a game runs; Phaser puts its canvas here |
-| `#rotate` | in a game on a device held upright where landscape cannot be locked |
 
 The `<body>` carries one of two classes: `mode-page` (a page shows) or `mode-game` (the game
 runs). Much of the code checks this class instead of keeping its own flag.
@@ -162,7 +161,7 @@ before anything waits:
 1. `unlockAudio()` (`src/core/sfx.js`) resumes the Web Audio context, and `unlockSpeech()`
    (`src/core/i18n.js`) says an empty line: an iPhone stays silent until a tap itself has spoken.
 2. `useLanguage(...)`: the child's language, or the page language for a guest.
-3. `enterGame()` (`src/services/screen.js`): fullscreen and landscape where possible.
+3. `enterGame()` (`src/services/screen.js`): fullscreen where possible.
 4. `app.useProfile(profile, { guest, practice })` loads the child's state (section 15).
 5. Switches `<body>` to `mode-game` and shows `#game`.
 6. Makes the two faces (the child's profile picture and the friend's animal) into data URLs
@@ -184,7 +183,7 @@ There is exactly one `Director` for the whole game, exported from `game.js` as `
 own chunk. `launch(faces)`:
 
 - On the first call it creates the `Phaser.Game`:
-  - `width: 1280, height: 720`, `scale.mode: EXPAND`, `autoCenter: CENTER_BOTH`
+  - `width: 1280, height: 720` (swapped in portrait), `scale.mode: EXPAND`, `autoCenter: CENTER_BOTH`
   - `input.activePointers: 3`
   - `fps: { min: 1, smoothStep: false }`: on a slow device time must follow the real clock, or
     the director's step limits would fire (see the comment in the file)
@@ -194,9 +193,8 @@ own chunk. `launch(faces)`:
 - On later calls (the next child, the same page visit) it replaces the face textures and starts
   `Map` and `Hud` again.
 - It sets `globalThis.__slidesAndIce = { game, app, director }` for the browser tests (section 19).
-- It connects the screen service: a pause (the turn picture, a hidden page) pauses both the
-  director and the Phaser game; `fit()` resizes the canvas when it was measured as 0 x 0 while
-  hidden.
+- It connects the screen service: `fit()` resizes the canvas when the device was turned, or
+  when it was measured as 0 x 0 while hidden.
 
 A start-up check throws if `CLOSE_UPS` names a scene key that has no class in `SCENES`.
 
@@ -264,7 +262,8 @@ that is not built yet can be written and tested first.
 The obstacle-side model of a task lives in `src/obstacles/<kind>/logic.js` (what is right) and
 `layout.js` (what stands where). Both are pure. `src/obstacles/slots.js` is the shared model for
 bridges with places to fill (`createSlots`, `place`, `fitting`, `pikoPicks`, `rescuePick`).
-`src/obstacles/stage.js` holds the close-up stage size: `{ width: 1280, height: 720, ground: 645 }`.
+`src/obstacles/stage.js` holds the close-up stage size: `{ width: 1280, height: 720, ground: 645 }`,
+and `src/obstacles/work.js` the part of it that a screen held upright shows (section 14).
 
 ### 4.4 Data files (`src/data/`)
 
@@ -873,36 +872,34 @@ All of it is in `src/services/screen.js`.
 
 | Function | Does |
 | --- | --- |
-| `startScreen()` | watches orientation and visibility from page load |
-| `enterGame()` | from a tap: fullscreen (browser) and landscape lock where possible |
+| `startScreen()` | once at page load: marks the installed app (`app`, `ios` on `<body>`) and lets it follow the device |
+| `enterGame()` | from a tap: fullscreen (browser) where possible |
 | `leaveGame()` | leaves fullscreen |
 | `ensureFullscreen()` | asks again (the Hud does this on a tap) |
-| `watchScreen({ pause, resume, fit })` | pauses the game while the turn picture shows or the page is hidden; refits the canvas |
-| `isTurnNeeded({ upright, inGame, installed, visible })` | the pure rule for the turn picture |
-| `isInstalledApp()`, `isAppFullscreen()`, `displayMode()` | how the page runs |
+| `watchScreen({ fit })` | refits the canvas when the size of the screen may have changed |
+| `isInstalledApp()`, `isAppFullscreen()`, `isIos()`, `displayMode()` | how the page runs |
 
-- **Android Chrome:** fullscreen and orientation lock work.
-- **iPhone and iPad:** no fullscreen API and no lock; the `#rotate` picture asks to turn the
-  device, and the game and its speech wait. Added to the home screen, the game runs without bars.
-- **Installed app** (`manifest.webmanifest`, `display: fullscreen`): fullscreen from the start;
-  only the landscape lock is asked for; the turn picture never shows.
-- **iPhone and iPad home-screen app:** iOS ignores the manifest's orientation and can't lock it.
-  So `src/boot.js` (the page's first script) puts the game into an iframe (`?frame`) that is
-  always landscape-shaped and turns it by 90 degrees while the device is upright: the game shows
-  sideways from the first moment, and once the device is turned, iOS turns the page and the
-  frame stands straight. Inside the frame the screen is landscape, so the pages, media queries,
-  Phaser and touches work unchanged; the frame counts as the installed app and never asks for
-  fullscreen (that would undo the turn). Elsewhere `boot.js` loads `main.js` directly.
-  Sideways (iOS auto-rotate on), the frame starts `SKY_BAND` (64 px) lower: a band of sky keeps the game away
-  from the top edge, where a drag would open the notification centre. Held upright, the status
-  bar strip does that. The shell then also notes `slides-and-ice.autoRotateSeen`; the parent page shows a
-  card (`showsRotateHint`) asking the parents to turn on the orientation lock or Guided Access,
-  until "Got it" (`slides-and-ice.autoRotateHintDismissed`; back after 7 days if it lay sideways again).
-  `?shell` forces the frame in any browser, to try it.
-- **Parent page in the installed app on a phone** (`#eltern`, `UPRIGHT_PAGES` and `isPhone` in `services/shell.js`; tablets, from 600 CSS pixels on the short side, keep it sideways): it
-  stands upright. Android locks `portrait` there (`appOrientation`); in the iPhone frame the
-  shell follows the frame's address and makes the frame upright-shaped, turned by -90 degrees
-  while the device is sideways (+90 degrees when it lies the other way, `screen.orientation.angle` 270, so the page never stands on its head).
+The game and the pages run in landscape and in portrait and follow the device. Nothing is locked.
+
+- **Android Chrome:** fullscreen works.
+- **iPhone and iPad:** no fullscreen API. Added to the home screen, the game runs without bars; there
+  `style.css` keeps the game clear of the notch and, in landscape, of the top edge (`--top-guard`),
+  where a drag would open the notification centre.
+- **Installed app** (`manifest.webmanifest`, `display: fullscreen`, `orientation: any`): fullscreen
+  from the start. An app installed earlier can still have "landscape" from its old manifest, so
+  `startScreen()` asks for `any`.
+
+**Portrait** (`src/core/view.js`, pure, `test/view.test.js`):
+
+- The canvas is at least 720 x 1280 instead of 1280 x 720 (`baseOf`). `fit()` in `engine.js` changes
+  the base when the device is turned; every scene lays itself out again on Phaser's `resize`.
+- A close-up keeps its stage of 1280 x 720. Whole, it would be a narrow strip, so the camera shows only
+  the part the child plays in: `WORK` in `src/obstacles/work.js`, one line for each scene. A
+  `GapScene` takes more room when its board of pieces is longer. `showAll()` widens the picture to the
+  whole stage once the task is solved, before the door, the bridge and the slide.
+- The playground stands its table over the figures (`PlaygroundScene.js`), and the map lies in the
+  middle of what the horizon leaves free.
+- The stages of the question gate: `src/stages/src/practice/upright.js` ([stages.md](stages.md)).
 
 `core/tap.js` decides whether a touch was a real tap (`TAP = { maxMs: 1200, slop: 60 }`): the
 buttons at the screen edge (Home, the way back) ignore a thumb resting while holding the phone.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { wayPoints, placeOf, clearance } from '../src/core/maplayout.js';
+import { layOut, wayPoints, placeOf, clearance } from '../src/core/maplayout.js';
 import { CORNER, CORNERS, BACKDROP, MEADOW, cornersOf, sceneryOf, animalsOf } from '../src/core/corners.js';
 import { SCENERY, FAR, RAINBOW, sceneryTextures, sceneryKey, farKey } from '../src/view/sceneryart.js';
 import { VOICE_NAMES } from '../src/core/sfx.js';
@@ -65,15 +65,17 @@ describe('the animal corners of the map', () => {
   });
 
   it('a corner keeps away from every way, river and place, so a tap on the way is never caught', () => {
-    for (const m of MISSIONS) {
+    for (const [mission, upright] of [false, true].flatMap((up) => MISSIONS.map((x) => [x, up]))) {
+      const m = layOut(mission, upright);
+      const corners = cornersOf(mission, null, upright);
       const ways = m.edges.map((e) => wayPoints(m, e));
-      for (const c of cornersOf(m)) {
+      for (const c of corners) {
         for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
           const p = { x: c.x + Math.cos(a) * CORNER.rx, y: c.y + Math.sin(a) * CORNER.ry };
           expect(clearance(m, p, ways), `${m.seed} ${c.kind}`).toBeGreaterThanOrEqual(CORNER.room);
         }
       }
-      for (const a of animalsOf(cornersOf(m)))
+      for (const a of animalsOf(corners))
         for (const n of m.nodes) expect(Math.hypot(placeOf(n).x - a.x, placeOf(n).y - a.y)).toBeGreaterThan(TAP + 80);
     }
   });

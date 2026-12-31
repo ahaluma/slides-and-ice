@@ -578,10 +578,11 @@ director.play([
 
 ### 7.4 The map layout (`src/core/maplayout.js`)
 
-Pure geometry for the map scene: `placeOf(node)` (grid to world pixels, `UNIT = 170`),
+Pure geometry for the map scene: `layOut(mission, upright)` (the mission as the map shows it: held
+upright it is turned a quarter, so the start is at the top and the shop at the bottom), `placeOf(node)` (grid to world pixels, `UNIT = 170`),
 `wayPoints(mission, edge)` and `routePoints(mission, path)` (points every 8 px along gently bent
 ways), `lengthOf`, `pointAt`, `riverOf(mission, bridge)`, `frameOf(mission)` (the world box with
-margins), `viewOf(frame, width, height)` (camera zoom between `MIN_ZOOM = 0.5` and
+margins), `viewOf(frame, width, height)` (camera zoom between `MIN_ZOOM = 0.5`, 0.45 held upright, and
 `MAX_ZOOM = 1.15`), and `clearance`. `core/corners.js` places the four animal corners
 (orchard, ice corner, dino valley, outback; mountain corner with the yak when the friend's own
 animal would be scenery).
@@ -897,8 +898,8 @@ The game and the pages run in landscape and in portrait and follow the device. N
   the part the child plays in: `WORK` in `src/obstacles/work.js`, one line for each scene. A
   `GapScene` takes more room when its board of pieces is longer. `showAll()` widens the picture to the
   whole stage once the task is solved, before the door, the bridge and the slide.
-- The playground stands its table over the figures (`PlaygroundScene.js`), and the map lies in the
-  middle of what the horizon leaves free.
+- The playground stands its table over the figures (`PlaygroundScene.js`), and the map runs from
+  the start at the top to the shop at the bottom. Turned, `MapScene.turnMap()` draws it again as soon as nobody walks.
 - The stages of the question gate: `src/stages/src/practice/upright.js` ([stages.md](stages.md)).
 
 `core/tap.js` decides whether a touch was a real tap (`TAP = { maxMs: 1200, slop: 60 }`): the

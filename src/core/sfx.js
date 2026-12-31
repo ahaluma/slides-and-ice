@@ -80,9 +80,12 @@ export const sfx = {
   whee: () => tone(900, { dur: 1.1, type: 'triangle', vol: 0.12, slideTo: 300 }),
   magic: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, { at: i * 0.07, dur: 0.18, vol: 0.08 })),
   bell: () => (tone(1320, { dur: 0.4, vol: 0.12 }), tone(1980, { dur: 0.25, vol: 0.04 })),
+  // Phone speakers give back hardly anything below about 300 Hz, so the drum carries its beat in the
+  // middle range; the low tone only adds body on better speakers.
   drum: () => (
-    tone(150, { dur: 0.35, type: 'triangle', vol: 0.32, slideTo: 70 }),
-    tone(95, { dur: 0.3, vol: 0.22, slideTo: 55 })
+    tone(400, { dur: 0.3, type: 'triangle', vol: 0.5, slideTo: 200 }),
+    tone(600, { dur: 0.14, type: 'triangle', vol: 0.25, slideTo: 350 }),
+    tone(150, { dur: 0.35, type: 'triangle', vol: 0.25, slideTo: 70 })
   ),
   bellLow: () => (tone(880, { dur: 0.4, vol: 0.12 }), tone(1320, { dur: 0.25, vol: 0.04 })),
   horn: () => (

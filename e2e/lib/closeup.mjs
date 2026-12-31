@@ -3,7 +3,7 @@
  * dragging them, going through the door after the right answer, and opening one obstacle at a
  * level from the parent area (`practise`).
  */
-import { check, openPage, waitFor } from './page.mjs';
+import { check, openPage, waitFor, mapIsBack } from './page.mjs';
 import { passIceCream } from './map.mjs';
 export const readyAt = (scene) =>
   `() => !globalThis.__slidesAndIce.game.scene.isActive('${scene}') || globalThis.__slidesAndIce.game.scene.getScene('${scene}').won || (globalThis.__slidesAndIce.game.scene.getScene('${scene}').busy === false && !globalThis.__slidesAndIce.game.scene.getScene('${scene}').resting)`;
@@ -63,12 +63,7 @@ export async function throughTheDoor(page, scene) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
 }
 
 /**

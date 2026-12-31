@@ -1,7 +1,7 @@
 /**
  * The locker wall.
  */
-import { check, finish, gameShows, openPage, shot, waitFor } from '../lib/page.mjs';
+import { check, finish, gameShows, openPage, shot, waitFor, mapIsBack } from '../lib/page.mjs';
 import { passIceCream, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
@@ -36,12 +36,7 @@ export async function playLockers(page, { wrongFirst = false } = {}) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
 }
 
 /** Starts a round whose first village is the locker wall and walks there. */
@@ -143,12 +138,7 @@ export async function lockersWall(browser, url) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
   const history = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results);
   check(
     history.some((r) => r.skill === 'numerals' && r.solved && r.mistakes === 1),

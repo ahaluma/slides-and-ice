@@ -152,6 +152,12 @@ export function check(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+/**
+ * A close-up is over and the map is back. After the last place the map shows only for a moment, then both
+ * are in the ice-cream shop: a busy machine can miss that moment, so the shop counts too.
+ */
+export const mapIsBack = () => ['Map', 'IceCream'].some((key) => globalThis.__slidesAndIce.game.scene.isActive(key));
+
 /** The game is on: both scenes run and the canvas fills the window. */
 export const gameShows = () => {
   const g = globalThis.__slidesAndIce?.game;

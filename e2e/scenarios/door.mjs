@@ -1,7 +1,7 @@
 /**
  * The automatic door, and Piko's help there.
  */
-import { check, finish, gameShows, openPage, pagesShow, shot, tapHome, waitFor } from '../lib/page.mjs';
+import { check, finish, gameShows, openPage, pagesShow, shot, tapHome, waitFor, mapIsBack } from '../lib/page.mjs';
 import { passIceCream, playHome, tapPlace } from '../lib/map.mjs';
 
 export const doorReady = () => {
@@ -91,12 +91,7 @@ export async function playDoor(page, { wrongFirst = false } = {}) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
   return start;
 }
 

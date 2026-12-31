@@ -799,6 +799,7 @@ export class SlopeScene extends CloseUp {
         this.piko.setDepth(Z.leaf + 1);
       },
       this.wait(450),
+      this.showAll(),
       {
         name: 'over the drawbridge',
         limit: 18000,

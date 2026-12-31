@@ -25,6 +25,7 @@ import { bubbleTextures } from '../view/bubblesart.js';
 import { slideTextures } from '../view/slideart.js';
 import { iceTextures, ICE, ICE_SIZE } from '../view/iceart.js';
 import { CLOSE_UPS } from './closeups.js';
+import { isUpright } from '../core/view.js';
 import { CORNER, CORNERS, cornersOf, sceneryOf, animalsOf } from '../core/corners.js';
 import { SCENERY, sceneryKey } from '../view/sceneryart.js';
 import { sunOf, SUN } from '../core/daylight.js';
@@ -35,6 +36,7 @@ const PAST = 120; // how far past a place both stand after the slide
 const FOLLOW = 78; // how far Piko stays behind (or runs ahead on the way home)
 const MARGIN_X = 500; // how far the scenery reaches beyond the network
 const MARGIN_Y = 300;
+const FADE = 280; // above and below, a screen held upright shows more: the painted ground melts into the meadow
 // Things that stand are drawn back to front by their y, which can be far below zero.
 const GROUND = -1e6;
 const GROUND_PIXELS = 6e6; // at most so big is the painted ground
@@ -172,7 +174,7 @@ export class MapScene extends Phaser.Scene {
     const right = Math.max(frame.x + frame.width + MARGIN_X, ...this.corners.map((c) => c.x + CORNER.rx));
     const top = Math.min(frame.y - MARGIN_Y, ...this.corners.map((c) => c.y - CORNER.ry));
     const bottom = Math.max(frame.y + frame.height + MARGIN_Y, ...this.corners.map((c) => c.y + CORNER.ry));
-    const box = { x: left, y: top, width: right - left, height: bottom - top };
+    const box = { x: left, y: top - FADE, width: right - left, height: bottom - top + 2 * FADE };
     // On a bridge the sand stops at the banks: such a way is painted in two parts.
     const stretches = m.edges.flatMap((e, i) => {
       const points = this.ways[i];
@@ -184,6 +186,7 @@ export class MapScene extends Phaser.Scene {
     });
     const paintAll = (c) => {
       land.meadow(c, box, m.seed + 2);
+      land.fadeOut(c, box, FADE);
       for (const k of this.corners) land.cornerGround(c, k.kind, k.x, k.y, CORNER.rx, CORNER.ry);
       for (const e of bridges) {
         const r = riverOf(m, e);
@@ -408,6 +411,8 @@ export class MapScene extends Phaser.Scene {
     const { zoom, bounds, follows } = viewOf(frameOf(this.mission), this.scale.width, this.scale.height);
     const cam = this.cameras.main;
     this.fitHorizon();
+    // Held upright, the map lies in the middle of what the horizon leaves free, so the upper corners are not cut.
+    if (isUpright(this.scale)) bounds.y -= this.horizonCam.height / zoom / 2;
     cam.setZoom(zoom);
     cam.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
     this.follows = follows;

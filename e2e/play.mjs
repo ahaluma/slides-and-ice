@@ -1,7 +1,6 @@
 /**
  * Play tests in a real (headless) browser: they use the built game the way a child does, by
- * tapping, and catch what unit tests can't see (an empty screen after coming back, speech that
- * goes on behind the turn picture).
+ * tapping, and catch what unit tests can't see (an empty screen after coming back).
  *
  *   npm run build && npm run test:e2e
  *   node e2e/play.mjs anotherWay            only the scenarios named
@@ -73,7 +72,7 @@ import {
   sheetsInTwoSteps,
 } from './scenarios/questions.mjs';
 import { bubbles, bubblesOnAPhone, playground } from './scenarios/playground.mjs';
-import { sceneChecks } from './scenarios/scenes.mjs';
+import { sceneChecks, uprightChecks } from './scenarios/scenes.mjs';
 import { friendShowsTheWay, tapChecks, tapChooses } from './scenarios/taps.mjs';
 
 const started = Date.now();
@@ -167,7 +166,7 @@ const SECONDS = {
   minusStairs: 70,
   plusPlanks: 70,
   // Each scene check takes about 20 s (measured here, two at a time).
-  ...Object.fromEntries([...Object.keys(sceneChecks), ...Object.keys(tapChecks)].map((name) => [name, 20])),
+  ...Object.fromEntries([...Object.keys({ ...sceneChecks, ...uprightChecks, ...tapChecks })].map((name) => [name, 20])),
   tapChooses: 10,
   friendShowsTheWay: 20,
 };
@@ -255,16 +254,23 @@ const scenarios = {
   minusStairs,
   plusPlanks,
   ...sceneChecks,
+  ...uprightChecks,
   ...tapChecks,
   tapChooses,
   friendShowsTheWay,
 };
 // `node e2e/play.mjs <name> ...` plays only the scenarios named; `scenes` stands for every
-// scene check, `taps` for every obstacle played with taps alone.
+// scene check, `upright` for the same on a phone held upright, `taps` for every obstacle played with taps alone.
 const only = process.argv
   .slice(2)
   .flatMap((name) =>
-    name === 'scenes' ? Object.keys(sceneChecks) : name === 'taps' ? Object.keys(tapChecks) : [name],
+    name === 'scenes'
+      ? Object.keys(sceneChecks)
+      : name === 'upright'
+        ? Object.keys(uprightChecks)
+        : name === 'taps'
+          ? Object.keys(tapChecks)
+          : [name],
   );
 const unknown = only.filter((name) => !scenarios[name]);
 if (unknown.length) throw new Error(`No such scenario: ${unknown.join(', ')}`);

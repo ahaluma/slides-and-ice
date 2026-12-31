@@ -51,8 +51,6 @@ export class GameVoice extends Speaker {
   }
 }
 
-const W = 1280,
-  H = 720;
 // The tray and both plates are grids of five a row, like a ten frame: 5x1 for up to 5 cookies, 5x2 for up to
 // 10, 5x4 for up to 20. Every place is a clear placeholder with its numeral, 1 to 5 in the first row, 6 to 10
 // in the second. A cookie on a plate takes the next free place, so its place shows how many lie there.
@@ -64,8 +62,18 @@ const HOLLOW = 80,
   CELL_Y = 86,
   TRAY_PAD = 18,
   PLATE_PAD = 26,
-  TABLE_Y = 176;
-function geometry(n) {
+  LANDSCAPE_TABLE_Y = 176,
+  TILE = 116, // a number card with its gap, and how high it stands
+  TILE_ROW = 160,
+  UNDER_HOME = 116; // held upright: the way back lies above this
+// In landscape the plates lie side by side on a stage of 1280 x 720. On a screen held upright (`upright`) they lie
+// one under the other, the red one above the blue one, so every cookie is big enough for a finger; the number cards
+// stand above the table in rows of five. `bears`: between the plates there is room for the bears.
+export function geometry(n, { upright = false, bears = false } = {}) {
+  const most = Math.max(6, n),
+    cardRows = upright ? Math.ceil(most / 5) : 1,
+    TABLE_Y = upright ? UNDER_HOME + cardRows * TILE_ROW + 10 : LANDSCAPE_TABLE_Y,
+    W = upright ? 620 : 1280;
   const rows = gridRows(n);
   const gw = 4 * CELL_X + HOLLOW,
     gh = (rows - 1) * CELL_Y + HOLLOW;
@@ -73,11 +81,12 @@ function geometry(n) {
     pw = gw + 2 * PLATE_PAD,
     gap = 48;
   const tray = { x: Math.round((W - tw) / 2), y: TABLE_Y + 20, w: tw, h: gh + 2 * TRAY_PAD };
-  const py = tray.y + tray.h + 40,
+  const space = upright && bears ? BEAR_UPRIGHT : 40;
+  const py = tray.y + tray.h + space,
     ph = gh + 2 * PLATE_PAD,
-    px = Math.round((W - 2 * pw - gap) / 2);
+    px = Math.round((W - (upright ? pw : 2 * pw + gap)) / 2);
   const red = { x: px, y: py, w: pw, h: ph },
-    blue = { x: px + pw + gap, y: py, w: pw, h: ph };
+    blue = upright ? { ...red, y: py + ph + space } : { ...red, x: px + pw + gap };
   // Where the cookie of place i (from 0) lies; its hollow is a little bigger, around it.
   const inset = (HOLLOW - COOKIE) / 2;
   const cell = (loc, i) => {
@@ -87,8 +96,50 @@ function geometry(n) {
     const pad = loc === 'tray' ? TRAY_PAD : PLATE_PAD;
     return [z.x + pad + inset + c * CELL_X, z.y + pad + inset + r * CELL_Y];
   };
-  return { rows, places: rows * 5, zones: { tray, red, blue }, cell, table: { y: TABLE_Y, h: py + ph + 24 - TABLE_Y } };
+  const bottom = blue.y + ph + 24;
+  // Beside the tray, behind the outer end of each plate; upright they look over the right end of theirs.
+  const bearSize = upright ? BEAR_UPRIGHT : Math.min(190, red.y - TABLE_Y);
+  const bearAt = [upright ? red.x + red.w - 20 - bearSize : red.x + 20, blue.x + blue.w - 20 - bearSize].map(
+    (x, i) => ({ x, y: (i ? blue : red).y - bearSize + 12 }),
+  );
+  // The number cards, the tick and the cross: in a row at the top; upright just above the table.
+  const inRow = upright ? 5 : most;
+  const above = (h) => TABLE_Y - 16 - h;
+  const ui = upright
+    ? {
+        nums: {
+          x: Math.round((W - (inRow * TILE - 16)) / 2),
+          y: above(cardRows * TILE_ROW - 16),
+          w: inRow * TILE - 16,
+        },
+        yn: { x: W / 2 - 138, y: above(138) },
+        done: { x: W / 2 - 65, y: above(138) },
+        card: { x: red.x, y: above(144) },
+        yes: { x: W / 2 - 75, y: above(150) },
+        tap: { x: W / 2 - 30, y: above(110) },
+      }
+    : {
+        nums: { x: most <= 6 ? 430 : Math.round((W - (inRow * TILE - 16)) / 2), y: 12, w: inRow * TILE - 16 },
+        yn: { x: 860, y: 12 },
+        done: { x: 1110, y: 12 },
+        card: { x: 40, y: 16 },
+        yes: { x: 565, y: 14 },
+        tap: { x: 610, y: 60 },
+      };
+  return {
+    rows,
+    places: rows * 5,
+    zones: { tray, red, blue },
+    cell,
+    table: { y: TABLE_Y, h: bottom - TABLE_Y },
+    bears: bearAt,
+    bearSize,
+    ui,
+    size: { w: W, h: upright ? bottom + 16 : 720 },
+    upright,
+  };
 }
+const BEAR_UPRIGHT = 104;
 const MAGNET = 90;
 
 // Cookies in other geometric shapes (shapesFor in plan.js): the same dough, rim and chocolate chips as a round one.
@@ -170,7 +221,8 @@ const BIRD =
   '<svg viewBox="0 0 110 80" aria-hidden="true"><ellipse cx="55" cy="45" rx="34" ry="26" fill="#4A6FA5"/><path d="M40 40 Q20 5 70 28 Z" fill="#6D93C9"/><circle cx="82" cy="32" r="16" fill="#4A6FA5"/><circle cx="87" cy="29" r="4" fill="#fff"/><circle cx="88" cy="29" r="2" fill="#222"/><path d="M97 32 L110 36 L97 40 Z" fill="#F2A93B"/></svg>';
 
 const CSS = `
-.ck-stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;overflow:hidden;background:#A6DBFA;font-family:Fredoka,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.ck-stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#A6DBFA;font-family:Fredoka,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.ck-stage.upright{overflow:visible}
 .ck-stage .abs{position:absolute}
 .ck-stage .zone{position:absolute;transition:box-shadow .2s}
 .ck-stage .zone.hot{box-shadow:0 0 0 8px rgba(255,255,255,.9)}
@@ -195,6 +247,10 @@ const CSS = `
 .ck-stage button{font-family:inherit;cursor:pointer;border:0}
 .ck-stage .ui{position:absolute;display:none;gap:16px;z-index:8}
 .ck-stage .ui.on{display:flex}
+.ck-stage .nums{flex-wrap:wrap;row-gap:24px}
+.ck-stage .meadow{background:#8CCF6B}
+.ck-stage .table{border-radius:28px;background:#FFF3D6}
+.ck-stage .bear svg{display:block;width:100%;height:100%}
 .ck-stage .rb{width:130px;height:130px;border-radius:50%;background:#fff;border:5px solid #3B2A1A;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 #3B2A1A}
 .ck-stage .rb svg{width:72px;height:72px}
 ${buttonCss('ck-stage')}
@@ -210,7 +266,7 @@ ${buttonCss('ck-stage')}
 @keyframes ck-again{0%,100%{opacity:1}50%{opacity:.05;transform:scale(1.06)}}
 @keyframes ck-nudge{50%{transform:scale(1.08)}}
 .ck-stage .ui.on .pulse{animation:ck-pop .35s ease-out,ck-pulse 1.4s .35s infinite}
-.ck-stage .tap-hint{left:610px;top:60px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.9);z-index:11;pointer-events:none;display:none}
+.ck-stage .tap-hint{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.9);z-index:11;pointer-events:none;display:none}
 .ck-stage .tap-hint.on{display:block;animation:ck-tap 1.2s infinite}
 .ck-stage .tap-hint::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:5px solid rgba(255,255,255,.9);animation:ck-ring 1.2s infinite}
 @keyframes ck-tap{0%,100%{transform:scale(1)}40%{transform:scale(.8)}}
@@ -221,21 +277,21 @@ ${buttonCss('ck-stage')}
 @keyframes ck-circle{50%{opacity:.05;transform:scale(1.06)}}
 .ck-stage .zone.chosen{box-shadow:0 0 0 10px #fff,0 0 0 16px #3B2A1A}
 .ck-stage .slot{width:${COOKIE}px;height:${COOKIE}px;border-radius:50%;border:4px dashed #5A3A20;box-sizing:border-box;z-index:2}
-.ck-stage .card{left:40px;top:16px;width:100px;height:136px;border-radius:22px;background:#fff;color:#3B2A1A;border:5px solid #3B2A1A;box-shadow:0 8px 0 #3B2A1A;text-align:center;padding-top:8px;box-sizing:border-box;z-index:8;display:none}
+.ck-stage .card{width:100px;height:136px;border-radius:22px;background:#fff;color:#3B2A1A;border:5px solid #3B2A1A;box-shadow:0 8px 0 #3B2A1A;text-align:center;padding-top:8px;box-sizing:border-box;z-index:8;display:none}
 .ck-stage .card.on{display:block;animation:ck-pop .35s ease-out}
 .ck-stage .card b{display:block;font-size:56px;line-height:1;font-weight:700}
 .ck-stage .card i{display:block;width:64px;margin:8px auto 0;line-height:0}
 .ck-stage .card i span{display:inline-block;width:12px;height:12px;margin:2px;border-radius:50%;background:#5A3A20}
 .ck-stage .ck.hop{animation:ck-hop .5s ease-in-out 2}
 @keyframes ck-hop{50%{transform:translateY(-40px)}}
-.ck-stage .yes-mark{left:565px;top:14px;width:150px;height:150px;border-radius:50%;background:#2E9B47;display:flex;align-items:center;justify-content:center;z-index:12;opacity:0;transform:scale(.5);transition:opacity .15s,transform .15s;pointer-events:none}
+.ck-stage .yes-mark{width:150px;height:150px;border-radius:50%;background:#2E9B47;display:flex;align-items:center;justify-content:center;z-index:12;opacity:0;transform:scale(.5);transition:opacity .15s,transform .15s;pointer-events:none}
 .ck-stage .yes-mark.on{opacity:1;transform:scale(1)}
 @keyframes ck-pulse{50%{box-shadow:0 0 0 10px rgba(255,216,77,.8)}}
 .ck-stage .laser{width:16px;height:16px;border-radius:50%;background:#FF2020;box-shadow:0 0 0 8px rgba(255,40,40,.3);z-index:10;transition:left .7s ease,top .7s ease,opacity .3s;opacity:0;pointer-events:none}
 .ck-stage .caption{left:0;right:0;top:668px;text-align:center;z-index:10;pointer-events:none}
 .ck-stage .caption span{display:inline-block;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.92);font-size:22px;color:#3B2A1A}
 .ck-stage .caption span:empty{display:none}
-.ck-stage .cover{left:510px;top:-420px;width:620px;height:190px;border-radius:300px 300px 24px 24px;background:#D7E3EA;box-shadow:inset 0 -10px 0 #B9C9D3;z-index:6;transition:top .8s ease,opacity .4s}
+.ck-stage .cover{left:510px;top:-1400px;width:620px;height:190px;border-radius:300px 300px 24px 24px;background:#D7E3EA;box-shadow:inset 0 -10px 0 #B9C9D3;z-index:6;transition:top .8s ease,opacity .4s}
 .ck-stage .cover.see{opacity:.3}
 .ck-stage .bear{opacity:0;transition:opacity .4s;pointer-events:none}
 .ck-stage.sharing .bear{opacity:1}
@@ -271,24 +327,20 @@ export async function playCookies({
   S.className = 'ck-stage';
   const steps = tasks ? tasks.map((t) => t.step) : planRun(progress, random);
   const count0 = tasks ? Math.max(...tasks.map((t) => t.cookies)) : cookiesForRun(progress, steps, random);
-  const G = geometry(count0),
-    zones = G.zones,
-    Z = (z) => `left:${zones[z].x}px;top:${zones[z].y}px;width:${zones[z].w}px;height:${zones[z].h}px`;
+  const screen = () => ({ w: root.clientWidth || innerWidth, h: root.clientHeight || innerHeight });
+  const geometryNow = () => {
+    const { w, h } = screen();
+    return geometry(count0, { upright: h > w, bears: steps.includes('share') });
+  };
+  // Where everything lies. It changes when the device is turned (`place`).
+  let G = geometryNow(),
+    zones = G.zones;
   let hollows = '';
-  for (let i = 0; i < G.places; i++) {
-    for (const loc of ['tray', 'red', 'blue']) {
-      const [x, y] = G.cell(loc, i);
-      hollows += `<div class="${loc === 'tray' ? 'mu' : 'pl'}" data-loc="${loc}" data-i="${i}" style="left:${x - (HOLLOW - COOKIE) / 2}px;top:${y - (HOLLOW - COOKIE) / 2}px">${i + 1}</div>`;
-    }
-  }
+  for (let i = 0; i < G.places; i++)
+    for (const loc of ['tray', 'red', 'blue'])
+      hollows += `<div class="${loc === 'tray' ? 'mu' : 'pl'}" data-loc="${loc}" data-i="${i}">${i + 1}</div>`;
   // For sharing, a bear sits behind each plate, beside the tray: the two who get the cookies.
-  const bearSize = Math.min(190, zones.red.y - G.table.y);
-  const bears = [zones.red.x + 20, zones.blue.x + zones.blue.w - 20 - bearSize]
-    .map(
-      (x) =>
-        `<div class="abs bear" style="left:${x}px;top:${zones.red.y - bearSize + 12}px">${animalSvg('bear', bearSize)}</div>`,
-    )
-    .join('');
+  const bears = `<div class="abs bear">${animalSvg('bear', 190)}</div>`.repeat(2);
   const most = Math.max(6, count0);
   const tiles = Array.from({ length: most }, (_, i) => i + 1)
     .map(
@@ -297,19 +349,19 @@ export async function playCookies({
     )
     .join('');
   S.innerHTML = `<style>${CSS}</style>
-    <div class="abs" style="left:0;top:${G.table.y - 30}px;width:${W}px;height:${H - G.table.y + 30}px;background:#8CCF6B"></div>
-    <div class="abs" style="left:${zones.red.x - 30}px;top:${G.table.y}px;width:${W - 2 * (zones.red.x - 30)}px;height:${G.table.h}px;border-radius:28px;background:#FFF3D6"></div>
-    <div data-zone="tray" class="zone" style="${Z('tray')};border-radius:24px;background:#6B4426;box-shadow:0 6px 0 #4A2D18"></div>
-    <div data-zone="red" class="zone" style="${Z('red')};border-radius:22px;background:#E5534B"><div class="abs" style="inset:14px;border-radius:14px;background:#FFF8F6"></div></div>
-    <div data-zone="blue" class="zone" style="${Z('blue')};border-radius:22px;background:#3D7FD9"><div class="abs" style="inset:14px;border-radius:14px;background:#F6FAFF"></div></div>
+    <div class="abs meadow"></div>
+    <div class="abs table"></div>
+    <div data-zone="tray" class="zone" style="border-radius:24px;background:#6B4426;box-shadow:0 6px 0 #4A2D18"></div>
+    <div data-zone="red" class="zone" style="border-radius:22px;background:#E5534B"><div class="abs" style="inset:14px;border-radius:14px;background:#FFF8F6"></div></div>
+    <div data-zone="blue" class="zone" style="border-radius:22px;background:#3D7FD9"><div class="abs" style="inset:14px;border-radius:14px;background:#F6FAFF"></div></div>
     ${hollows}
     ${bears}
     <div class="abs cover"></div>
     <div class="abs bird">${BIRD}</div>
     <div class="abs laser"></div>
-    <div class="ui yn" style="left:860px;top:12px"><button class="rb ok" data-a="yes" aria-label="${L.yes}">${TICK}</button><button class="rb no" data-a="no" aria-label="${L.no}">${CROSS}</button></div>
-    <div class="ui nums" style="left:${most <= 6 ? 430 : Math.round((W - (most * 116 - 16)) / 2)}px;top:12px">${tiles}</div>
-    <div class="ui done" style="left:1110px;top:12px"><button class="rb ok pulse" data-a="done" aria-label="${L.done}">${TICK}</button></div>
+    <div class="ui yn"><button class="rb ok" data-a="yes" aria-label="${L.yes}">${TICK}</button><button class="rb no" data-a="no" aria-label="${L.no}">${CROSS}</button></div>
+    <div class="ui nums">${tiles}</div>
+    <div class="ui done"><button class="rb ok pulse" data-a="done" aria-label="${L.done}">${TICK}</button></div>
     <div class="abs yes-mark" aria-hidden="true">${tick('#fff', 96)}</div>
     <div class="abs tap-hint" aria-hidden="true"></div>
     <div class="abs card" aria-hidden="true"></div>
@@ -317,13 +369,54 @@ export async function playCookies({
   root.appendChild(S);
   const $ = (sel) => S.querySelector(sel);
   const caption = $('.caption span');
-  let scale = 1;
-  const fit = () => {
-    const w = root.clientWidth || innerWidth,
-      h = root.clientHeight || innerHeight;
-    scale = Math.min(w / W, h / H);
-    S.style.transform = `translate(${(w - W * scale) / 2}px, ${(h - H * scale) / 2}px) scale(${scale})`;
+  const at = (el, { x, y, w, h }) => {
+    Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
+    if (w != null) el.style.width = `${w}px`;
+    if (h != null) el.style.height = `${h}px`;
   };
+  let scale = 1,
+    size = { w: 1280, h: 720 };
+  // Puts everything that does not move by itself where it lies now.
+  const place = () => {
+    at($('.meadow'), { x: -1000, y: G.table.y - 30, w: 3280, h: 3000 });
+    at($('.table'), {
+      x: zones.red.x - 30,
+      y: G.table.y,
+      w: zones.blue.x + zones.blue.w - zones.red.x + 60,
+      h: G.table.h,
+    });
+    for (const z of ['tray', 'red', 'blue']) at($(`[data-zone="${z}"]`), zones[z]);
+    S.querySelectorAll('[data-loc][data-i]').forEach((e) => {
+      const [x, y] = G.cell(e.dataset.loc, Number(e.dataset.i));
+      at(e, { x: x - (HOLLOW - COOKIE) / 2, y: y - (HOLLOW - COOKIE) / 2 });
+    });
+    S.querySelectorAll('.bear').forEach((e, i) => at(e, { ...G.bears[i], w: G.bearSize, h: G.bearSize }));
+    for (const [sel, box] of Object.entries({
+      '.nums': G.ui.nums,
+      '.yn': G.ui.yn,
+      '.done': G.ui.done,
+      '.card': G.ui.card,
+      '.yes-mark': G.ui.yes,
+      '.tap-hint': G.ui.tap,
+    }))
+      at($(sel), box);
+  };
+  let turned = () => {}; // what else moves when the device is turned (set below, once it is there)
+  const fit = () => {
+    const { w, h } = screen();
+    if (h > w !== G.upright) {
+      G = geometryNow();
+      zones = G.zones;
+      place();
+      turned();
+    }
+    size = G.size;
+    S.classList.toggle('upright', G.upright);
+    scale = Math.min(w / size.w, h / size.h);
+    Object.assign(S.style, { width: `${size.w}px`, height: `${size.h}px` });
+    S.style.transform = `translate(${(w - size.w * scale) / 2}px, ${(h - size.h * scale) / 2}px) scale(${scale})`;
+  };
+  place();
   const resize = new ResizeObserver(fit);
   resize.observe(root);
   fit();
@@ -468,24 +561,36 @@ export async function playCookies({
 
   // A red circle shows the place a question is about (a plate, the tray, the cover), so the question
   // needs no words for it. The laser dot points at single cookies.
-  const PLACES = {
-    ...zones,
-    cover: { x: zones.red.x - 10, y: zones.red.y - 34, w: zones.red.w + 20, h: zones.red.h + 34 },
+  const coverBox = () => ({ x: zones.red.x - 10, y: zones.red.y - 34, w: zones.red.w + 20, h: zones.red.h + 34 });
+  const boxOf = (p) => (p === 'cover' ? coverBox() : zones[p]);
+  const ringAt = (d) => {
+    const r = boxOf(d.dataset.place);
+    at(d, { x: r.x - 16, y: r.y - 16, w: r.w + 32, h: r.h + 32 });
   };
   const ring = (...places) => {
     S.querySelectorAll('.ring').forEach((e) => e.remove());
     for (const p of places) {
-      const r = PLACES[p],
-        d = document.createElement('div');
+      const d = document.createElement('div');
       d.className = 'abs ring';
-      Object.assign(d.style, {
-        left: `${r.x - 16}px`,
-        top: `${r.y - 16}px`,
-        width: `${r.w + 32}px`,
-        height: `${r.h + 32}px`,
-      });
+      d.dataset.place = p;
+      ringAt(d);
       S.appendChild(d);
     }
+  };
+  // The cover over the red plate comes down from the sky, and goes back up.
+  const cover = $('.cover');
+  const coverDown = () => {
+    cover.dataset.down = '';
+    at(cover, coverBox());
+  };
+  const coverUp = () => {
+    delete cover.dataset.down;
+    cover.style.top = '-1400px';
+  };
+  turned = () => {
+    layout();
+    S.querySelectorAll('.ring').forEach(ringAt);
+    if ('down' in cover.dataset) coverDown();
   };
   const laser = $('.laser');
   const laserAt = (x, y) => {
@@ -507,7 +612,7 @@ export async function playCookies({
     counting = null,
     resolver = null,
     asking = null;
-  const pt = (e) => toStage(root, W, H, scale, e.clientX, e.clientY);
+  const pt = (e) => toStage(root, size.w, size.h, scale, e.clientX, e.clientY);
   const zoneAt = (p, m) => {
     let best = null,
       bd = Infinity;
@@ -753,7 +858,6 @@ export async function playCookies({
     }
   };
   const peek = async (list) => {
-    const cover = $('.cover');
     cover.classList.add('see');
     await sleep(400);
     await blink(list.map((c) => c.el));
@@ -845,13 +949,7 @@ export async function playCookies({
     await arrange(t, 0);
     frame(t);
     await countBefore();
-    const cover = $('.cover');
-    Object.assign(cover.style, {
-      left: `${PLACES.cover.x}px`,
-      width: `${PLACES.cover.w}px`,
-      height: `${PLACES.cover.h}px`,
-      top: `${PLACES.cover.y}px`,
-    });
+    coverDown();
     await sleep(800);
     for (let i = 0; i < out; i++) {
       move(on('red').at(-1), 'blue');
@@ -866,7 +964,7 @@ export async function playCookies({
       'num',
     );
     ring();
-    cover.style.top = '-420px';
+    coverUp();
     await sleep(800);
     const under = t - out,
       fits = a === under;
@@ -1040,13 +1138,7 @@ export async function playCookies({
       if (!on('red').length || !on('tray').length || on('red').length > 4)
         await arrange(Math.min(2, n0 - 1), Math.min(2, Math.max(0, n0 - 3)));
       await countBefore();
-      const cover = $('.cover');
-      Object.assign(cover.style, {
-        left: `${PLACES.cover.x}px`,
-        width: `${PLACES.cover.w}px`,
-        height: `${PLACES.cover.h}px`,
-        top: `${PLACES.cover.y}px`,
-      });
+      coverDown();
       await sleep(800);
       move(on('tray')[0], 'red');
       await sleep(500);
@@ -1060,7 +1152,7 @@ export async function playCookies({
         'num',
       );
       ring();
-      cover.style.top = '-420px';
+      coverUp();
       await sleep(800);
       const n = await countOrTick('add', a, on('red'));
       await result(a === n, L.total(n));

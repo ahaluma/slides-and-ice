@@ -32,6 +32,14 @@ numerals with sets, splitting and the magic machine.
    the learner model.
 4. The way back at the top left stops the stage at once; the gate stays shut.
 
+### On a screen held upright
+
+The picture of a stage is 1280 x 720. Held upright, it shows only the part a question uses
+(`PARTS` in `src/stages/src/practice/upright.js`, one entry for each step), and the number cards stand
+above it in rows of five. The cookie tray lays its plates below each other instead. A step
+that is not listed shows the whole width: measure a new step at every level and add its part when it
+is narrower. When the device is turned in the middle of a question, the stage lays itself out again.
+
 ### Which skill plays what
 
 `src/data/stages.json`. For each of the game's levels: the steps of the cookie tray, asked in turn,

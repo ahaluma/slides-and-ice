@@ -16,11 +16,12 @@ import { CLOSE_UPS, playerOf } from '../lib/map.mjs';
 const playable = (scene) =>
   `() => { const g = globalThis.__slidesAndIce.game; const s = g.scene.getScene('${scene}'); return g.scene.isActive('${scene}') && (s.busy === false || (!!s.questions && !!document.querySelector('.u-overlay'))); }`;
 
-async function sceneCheck(browser, url, scene) {
+async function sceneCheck(browser, url, scene, viewport) {
   // Every obstacle kind is its scene's key in small letters (src/scenes/closeups.js).
   const { page, errors } = await practise(browser, url, {
     kind: scene.toLowerCase(),
     scene,
+    viewport,
     ready: playable(scene),
   });
   const seen = await page.evaluate((k) => {
@@ -44,7 +45,7 @@ async function sceneCheck(browser, url, scene) {
       mapSleeps: g.scene.isSleeping('Map'),
     };
   }, scene);
-  await shot(page, `scene-${scene}`);
+  await shot(page, `scene-${scene}${viewport ? '-upright' : ''}`);
   check(!seen.missing.length, `every picture of the ${scene} close-up exists (missing: ${seen.missing.join(', ')})`);
   check(
     seen.back &&
@@ -71,4 +72,12 @@ async function sceneCheck(browser, url, scene) {
 /** `sceneDoor`, `sceneFlash`, ...: one scenario for every close-up. */
 export const sceneChecks = Object.fromEntries(
   CLOSE_UPS.map((scene) => [`scene${scene}`, (browser, url) => sceneCheck(browser, url, scene)]),
+);
+
+/** `uprightDoor`, ...: the same on a phone held upright, where the camera shows only the part played in (src/obstacles/work.js). */
+export const uprightChecks = Object.fromEntries(
+  CLOSE_UPS.map((scene) => [
+    `upright${scene}`,
+    (browser, url) => sceneCheck(browser, url, scene, { width: 390, height: 844 }),
+  ]),
 );

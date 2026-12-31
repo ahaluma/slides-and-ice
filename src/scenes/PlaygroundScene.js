@@ -3,6 +3,7 @@ import { app } from '../app.js';
 import { sfx } from '../core/sfx.js';
 import { createRng, randomSeed } from '../core/random.js';
 import { STAGE } from '../obstacles/stage.js';
+import { stageView, isUpright } from '../core/view.js';
 import * as paint from '../view/paint.js';
 import { shirtColor } from '../view/face.js';
 import { tapButton } from '../view/tapbutton.js';
@@ -16,8 +17,18 @@ import { dealPairs, nextPairs, isPair } from '../playground/pairs.js';
 import { strengthOf, strengthNow, afterGame, outcomeOf, friendMove, spotDelay } from '../playground/friend.js';
 
 /** Where the two players stand, and where the cards they win pile up, in stage pixels. */
-const SPOT = { child: { x: 110, y: 690 }, friend: { x: 1175, y: 690 } };
-const PILE = { child: { x: 110, y: 395 }, friend: { x: 1170, y: 395 } };
+const BESIDE = {
+  spot: { child: { x: 110, y: 690 }, friend: { x: 1175, y: 690 } },
+  pile: { child: { x: 110, y: 395 }, friend: { x: 1170, y: 395 } },
+};
+// On a screen held upright there is no room beside the table, so they stand in front of it, each
+// with its pile next to it, and the camera shows the table alone (`TABLE`, core/view.js).
+const BEFORE = {
+  spot: { child: { x: 300, y: 950 }, friend: { x: 980, y: 950 } },
+  pile: { child: { x: 460, y: 880 }, friend: { x: 820, y: 880 } },
+};
+const UPRIGHT_HEIGHT = 980;
+const TABLE = { from: 180, to: 1100 };
 const FIGURE = 0.5;
 const CARD_BACK = 0x3f8fe6;
 const THINK_MS = 750; // how long the friend looks before it turns a card at memory
@@ -61,15 +72,17 @@ export class PlaygroundScene extends Phaser.Scene {
     // The scene is the same object on every visit: without this, the way back stayed shut after the first.
     this.leaving = false;
     this.layer = null; // everything of the screen that shows now
+    this.places = isUpright(this.scale) ? BEFORE : BESIDE;
     this.drawRoom();
+    const { spot } = this.places;
     this.child = paint
-      .child(this, SPOT.child.x, SPOT.child.y, {
+      .child(this, spot.child.x, spot.child.y, {
         scale: FIGURE,
         shirt: shirtColor(app.guest ? null : app.profile?.avatar),
       })
       .setDepth(5);
     this.friend = paint
-      .friend(this, SPOT.friend.x, SPOT.friend.y, { scale: FIGURE, animal: app.friend().animal })
+      .friend(this, spot.friend.x, spot.friend.y, { scale: FIGURE, animal: app.friend().animal })
       .setDepth(5);
     this.friend.scaleX = -Math.abs(this.friend.scaleX); // it looks at the table
     this.back = this.add.image(BACK.x, BACK.y, 'door-back').setScale(BACK.scale).setDepth(50);
@@ -81,16 +94,38 @@ export class PlaygroundScene extends Phaser.Scene {
     this.showGames();
   }
 
-  /** The stage is always whole on the screen, as in a close-up; the way back stays at its corner. */
+  /**
+   * In landscape the stage is always whole on the screen, as in a close-up; held upright the table
+   * is, with the players in front of it. The way back stays at its corner.
+   */
   fitCamera() {
     const cam = this.cameras.main;
-    cam.setZoom(Math.min(this.scale.width / STAGE.width, this.scale.height / STAGE.height, 1.3));
-    cam.centerOn(STAGE.width / 2, STAGE.height / 2);
+    const upright = isUpright(this.scale);
+    // Upright the picture is higher: the figures stand below the table.
+    const view = stageView(this.scale, upright ? { ...STAGE, height: UPRIGHT_HEIGHT } : STAGE, TABLE);
+    cam.setZoom(view.zoom);
+    cam.centerOn(view.x, view.y);
+    this.setPlaces(upright ? BEFORE : BESIDE);
     const at = (p) => [
-      STAGE.width / 2 + (p.x - this.scale.width / 2) / cam.zoom,
-      STAGE.height / 2 + (p.y - this.scale.height / 2) / cam.zoom,
+      view.x + (p.x - this.scale.width / 2) / cam.zoom,
+      view.y + (p.y - this.scale.height / 2) / cam.zoom,
     ];
     this.back?.setPosition(...at(BACK)).setScale(BACK.scale / cam.zoom);
+  }
+
+  /** The device was turned: the players and the cards they won go to their other places. */
+  setPlaces(places) {
+    if (places === this.places) return;
+    const old = this.places;
+    this.places = places;
+    for (const who of ['child', 'friend']) {
+      this[who].setPosition(places.spot[who].x, places.spot[who].y);
+      for (const card of this.piles?.filter((p) => p.who === who) ?? []) {
+        card.x += places.pile[who].x - old.pile[who].x;
+        card.y += places.pile[who].y - old.pile[who].y;
+      }
+    }
+    if (this.turnGlow) this.showTurn();
   }
 
   /** Inside the tent: warm stripes, and a big green table where the cards lie. */
@@ -370,7 +405,7 @@ export class PlaygroundScene extends Phaser.Scene {
   showTurn() {
     this.turnGlow?.destroy();
     this.turnGlow = null;
-    const at = SPOT[this.turnOf];
+    const at = this.places.spot[this.turnOf];
     this.turnGlow = paint.glow(this, at.x, at.y - 120, 130).setDepth(4);
   }
 
@@ -605,7 +640,7 @@ export class PlaygroundScene extends Phaser.Scene {
   /** Cards a player won fly to that player's pile. */
   takeCards(things, who) {
     this.scores[who] += 1;
-    const pile = PILE[who];
+    const pile = this.places.pile[who];
     const height = this.piles.filter((p) => p.who === who).length;
     return Promise.all(
       things.map(
@@ -655,7 +690,7 @@ export class PlaygroundScene extends Phaser.Scene {
     sfx.fanfare();
     for (const who of winners) {
       if (this.piles.length) {
-        const at = PILE[who];
+        const at = this.places.pile[who];
         const glow = paint.glow(this, at.x, at.y, 110).setDepth(9);
         this.layer.add(glow);
       }

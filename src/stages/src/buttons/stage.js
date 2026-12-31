@@ -115,13 +115,13 @@ export async function playButtons({
       });
       const lid = add('abs lid', tx - 10, ty - 10, '', `width:${tw + 20}px;height:${th + 20}px`);
       await sleep(700);
-      lid.style.top = '-400px';
+      lid.style.top = '-1400px';
       await sleep(600 + task.ms);
       lid.style.top = `${ty - 10}px`;
       await sleep(700);
       const a = await askNumber(L.glance, 6);
       const fits = a === task.n;
-      lid.style.top = '-400px';
+      lid.style.top = '-1400px';
       await sleep(700);
       if (!quick('glance', fits)) await count(list);
       await close('glance', fits, L.glanceResult(task.n));

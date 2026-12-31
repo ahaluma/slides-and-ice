@@ -595,6 +595,7 @@ export class PlanksScene extends CloseUp {
         sfx.chime();
       },
       this.wait(350),
+      this.showAll(),
       this.move(this.child, { x: right - 30, duration: 2300, bob: 14 }, this.piko, { x: right - 150, delay: 260 }),
       // The slide stands further back: both walk to its ladder and get smaller on the way.
       {

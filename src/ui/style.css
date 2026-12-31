@@ -191,32 +191,27 @@ section > .card + .card { margin-top: 12px; }
 .history li { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 2px dotted var(--sand); }
 .history li:last-child { border-bottom: 0; }
 
-/* Orientation pictures (no text for the child) */
-.rotate { display: none; position: fixed; inset: 0; z-index: 20; background: var(--meadow); align-items: center; justify-content: center; }
-.rotate svg { width: 46vmin; height: 46vmin; }
-#rotate .phone { transform-origin: 60px 60px; animation: turn 2.4s ease-in-out infinite; }
-@keyframes turn { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
-@media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; } }
-/* The game wants landscape on phones and tablets. */
-@media (orientation: portrait) and (max-width: 1024px) { body.mode-game #rotate { display: flex; } }
-/* The installed app turns itself to landscape: no picture there (Android). */
-body.app:not(.no-lock) #rotate { display: none !important; }
-/*
- * The iPhone home-screen app can't lock landscape and opens the way the phone is held: the
- * picture covers every page held upright there, so the app is only ever used sideways.
- */
-@media (orientation: portrait) and (max-width: 1024px) { body.app.no-lock #rotate { display: flex; } }
 /*
  * Safari on a phone held sideways does not pass on touches that start near the top of the page:
  * they bring back its bars instead (WebKit bug 209470). A ball, a plank or a button up there
  * could not be taken. So in a browser tab, on a low touch screen and without fullscreen (the
  * iPhone has none), the game starts a band lower; the band shows the sky. Android in fullscreen
- * and the installed app keep the whole screen.
+ * keeps the whole screen. Held upright, the browser's own bar lies above the game.
+ *
+ * The iPhone and iPad home-screen app (body.ios) has no bars, so the page reaches under the notch
+ * and the clock: the game and the questions over it keep inside the safe area. Sideways the band
+ * keeps them from the top edge too, where iOS pulls down its notification centre.
  */
-:root { --top-guard: 64px; } /* the same as SKY_BAND in services/shell.js */
+:root { --top-guard: 64px; } /* a finger's width of sky */
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   html:not(:fullscreen) body.mode-game:not(.app) { background: #8fd3f4; }
   html:not(:fullscreen) body.mode-game:not(.app) #game { top: var(--top-guard); }
+}
+body.ios { --safe-top: env(safe-area-inset-top, 0px); }
+@media (orientation: landscape) { body.ios { --safe-top: max(env(safe-area-inset-top, 0px), var(--top-guard)); } }
+body.ios.mode-game { background: #8fd3f4; }
+body.ios.mode-game #game, body.ios .u-overlay {
+  top: var(--safe-top); right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px);
 }
 /*
  * The pages are made for portrait, but a phone that is still sideways after a game gets a

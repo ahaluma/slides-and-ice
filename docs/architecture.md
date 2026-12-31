@@ -72,7 +72,7 @@ src/
   gate/              the question gate's questions: a stage or the sheets over the map
   stages/            the eight stages ([stages.md](stages.md)), with their own node --test tests
   sheets/            the practice sheets
-  services/screen.js fullscreen, landscape, the turn picture, pause, canvas size
+  services/screen.js fullscreen, how the page runs, canvas size
   ui/                landing page, parent page, install, avatars (plain DOM, no Phaser)
   assets/kenney/     the CC0 animal heads for profile pictures
 public/              manifest, service worker, icons
@@ -151,6 +151,8 @@ activity with `help.activity()`, and the solution with `this.result = round.solv
 - [ ] Empty places drawn with `src/view/place.js`, and its question screenshot looked at over
       meadow and water before the PR ([ux-guide.md](ux-guide.md), colours).
 - [ ] `src/view/<k>art.js` (textures) and `src/scenes/<K>Scene.js` (extends `CloseUp` or `GapScene`).
+- [ ] One line in `src/obstacles/work.js`: the part of the stage the child plays in, which is all a
+      screen held upright shows (`test/view.test.js` asks for it). Look at the highest level at 390 x 844.
 - [ ] One line in `src/scenes/closeups.js` and the class in `SCENES` in `src/game.js`.
 - [ ] Its scene in `CLOSE_UPS` and its player in `playOnTheWay` (`e2e/lib/map.mjs`), which also
       gives it a scene check (`e2e/scenarios/scenes.mjs`). An obstacle with things to move also gives
@@ -210,5 +212,5 @@ Rules are tested on what the game does, not on how the code is written.
 - `npm run test:e2e` (after `npm run build`): the browser tests (`e2e/play.mjs` runs
   the scenarios in `e2e/scenarios/`) start the game
   from a child's picture, play every obstacle wrong and then right, go home and start again, turn
-  a phone upright mid-game, and try the game from the parent area. Chrome is taken from
+  a phone upright and back mid-game, play every close-up on an upright phone, and try the game from the parent area. Chrome is taken from
   `CHROME_PATH` or the usual install paths.

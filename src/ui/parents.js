@@ -13,7 +13,6 @@ import { answerReport } from '../core/traps.js';
 import { dayNumber } from '../core/learner.js';
 import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
 import { displayMode } from '../services/screen.js';
-import { showsRotateHint, AUTO_ROTATE_SEEN, AUTO_ROTATE_HINT_DISMISSED } from '../services/shell.js';
 import { BACK } from './scenery.js';
 import { legalLinks } from './legal.js';
 import { practiceOptions } from '../core/practice.js';
@@ -188,7 +187,6 @@ function renderList() {
       'main',
       { class: 'column' },
       languageSwitch(() => renderParents()),
-      rotateHintSection(),
       failedSave() ? h('section', { class: 'card danger' }, h('p', { class: 'warn' }, t('parent.saveFailed'))) : null,
       h('section', { class: 'card word-first' }, h('h2', {}, t('parent.wordTitle')), h('p', {}, t('parent.wordText'))),
       h(
@@ -405,47 +403,6 @@ function practiceSection() {
     levelSlot,
     machineSlot,
     h('button', { class: 'btn primary', 'data-practice': 'play', onclick: play }, '▶ ', t('parent.practice.play')),
-  );
-}
-
-/** A time kept in localStorage, or 0. */
-function storedTime(key) {
-  try {
-    return Number(localStorage.getItem(key)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-/**
- * The iPhone or iPad home-screen app lay sideways (auto-rotate is on): a hint for the parents to
- * turn on the orientation lock or Guided Access, so a swipe at the top edge doesn't open the
- * Notification Centre during play. Only here, never in the game: the child can't read yet.
- */
-function rotateHintSection() {
-  if (
-    !showsRotateHint({
-      ios: isIos(),
-      mode: displayMode(),
-      seen: storedTime(AUTO_ROTATE_SEEN),
-      dismissed: storedTime(AUTO_ROTATE_HINT_DISMISSED),
-    })
-  )
-    return null;
-  const ok = () => {
-    try {
-      localStorage.setItem(AUTO_ROTATE_HINT_DISMISSED, String(Date.now()));
-    } catch {
-      // no storage: the hint comes back next time
-    }
-    renderParents();
-  };
-  return h(
-    'section',
-    { class: 'card rotate-hint' },
-    h('h2', {}, t('parent.rotateHint.title')),
-    h('p', {}, t('parent.rotateHint.body')),
-    h('button', { class: 'btn primary', onclick: ok }, t('parent.rotateHint.ok')),
   );
 }
 

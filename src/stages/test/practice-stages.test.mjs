@@ -310,7 +310,7 @@ test('every language has every line; every question is a question or a request b
 
 test('the practice kit reads the finger through stage-point and gives things to drag a wider touch', () => {
   const src = readFileSync(new URL('../src/practice/kit.js', import.meta.url), 'utf8');
-  assert.match(src, /toStage\(root, W, H, scale, e\.clientX, e\.clientY\)/);
+  assert.match(src, /toStage\(root, 2 \* middle\.x, 2 \* middle\.y, scale, e\.clientX, e\.clientY\)/);
   assert.match(src, /\[data-pick\]::after\{content:'';position:absolute;inset:-18px\}/);
   for (const id of ['beads', 'blocks', 'machine', 'bus', 'buttons', 'toyroom']) {
     const s = readFileSync(new URL(`../src/${id}/stage.js`, import.meta.url), 'utf8');

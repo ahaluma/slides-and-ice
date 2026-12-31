@@ -42,6 +42,7 @@ import { CLOSE_UPS } from './scenes/closeups.js';
 import { app } from './app.js';
 import { director } from './game.js';
 import { watchScreen } from './services/screen.js';
+import { baseOf } from './core/view.js';
 
 /** The class of every close-up scene, by the key that scenes/closeups.js names for its obstacle. */
 const SCENES = {
@@ -76,6 +77,7 @@ for (const { scene } of Object.values(CLOSE_UPS))
 let game = null;
 let screen = null;
 const container = () => document.getElementById('game');
+const screenSize = () => ({ width: container().clientWidth, height: container().clientHeight });
 
 export function launch(faces) {
   // The faces, and what the map shows from the start: the ice-cream shop, the villages, the trees and the scenery of the corners.
@@ -101,10 +103,10 @@ export function launch(faces) {
   game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    width: 1280,
-    height: 720,
+    ...baseOf(screenSize()),
     backgroundColor: '#8fd3f4',
-    // EXPAND keeps 1280x720 as the minimum and fills wider or taller screens without bars.
+    // EXPAND keeps the base (1280 x 720, upright 720 x 1280, see `fit`) as the minimum and fills
+    // wider or taller screens without bars.
     scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
     // On a slow device time must not run slower than the clock. Phaser's smoothing cuts every
@@ -129,17 +131,7 @@ export function launch(faces) {
   // A step's limit runs at the pace of the frames on a slow device (core/director.js).
   director.frames = () => game.loop.frame;
   globalThis.__slidesAndIce = { game, app, director };
-  screen = watchScreen({
-    pause: () => {
-      director.pause();
-      game.pause();
-    },
-    resume: () => {
-      game.resume();
-      director.resume();
-    },
-    fit,
-  });
+  screen = watchScreen({ fit });
 }
 
 /**
@@ -151,7 +143,11 @@ export function launch(faces) {
 function fit() {
   if (!game || container().hidden) return;
   const s = game.scale;
-  const changed = s.getParentBounds();
+  // The device was turned: EXPAND reads its smallest canvas from the config at every refresh.
+  const base = baseOf(screenSize());
+  const turned = base.width !== game.config.width;
+  Object.assign(game.config, base);
+  const changed = s.getParentBounds() || turned;
   // EXPAND fills the box in at least one direction; if neither fits, the canvas is stale (0 x 0).
   const stale =
     Math.round(s.displaySize.width) !== Math.round(s.parentSize.width) &&

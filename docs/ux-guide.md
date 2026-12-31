@@ -179,8 +179,9 @@ map shows the day's play time as a sun (`src/core/daylight.js`):
 - **No menus for the child,** only a Home button; the edge buttons answer only real taps
   (`src/core/tap.js`).
 - **Protected parent area,** reached through a multiplication question only adults can answer.
-- **Landscape only** in the game. If the device is held upright, a picture asks to turn it, and
-  the game and its speech wait.
+- **Landscape and portrait:** the game follows the device and never asks to turn it. Held upright,
+  a close-up shows only the part the child plays in, so things stay big enough for a finger; when
+  the way is open the picture widens to the whole stage. Look at every new scene in both.
 
 
 ### Interaction in a close-up
@@ -291,9 +292,9 @@ same rules as the close-ups, and these besides:
   thing glows. Things to drag lie at least a hand's width apart, and a touch a little beyond their
   edge counts.
 - **Big and high:** the table starts at 250 of 720 px; beads, blocks and buttons are 70 to 130 px.
-- **Dragging follows the finger in every position of the device:** sideways, upright (the page
-  turns the stage by 90 degrees) and with the screen rotation locked. The finger is read only
-  through `src/stages/src/core/stage-point.js`. Check every stage in a browser in all three
+- **Dragging follows the finger in every position of the device:** sideways, upright (the
+  stage is laid out for the narrow screen) and turned in the middle of a question. The finger is read only
+  through `src/stages/src/core/stage-point.js`. Check every stage in a browser in both
   positions, with a drag.
 - Captions show what is said when the device cannot speak.
 

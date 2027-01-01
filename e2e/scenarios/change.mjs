@@ -1,7 +1,7 @@
 /**
  * The change automat.
  */
-import { check, finish, gameShows, openPage, shot, waitFor } from '../lib/page.mjs';
+import { check, finish, gameShows, openPage, shot, waitFor, mapIsBack } from '../lib/page.mjs';
 import { passIceCream, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
@@ -62,12 +62,7 @@ export async function playChange(page) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
 }
 
 /** Starts a round whose place next to the start has the change automat at `level`, and walks there. */
@@ -165,12 +160,7 @@ export async function changeMachine(browser, url) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
   const results = await page.evaluate(() => globalThis.__slidesAndIce.game.scene.getScene('Map').round.results);
   check(
     results.some((r) => r.skill === 'five-frame' && r.solved && r.mistakes === 1),

@@ -1,7 +1,7 @@
 /**
  * The balance automat.
  */
-import { check, finish, gameShows, openPage, shot, waitFor } from '../lib/page.mjs';
+import { check, finish, gameShows, openPage, shot, waitFor, mapIsBack } from '../lib/page.mjs';
 import { passIceCream, playHome, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
@@ -79,12 +79,7 @@ export async function playScale(page) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
 }
 
 /** Starts a round whose place next to the start has the balance automat at `level`, and walks there. */
@@ -182,12 +177,7 @@ export async function scaleMachine(browser, url) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
   // Every village is closed: the rest of the way home is played too.
   await playHome(page, 'home', { shop: false });
   await waitFor(page, () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'end', 'home', 60000);

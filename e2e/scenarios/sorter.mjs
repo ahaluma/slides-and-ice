@@ -1,7 +1,7 @@
 /**
  * The sorting automat.
  */
-import { check, finish, gameShows, openPage, shot, waitFor } from '../lib/page.mjs';
+import { check, finish, gameShows, openPage, shot, waitFor, mapIsBack } from '../lib/page.mjs';
 import { passIceCream, playHome, tapPlace } from '../lib/map.mjs';
 import { skillAt } from '../lib/closeup.mjs';
 
@@ -64,12 +64,7 @@ export async function playSorter(page) {
     60000,
   );
   await passIceCream(page);
-  await waitFor(
-    page,
-    () => globalThis.__slidesAndIce.game.scene.isActive('Map'),
-    'down the slide and back on the map',
-    60000,
-  );
+  await waitFor(page, mapIsBack, 'down the slide and back on the map', 60000);
 }
 
 /** Starts a round whose place next to the start has the sorting automat at `level`, and walks there. */

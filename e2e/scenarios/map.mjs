@@ -165,6 +165,54 @@ export async function bigRoundOnTheMap(browser, url) {
 }
 
 /**
+ * A big round on a phone held upright: the way runs from the start at the top to the shop at the bottom.
+ * Turned, the map lies from left to right, and back again; then the round is played home.
+ */
+export async function uprightRound(browser, url) {
+  const { page, errors, tap } = await openPage(browser, url, {
+    rounds: 12,
+    age: 5,
+    viewport: { width: 390, height: 844 },
+    phone: true,
+  });
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await waitFor(
+    page,
+    () => globalThis.__slidesAndIce.game.scene.getScene('Map').round.phase === 'map',
+    'the greeting ends',
+    30000,
+  );
+  for (const upright of [true, false, true]) {
+    await page.setViewportSize(upright ? { width: 390, height: 844 } : { width: 844, height: 390 });
+    await waitFor(
+      page,
+      `() => globalThis.__slidesAndIce.game.scene.getScene('Map').upright === ${upright}`,
+      'the map takes the shape of the screen',
+    );
+    const { start, goal, child, seen } = await page.evaluate(() => {
+      const m = globalThis.__slidesAndIce.game.scene.getScene('Map');
+      const at = (id) => m.screenOf(id);
+      return {
+        start: at(m.mission.start),
+        goal: at(m.mission.goal),
+        child: Math.hypot(m.child.x - m.byId.start.x * 170, m.child.y - m.byId.start.y * 170),
+        seen: !m.follows,
+      };
+    });
+    check(child < 2, `the child still stands at the start (${Math.round(child)} px away)`);
+    if (upright) {
+      check(goal.y - start.y > 400, 'held upright, the shop lies far below the start');
+      check(Math.abs(goal.x - start.x) < 80, 'and the way runs straight down');
+      check(seen && start.y > 0 && goal.y < 844, 'both are on the screen at once');
+    } else check(goal.x - start.x > 400, 'in landscape the shop lies far to the right of the start');
+  }
+  await shot(page, 'upright-round');
+  await playHome(page, 'upright round');
+  await finish(page, errors);
+}
+
+/**
  * A door that has a way around it: Piko never solves it. After his try he offers the other way;
  * the child goes back to the map, where the hand shows that way, and comes home on it.
  */

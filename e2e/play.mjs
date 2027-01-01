@@ -30,7 +30,13 @@ import {
   startAndComeBack,
   turnThePhone,
 } from './scenarios/pages.mjs';
-import { anotherWay, ballsAlreadyInside, bigRoundOnTheMap, firstRoundOnTheMap } from './scenarios/map.mjs';
+import {
+  anotherWay,
+  ballsAlreadyInside,
+  bigRoundOnTheMap,
+  firstRoundOnTheMap,
+  uprightRound,
+} from './scenarios/map.mjs';
 import { numberBridge, plankBridge } from './scenarios/planks.mjs';
 import { magicForm, magicMachine, magicTwoMachines, minusLift, minusStairs, plusPlanks } from './scenarios/magic.mjs';
 import {
@@ -110,6 +116,7 @@ const SECONDS = {
   parentsPractiseOne: 4,
   firstRoundOnTheMap: 265,
   bigRoundOnTheMap: 74,
+  uprightRound: 90,
   pikoHelpsAtTheDoor: 77,
   pikoHelpsAfterAPause: 24,
   ballsAlreadyInside: 46,
@@ -196,6 +203,7 @@ const scenarios = {
   parentsPractiseOne,
   firstRoundOnTheMap,
   bigRoundOnTheMap,
+  uprightRound,
   pikoHelpsAtTheDoor,
   pikoHelpsAfterAPause,
   ballsAlreadyInside,

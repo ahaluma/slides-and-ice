@@ -6,8 +6,6 @@ import { createRng } from '../core/random.js';
 import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
 import {
-  layOut,
-  turnPoint,
   placeOf,
   wayPoints,
   routePoints,
@@ -16,7 +14,6 @@ import {
   riverOf,
   frameOf,
   viewOf,
-  MIN_ZOOM,
   clearance,
 } from '../core/maplayout.js';
 import * as paint from '../view/paint.js';
@@ -28,7 +25,6 @@ import { bubbleTextures } from '../view/bubblesart.js';
 import { slideTextures } from '../view/slideart.js';
 import { iceTextures, ICE, ICE_SIZE } from '../view/iceart.js';
 import { CLOSE_UPS } from './closeups.js';
-import { isUpright, SCREEN } from '../core/view.js';
 import { CORNER, CORNERS, cornersOf, sceneryOf, animalsOf } from '../core/corners.js';
 import { SCENERY, sceneryKey } from '../view/sceneryart.js';
 import { sunOf, SUN } from '../core/daylight.js';
@@ -38,13 +34,10 @@ const RUN = 430;
 const PAST = 120; // how far past a place both stand after the slide
 const FOLLOW = 78; // how far Piko stays behind (or runs ahead on the way home)
 const MARGIN_X = 500; // how far the scenery reaches beyond the network
-const MARGIN_UPRIGHT = 800; // the same held upright, where the network is narrow and a tablet shows more beside it
 const MARGIN_Y = 300;
-const FADE = 280; // above and below, a screen held upright shows more: the painted ground melts into the meadow
 // Things that stand are drawn back to front by their y, which can be far below zero.
 const GROUND = -1e6;
 const GROUND_PIXELS = 6e6; // at most so big is the painted ground
-const LEAST_UPRIGHT = 0.45; // the smallest zoom held upright on a phone (landscape: MIN_ZOOM)
 const TAP = 96; // tap radius of a place, in world pixels
 const SHOP_SCALE = 0.48; // the shop on the map: a little bigger than a village, so it still stands out
 const HALF = 0.5; // the scenery pictures are drawn twice as fine as their size (see makeTextures)
@@ -99,10 +92,9 @@ export class MapScene extends Phaser.Scene {
       onResult: (result) => app.recordResult(result),
       taskType: (id) => app.catalog.taskType(id),
     });
-    this.lay(isUpright(this.scale));
+    this.byId = Object.fromEntries(this.mission.nodes.map((n) => [n.id, n]));
     this.markers = {}; // task id -> the thing on the map that shows open or closed
     this.signs = []; // the hand that shows the way
-    this.handAt = null; // the place it shows
     this.drawWorld();
     this.drawHorizon();
     this.placeFigures();
@@ -128,47 +120,8 @@ export class MapScene extends Phaser.Scene {
 
   // ---------- drawing ----------
 
-  /**
-   * Lays the round out for the shape of the screen: `map` is the mission with its places from left to
-   * right, or, held upright, from the start at the top to the shop at the bottom (core/maplayout.js).
-   * Everything about where things are is asked from `map`, everything about the round from `mission`.
-   */
-  lay(upright) {
-    this.upright = upright;
-    this.marginX = upright ? MARGIN_UPRIGHT : MARGIN_X;
-    this.map = layOut(this.mission, upright);
-    this.byId = Object.fromEntries(this.map.nodes.map((n) => [n.id, n]));
-  }
-
-  /**
-   * The device was turned: the map is drawn again for its new shape, with everything as it was. Never
-   * while somebody walks or something plays (see `update`): what moves keeps the way it started on.
-   */
-  turnMap() {
-    const upright = isUpright(this.scale);
-    if (upright === this.upright) return;
-    this.stopGuiding();
-    const hand = this.handAt;
-    this.clearSigns();
-    for (const thing of this.world) {
-      this.tweens.killTweensOf(thing);
-      thing.destroy();
-    }
-    this.lay(upright);
-    this.markers = {};
-    this.drawWorld();
-    for (const id of this.round.solved) this.markers[id]?.open(true);
-    if (this.round.gamesLeft() <= 0) this.tent?.setOpen(false);
-    this.trail = this.trail.map((p) => turnPoint(p, upright));
-    this.moveTo(this.child, turnPoint(this.child, upright));
-    this.moveTo(this.piko, turnPoint(this.piko, upright), 1);
-    if (hand) this.showHand(hand);
-    this.fitCamera();
-  }
-
   drawWorld() {
-    const before = new Set(this.children.list);
-    const m = this.map;
+    const m = this.mission;
     const frame = frameOf(m);
     // The meadow reaches far beyond the frame, so every screen shape is filled.
     const ground = this.add.graphics().setDepth(GROUND);
@@ -176,7 +129,7 @@ export class MapScene extends Phaser.Scene {
     ground.fillRect(frame.x - 3000, frame.y - 3000, frame.width + 6000, frame.height + 6000);
     const rng = createRng(m.seed + 1);
     // The animal corners: each a quiet area of its own ground outside the way (core/corners.js).
-    this.corners = cornersOf(this.mission, app.friend().animal, this.upright);
+    this.corners = cornersOf(m, app.friend().animal);
     const bridges = m.edges.filter((e) => e.type === 'bridge');
     this.ways = m.edges.map((e) => wayPoints(m, e));
     this.paintGround(frame, bridges, this.scatter(frame, rng));
@@ -186,14 +139,10 @@ export class MapScene extends Phaser.Scene {
       const marker = paint
         .bridge(this, r.x, r.y, { length: r.width + 96 })
         .setRotation(r.angle)
-        // Held upright the bridge runs down the screen: whoever walks on it is in front of all of it.
-        .setDepth(r.y - (this.upright ? r.width / 2 + 100 : 40));
+        .setDepth(r.y - 40);
       this.markers[e.obstacle.taskId] = { open: (v) => marker.setWhole(v) };
       const far = placeOf(this.byId[e.to]);
-      // The little slide stands beside the way, never on it.
-      const beside = this.upright ? { x: 74, y: 0 } : { x: 0, y: -52 };
-      const at = { x: r.x + (far.x - r.x) * 0.62 + beside.x, y: r.y + (far.y - r.y) * 0.62 + beside.y };
-      this.stand(paint.bankSlide(this, at.x, at.y, e.id.length));
+      this.stand(paint.bankSlide(this, r.x + (far.x - r.x) * 0.62, r.y + (far.y - r.y) * 0.62 - 52, e.id.length));
     }
     this.drawCorners();
     let look = 0;
@@ -207,11 +156,9 @@ export class MapScene extends Phaser.Scene {
             open: (v) => marker.setOpen(v && n.obstacles.every((x) => this.round.solved.has(x.taskId))),
           };
       } else if (n.type === 'playground') this.tent = this.stand(paint.playground(this, p.x, p.y - 6));
-      else if (n.type === 'start')
-        this.stand(paint.signpost(this, p.x + (this.upright ? 56 : -52), p.y - 34, { down: this.upright }));
+      else if (n.type === 'start') this.stand(paint.signpost(this, p.x - 52, p.y - 34));
       else if (n.type === 'goal') this.drawShop(p);
     }
-    this.world = this.children.list.filter((thing) => !before.has(thing));
   }
 
   /**
@@ -219,13 +166,13 @@ export class MapScene extends Phaser.Scene {
    * meadow's light and grass, the corners' ground, rivers, ways and `flowers`.
    */
   paintGround(frame, bridges, flowers) {
-    const m = this.map;
+    const m = this.mission;
     // The picture reaches beyond the frame, and as far as the corners do.
-    const left = Math.min(frame.x - this.marginX, ...this.corners.map((c) => c.x - CORNER.rx));
-    const right = Math.max(frame.x + frame.width + this.marginX, ...this.corners.map((c) => c.x + CORNER.rx));
+    const left = Math.min(frame.x - MARGIN_X, ...this.corners.map((c) => c.x - CORNER.rx));
+    const right = Math.max(frame.x + frame.width + MARGIN_X, ...this.corners.map((c) => c.x + CORNER.rx));
     const top = Math.min(frame.y - MARGIN_Y, ...this.corners.map((c) => c.y - CORNER.ry));
     const bottom = Math.max(frame.y + frame.height + MARGIN_Y, ...this.corners.map((c) => c.y + CORNER.ry));
-    const box = { x: left, y: top - FADE, width: right - left, height: bottom - top + 2 * FADE };
+    const box = { x: left, y: top, width: right - left, height: bottom - top };
     // On a bridge the sand stops at the banks: such a way is painted in two parts.
     const stretches = m.edges.flatMap((e, i) => {
       const points = this.ways[i];
@@ -237,7 +184,6 @@ export class MapScene extends Phaser.Scene {
     });
     const paintAll = (c) => {
       land.meadow(c, box, m.seed + 2);
-      land.fadeOut(c, box, FADE);
       for (const k of this.corners) land.cornerGround(c, k.kind, k.x, k.y, CORNER.rx, CORNER.ry);
       for (const e of bridges) {
         const r = riverOf(m, e);
@@ -363,8 +309,7 @@ export class MapScene extends Phaser.Scene {
 
   /** The ice-cream shop, the goal of the round: a cottage, a little bigger than a village. */
   drawShop(p) {
-    // Beside the end of the way, so nobody who comes there is hidden behind it.
-    const at = this.upright ? { x: p.x + 105, y: p.y + 10 } : { x: p.x + 70, y: p.y - 10 };
+    const at = { x: p.x + 70, y: p.y - 10 };
     this.shopAt = { x: at.x, y: at.y - ICE_SIZE.map.height * SHOP_SCALE * 0.5 };
     // A soft light behind the shop, seen only while it blinks at the start.
     this.shopGlow = this.add
@@ -413,7 +358,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Trees and bushes, where they are in nobody's way. Returns where flowers grow: [{ x, y, color, r }]. */
   scatter(frame, rng) {
-    const m = this.map;
+    const m = this.mission;
     this.trees = [];
     const free = (p, room) =>
       clearance(m, p, this.ways) > room &&
@@ -422,7 +367,7 @@ export class MapScene extends Phaser.Scene {
     const quiet = (p) =>
       this.corners.some((c) => ((p.x - c.x) / (CORNER.rx * 1.12)) ** 2 + ((p.y - c.y) / (CORNER.ry * 1.25)) ** 2 < 1);
     const spot = () => ({
-      x: rng.range(frame.x - this.marginX + 20, frame.x + frame.width + this.marginX - 20),
+      x: rng.range(frame.x - MARGIN_X + 20, frame.x + frame.width + MARGIN_X - 20),
       y: rng.range(frame.y - MARGIN_Y + 20, frame.y + frame.height + MARGIN_Y - 20),
     });
     const count = Math.round((frame.width * frame.height) / 64000);
@@ -460,16 +405,9 @@ export class MapScene extends Phaser.Scene {
 
   /** A small round fits the screen as a whole; in a big round the camera follows the child. */
   fitCamera() {
+    const { zoom, bounds, follows } = viewOf(frameOf(this.mission), this.scale.width, this.scale.height);
     const cam = this.cameras.main;
     this.fitHorizon();
-    // Held upright, the start lies at the top: the map takes the room below the horizon.
-    const sky = isUpright(this.scale) ? this.horizonCam.height : 0;
-    // The longest round still fits a phone held upright, so start and shop are both seen. A tablet is wider
-    // than a phone, so a place may take less of its width and is still as big.
-    const least = sky ? (LEAST_UPRIGHT * SCREEN.short) / this.scale.width : MIN_ZOOM;
-    const { zoom, bounds, follows } = viewOf(frameOf(this.map), this.scale.width, this.scale.height - sky, least);
-    bounds.y -= sky / zoom;
-    bounds.height += sky / zoom;
     cam.setZoom(zoom);
     cam.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
     this.follows = follows;
@@ -495,7 +433,7 @@ export class MapScene extends Phaser.Scene {
   drawSky() {
     this.sun = null;
     if (app.dayPart() == null) return;
-    const frame = frameOf(this.map);
+    const frame = frameOf(this.mission);
     const { at, line, z } = HORIZON;
     // The evening light: the whole map is multiplied with a warm colour (white changes nothing),
     // and the horizon's sky with it. The hills melt into the map, so they are tinted themselves.
@@ -562,7 +500,6 @@ export class MapScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (this.round.phase === 'map' && !director.busy) this.turnMap();
     this.waitForTheChild(delta);
     if (!this.sun || time - this.skyAt < SKY.every) return;
     this.skyAt = time;
@@ -597,9 +534,9 @@ export class MapScene extends Phaser.Scene {
     // In a village whose task is still open the friend only hops there.
     const stays = next === this.round.at;
     const path = [this.round.at, next];
-    const points = stays ? [placeOf(this.byId[next])] : this.fromHere(routePoints(this.map, path), path);
+    const points = stays ? [placeOf(this.byId[next])] : this.fromHere(routePoints(this.mission, path), path);
     const edge = this.round.graph.edgeBetween(this.round.at, next);
-    const river = edge?.type === 'bridge' ? riverOf(this.map, edge) : null;
+    const river = edge?.type === 'bridge' ? riverOf(this.mission, edge) : null;
     const place = river ?? placeOf(this.byId[next]);
     // Before a river the friend stops on the bank.
     const most = stays ? 0 : lengthOf(points) * (river ? 0.25 : 0.5);
@@ -667,12 +604,7 @@ export class MapScene extends Phaser.Scene {
   /** The hand shows the next place on the way (only when a parent practises one obstacle). */
   pointAtNext() {
     const path = this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved });
-    this.showHand(path[1]);
-  }
-
-  showHand(id) {
-    this.handAt = id;
-    const p = placeOf(this.byId[id]);
+    const p = placeOf(this.byId[path[1]]);
     const h = paint.hand(this, p.x, p.y - 70).setDepth(9000);
     h.isHand = true;
     this.signs.push(h);
@@ -685,11 +617,14 @@ export class MapScene extends Phaser.Scene {
       avoidTask: taskId,
       open: this.round.openWays(),
     });
-    if (path?.[1]) this.showHand(path[1]);
+    if (!path?.[1]) return;
+    const p = placeOf(this.byId[path[1]]);
+    const h = paint.hand(this, p.x, p.y - 70).setDepth(9000);
+    h.isHand = true;
+    this.signs.push(h);
   }
 
   clearSigns() {
-    this.handAt = null;
     for (const s of this.signs.splice(0)) {
       this.tweens.killTweensOf(s);
       s.destroy();
@@ -742,15 +677,13 @@ export class MapScene extends Phaser.Scene {
     const figure = this.figureAt(x, y);
     this.stopGuiding();
     let best = null;
-    for (const n of this.map.nodes) {
+    for (const n of this.mission.nodes) {
       const p = placeOf(n);
-      // The shop stands beside the end of the way: a tap on either means it.
-      const toShop = n.type === 'goal' ? Math.hypot(this.shopAt.x - x, this.shopAt.y - y) : Infinity;
-      const d = Math.min(Math.hypot(p.x - x, p.y - 30 - y), toShop);
+      const d = Math.hypot(p.x - x, p.y - 30 - y);
       if (d < TAP * 1.25 && (!best || d < best.d)) best = { d, id: n.id, route: () => this.round.walkTo(n.id) };
     }
     for (const e of this.mission.edges.filter((b) => b.type === 'bridge')) {
-      const r = riverOf(this.map, e);
+      const r = riverOf(this.mission, e);
       const d = Math.hypot(r.x - x, r.y - y);
       if (d < TAP && (!best || d < best.d)) best = { d, route: () => this.round.walkToBridge(e.id) };
     }
@@ -767,7 +700,7 @@ export class MapScene extends Phaser.Scene {
     this.shown = 0;
     this.clearSigns();
     director.play([
-      this.walk(this.fromHere(routePoints(this.map, route.path), route.path), WALK),
+      this.walk(this.fromHere(routePoints(this.mission, route.path), route.path), WALK),
       () => this.arrived(),
     ]);
   }
@@ -896,7 +829,6 @@ export class MapScene extends Phaser.Scene {
           round: this.round,
           onDone: () => {
             this.scene.wake();
-            this.turnMap();
             this.markers[task.id].open(true);
             const from = this.round.at;
             this.round.rewarded();
@@ -906,7 +838,6 @@ export class MapScene extends Phaser.Scene {
           // The child left the obstacle closed to take another way: Piko's hand shows where it starts.
           onLeave: () => {
             this.scene.wake();
-            this.turnMap();
             this.pointAround(task.id);
           },
         });
@@ -931,14 +862,14 @@ export class MapScene extends Phaser.Scene {
   /** The way on from the place the child stands at, towards home: its points, or null at home. */
   pastPlace() {
     const next = this.nextPlace();
-    return next ? routePoints(this.map, [this.round.at, next]) : null;
+    return next ? routePoints(this.mission, [this.round.at, next]) : null;
   }
 
   /** The way on from a bridge: its points from the far end of the bridge to the next place. */
   pastBridge(edge, from, to) {
-    const points = routePoints(this.map, [from, to]);
+    const points = routePoints(this.mission, [from, to]);
     const river = riverOf(
-      this.map,
+      this.mission,
       this.mission.edges.find((e) => e.id === edge),
     );
     const middle = points.reduce(
@@ -991,7 +922,7 @@ export class MapScene extends Phaser.Scene {
   goHomeIfFree() {
     const path = this.round.runHome();
     if (!path) return;
-    const points = this.fromHere(routePoints(this.map, path), path);
+    const points = this.fromHere(routePoints(this.mission, path), path);
     director.play([
       this.wait(300),
       this.walk(points.slice(0, Math.max(2, points.length - 12)), RUN, true),
@@ -1119,7 +1050,7 @@ export class MapScene extends Phaser.Scene {
   /** Where a place or a bridge is on the screen, in page pixels. */
   screenOf(id) {
     const bridge = this.mission.edges.find((e) => e.id === id);
-    const r = bridge && riverOf(this.map, bridge);
+    const r = bridge && riverOf(this.mission, bridge);
     const p = r ? { x: r.x, y: r.y + 30 } : placeOf(this.byId[id]);
     const cam = this.cameras.main;
     const box = this.game.canvas.getBoundingClientRect();

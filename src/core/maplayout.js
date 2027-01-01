@@ -8,20 +8,6 @@ import { RIVER } from './generator.js';
 export const UNIT = 170; // world pixels per grid unit of the generator
 const STEP = 8; // distance between the points of a way, in pixels
 
-/**
- * The mission as the map shows it. The generator lays a round from left to right; on a screen held
- * upright (`upright`) it is turned a quarter, so the start is at the top and the shop at the bottom.
- * The turn keeps every length and bend, and the round itself (what is open, what comes next) still
- * goes by the mission.
- */
-export function layOut(mission, upright = false) {
-  if (!upright) return mission;
-  return { ...mission, nodes: mission.nodes.map((n) => ({ ...n, ...turnPoint(n, true) })) };
-}
-
-/** Where a point of the map lies after the device was turned: `upright` says how it is held now. */
-export const turnPoint = ({ x, y }, upright) => (upright ? { x: 0 - y, y: x } : { x: y, y: 0 - x });
-
 export function placeOf(node) {
   return { x: node.x * UNIT, y: node.y * UNIT };
 }
@@ -137,16 +123,16 @@ export const MAX_ZOOM = 1.15;
 /**
  * How the camera shows a frame on a screen of `width` x `height`: `zoom`, and `bounds`, the
  * part of the world the camera may show. A small round fits the screen as a whole. A big round
- * would get tiny, so the camera stays at the smallest zoom (`least`) and follows the child (`follows`).
+ * would get tiny, so the camera stays at the smallest zoom and follows the child (`follows`).
  */
-export function viewOf(frame, width, height, least = MIN_ZOOM) {
+export function viewOf(frame, width, height) {
   const fit = Math.min(width / frame.width, height / frame.height);
-  const zoom = Math.min(MAX_ZOOM, Math.max(least, fit));
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, fit));
   // The bounds are never smaller than the screen, so a small frame sits in the middle.
   const w = Math.max(frame.width, width / zoom);
   const h = Math.max(frame.height, height / zoom);
   const bounds = { x: frame.x - (w - frame.width) / 2, y: frame.y - (h - frame.height) / 2, width: w, height: h };
-  return { zoom, bounds, follows: fit < least };
+  return { zoom, bounds, follows: fit < MIN_ZOOM };
 }
 
 /** How close a point is to the nearest way, place or river (for placing trees and flowers). */

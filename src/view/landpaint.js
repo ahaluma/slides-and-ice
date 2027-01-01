@@ -137,24 +137,6 @@ export function meadow(c, box, seed) {
     ]);
 }
 
-/** Takes away what is painted at the upper and lower edge of `box`, little by little over `by` pixels. */
-export function fadeOut(c, box, by) {
-  c.save();
-  c.globalCompositeOperation = 'destination-out';
-  const bottom = box.y + box.height;
-  for (const [edge, inside] of [
-    [box.y, box.y + by],
-    [bottom, bottom - by],
-  ]) {
-    const g = c.createLinearGradient(0, edge, 0, inside);
-    g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g;
-    c.fillRect(box.x, Math.min(edge, inside), box.width, by);
-  }
-  c.restore();
-}
-
 /** A sand way through dense points: a worn edge, light in the middle, grass that leans over its rim. */
 export function road(c, points, width = 58) {
   if (points.length < 2) return;

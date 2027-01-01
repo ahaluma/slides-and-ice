@@ -156,15 +156,25 @@ export async function gateQuestions(browser, url) {
   await finish(page, errors);
 }
 
-/** Lays the cards of "first and then" in this order; the last one goes to its place by itself. */
+/**
+ * Lays the cards of "first and then" in this order; the last one goes to its place by itself. A card is taken
+ * only once its question is asked, which on a busy machine comes late: so the finger taps again, as a child
+ * does, until the card is laid (then it has no `data-pick`).
+ */
 async function dress(page, order) {
   for (const piece of order.slice(0, -1)) {
-    await page.waitForSelector(`.tr-stage .step[data-pick="${piece}"]`, { timeout: 20000 });
-    // The question starts a moment after the last card is laid; a card is taken once it is asked.
-    await page.waitForTimeout(1000);
-    await page.waitForSelector('.tr-stage:not(.talking)', { timeout: 20000 });
-    await page.waitForTimeout(100);
-    await page.click(`.tr-stage .step[data-pick="${piece}"]`);
+    const card = `.tr-stage .step[data-pick="${piece}"]`;
+    await page.waitForSelector(card, { timeout: 20000 });
+    const end = Date.now() + 30000;
+    for (let laid = false; !laid;) {
+      check(Date.now() < end, `the card ${piece} is laid`);
+      await page.waitForSelector('.tr-stage:not(.talking)', { timeout: 20000 });
+      await page.click(card);
+      laid = await page.waitForSelector(card, { state: 'detached', timeout: 700 }).then(
+        () => true,
+        () => false,
+      );
+    }
   }
 }
 

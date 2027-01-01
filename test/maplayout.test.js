@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   UNIT,
-  layOut,
-  turnPoint,
   placeOf,
   wayPoints,
   routePoints,
@@ -93,41 +91,6 @@ describe('ways on the map', () => {
         }
       }
     }
-  });
-});
-
-describe('the map held upright', () => {
-  it('runs from the start at the top to the shop at the bottom', () => {
-    for (const m of MISSIONS) {
-      const map = layOut(m, true);
-      const at = (id) => placeOf(map.nodes.find((n) => n.id === id));
-      for (const n of map.nodes) {
-        expect(placeOf(n).y).toBeGreaterThanOrEqual(at(m.start).y);
-        expect(placeOf(n).y).toBeLessThanOrEqual(at(m.goal).y);
-      }
-      expect(at(m.goal).y - at(m.start).y).toBeGreaterThan(Math.abs(at(m.goal).x - at(m.start).x) * 3);
-    }
-  });
-
-  it('is the same map turned a quarter: a way, its bend and a river turn with it, and back', () => {
-    for (const m of MISSIONS) {
-      const map = layOut(m, true);
-      for (const [i, e] of m.edges.entries()) {
-        const way = wayPoints(m, e);
-        const turned = wayPoints(map, map.edges[i]);
-        way.forEach((p, k) => expect(near(turnPoint(p, true), turned[k])).toBe(true));
-        turned.forEach((p, k) => expect(near(turnPoint(p, false), way[k])).toBe(true));
-        if (e.type === 'bridge') expect(near(turnPoint(riverOf(m, e).from, true), riverOf(map, e).from)).toBe(true);
-      }
-    }
-  });
-
-  it('leaves the mission as it is', () => {
-    const m = MISSIONS[60];
-    const before = JSON.stringify(m);
-    layOut(m, true);
-    expect(JSON.stringify(m)).toBe(before);
-    expect(layOut(m)).toBe(m);
   });
 });
 

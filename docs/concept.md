@@ -291,7 +291,7 @@ another device.
 - **Landing page:** the children's pictures as big start buttons; the tap also unlocks sound.
 - **Parent page:** profiles, learning report, "play yourself" (a guest round), one obstacle on its own at any level (the
   question gate too), install as an app, technical notes.
-- **Game:** landscape or portrait, as the device is held; fullscreen where the device allows it.
+- **Game:** landscape, fullscreen where the device allows it.
 
 
 ### Playground

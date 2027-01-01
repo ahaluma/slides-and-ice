@@ -69,7 +69,6 @@ export class IceCreamScene extends CloseUp {
     this.back = null;
     this.arrow = this.pointer = null;
     this.done = false;
-    this.whole = false;
     this.chosen = null;
     this.figuresAt = { child: { x: -160, y: AT.child.y }, piko: { x: -300, y: AT.piko.y } };
     this.choices = iceChoices(createRng(this.seed));
@@ -362,7 +361,6 @@ export class IceCreamScene extends CloseUp {
         onUpdate: () => this.stepSound(),
       });
     return [
-      this.showAll(),
       {
         name: 'both walk to the bench',
         limit: 9000,

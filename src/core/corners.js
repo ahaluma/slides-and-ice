@@ -1,4 +1,4 @@
-import { UNIT, placeOf } from './maplayout.js';
+import { UNIT } from './maplayout.js';
 
 /**
  * The animal corners of the map. Outside the way, in each of the four corners of the map, lies one quiet
@@ -19,7 +19,6 @@ import { UNIT, placeOf } from './maplayout.js';
 export const CORNER = {
   out: 0.5, // how far outside the first and the last village a corner lies, in grid units
   y: 5.3, // how far above or below the middle
-  side: 540, // held upright: how far beside the start and the shop, in world pixels
   rx: 330, // half the size of a corner's ground, in world pixels
   ry: 215,
   room: 100, // at least so far from every way and place, in world pixels
@@ -97,11 +96,9 @@ export const MEADOW = 'meadow';
 
 /**
  * The four corners of a round: [{ kind, x, y, left, top, main }] in world pixels. The same seed gives
- * the same corners; `friendAnimal` is the animal that must not be scenery. Held upright (`upright`,
- * core/maplayout.js) two lie beside the start at the top and two beside the shop at the bottom;
- * `left` and `top` keep their meaning along the way: beside the start, and which side of the way.
+ * the same corners; `friendAnimal` is the animal that must not be scenery.
  */
-export function cornersOf(mission, friendAnimal = null, upright = false) {
+export function cornersOf(mission, friendAnimal = null) {
   const villages = mission.nodes.filter((n) => n.type === 'village');
   // A parent practising one obstacle walks a short way with no corners.
   if (mission.practice || villages.length < 2) return [];
@@ -115,12 +112,8 @@ export function cornersOf(mission, friendAnimal = null, upright = false) {
   // `main`: the corner beside the way in (the orchard) and beside the way out (at the shop).
   const at = (kind, x, top, main) => ({
     kind: free(kind),
-    ...(upright
-      ? {
-          x: (top ? 1 : -1) * CORNER.side,
-          y: placeOf(mission.nodes.find((n) => n.id === (x === left ? mission.start : mission.goal))).x,
-        }
-      : { x: x * UNIT, y: (top ? -1 : 1) * CORNER.y * UNIT }),
+    x: x * UNIT,
+    y: (top ? -1 : 1) * CORNER.y * UNIT,
     left: x === left,
     top,
     main,

@@ -14,7 +14,6 @@ import { toStage, boxOnStage } from '../core/stage-point.js';
 import { MAGNET, targetAt as nearestTarget, pullOf } from '../core/targets.js';
 import { tick, cross, buttonCss } from '../stage/marks.js';
 import { GameVoice } from './cookie-stage.js';
-import { partOf, stageFit, PER_ROW } from './upright.js';
 import { MAX_MISSES, checksRight, finishRun, notePace, countWait, nudgeAfter, freshTask } from './plan.js';
 
 export const W = 1280,
@@ -91,17 +90,6 @@ const css = (c, wall, floor) => `
 ${buttonCss(c)}
 .${c} .ui.on .pulse{animation:pk-pop .35s ease-out,pk-pulse 1.4s .35s infinite}
 @keyframes pk-pulse{50%{box-shadow:0 0 0 10px rgba(255,216,77,.8)}}
-/* Held upright (practice/upright.js): the wall and the floor go on above and below, and cards and buttons stand
-   over the picture, --cx the middle of what shows, --big their size. */
-.${c}.upright{overflow:visible}
-.${c}.upright .wall{top:-2000px;height:${FLOOR_Y + 2000}px}
-.${c}.upright .floor{height:${H - FLOOR_Y + 2000}px}
-.${c}.upright .ui{left:var(--cx)!important;top:auto!important;bottom:${H - 200}px;transform:translateX(-50%) scale(var(--big));transform-origin:50% 100%}
-.${c}.upright .done{bottom:${H}px}
-.${c}.upright .nums{flex-wrap:wrap;justify-content:center;width:${PER_ROW * 116}px}
-.${c}.upright .card{left:var(--left);top:auto;bottom:${H - 200}px;scale:var(--big);transform-origin:0 100%}
-.${c}.upright .yes-mark{left:calc(var(--cx) - 75px)}
-.${c}.upright .tap-hint{left:calc(var(--cx) - 30px)}
 @media (prefers-reduced-motion:reduce){.${c} *{transition:none!important;animation:none!important}}
 `;
 
@@ -160,20 +148,12 @@ export function createStage({
   root.appendChild(S);
   const $ = (sel) => S.querySelector(sel);
   const caption = $('.caption span');
-  let scale = 1,
-    part = partOf(cls),
-    middle = { x: W / 2, y: H / 2 }; // the point of the stage in the middle of the screen
+  let scale = 1;
   const fit = () => {
     const w = root.clientWidth || innerWidth,
       h = root.clientHeight || innerHeight;
-    const f = stageFit({ w, h, W, H, part });
-    scale = f.scale;
-    middle = { x: f.cx, y: f.cy };
-    S.classList.toggle('upright', f.upright);
-    S.style.setProperty('--cx', `${f.cx}px`);
-    S.style.setProperty('--left', `${part.from + 20}px`);
-    S.style.setProperty('--big', f.big);
-    S.style.transform = `translate(${w / 2 - f.cx * scale}px, ${h / 2 - f.cy * scale}px) scale(${scale})`;
+    scale = Math.min(w / W, h / H);
+    S.style.transform = `translate(${(w - W * scale) / 2}px, ${(h - H * scale) / 2}px) scale(${scale})`;
   };
   const resize = new ResizeObserver(fit);
   resize.observe(root);
@@ -251,7 +231,7 @@ export function createStage({
     px(laser, x - 8, y - 8);
     laser.style.opacity = 1;
   }
-  const rel = (el) => boxOnStage(root, 2 * middle.x, 2 * middle.y, scale, el);
+  const rel = (el) => boxOnStage(root, W, H, scale, el);
   const laserOn = (el) => {
     const r = rel(el);
     laserAt(r.x + r.w / 2, r.y + r.h / 2);
@@ -286,7 +266,7 @@ export function createStage({
   // Touch. Things to choose carry data-pick: a tap chooses one. With targets (places on the stage), a thing can
   // also be dragged to a target, which pulls it in from a generous distance, and a tap on a target chooses that
   // target. Everything is read in stage units, however the page is turned.
-  const pt = (e) => toStage(root, 2 * middle.x, 2 * middle.y, scale, e.clientX, e.clientY);
+  const pt = (e) => toStage(root, W, H, scale, e.clientX, e.clientY);
   let asking = null,
     resolver = null,
     counting = null,
@@ -633,8 +613,6 @@ export function createStage({
             task = t;
             progress = { ...progress, [t.step]: { fits: 0, misses: 0, ...progress[t.step], level: t.at } };
           }
-          part = partOf(cls, t.step);
-          fit();
           taskAt = performance.now();
           await ask[t.step]();
           clearMarks();

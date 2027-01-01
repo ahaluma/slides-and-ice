@@ -191,27 +191,12 @@ export function playground(scene, x, y) {
   return tent;
 }
 
-/** The signpost where the round starts; `down`: the way leads down the screen, not to the right. */
-export function signpost(scene, x, y, { down = false } = {}) {
+/** The signpost where the round starts. */
+export function signpost(scene, x, y) {
   const g = scene.add.graphics();
   shade(g, 4, 34, 26, 7);
   g.fillStyle(C.trunk, 1);
   g.fillRoundedRect(-5, -40, 10, 74, 5);
-  if (down) {
-    g.fillStyle(0xb9783f, 1);
-    g.fillRoundedRect(-22, -78, 44, 44, 6);
-    g.fillStyle(C.cream, 1);
-    g.fillRoundedRect(-18, -74, 36, 36, 4);
-    g.lineStyle(5, 0xff6f61, 1);
-    g.beginPath();
-    g.moveTo(0, -69);
-    g.lineTo(0, -44);
-    g.moveTo(-9, -53);
-    g.lineTo(0, -44);
-    g.lineTo(9, -53);
-    g.strokePath();
-    return scene.add.container(x, y, [g]);
-  }
   g.fillStyle(0xb9783f, 1);
   g.fillRoundedRect(-9, -47, 58, 32, 6);
   g.fillTriangle(49, -47, 64, -31, 49, -15);
